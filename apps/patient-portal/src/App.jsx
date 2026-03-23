@@ -11,7 +11,7 @@ import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
-
+// them ki tu vinh
 function toDateText(input) {
   if (!input) return "";
   const date = new Date(input);
