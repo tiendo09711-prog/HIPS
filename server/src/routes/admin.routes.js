@@ -1,8 +1,6 @@
-const express = require("express");
-
-const { authRequired } = require("../middlewares/authRequired");
-const { requireRole } = require("../middlewares/requireRole");
-
+const express = require('express');
+const { authRequired } = require('../middlewares/authRequired');
+const { requireRole } = require('../middlewares/requireRole');
 const {
   adminListNews,
   adminCreateNews,
@@ -20,35 +18,45 @@ const {
   adminCreateSchedule,
   adminUpdateSchedule,
   adminDeleteSchedule,
-} = require("../controllers/admin.controller");
+  adminListUsers,
+  adminCreateUser,
+  adminUpdateUser,
+  adminDeleteUser,
+  adminGetStats,
+  adminGetSettings,
+  adminUpdateSettings,
+} = require('../controllers/admin.controller');
 
 const router = express.Router();
+router.use(authRequired, requireRole('ADMIN'));
 
-// All admin routes require ADMIN role
-router.use(authRequired, requireRole("ADMIN"));
+router.get('/stats', adminGetStats);
+router.get('/settings', adminGetSettings);
+router.put('/settings', adminUpdateSettings);
 
-// News
-router.get("/news", adminListNews);
-router.post("/news", adminCreateNews);
-router.put("/news/:id", adminUpdateNews);
-router.delete("/news/:id", adminDeleteNews);
+router.get('/users', adminListUsers);
+router.post('/users', adminCreateUser);
+router.put('/users/:id', adminUpdateUser);
+router.delete('/users/:id', adminDeleteUser);
 
-// Departments
-router.get("/departments", adminListDepartments);
-router.post("/departments", adminCreateDepartment);
-router.put("/departments/:id", adminUpdateDepartment);
-router.delete("/departments/:id", adminDeleteDepartment);
+router.get('/news', adminListNews);
+router.post('/news', adminCreateNews);
+router.put('/news/:id', adminUpdateNews);
+router.delete('/news/:id', adminDeleteNews);
 
-// Doctors
-router.get("/doctors", adminListDoctors);
-router.post("/doctors", adminCreateDoctor);
-router.put("/doctors/:id", adminUpdateDoctor);
-router.delete("/doctors/:id", adminDeleteDoctor);
+router.get('/departments', adminListDepartments);
+router.post('/departments', adminCreateDepartment);
+router.put('/departments/:id', adminUpdateDepartment);
+router.delete('/departments/:id', adminDeleteDepartment);
 
-// Schedules
-router.get("/schedules", adminListSchedules);
-router.post("/schedules", adminCreateSchedule);
-router.put("/schedules/:id", adminUpdateSchedule);
-router.delete("/schedules/:id", adminDeleteSchedule);
+router.get('/doctors', adminListDoctors);
+router.post('/doctors', adminCreateDoctor);
+router.put('/doctors/:id', adminUpdateDoctor);
+router.delete('/doctors/:id', adminDeleteDoctor);
+
+router.get('/schedules', adminListSchedules);
+router.post('/schedules', adminCreateSchedule);
+router.put('/schedules/:id', adminUpdateSchedule);
+router.delete('/schedules/:id', adminDeleteSchedule);
 
 module.exports = router;
