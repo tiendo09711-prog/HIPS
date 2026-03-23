@@ -1,19 +1,41 @@
-const { asyncHandler } = require("../utils/asyncHandler");
-const { HttpError } = require("../utils/httpError");
-const { slugify } = require("../utils/slugify");
+const mongoose = require('mongoose');
+const { asyncHandler } = require('../utils/asyncHandler');
+const { HttpError } = require('../utils/httpError');
+const { slugify } = require('../utils/slugify');
 
-const { NewsPost } = require("../models/NewsPost");
-const { Department } = require("../models/Department");
-const { StaffProfile } = require("../models/StaffProfile");
-const { Schedule } = require("../models/Schedule");
+const { NewsPost } = require('../models/NewsPost');
+const { Department } = require('../models/Department');
+const { StaffProfile } = require('../models/StaffProfile');
+const { Schedule } = require('../models/Schedule');
+const { User } = require('../models/User');
+const { Tenant } = require('../models/Tenant');
+const { PatientProfile } = require('../models/PatientProfile');
+const { Appointment } = require('../models/Appointment');
+const { Encounter } = require('../models/Encounter');
+const { MedicalRecord } = require('../models/MedicalRecord');
+const { LabResult } = require('../models/LabResult');
+const { Prescription } = require('../models/Prescription');
+const { Payment } = require('../models/Payment');
 
 function mustTenant(req) {
   const tenantId = req.user?.tenantId;
-  if (!tenantId) throw new HttpError(400, "Missing tenantId from token");
+  if (!tenantId) throw new HttpError(400, 'Missing tenantId from token');
   return tenantId;
 }
 
-// -------- NEWS (CRUD) --------
+function normalizeDateOnly(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString().slice(0, 10);
+}
+
+function asObjectId(id, label = 'id') {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new HttpError(400, `${label} is invalid`);
+  }
+  return new mongoose.Types.ObjectId(id);
+}
 
 const adminListNews = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
@@ -23,18 +45,18 @@ const adminListNews = asyncHandler(async (req, res) => {
 
 const adminCreateNews = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { title, slug, contentHtml = "", tags = [], coverImageUrl = "", status = "DRAFT", publishedAt = null } = req.body || {};
-  if (!title) throw new HttpError(400, "title is required");
+  const { title, slug, contentHtml = '', tags = [], coverImageUrl = '', status = 'DRAFT', publishedAt = null } = req.body || {};
+  if (!title) throw new HttpError(400, 'title is required');
 
   const finalSlug = (slug && String(slug).trim()) ? String(slug).trim() : slugify(title);
-  const finalPublishedAt = status === "PUBLISHED" ? (publishedAt ? new Date(publishedAt) : new Date()) : null;
+  const finalPublishedAt = status === 'PUBLISHED' ? (publishedAt ? new Date(publishedAt) : new Date()) : null;
 
   const item = await NewsPost.create({
     tenantId,
     title: String(title).trim(),
     slug: finalSlug,
     contentHtml,
-    tags,
+    tags: Array.isArray(tags) ? tags : [],
     coverImageUrl,
     status,
     publishedAt: finalPublishedAt,
@@ -50,11 +72,11 @@ const adminUpdateNews = asyncHandler(async (req, res) => {
   delete update.tenantId;
 
   if (update.title && !update.slug) update.slug = slugify(update.title);
-  if (update.status === "PUBLISHED" && !update.publishedAt) update.publishedAt = new Date();
-  if (update.status !== "PUBLISHED") update.publishedAt = null;
+  if (update.status === 'PUBLISHED' && !update.publishedAt) update.publishedAt = new Date();
+  if (update.status !== 'PUBLISHED') update.publishedAt = null;
 
   const item = await NewsPost.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
-  if (!item) throw new HttpError(404, "News not found");
+  if (!item) throw new HttpError(404, 'News not found');
   res.json({ item });
 });
 
@@ -62,11 +84,9 @@ const adminDeleteNews = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
   const result = await NewsPost.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, "News not found");
+  if (!result.deletedCount) throw new HttpError(404, 'News not found');
   res.json({ ok: true });
 });
-
-// -------- DEPARTMENTS (CRUD) --------
 
 const adminListDepartments = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
@@ -76,8 +96,8 @@ const adminListDepartments = asyncHandler(async (req, res) => {
 
 const adminCreateDepartment = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { name, description = "", location = "", phone = "", isActive = true } = req.body || {};
-  if (!name) throw new HttpError(400, "name is required");
+  const { name, description = '', location = '', phone = '', isActive = true } = req.body || {};
+  if (!name) throw new HttpError(400, 'name is required');
 
   const item = await Department.create({ tenantId, name: String(name).trim(), description, location, phone, isActive });
   res.status(201).json({ item });
@@ -90,7 +110,7 @@ const adminUpdateDepartment = asyncHandler(async (req, res) => {
   delete update.tenantId;
 
   const item = await Department.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
-  if (!item) throw new HttpError(404, "Department not found");
+  if (!item) throw new HttpError(404, 'Department not found');
   res.json({ item });
 });
 
@@ -98,30 +118,31 @@ const adminDeleteDepartment = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
   const result = await Department.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, "Department not found");
+  if (!result.deletedCount) throw new HttpError(404, 'Department not found');
   res.json({ ok: true });
 });
 
-// -------- DOCTORS (CRUD) --------
-
 const adminListDoctors = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const items = await StaffProfile.find({ tenantId, staffType: "DOCTOR" }).sort({ fullName: 1 }).lean();
+  const items = await StaffProfile.find({ tenantId, staffType: 'DOCTOR', isDeleted: { $ne: true } })
+    .populate('departmentId', 'name')
+    .sort({ fullName: 1 })
+    .lean();
   res.json({ items });
 });
 
 const adminCreateDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { fullName, departmentId, specialties = [], phone = "", licenseNo = "", gender = "", dob = null, isActive = true } = req.body || {};
-  if (!fullName) throw new HttpError(400, "fullName is required");
-  if (!departmentId) throw new HttpError(400, "departmentId is required");
+  const { fullName, departmentId, specialties = [], phone = '', licenseNo = '', gender = '', dob = null, isActive = true } = req.body || {};
+  if (!fullName) throw new HttpError(400, 'fullName is required');
+  if (!departmentId) throw new HttpError(400, 'departmentId is required');
 
   const item = await StaffProfile.create({
     tenantId,
-    staffType: "DOCTOR",
+    staffType: 'DOCTOR',
     fullName: String(fullName).trim(),
     departmentId,
-    specialties,
+    specialties: Array.isArray(specialties) ? specialties : [],
     phone,
     licenseNo,
     gender,
@@ -136,42 +157,53 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const update = { ...req.body };
   delete update.tenantId;
-  delete update.staffType; // cố định
+  delete update.staffType;
   if (update.dob) update.dob = new Date(update.dob);
 
   const item = await StaffProfile.findOneAndUpdate(
-    { _id: id, tenantId, staffType: "DOCTOR" },
+    { _id: id, tenantId, staffType: 'DOCTOR' },
     { $set: update },
     { new: true }
   ).lean();
-  if (!item) throw new HttpError(404, "Doctor not found");
+  if (!item) throw new HttpError(404, 'Doctor not found');
   res.json({ item });
 });
 
 const adminDeleteDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
-  const result = await StaffProfile.deleteOne({ _id: id, tenantId, staffType: "DOCTOR" });
-  if (!result.deletedCount) throw new HttpError(404, "Doctor not found");
+  const result = await StaffProfile.deleteOne({ _id: id, tenantId, staffType: 'DOCTOR' });
+  if (!result.deletedCount) throw new HttpError(404, 'Doctor not found');
   res.json({ ok: true });
 });
 
-// -------- SCHEDULES (CRUD) --------
-
 const adminListSchedules = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const items = await Schedule.find({ tenantId }).sort({ date: 1, createdAt: 1 }).lean();
+  const items = await Schedule.find({ tenantId })
+    .populate('staffId', 'fullName')
+    .populate('departmentId', 'name')
+    .sort({ date: 1, createdAt: 1 })
+    .lean();
   res.json({ items });
 });
 
 const adminCreateSchedule = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { staffId, departmentId, date, slots = [], status = "OPEN" } = req.body || {};
-  if (!staffId) throw new HttpError(400, "staffId is required");
-  if (!departmentId) throw new HttpError(400, "departmentId is required");
-  if (!date) throw new HttpError(400, "date is required (YYYY-MM-DD)");
+  const { staffId, departmentId, date, slots = [], status = 'OPEN' } = req.body || {};
+  if (!staffId) throw new HttpError(400, 'staffId is required');
+  if (!departmentId) throw new HttpError(400, 'departmentId is required');
+  if (!date) throw new HttpError(400, 'date is required (YYYY-MM-DD)');
 
-  const item = await Schedule.create({ tenantId, staffId, departmentId, date, slots, status });
+  const normalizedSlots = Array.isArray(slots)
+    ? slots.map((slot) => ({
+        startTime: slot.startTime || '',
+        endTime: slot.endTime || '',
+        capacity: Number(slot.capacity || 0),
+        bookedCount: Number(slot.bookedCount || 0),
+      }))
+    : [];
+
+  const item = await Schedule.create({ tenantId, staffId, departmentId, date: normalizeDateOnly(date), slots: normalizedSlots, status });
   res.status(201).json({ item });
 });
 
@@ -180,9 +212,18 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const update = { ...req.body };
   delete update.tenantId;
+  if (update.date) update.date = normalizeDateOnly(update.date);
+  if (Array.isArray(update.slots)) {
+    update.slots = update.slots.map((slot) => ({
+      startTime: slot.startTime || '',
+      endTime: slot.endTime || '',
+      capacity: Number(slot.capacity || 0),
+      bookedCount: Number(slot.bookedCount || 0),
+    }));
+  }
 
   const item = await Schedule.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
-  if (!item) throw new HttpError(404, "Schedule not found");
+  if (!item) throw new HttpError(404, 'Schedule not found');
   res.json({ item });
 });
 
@@ -190,29 +231,180 @@ const adminDeleteSchedule = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
   const result = await Schedule.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, "Schedule not found");
+  if (!result.deletedCount) throw new HttpError(404, 'Schedule not found');
   res.json({ ok: true });
 });
 
+const adminListUsers = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const items = await User.find({ tenantId }).sort({ createdAt: -1, _id: -1 }).lean();
+  res.json({ items });
+});
+
+const adminCreateUser = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const { email, username, passwordHash, role = 'PATIENT', status = 'ACTIVE' } = req.body || {};
+  if (!email) throw new HttpError(400, 'email is required');
+  if (!username) throw new HttpError(400, 'username is required');
+  if (!passwordHash) throw new HttpError(400, 'passwordHash is required');
+
+  const exists = await User.findOne({ $or: [{ email: String(email).toLowerCase() }, { username: String(username).trim() }] }).lean();
+  if (exists) throw new HttpError(409, 'Email hoặc username đã tồn tại');
+
+  const item = await User.create({
+    tenantId,
+    email: String(email).toLowerCase().trim(),
+    username: String(username).trim(),
+    passwordHash: String(passwordHash),
+    role,
+    status,
+  });
+
+  res.status(201).json({ item });
+});
+
+const adminUpdateUser = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const { id } = req.params;
+  const update = { ...req.body };
+  delete update.tenantId;
+  delete update.createdAt;
+  delete update.lastLoginAt;
+
+  if (update.email) update.email = String(update.email).toLowerCase().trim();
+  if (update.username) update.username = String(update.username).trim();
+
+  const item = await User.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
+  if (!item) throw new HttpError(404, 'User not found');
+  res.json({ item });
+});
+
+const adminDeleteUser = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const { id } = req.params;
+  if (String(id) === String(req.user?.sub)) {
+    throw new HttpError(400, 'Không thể xoá chính tài khoản admin đang đăng nhập');
+  }
+  const result = await User.deleteOne({ _id: id, tenantId });
+  if (!result.deletedCount) throw new HttpError(404, 'User not found');
+  res.json({ ok: true });
+});
+
+const adminGetSettings = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const item = await Tenant.findById(tenantId).lean();
+  if (!item) throw new HttpError(404, 'Tenant not found');
+  res.json({ item });
+});
+
+const adminUpdateSettings = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const allowed = ['code', 'name', 'address', 'phone', 'isActive'];
+  const update = {};
+  for (const key of allowed) {
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, key)) {
+      update[key] = req.body[key];
+    }
+  }
+  const item = await Tenant.findByIdAndUpdate(tenantId, { $set: update }, { new: true }).lean();
+  if (!item) throw new HttpError(404, 'Tenant not found');
+  res.json({ item });
+});
+
+const adminGetStats = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const tenantObjectId = asObjectId(tenantId, 'tenantId');
+
+  const [
+    totalUsers,
+    totalDepartments,
+    totalDoctors,
+    totalSchedules,
+    totalAppointments,
+    totalPatients,
+    totalEncounters,
+    totalRecords,
+    totalLabs,
+    totalPrescriptions,
+    totalPayments,
+    paidPayments,
+    recentAppointments,
+    roleStats,
+  ] = await Promise.all([
+    User.countDocuments({ tenantId }),
+    Department.countDocuments({ tenantId }),
+    StaffProfile.countDocuments({ tenantId, staffType: 'DOCTOR', isDeleted: { $ne: true } }),
+    Schedule.countDocuments({ tenantId }),
+    Appointment.countDocuments({ tenantId }),
+    PatientProfile.countDocuments({ tenantId, isDeleted: { $ne: true } }),
+    Encounter.countDocuments({ tenantId }),
+    MedicalRecord.countDocuments({ tenantId }),
+    LabResult.countDocuments({ tenantId }),
+    Prescription.countDocuments({ tenantId }),
+    Payment.countDocuments({ tenantId }),
+    Payment.countDocuments({ tenantId, status: 'PAID' }),
+    Appointment.find({ tenantId })
+      .populate('patientId', 'fullName')
+      .populate('departmentId', 'name')
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean(),
+    User.aggregate([
+      { $match: { tenantId: tenantObjectId } },
+      { $group: { _id: '$role', count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
+  ]);
+
+  const itemsByRole = roleStats.reduce((acc, item) => {
+    acc[item._id] = item.count;
+    return acc;
+  }, {});
+
+  res.json({
+    item: {
+      totals: {
+        users: totalUsers,
+        departments: totalDepartments,
+        doctors: totalDoctors,
+        schedules: totalSchedules,
+        appointments: totalAppointments,
+        patients: totalPatients,
+        encounters: totalEncounters,
+        records: totalRecords,
+        labs: totalLabs,
+        prescriptions: totalPrescriptions,
+        payments: totalPayments,
+        paidPayments,
+      },
+      itemsByRole,
+      recentAppointments,
+    },
+  });
+});
+
 module.exports = {
-  // news
   adminListNews,
   adminCreateNews,
   adminUpdateNews,
   adminDeleteNews,
-  // departments
   adminListDepartments,
   adminCreateDepartment,
   adminUpdateDepartment,
   adminDeleteDepartment,
-  // doctors
   adminListDoctors,
   adminCreateDoctor,
   adminUpdateDoctor,
   adminDeleteDoctor,
-  // schedules
   adminListSchedules,
   adminCreateSchedule,
   adminUpdateSchedule,
   adminDeleteSchedule,
+  adminListUsers,
+  adminCreateUser,
+  adminUpdateUser,
+  adminDeleteUser,
+  adminGetStats,
+  adminGetSettings,
+  adminUpdateSettings,
 };

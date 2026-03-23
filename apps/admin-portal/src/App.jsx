@@ -1,35 +1,246 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useEffect, useMemo, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { adminApi } from './api/adminApi.js';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import UsersPage from './pages/UsersPage.jsx';
+import DepartmentsPage from './pages/DepartmentsPage.jsx';
+import DoctorsPage from './pages/DoctorsPage.jsx';
+import SchedulesPage from './pages/SchedulesPage.jsx';
+import NewsPage from './pages/NewsPage.jsx';
+import SettingsPage from './pages/SettingsPage.jsx';
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+function toDateText(input) {
+  if (!input) return '';
+  const date = new Date(input);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('vi-VN');
 }
 
-export default App
+function normalizeDoctor(item) {
+  return {
+    ...(item || {}),
+    dobInput: item?.dob ? new Date(item.dob).toISOString().slice(0, 10) : '',
+    specialtiesText: Array.isArray(item?.specialties) ? item.specialties.join(', ') : '',
+  };
+}
+
+function normalizeNews(item) {
+  return {
+    ...(item || {}),
+    tagsText: Array.isArray(item?.tags) ? item.tags.join(', ') : '',
+    publishedAtInput: item?.publishedAt ? new Date(item.publishedAt).toISOString().slice(0, 10) : '',
+  };
+}
+
+function normalizeSchedule(item) {
+  return {
+    ...(item || {}),
+    dateInput: item?.date ? String(item.date).slice(0, 10) : '',
+    slotsText: Array.isArray(item?.slots)
+      ? item.slots.map((slot) => `${slot.startTime || ''}-${slot.endTime || ''}|${slot.capacity || 0}|${slot.bookedCount || 0}`).join('\n')
+      : '',
+  };
+}
+
+export default function App() {
+  const [user, setUser] = useState(adminApi.getSavedUser());
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [data, setData] = useState({
+    stats: null,
+    settings: null,
+    users: [],
+    departments: [],
+    doctors: [],
+    schedules: [],
+    news: [],
+  });
+
+  async function loadPortalData() {
+    setLoading(true);
+    setError('');
+    try {
+      const [statsRes, settingsRes, usersRes, departmentsRes, doctorsRes, schedulesRes, newsRes] = await Promise.all([
+        adminApi.getStats(),
+        adminApi.getSettings(),
+        adminApi.getUsers(),
+        adminApi.getDepartments(),
+        adminApi.getDoctors(),
+        adminApi.getSchedules(),
+        adminApi.getNews(),
+      ]);
+
+      setData({
+        stats: statsRes.item,
+        settings: settingsRes.item,
+        users: (usersRes.items || []).map((item) => ({ ...item, createdAtText: toDateText(item.createdAt), lastLoginAtText: toDateText(item.lastLoginAt) })),
+        departments: departmentsRes.items || [],
+        doctors: (doctorsRes.items || []).map(normalizeDoctor),
+        schedules: (schedulesRes.items || []).map(normalizeSchedule),
+        news: (newsRes.items || []).map(normalizeNews),
+      });
+    } catch (err) {
+      setError(err.message || 'Không tải được dữ liệu admin portal');
+      if (/token|authenticated|forbidden|role/i.test(err.message || '')) {
+        handleLogout();
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    loadPortalData();
+  }, [user]);
+
+  async function handleLogin(emailOrUsername, password) {
+    const result = await adminApi.login(emailOrUsername, password);
+    if (result?.user?.role !== 'ADMIN') {
+      adminApi.clearAuth();
+      throw new Error('Tài khoản này không có quyền ADMIN');
+    }
+    setUser(result.user);
+  }
+
+  function handleLogout() {
+    adminApi.clearAuth();
+    setUser(null);
+    setData({ stats: null, settings: null, users: [], departments: [], doctors: [], schedules: [], news: [] });
+  }
+
+  async function refreshSection(section) {
+    if (section === 'users') {
+      const res = await adminApi.getUsers();
+      setData((prev) => ({ ...prev, users: (res.items || []).map((item) => ({ ...item, createdAtText: toDateText(item.createdAt), lastLoginAtText: toDateText(item.lastLoginAt) })) }));
+      return;
+    }
+    if (section === 'departments') {
+      const res = await adminApi.getDepartments();
+      setData((prev) => ({ ...prev, departments: res.items || [] }));
+      return;
+    }
+    if (section === 'doctors') {
+      const res = await adminApi.getDoctors();
+      setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
+      return;
+    }
+    if (section === 'schedules') {
+      const res = await adminApi.getSchedules();
+      setData((prev) => ({ ...prev, schedules: (res.items || []).map(normalizeSchedule) }));
+      return;
+    }
+    if (section === 'news') {
+      const res = await adminApi.getNews();
+      setData((prev) => ({ ...prev, news: (res.items || []).map(normalizeNews) }));
+      return;
+    }
+    if (section === 'settings') {
+      const res = await adminApi.getSettings();
+      setData((prev) => ({ ...prev, settings: res.item }));
+      return;
+    }
+    if (section === 'stats') {
+      const res = await adminApi.getStats();
+      setData((prev) => ({ ...prev, stats: res.item }));
+    }
+  }
+
+  async function handleCreateUser(form) { await adminApi.createUser(form); await Promise.all([refreshSection('users'), refreshSection('stats')]); }
+  async function handleUpdateUser(id, form) { await adminApi.updateUser(id, form); await Promise.all([refreshSection('users'), refreshSection('stats')]); }
+  async function handleDeleteUser(id) { await adminApi.deleteUser(id); await Promise.all([refreshSection('users'), refreshSection('stats')]); }
+  async function handleCreateDepartment(form) { await adminApi.createDepartment(form); await Promise.all([refreshSection('departments'), refreshSection('stats')]); }
+  async function handleUpdateDepartment(id, form) { await adminApi.updateDepartment(id, form); await Promise.all([refreshSection('departments'), refreshSection('stats')]); }
+  async function handleDeleteDepartment(id) { await adminApi.deleteDepartment(id); await Promise.all([refreshSection('departments'), refreshSection('stats')]); }
+  async function handleCreateDoctor(form) {
+    const payload = { ...form, specialties: String(form.specialtiesText || '').split(',').map((v) => v.trim()).filter(Boolean), dob: form.dobInput || null };
+    delete payload.specialtiesText; delete payload.dobInput;
+    await adminApi.createDoctor(payload);
+    await Promise.all([refreshSection('doctors'), refreshSection('stats')]);
+  }
+  async function handleUpdateDoctor(id, form) {
+    const payload = { ...form, specialties: String(form.specialtiesText || '').split(',').map((v) => v.trim()).filter(Boolean), dob: form.dobInput || null };
+    delete payload.specialtiesText; delete payload.dobInput;
+    await adminApi.updateDoctor(id, payload);
+    await Promise.all([refreshSection('doctors'), refreshSection('stats')]);
+  }
+  async function handleDeleteDoctor(id) { await adminApi.deleteDoctor(id); await Promise.all([refreshSection('doctors'), refreshSection('stats')]); }
+  async function handleCreateSchedule(form) {
+    const payload = {
+      ...form,
+      date: form.dateInput,
+      slots: String(form.slotsText || '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [timePart, capacity = '0', bookedCount = '0'] = line.split('|');
+        const [startTime = '', endTime = ''] = String(timePart || '').split('-');
+        return { startTime: startTime.trim(), endTime: endTime.trim(), capacity: Number(capacity || 0), bookedCount: Number(bookedCount || 0) };
+      }),
+    };
+    delete payload.dateInput; delete payload.slotsText;
+    await adminApi.createSchedule(payload);
+    await Promise.all([refreshSection('schedules'), refreshSection('stats')]);
+  }
+  async function handleUpdateSchedule(id, form) {
+    const payload = {
+      ...form,
+      date: form.dateInput,
+      slots: String(form.slotsText || '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [timePart, capacity = '0', bookedCount = '0'] = line.split('|');
+        const [startTime = '', endTime = ''] = String(timePart || '').split('-');
+        return { startTime: startTime.trim(), endTime: endTime.trim(), capacity: Number(capacity || 0), bookedCount: Number(bookedCount || 0) };
+      }),
+    };
+    delete payload.dateInput; delete payload.slotsText;
+    await adminApi.updateSchedule(id, payload);
+    await Promise.all([refreshSection('schedules'), refreshSection('stats')]);
+  }
+  async function handleDeleteSchedule(id) { await adminApi.deleteSchedule(id); await Promise.all([refreshSection('schedules'), refreshSection('stats')]); }
+  async function handleCreateNews(form) {
+    const payload = { ...form, tags: String(form.tagsText || '').split(',').map((v) => v.trim()).filter(Boolean), publishedAt: form.publishedAtInput || null };
+    delete payload.tagsText; delete payload.publishedAtInput;
+    await adminApi.createNews(payload);
+    await Promise.all([refreshSection('news'), refreshSection('stats')]);
+  }
+  async function handleUpdateNews(id, form) {
+    const payload = { ...form, tags: String(form.tagsText || '').split(',').map((v) => v.trim()).filter(Boolean), publishedAt: form.publishedAtInput || null };
+    delete payload.tagsText; delete payload.publishedAtInput;
+    await adminApi.updateNews(id, payload);
+    await Promise.all([refreshSection('news'), refreshSection('stats')]);
+  }
+  async function handleDeleteNews(id) { await adminApi.deleteNews(id); await Promise.all([refreshSection('news'), refreshSection('stats')]); }
+  async function handleSaveSettings(form) { await adminApi.updateSettings(form); await refreshSection('settings'); }
+
+  const shell = useMemo(() => {
+    if (!user) return null;
+    return (
+      <div className="app-shell">
+        <Header user={user} onLogout={handleLogout} />
+        <main className="container main-space">
+          {loading ? <div className="loading-box">Đang tải dữ liệu admin portal...</div> : null}
+          {error ? <div className="error-box section-space">{error}</div> : null}
+          {!loading ? (
+            <Routes>
+              <Route path="/" element={<DashboardPage stats={data.stats} settings={data.settings} />} />
+              <Route path="/users" element={<UsersPage users={data.users} onCreate={handleCreateUser} onUpdate={handleUpdateUser} onDelete={handleDeleteUser} />} />
+              <Route path="/departments" element={<DepartmentsPage items={data.departments} onCreate={handleCreateDepartment} onUpdate={handleUpdateDepartment} onDelete={handleDeleteDepartment} />} />
+              <Route path="/doctors" element={<DoctorsPage items={data.doctors} departments={data.departments} onCreate={handleCreateDoctor} onUpdate={handleUpdateDoctor} onDelete={handleDeleteDoctor} />} />
+              <Route path="/schedules" element={<SchedulesPage items={data.schedules} doctors={data.doctors} departments={data.departments} onCreate={handleCreateSchedule} onUpdate={handleUpdateSchedule} onDelete={handleDeleteSchedule} />} />
+              <Route path="/news" element={<NewsPage items={data.news} onCreate={handleCreateNews} onUpdate={handleUpdateNews} onDelete={handleDeleteNews} />} />
+              <Route path="/settings" element={<SettingsPage settings={data.settings} onSave={handleSaveSettings} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          ) : null}
+        </main>
+        <Footer />
+      </div>
+    );
+  }, [user, loading, error, data]);
+
+  if (!user) return <LoginPage onLogin={handleLogin} />;
+  return shell;
+}
