@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Card from "../components/Card.jsx";
 
 export default function LoginPage({ onLogin }) {
-  const [form, setForm] = useState({ emailOrUsername: "patient01", password: "patient123" });
+  const [form, setForm] = useState({ emailOrUsername: "patient01", password: "123456" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,7 +23,7 @@ export default function LoginPage({ onLogin }) {
     <div className="center-shell">
       <Card
         title="Đăng nhập Patient Portal"
-        subtitle="Tài khoản phải có role PATIENT. Với seed mẫu: username patient01, password patient123"
+        subtitle="Tài khoản phải có role PATIENT. Với dữ liệu hiện tại: username patient01, password 123456"
       >
         <form className="form" onSubmit={handleSubmit}>
           <div>
@@ -44,7 +44,9 @@ export default function LoginPage({ onLogin }) {
             />
           </div>
           {error ? <div className="error-box">{error}</div> : null}
-          <button className="btn primary" disabled={loading}>{loading ? "Đang đăng nhập..." : "Đăng nhập"}</button>
+          <button className="btn primary" disabled={loading}>
+            {loading ? "Đang đăng nhập..." : "Đăng nhập"}
+          </button>
         </form>
       </Card>
     </div>
