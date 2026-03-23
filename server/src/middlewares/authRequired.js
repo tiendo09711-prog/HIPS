@@ -1,0 +1,33 @@
+const jwt = require("jsonwebtoken");
+const { HttpError } = require("../utils/httpError");
+const { User } = require("../models/User");
+
+async function authRequired(req, res, next) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+
+  if (!token) return next(new HttpError(401, "Missing Bearer token"));
+
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(payload.sub).lean();
+
+    if (!user) return next(new HttpError(401, "Invalid token (user not found)"));
+    if (user.status !== "ACTIVE") return next(new HttpError(403, "User is not active"));
+
+    // Attach to request
+    req.user = {
+      id: String(user._id),
+      tenantId: String(user.tenantId),
+      role: user.role,
+      email: user.email,
+      username: user.username,
+    };
+
+    return next();
+  } catch (e) {
+    return next(new HttpError(401, "Invalid or expired token"));
+  }
+}
+
+module.exports = { authRequired };
