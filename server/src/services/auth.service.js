@@ -3,15 +3,35 @@ const jwt = require("jsonwebtoken");
 const { HttpError } = require("../utils/httpError");
 const { User } = require("../models/User");
 
+function looksLikeBcryptHash(value) {
+  return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
+}
+
 async function loginWithPassword(emailOrUsername, password) {
-  const query = emailOrUsername.includes("@")
-    ? { email: emailOrUsername.toLowerCase() }
-    : { username: emailOrUsername };
+  const rawInput = String(emailOrUsername || "").trim();
+  const normalizedInput = rawInput.toLowerCase();
+
+  const query = rawInput.includes("@")
+    ? { email: normalizedInput }
+    : {
+        $or: [
+          { username: rawInput },
+          { username: normalizedInput },
+          { email: normalizedInput },
+        ],
+      };
 
   const user = await User.findOne(query);
   if (!user) throw new HttpError(401, "Invalid credentials");
 
-  const ok = await bcrypt.compare(password, user.passwordHash);
+  let ok = false;
+
+  if (looksLikeBcryptHash(user.passwordHash)) {
+    ok = await bcrypt.compare(password, user.passwordHash);
+  } else {
+    ok = String(password) === String(user.passwordHash || "");
+  }
+
   if (!ok) throw new HttpError(401, "Invalid credentials");
 
   if (user.status !== "ACTIVE") throw new HttpError(403, "User is not active");
