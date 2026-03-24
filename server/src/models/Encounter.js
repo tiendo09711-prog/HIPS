@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const EncounterSchema = new mongoose.Schema(
   {
     tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, index: true },
-    appointmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Appointment", required: true, index: true },
+    appointmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Appointment", required: true},
     patientId: { type: mongoose.Schema.Types.ObjectId, ref: "PatientProfile", required: true, index: true },
     staffId: { type: mongoose.Schema.Types.ObjectId, ref: "StaffProfile", required: true, index: true },
     departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Department", required: true, index: true },

@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { staffApi } from "./api/staffApi.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import SchedulePage from "./pages/SchedulePage.jsx";
@@ -11,6 +10,7 @@ import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
+import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -29,7 +29,9 @@ function normalizeProfile(item) {
 function normalizeSchedules(items) {
   return (items || []).map((item) => ({
     ...item,
-    slotsSummary: (item.slots || []).map((slot) => `${slot.startTime}-${slot.endTime} (${slot.bookedCount || 0}/${slot.capacity || 0})`).join(", "),
+    slotsSummary: (item.slots || [])
+      .map((slot) => `${slot.startTime}-${slot.endTime} (${slot.bookedCount || 0}/${slot.capacity || 0})`)
+      .join(", "),
   }));
 }
 
@@ -50,20 +52,57 @@ function normalizeContext(payload) {
       ? {
           ...payload.medicalRecord,
           updatedAtText: toDateText(payload.medicalRecord.updatedAt),
-          dobInput: payload.medicalRecord.dob ? new Date(payload.medicalRecord.dob).toISOString().slice(0, 10) : "",
+          dobInput: payload.medicalRecord.dob
+            ? new Date(payload.medicalRecord.dob).toISOString().slice(0, 10)
+            : "",
         }
       : null,
-    labs: (payload.labs || []).map((item) => ({ ...item, resultAtText: toDateText(item.resultAt) })),
-    prescriptions: (payload.prescriptions || []).map((item) => ({ ...item, createdAtText: toDateText(item.createdAt) })),
+    labs: (payload.labs || []).map((item) => ({
+      ...item,
+      resultAtText: toDateText(item.resultAt),
+    })),
+    prescriptions: (payload.prescriptions || []).map((item) => ({
+      ...item,
+      createdAtText: toDateText(item.createdAt),
+    })),
   };
 }
 
 export default function App() {
-  const [user, setUser] = useState(staffApi.getSavedUser());
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [booting, setBooting] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState({ profile: null, schedules: [], appointments: [] });
   const [contexts, setContexts] = useState({});
+
+  useEffect(() => {
+    bootstrap();
+  }, []);
+
+  async function bootstrap() {
+    try {
+      const session = await staffApi.me();
+      const currentUser = session?.user;
+
+      if (!currentUser) {
+        redirectToPublicLogin();
+        return;
+      }
+
+      if (currentUser.role !== "STAFF") {
+        redirectToRolePortal(currentUser);
+        return;
+      }
+
+      setUser(currentUser);
+      await loadPortalData();
+    } catch {
+      redirectToPublicLogin();
+    } finally {
+      setBooting(false);
+    }
+  }
 
   async function loadPortalData() {
     setLoading(true);
@@ -82,36 +121,17 @@ export default function App() {
       });
     } catch (err) {
       setError(err.message || "Không tải được dữ liệu staff portal");
-      if (/token|authenticated|forbidden|role/i.test(err.message || "")) {
-        handleLogout();
-      }
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    if (!user) {
-      setLoading(false);
-      return;
+  async function handleLogout() {
+    try {
+      await staffApi.logout();
+    } finally {
+      window.location.href = "http://localhost:5173";
     }
-    loadPortalData();
-  }, [user]);
-
-  async function handleLogin(emailOrUsername, password) {
-    const result = await staffApi.login(emailOrUsername, password);
-    if (result?.user?.role !== "STAFF") {
-      staffApi.clearAuth();
-      throw new Error("Tài khoản này không có quyền STAFF");
-    }
-    setUser(result.user);
-  }
-
-  function handleLogout() {
-    staffApi.clearAuth();
-    setUser(null);
-    setData({ profile: null, schedules: [], appointments: [] });
-    setContexts({});
   }
 
   async function ensureContext(appointmentId, force = false) {
@@ -167,7 +187,12 @@ export default function App() {
               <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
               <Route
                 path="/appointments"
-                element={<AppointmentsPage items={data.appointments} onUpdateStatus={handleUpdateAppointmentStatus} />}
+                element={
+                  <AppointmentsPage
+                    items={data.appointments}
+                    onUpdateStatus={handleUpdateAppointmentStatus}
+                  />
+                }
               />
               <Route
                 path="/records"
@@ -175,7 +200,7 @@ export default function App() {
                   <RecordsPage
                     appointments={data.appointments}
                     contexts={contexts}
-                    onLoadContext={ensureContext}
+                    onOpenContext={ensureContext}
                     onSave={handleSaveMedicalRecord}
                   />
                 }
@@ -186,7 +211,7 @@ export default function App() {
                   <LabsPage
                     appointments={data.appointments}
                     contexts={contexts}
-                    onLoadContext={ensureContext}
+                    onOpenContext={ensureContext}
                     onSave={handleSaveLab}
                   />
                 }
@@ -197,7 +222,7 @@ export default function App() {
                   <PrescriptionsPage
                     appointments={data.appointments}
                     contexts={contexts}
-                    onLoadContext={ensureContext}
+                    onOpenContext={ensureContext}
                     onSave={handleSavePrescription}
                   />
                 }
@@ -211,6 +236,6 @@ export default function App() {
     );
   }, [user, loading, error, data, contexts]);
 
-  if (!user) return <LoginPage onLogin={handleLogin} />;
+  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
   return shell;
 }

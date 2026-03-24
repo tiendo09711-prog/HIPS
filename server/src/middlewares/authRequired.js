@@ -26,7 +26,7 @@ async function authRequired(req, res, next) {
     };
 
     return next();
-  } catch (e) {
+  } catch {
     return next(new HttpError(401, "Invalid or expired token"));
   }
 }
