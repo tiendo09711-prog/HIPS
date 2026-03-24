@@ -1,6 +1,6 @@
 import React from "react";
 import Card from "../components/Card.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
+import StatusBadge from "../components/StatusBadge.jsx"
 export default function AppointmentsPage({ items }) {
   return (
     <Card title="Lịch sử khám bệnh" subtitle="Danh sách lịch hẹn và lần khám của chính bệnh nhân">
