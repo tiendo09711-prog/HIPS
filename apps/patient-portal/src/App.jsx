@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { patientApi } from "./api/patientApi.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
@@ -11,6 +10,7 @@ import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
+import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -55,8 +55,9 @@ function normalizePayments(items) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(patientApi.getSavedUser());
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [booting, setBooting] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState({
     profile: null,
@@ -66,6 +67,34 @@ export default function App() {
     prescriptions: [],
     payments: [],
   });
+
+  useEffect(() => {
+    bootstrap();
+  }, []);
+
+  async function bootstrap() {
+    try {
+      const session = await patientApi.me();
+      const currentUser = session?.user;
+
+      if (!currentUser) {
+        redirectToPublicLogin();
+        return;
+      }
+
+      if (currentUser.role !== "PATIENT") {
+        redirectToRolePortal(currentUser);
+        return;
+      }
+
+      setUser(currentUser);
+      await loadPortalData();
+    } catch {
+      redirectToPublicLogin();
+    } finally {
+      setBooting(false);
+    }
+  }
 
   async function loadPortalData() {
     setLoading(true);
@@ -90,35 +119,17 @@ export default function App() {
       });
     } catch (err) {
       setError(err.message || "Không tải được dữ liệu patient portal");
-      if (/token|authenticated|forbidden|role/i.test(err.message || "")) {
-        handleLogout();
-      }
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    if (!user) {
-      setLoading(false);
-      return;
+  async function handleLogout() {
+    try {
+      await patientApi.logout();
+    } finally {
+      window.location.href = "http://localhost:5173";
     }
-    loadPortalData();
-  }, [user]);
-
-  async function handleLogin(emailOrUsername, password) {
-    const result = await patientApi.login(emailOrUsername, password);
-    if (result?.user?.role !== "PATIENT") {
-      patientApi.clearAuth();
-      throw new Error("Tài khoản này không có quyền PATIENT");
-    }
-    setUser(result.user);
-  }
-
-  function handleLogout() {
-    patientApi.clearAuth();
-    setUser(null);
-    setData({ profile: null, appointments: [], records: [], labs: [], prescriptions: [], payments: [] });
   }
 
   async function handleSaveProfile(form) {
@@ -144,6 +155,7 @@ export default function App() {
 
   const shell = useMemo(() => {
     if (!user) return null;
+
     return (
       <div className="app-shell">
         <Header user={user} onLogout={handleLogout} />
@@ -168,6 +180,6 @@ export default function App() {
     );
   }, [user, loading, error, data]);
 
-  if (!user) return <LoginPage onLogin={handleLogin} />;
+  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
   return shell;
 }

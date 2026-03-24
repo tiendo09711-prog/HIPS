@@ -1,7 +1,5 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
 const TENANT_ID = import.meta.env.VITE_TENANT_ID || "";
-const TOKEN_KEY = "hips_staff_access_token";
-const USER_KEY = "hips_staff_user";
 
 function buildUrl(path, params = {}) {
   const url = new URL(`${API_BASE_URL}${path}`);
@@ -16,34 +14,11 @@ function buildUrl(path, params = {}) {
   return url.toString();
 }
 
-function getToken() {
-  return localStorage.getItem(TOKEN_KEY) || "";
-}
-
-function saveAuth(payload) {
-  if (payload?.accessToken) localStorage.setItem(TOKEN_KEY, payload.accessToken);
-  if (payload?.user) localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
-}
-
-function clearAuth() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-}
-
-function getSavedUser() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY) || "null");
-  } catch {
-    return null;
-  }
-}
-
 async function request(path, options = {}, query = {}) {
-  const token = getToken();
   const response = await fetch(buildUrl(path, query), {
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
     ...options,
@@ -56,17 +31,14 @@ async function request(path, options = {}, query = {}) {
   return data;
 }
 
-async function login(emailOrUsername, password) {
-  const payload = await request("/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ emailOrUsername, password }),
-  });
-  saveAuth(payload);
-  return payload;
-}
-
 function me() {
   return request("/auth/me");
+}
+
+function logout() {
+  return request("/auth/logout", {
+    method: "POST",
+  });
 }
 
 function getProfile() {
@@ -128,10 +100,8 @@ function updatePrescription(id, payload) {
 }
 
 export const staffApi = {
-  TOKEN_KEY,
-  USER_KEY,
-  login,
   me,
+  logout,
   getProfile,
   getSchedules,
   getAppointments,
@@ -142,6 +112,4 @@ export const staffApi = {
   updateLab,
   createPrescription,
   updatePrescription,
-  clearAuth,
-  getSavedUser,
 };
