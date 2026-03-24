@@ -4,9 +4,11 @@ const { User } = require("../models/User");
 
 async function authRequired(req, res, next) {
   const header = req.headers.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+  const bearerToken = header.startsWith("Bearer ") ? header.slice(7) : null;
+  const cookieToken = req.cookies?.hips_access_token || null;
+  const token = bearerToken || cookieToken;
 
-  if (!token) return next(new HttpError(401, "Missing Bearer token"));
+  if (!token) return next(new HttpError(401, "Missing authentication token"));
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
@@ -15,7 +17,6 @@ async function authRequired(req, res, next) {
     if (!user) return next(new HttpError(401, "Invalid token (user not found)"));
     if (user.status !== "ACTIVE") return next(new HttpError(403, "User is not active"));
 
-    // Attach to request
     req.user = {
       id: String(user._id),
       tenantId: String(user.tenantId),
@@ -25,7 +26,7 @@ async function authRequired(req, res, next) {
     };
 
     return next();
-  } catch (e) {
+  } catch {
     return next(new HttpError(401, "Invalid or expired token"));
   }
 }

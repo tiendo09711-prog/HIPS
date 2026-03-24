@@ -1,0 +1,20 @@
+export const PORTAL_URLS = {
+  PUBLIC: import.meta.env.VITE_PUBLIC_PORTAL_URL || "http://localhost:5173",
+  PATIENT: import.meta.env.VITE_PATIENT_PORTAL_URL || "http://localhost:5174",
+  STAFF: import.meta.env.VITE_STAFF_PORTAL_URL || "http://localhost:5175",
+  ADMIN: import.meta.env.VITE_ADMIN_PORTAL_URL || "http://localhost:5176",
+  GOV: import.meta.env.VITE_GOV_PORTAL_URL || "http://localhost:5177",
+};
+
+export function redirectToRolePortal(user, returnTo = "") {
+  const url = PORTAL_URLS[user?.role] || PORTAL_URLS.PUBLIC;
+
+  if (!returnTo) {
+    window.location.href = url;
+    return;
+  }
+
+  const nextUrl = new URL(url);
+  nextUrl.searchParams.set("returnTo", returnTo);
+  window.location.href = nextUrl.toString();
+}

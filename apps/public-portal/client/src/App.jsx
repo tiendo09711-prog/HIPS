@@ -5,6 +5,7 @@ import Footer from "./components/Footer.jsx";
 
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
+import Login from "./pages/Login.jsx";
 import NewsList from "./pages/news/NewsList.jsx";
 import NewsDetail from "./pages/news/NewsDetail.jsx";
 import DepartmentList from "./pages/departments/DepartmentList.jsx";
@@ -26,23 +27,17 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
+          <Route path="/login" element={<Login />} />
 
           <Route path="/news" element={<NewsList />} />
           <Route path="/news/:slug" element={<NewsDetail />} />
-
           <Route path="/departments" element={<DepartmentList />} />
           <Route path="/departments/:id" element={<DepartmentDetail />} />
-
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctors/:id" element={<DoctorDetail />} />
-
           <Route path="/schedule" element={<ScheduleLookup />} />
           <Route path="/appointment" element={<AppointmentForm />} />
-          <Route
-            path="/appointment/success/:bookingCode"
-            element={<AppointmentSuccess />}
-          />
-
+          <Route path="/appointment/success/:bookingCode" element={<AppointmentSuccess />} />
           <Route path="/results" element={<Results />} />
           <Route path="/404" element={<NotFound />} />
           <Route path="*" element={<Navigate to="/404" replace />} />

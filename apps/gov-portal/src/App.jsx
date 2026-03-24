@@ -1,34 +1,36 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { govApi } from './api/govApi.js';
-import Header from './components/Header.jsx';
-import Footer from './components/Footer.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
-import ReportsPage from './pages/ReportsPage.jsx';
-import EpidemicPage from './pages/EpidemicPage.jsx';
-import ExportsPage from './pages/ExportsPage.jsx';
-import AuditPage from './pages/AuditPage.jsx';
+import React, { useEffect, useMemo, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { govApi } from "./api/govApi.js";
+import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
+import ReportsPage from "./pages/ReportsPage.jsx";
+import EpidemicPage from "./pages/EpidemicPage.jsx";
+import ExportsPage from "./pages/ExportsPage.jsx";
+import AuditPage from "./pages/AuditPage.jsx";
+import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 
 function toDateText(input) {
-  if (!input) return '';
+  if (!input) return "";
   const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('vi-VN');
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("vi-VN");
 }
 
 function toDateOnly(input) {
-  if (!input) return '';
+  if (!input) return "";
   const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('vi-VN');
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("vi-VN");
 }
 
 function normalizeReport(item) {
   return {
     ...(item || {}),
     generatedAtText: toDateText(item?.generatedAt),
-    periodText: item?.period ? `${toDateOnly(item.period.from)} → ${toDateOnly(item.period.to)}` : '-',
+    periodText: item?.period
+      ? `${toDateOnly(item.period.from)} → ${toDateOnly(item.period.to)}`
+      : "-",
   };
 }
 
@@ -54,9 +56,10 @@ function normalizeSync(item) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(govApi.getSavedUser());
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [user, setUser] = useState(null);
+  const [booting, setBooting] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [data, setData] = useState({
     dashboard: null,
     reports: [],
@@ -67,9 +70,37 @@ export default function App() {
     audit: { auditLogs: [], syncLogs: [] },
   });
 
+  useEffect(() => {
+    bootstrap();
+  }, []);
+
+  async function bootstrap() {
+    try {
+      const session = await govApi.me();
+      const currentUser = session?.user;
+
+      if (!currentUser) {
+        redirectToPublicLogin();
+        return;
+      }
+
+      if (currentUser.role !== "GOV") {
+        redirectToRolePortal(currentUser);
+        return;
+      }
+
+      setUser(currentUser);
+      await loadPortalData();
+    } catch {
+      redirectToPublicLogin();
+    } finally {
+      setBooting(false);
+    }
+  }
+
   async function loadPortalData() {
     setLoading(true);
-    setError('');
+    setError("");
     try {
       const [dashboardRes, reportsRes, epidemicRes, exportRes, auditRes] = await Promise.all([
         govApi.getDashboard(),
@@ -97,46 +128,36 @@ export default function App() {
         },
       });
     } catch (err) {
-      setError(err.message || 'Không tải được dữ liệu gov portal');
-      if (/token|authenticated|forbidden|role/i.test(err.message || '')) {
-        handleLogout();
-      }
+      setError(err.message || "Không tải được dữ liệu gov portal");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    if (!user) {
-      setLoading(false);
-      return;
+  async function handleLogout() {
+    try {
+      await govApi.logout();
+    } finally {
+      window.location.href = "http://localhost:5173";
     }
-    loadPortalData();
-  }, [user]);
-
-  async function handleLogin(emailOrUsername, password) {
-    const result = await govApi.login(emailOrUsername, password);
-    if (result?.user?.role !== 'GOV') {
-      govApi.clearAuth();
-      throw new Error('Tài khoản này không có quyền GOV');
-    }
-    setUser(result.user);
-  }
-
-  function handleLogout() {
-    govApi.clearAuth();
-    setUser(null);
-    setData({ dashboard: null, reports: [], reportSummary: null, epidemicSignals: [], epidemicSummary: null, exportSummary: null, audit: { auditLogs: [], syncLogs: [] } });
   }
 
   async function handleFilterReports(filters) {
     const res = await govApi.getReports(filters);
-    setData((prev) => ({ ...prev, reports: (res.items || []).map(normalizeReport), reportSummary: res.summary || {} }));
+    setData((prev) => ({
+      ...prev,
+      reports: (res.items || []).map(normalizeReport),
+      reportSummary: res.summary || {},
+    }));
   }
 
   async function handleFilterEpidemic(filters) {
     const res = await govApi.getEpidemicSignals(filters);
-    setData((prev) => ({ ...prev, epidemicSignals: (res.items || []).map(normalizeSignal), epidemicSummary: res.summary || {} }));
+    setData((prev) => ({
+      ...prev,
+      epidemicSignals: (res.items || []).map(normalizeSignal),
+      epidemicSummary: res.summary || {},
+    }));
   }
 
   const shell = useMemo(() => {
@@ -150,8 +171,26 @@ export default function App() {
           {!loading && !error ? (
             <Routes>
               <Route path="/" element={<DashboardPage data={data.dashboard} />} />
-              <Route path="/reports" element={<ReportsPage items={data.reports} summary={data.reportSummary} onFilter={handleFilterReports} />} />
-              <Route path="/epidemic" element={<EpidemicPage items={data.epidemicSignals} summary={data.epidemicSummary} onFilter={handleFilterEpidemic} />} />
+              <Route
+                path="/reports"
+                element={
+                  <ReportsPage
+                    items={data.reports}
+                    summary={data.reportSummary}
+                    onFilter={handleFilterReports}
+                  />
+                }
+              />
+              <Route
+                path="/epidemic"
+                element={
+                  <EpidemicPage
+                    items={data.epidemicSignals}
+                    summary={data.epidemicSummary}
+                    onFilter={handleFilterEpidemic}
+                  />
+                }
+              />
               <Route path="/exports" element={<ExportsPage data={data.exportSummary} />} />
               <Route path="/audit" element={<AuditPage data={data.audit} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
@@ -163,6 +202,6 @@ export default function App() {
     );
   }, [user, loading, error, data]);
 
-  if (!user) return <LoginPage onLogin={handleLogin} />;
+  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
   return shell;
 }

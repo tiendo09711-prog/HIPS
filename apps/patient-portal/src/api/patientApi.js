@@ -1,7 +1,5 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
 const TENANT_ID = import.meta.env.VITE_TENANT_ID || "";
-const TOKEN_KEY = "hips_patient_access_token";
-const USER_KEY = "hips_patient_user";
 
 function buildUrl(path, params = {}) {
   const url = new URL(`${API_BASE_URL}${path}`);
@@ -16,34 +14,11 @@ function buildUrl(path, params = {}) {
   return url.toString();
 }
 
-function getToken() {
-  return localStorage.getItem(TOKEN_KEY) || "";
-}
-
-function saveAuth(payload) {
-  if (payload?.accessToken) localStorage.setItem(TOKEN_KEY, payload.accessToken);
-  if (payload?.user) localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
-}
-
-function clearAuth() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-}
-
-function getSavedUser() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY) || "null");
-  } catch {
-    return null;
-  }
-}
-
 async function request(path, options = {}, query = {}) {
-  const token = getToken();
   const response = await fetch(buildUrl(path, query), {
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
     ...options,
@@ -54,59 +29,54 @@ async function request(path, options = {}, query = {}) {
   return data;
 }
 
-async function login(emailOrUsername, password) {
-  const payload = await request("/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ emailOrUsername, password }),
-  });
-  saveAuth(payload);
-  return payload;
-}
-
-async function me() {
+function me() {
   return request("/auth/me");
 }
 
-async function getProfile() {
+function logout() {
+  return request("/auth/logout", { method: "POST" });
+}
+
+function getProfile() {
   return request("/patient/profile");
 }
 
-async function updateProfile(profile) {
+function updateProfile(payload) {
   return request("/patient/profile", {
     method: "PUT",
-    body: JSON.stringify(profile),
+    body: JSON.stringify(payload),
   });
 }
 
-async function getAppointments() {
+function getAppointments() {
   return request("/patient/appointments");
 }
 
-async function getRecords() {
+function getRecords() {
   return request("/patient/records");
 }
 
-async function getLabs() {
+function getLabs() {
   return request("/patient/labs");
 }
 
-async function getPrescriptions() {
+function getPrescriptions() {
   return request("/patient/prescriptions");
 }
 
-async function getPayments() {
+function getPayments() {
   return request("/patient/payments");
 }
 
-async function payPayment(id) {
-  return request(`/patient/payments/${id}/pay`, { method: "POST" });
+function payPayment(paymentId) {
+  return request(`/patient/payments/${paymentId}/pay`, {
+    method: "POST",
+  });
 }
 
 export const patientApi = {
-  TOKEN_KEY,
-  USER_KEY,
-  login,
   me,
+  logout,
   getProfile,
   updateProfile,
   getAppointments,
@@ -115,6 +85,4 @@ export const patientApi = {
   getPrescriptions,
   getPayments,
   payPayment,
-  clearAuth,
-  getSavedUser,
 };
