@@ -1,11 +1,11 @@
 const express = require("express");
-const { login, me } = require("../controllers/auth.controller");
+const { login, me, logout } = require("../controllers/auth.controller");
 const { authRequired } = require("../middlewares/authRequired");
 
 const router = express.Router();
 
-// SSO via JWT
 router.post("/login", login);
 router.get("/me", authRequired, me);
+router.post("/logout", logout);
 
 module.exports = router;

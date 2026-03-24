@@ -1,16 +1,49 @@
 const { asyncHandler } = require("../utils/asyncHandler");
 const { validateLogin } = require("../validators/auth.validators");
 const { loginWithPassword } = require("../services/auth.service");
+const { getPortalUrlByRole } = require("../utils/portalMap");
+
+function getCookieOptions() {
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
 
 const login = asyncHandler(async (req, res) => {
   const { emailOrUsername, password } = validateLogin(req.body);
   const result = await loginWithPassword(emailOrUsername, password);
-  res.json(result);
+
+  res.cookie("hips_access_token", result.accessToken, getCookieOptions());
+
+  res.json({
+    user: result.user,
+    targetPortal: getPortalUrlByRole(result.user.role),
+  });
 });
 
 const me = asyncHandler(async (req, res) => {
-  // authRequired already sets req.user
-  res.json({ user: req.user });
+  res.json({
+    user: req.user,
+    targetPortal: getPortalUrlByRole(req.user.role),
+  });
 });
 
-module.exports = { login, me };
+const logout = asyncHandler(async (req, res) => {
+  const isProd = process.env.NODE_ENV === "production";
+
+  res.clearCookie("hips_access_token", {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    path: "/",
+  });
+
+  res.json({ success: true });
+});
+
+module.exports = { login, me, logout };
