@@ -91,33 +91,8 @@ export default function NewsList() {
         <div>
           <div className="section-kicker">Tin tức & sự kiện</div>
           <h1 className="section-heading">Thông tin mới nhất từ bệnh viện</h1>
-          <p className="section-description">
-            Tìm kiếm theo tiêu đề, nội dung hoặc thẻ bản tin để xem nhanh các thông báo và bài viết mới.
-          </p>
         </div>
-
-        <form className="news-page-search" onSubmit={handleSubmit}>
-          <input
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="Tìm kiếm bản tin..."
-            aria-label="Tìm kiếm bản tin"
-          />
-          <button type="submit" className="btn primary">
-            Tìm kiếm
-          </button>
-        </form>
       </section>
-
-      <div className="news-page-summary">
-        <div className="news-summary-card">
-          <div className="news-summary-label">Kết quả</div>
-          <div className="news-summary-value">{data.total}</div>
-          <div className="news-summary-text">
-            {currentKeyword ? `Đang lọc theo từ khóa "${currentKeyword}"` : "Tất cả bản tin đã phát hành"}
-          </div>
-        </div>
-      </div>
 
       {err ? <div className="home-error-banner">{err}</div> : null}
 
