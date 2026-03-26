@@ -1,76 +1,345 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import Card from "../components/Card.jsx";
 import { publicApi } from "../api/publicApi.js";
+
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="feature-icon">
+      <path
+        d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.08.36 2.25.56 3.46.56a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.54 21 3 13.46 3 4a1 1 0 0 1 1-1h3.48a1 1 0 0 1 1 1c0 1.21.2 2.38.56 3.46a1 1 0 0 1-.24 1l-2.2 2.34Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="feature-icon">
+      <path
+        d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2Zm12 8H5v8h14v-8ZM5 8h14V6H5v2Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function UserHeartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="feature-icon">
+      <path
+        d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.87 0-7 2.02-7 4.5V21h10.44a5.4 5.4 0 0 1-.44-2.14 5.84 5.84 0 0 1 .09-1.02C14 16.39 13.1 14 12 14Zm7.25.25-1.25 1.3-1.25-1.3A2.57 2.57 0 0 0 15 18a2.98 2.98 0 0 0 .85 2.05l2.15 2.2 2.15-2.2A2.98 2.98 0 0 0 21 18a2.57 2.57 0 0 0-1.75-3.75Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function LabIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="feature-icon">
+      <path
+        d="M9 2h6v2l-1 1v4.59l4.95 7.71A3 3 0 0 1 16.42 22H7.58a3 3 0 0 1-2.53-4.7L10 9.59V5L9 4V2Zm2.8 8.24-5.06 7.88a1 1 0 0 0 .84 1.55h8.84a1 1 0 0 0 .84-1.55l-5.06-7.88-.2-.31-.2.31ZM9.5 15h5l1.29 2H8.21l1.29-2Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="section-arrow">
+      <path d="M5 11h10.17l-3.58-3.59L13 6l6 6-6 6-1.41-1.41L15.17 13H5v-2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString("vi-VN");
+}
+
+function buildNewsCardStyle(item, index) {
+  if (item?.coverImageUrl) {
+    return {
+      backgroundImage: `linear-gradient(180deg, rgba(3, 17, 41, 0.05), rgba(3, 17, 41, 0.82)), url(${item.coverImageUrl})`,
+    };
+  }
+
+  const gradients = [
+    "linear-gradient(135deg, #0e8f55 0%, #9fe7c3 100%)",
+    "linear-gradient(135deg, #f5f1d7 0%, #ffffff 100%)",
+    "linear-gradient(135deg, #dff2ff 0%, #fef3cf 100%)",
+  ];
+
+  return { backgroundImage: gradients[index % gradients.length] };
+}
 
 export default function Home() {
   const [news, setNews] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [err, setErr] = useState("");
+  const [activeTag, setActiveTag] = useState("all");
 
   useEffect(() => {
     (async () => {
       try {
-        const n = await publicApi.listNews({ page: 1, limit: 6 });
-        const d = await publicApi.listDepartments();
-        setNews(n.items || []);
-        setDepartments(d.items || d);
-      } catch (e) {
-        setErr(e.message || "Lỗi tải dữ liệu");
+        const [newsResponse, departmentResponse] = await Promise.all([
+          publicApi.listNews({ page: 1, limit: 9 }),
+          publicApi.listDepartments(),
+        ]);
+
+        setNews(newsResponse.items || []);
+        setDepartments(departmentResponse.items || departmentResponse || []);
+      } catch (error) {
+        setErr(error.message || "Không thể tải dữ liệu trang chủ");
       }
     })();
   }, []);
 
+  const heroPost = news[0];
+
+  const newsTags = useMemo(() => {
+    const tagMap = new Map();
+    news.forEach((item) => {
+      (item.tags || []).forEach((tag) => {
+        if (!tagMap.has(tag)) tagMap.set(tag, 0);
+        tagMap.set(tag, tagMap.get(tag) + 1);
+      });
+    });
+
+    return Array.from(tagMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([tag]) => tag);
+  }, [news]);
+
+  useEffect(() => {
+    if (activeTag !== "all" && !newsTags.includes(activeTag)) {
+      setActiveTag("all");
+    }
+  }, [activeTag, newsTags]);
+
+  const filteredNews = useMemo(() => {
+    if (activeTag === "all") return news;
+    return news.filter((item) => item.tags?.includes(activeTag));
+  }, [activeTag, news]);
+
+  const displayedNews = filteredNews.slice(0, 3);
+
+  const quickLinks = [
+    {
+      title: "Gọi tổng đài",
+      description: "Đặt lịch khám nhanh qua tổng đài hỗ trợ người bệnh",
+      to: `tel:${String(import.meta.env.VITE_HOTLINE || "1900 1234").replace(/[^\d+]/g, "")}`,
+      icon: <PhoneIcon />,
+      external: true,
+    },
+    {
+      title: "Đặt lịch khám",
+      description: "Chọn lịch khám online theo khoa và thời gian phù hợp",
+      to: "/appointment",
+      icon: <CalendarIcon />,
+    },
+    {
+      title: "Theo dõi tin tức",
+      description: "Theo dõi tin tức sức khỏe và thông báo chuyên môn mới nhất",
+      to: "/news",
+      icon: <UserHeartIcon />,
+    },
+    {
+      title: "Kết quả xét nghiệm",
+      description: "Tra cứu nhanh thông tin kết quả và lịch sử đặt khám",
+      to: "/results",
+      icon: <LabIcon />,
+    },
+  ];
+
   return (
-    <div style={{display:"grid", gap: 12}}>
-      <Card
-        title="Cổng thông tin điện tử bệnh viện"
-        subtitle="Người dùng chưa đăng nhập vẫn xem thông tin và đăng ký khám online"
-        actions={[
-          <Link key="a" className="btn primary" to="/appointment">Đăng ký khám online</Link>,
-          <Link key="b" className="btn" to="/schedule">Tra cứu lịch khám</Link>,
-        ]}
-      >
-        <div className="muted">
-          Demo theo HIPS: Tin tức • Khoa/Phòng • Bác sĩ • Lịch khám • Đặt lịch (Appointment)
+    <div className="home-page">
+      <section className="home-hero page-bleed">
+        <div className="home-hero-backdrop">
+          <div className="container home-hero-inner">
+            <div className="home-hero-copy">
+              <div className="section-kicker light">Cổng thông tin bệnh viện</div>
+              <h1 className="home-hero-title">
+                Trí đức, chuyên tâm, chăm sóc sức khỏe toàn diện cho mọi gia đình.
+              </h1>
+              <p className="home-hero-description">
+                Kết nối nhanh với bệnh viện, theo dõi bản tin y khoa, tìm chuyên khoa phù hợp và
+                đặt lịch khám trực tuyến chỉ trong vài bước.
+              </p>
+
+              <div className="home-hero-actions">
+                <Link className="btn home-cta-primary" to="/appointment">
+                  Đặt lịch khám ngay
+                </Link>
+                <Link className="btn home-cta-secondary" to="/news">
+                  Xem bản tin mới
+                </Link>
+              </div>
+            </div>
+
+            <div className="home-hero-panel">
+              <div className="hero-panel-badge">THÔNG BÁO</div>
+              <div className="hero-panel-card">
+                <div className="hero-panel-title">
+                  {heroPost?.title || "Bệnh viện triển khai khung giờ hỗ trợ người bệnh trong tuần."}
+                </div>
+                <div className="hero-panel-meta">
+                  {heroPost?.publishedAt ? `Cập nhật ${formatDate(heroPost.publishedAt)}` : "Luôn mở cổng hỗ trợ trực tuyến"}
+                </div>
+                <div className="hero-panel-actions">
+                  <Link className="btn home-panel-link" to={heroPost ? `/news/${heroPost.slug}` : "/news"}>
+                    Xem chi tiết
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </Card>
+      </section>
 
-      {err ? <Card title="Thông báo"><div style={{color:"#b00"}}>{err}</div></Card> : null}
+      <section className="home-quick-links page-bleed">
+        <div className="container">
+          <div className="quick-links-shell">
+            {quickLinks.map((item) =>
+              item.external ? (
+                <a key={item.title} className="quick-link-card" href={item.to}>
+                  <div className="quick-link-icon">{item.icon}</div>
+                  <div>
+                    <div className="quick-link-title">{item.title}</div>
+                    <div className="quick-link-description">{item.description}</div>
+                  </div>
+                </a>
+              ) : (
+                <Link key={item.title} className="quick-link-card" to={item.to}>
+                  <div className="quick-link-icon">{item.icon}</div>
+                  <div>
+                    <div className="quick-link-title">{item.title}</div>
+                    <div className="quick-link-description">{item.description}</div>
+                  </div>
+                </Link>
+              )
+            )}
+          </div>
+        </div>
+      </section>
 
-      <div className="grid">
-        <Card title="Tin mới" subtitle="Danh sách tin đã publish">
-          <div style={{display:"grid", gap: 8}}>
-            {news.map(p => (
-              <Link key={p._id} to={`/news/${p.slug}`} className="btn" style={{textAlign:"left"}}>
-                <div style={{fontWeight:700}}>{p.title}</div>
-                <div className="muted" style={{fontSize:12}}>{p.publishedAt ? new Date(p.publishedAt).toLocaleString() : ""}</div>
+      {err ? <div className="home-error-banner">{err}</div> : null}
+
+      <section className="home-intro">
+        <div>
+          <div className="section-kicker">Giới thiệu</div>
+          <h2 className="section-heading">
+            Trí - Đức - Chuyên tâm
+            <br />
+            Vươn tầm <span>thế giới</span>
+          </h2>
+        </div>
+
+        <div className="home-intro-content">
+          <p>
+            HIPS Public Portal được thiết kế để người bệnh tiếp cận thông tin nhanh, theo dõi các
+            bản tin mới nhất và kết nối với bệnh viện theo cách dễ hiểu, trực quan và thân thiện.
+          </p>
+          <p>
+            Từ tin tức, chuyên khoa, bác sĩ cho tới lịch khám, mọi luồng chính đều được đặt ở vị
+            trí dễ thấy để giảm thời gian thao tác và tăng độ tin cậy cho trải nghiệm số của bệnh viện.
+          </p>
+          <Link className="intro-link" to="/about">
+            Xem thêm <ArrowIcon />
+          </Link>
+        </div>
+      </section>
+
+      <section className="home-departments">
+        <div className="home-section-header">
+          <div>
+            <div className="section-kicker">Đơn vị</div>
+            <h2 className="section-heading">Chuyên khoa</h2>
+            <p className="section-description">Chăm sóc sức khỏe toàn diện cho người bệnh và gia đình bạn.</p>
+          </div>
+          <Link className="section-outline-link" to="/departments">
+            Xem tất cả
+          </Link>
+        </div>
+
+        <div className="department-showcase">
+          <div className="department-list">
+            {departments.slice(0, 5).map((department) => (
+              <Link key={department._id} className="department-row" to={`/departments/${department._id}`}>
+                <div>
+                  <div className="department-row-title">{department.name}</div>
+                  <div className="department-row-subtitle">
+                    {department.location || "Đang cập nhật thông tin khoa/phòng"}
+                  </div>
+                </div>
+                <ArrowIcon />
               </Link>
             ))}
-            <Link className="btn" to="/news">Xem tất cả</Link>
           </div>
-        </Card>
 
-        <Card title="Khoa/Phòng" subtitle="Danh sách khoa đang hoạt động">
-          <div style={{display:"grid", gap: 8}}>
-            {departments.slice(0, 6).map(d => (
-              <Link key={d._id} to={`/departments/${d._id}`} className="btn" style={{textAlign:"left"}}>
-                <div style={{fontWeight:700}}>{d.name}</div>
-                <div className="muted" style={{fontSize:12}}>{d.location || ""}</div>
-              </Link>
+          <div className="department-visual">
+            <div className="department-visual-main">
+              <div className="department-chip">Dịch vụ nổi bật</div>
+              <div className="department-visual-title">Hệ thống chuyên khoa đồng hành cùng hành trình chăm sóc sức khỏe.</div>
+            </div>
+            <div className="department-mini-card department-mini-card-top">
+              <div className="department-mini-number">{departments.length || 0}+</div>
+              <div className="department-mini-label">Khoa và trung tâm đang hoạt động</div>
+            </div>
+            <div className="department-mini-card department-mini-card-bottom">
+              <div className="department-mini-number">{news.length || 0}+</div>
+              <div className="department-mini-label">Bản tin và thông báo mới nhất</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-news">
+        <div className="home-section-header home-section-header-news">
+          <div>
+            <div className="section-kicker">Tin tức & sự kiện</div>
+            <h2 className="section-heading">Tin tức</h2>
+          </div>
+
+          <div className="news-tabs">
+            <button
+              type="button"
+              className={`news-tab${activeTag === "all" ? " active" : ""}`}
+              onClick={() => setActiveTag("all")}
+            >
+              Tin tức mới nhất
+            </button>
+            {newsTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`news-tab${activeTag === tag ? " active" : ""}`}
+                onClick={() => setActiveTag(tag)}
+              >
+                {tag}
+              </button>
             ))}
-            <Link className="btn" to="/departments">Xem tất cả</Link>
           </div>
-        </Card>
+        </div>
 
-        <Card title="Hướng dẫn nhanh" subtitle="Luồng đặt lịch">
-          <ol className="muted" style={{margin:0, paddingLeft: 18}}>
-            <li>Vào trang Lịch khám → chọn ngày/khoa/bác sĩ</li>
-            <li>Chọn slot còn chỗ → bấm Đặt lịch</li>
-            <li>Điền thông tin và gửi → nhận mã booking</li>
-          </ol>
-        </Card>
-      </div>
+        <div className="news-feature-grid">
+          {displayedNews.map((item, index) => (
+            <Link key={item._id} className={`news-feature-card news-card-${index + 1}`} to={`/news/${item.slug}`}>
+              <div className="news-feature-media" style={buildNewsCardStyle(item, index)}>
+                <div className="news-feature-overlay" />
+                <div className="news-feature-tag">{item.tags?.[0] || "Bản tin"}</div>
+              </div>
+              <div className="news-feature-body">
+                <div className="news-feature-title">{item.title}</div>
+                <div className="news-feature-date">{formatDate(item.publishedAt)}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

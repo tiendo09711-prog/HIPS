@@ -42,6 +42,7 @@ async function getNewsList(req) {
     const tenantId = ensureTenant(req);
     const page = Math.max(Number(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
+    const q = String(req.query.q || "").trim();
     const skip = (page - 1) * limit;
 
     const filter = {
@@ -49,6 +50,15 @@ async function getNewsList(req) {
         status: "PUBLISHED",
         ...notDeletedFilter(),
     };
+
+    if (q) {
+        const keywordRegex = new RegExp(q, "i");
+        filter.$or = [
+            { title: keywordRegex },
+            { contentHtml: keywordRegex },
+            { tags: keywordRegex },
+        ];
+    }
 
     const [items, total] = await Promise.all([
         NewsPost.find(filter)

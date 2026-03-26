@@ -20,7 +20,7 @@ export default function DepartmentList() {
 
   return (
     <div style={{display:"grid", gap: 12}}>
-      <Card title="Danh sách Khoa/Phòng" subtitle={`Tổng: ${items.length}`} />
+      <Card title="Danh sách Khoa điều trị" subtitle={`Tổng: ${items.length} khoa`} />
       {err ? <Card title="Lỗi"><div style={{color:"#b00"}}>{err}</div></Card> : null}
       <div className="grid">
         {items.map(d => (
