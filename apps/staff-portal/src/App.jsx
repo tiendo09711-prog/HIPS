@@ -176,7 +176,7 @@ export default function App() {
     if (!user) return null;
     return (
       <div className="app-shell">
-        <Header user={user} onLogout={handleLogout} />
+        <Header user={user} profile={data.profile} onLogout={handleLogout} />
         <main className="container main-space">
           {loading ? <div className="loading-box">Đang tải dữ liệu staff portal...</div> : null}
           {!loading && error ? <div className="error-box">{error}</div> : null}
@@ -190,6 +190,7 @@ export default function App() {
                 element={
                   <AppointmentsPage
                     items={data.appointments}
+                    profile={data.profile}
                     onUpdateStatus={handleUpdateAppointmentStatus}
                   />
                 }
@@ -200,6 +201,7 @@ export default function App() {
                   <RecordsPage
                     appointments={data.appointments}
                     contexts={contexts}
+                    profile={data.profile}
                     onOpenContext={ensureContext}
                     onSave={handleSaveMedicalRecord}
                   />
@@ -211,6 +213,7 @@ export default function App() {
                   <LabsPage
                     appointments={data.appointments}
                     contexts={contexts}
+                    profile={data.profile}
                     onOpenContext={ensureContext}
                     onSave={handleSaveLab}
                   />
@@ -222,6 +225,7 @@ export default function App() {
                   <PrescriptionsPage
                     appointments={data.appointments}
                     contexts={contexts}
+                    profile={data.profile}
                     onOpenContext={ensureContext}
                     onSave={handleSavePrescription}
                   />

@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { getStaffCapabilities } from "../utils/staffAccess.js";
+
+const EMPTY_LABS = [];
 
 function blankItem() {
   return { testCode: "", testName: "", value: "", unit: "", refRange: "", flag: "" };
@@ -16,7 +19,7 @@ function emptyForm() {
   };
 }
 
-export default function LabsPage({ appointments, contexts, onLoadContext, onSave }) {
+export default function LabsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
   const defaultAppointmentId = appointments?.[0]?._id || "";
   const [appointmentId, setAppointmentId] = useState(defaultAppointmentId);
   const [selectedLabId, setSelectedLabId] = useState("");
@@ -25,30 +28,66 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const caps = getStaffCapabilities(profile);
 
   const selectedAppointment = useMemo(
     () => appointments.find((item) => item._id === appointmentId) || null,
     [appointments, appointmentId]
   );
   const context = contexts[appointmentId] || null;
-  const labs = context?.labs || [];
+  const labs = context?.labs ?? EMPTY_LABS;
+
+  useEffect(() => {
+    if (!appointments?.length) {
+      if (appointmentId !== "") setAppointmentId("");
+      if (selectedLabId !== "") setSelectedLabId("");
+      return;
+    }
+
+    const stillExists = appointments.some((item) => item._id === appointmentId);
+    if (!appointmentId || !stillExists) {
+      const firstId = appointments[0]._id;
+      if (appointmentId !== firstId) setAppointmentId(firstId);
+      if (selectedLabId !== "") setSelectedLabId("");
+    }
+  }, [appointments, appointmentId, selectedLabId]);
+
+  useEffect(() => {
+    if (!selectedLabId) return;
+    const exists = labs.some((item) => item._id === selectedLabId);
+    if (!exists) {
+      setSelectedLabId("");
+    }
+  }, [labs, selectedLabId]);
 
   useEffect(() => {
     if (!appointmentId) return;
     if (contexts[appointmentId]) return;
     setLoading(true);
-    onLoadContext(appointmentId)
+    setError("");
+    onOpenContext(appointmentId)
       .catch((err) => setError(err.message || "Không tải được dữ liệu xét nghiệm"))
       .finally(() => setLoading(false));
-  }, [appointmentId, contexts, onLoadContext]);
+  }, [appointmentId, contexts, onOpenContext]);
 
   useEffect(() => {
     if (!selectedLabId) {
-      setForm(emptyForm());
+      setForm((prev) => {
+        const next = emptyForm();
+        const same =
+          prev.id === next.id &&
+          prev.status === next.status &&
+          prev.note === next.note &&
+          prev.resultAt === next.resultAt &&
+          prev.items?.length === next.items?.length;
+        return same ? prev : next;
+      });
       return;
     }
+
     const lab = labs.find((item) => item._id === selectedLabId);
     if (!lab) return;
+
     setForm({
       id: lab._id,
       status: lab.status || "FINAL",
@@ -56,7 +95,7 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
       resultAt: lab.resultAt ? new Date(lab.resultAt).toISOString().slice(0, 16) : "",
       items: lab.items?.length ? lab.items : [blankItem()],
     });
-  }, [selectedLabId, appointmentId]);
+  }, [selectedLabId, labs]);
 
   function updateItem(index, key, value) {
     setForm((prev) => ({
@@ -90,16 +129,30 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
     }
   }
 
+  if (!caps.canManageLabs) {
+    return (
+      <Card title="Xét nghiệm">
+        <div className="error-box">Tài khoản hiện tại không có quyền nhập hoặc cập nhật kết quả xét nghiệm.</div>
+      </Card>
+    );
+  }
+
   return (
     <div className="stack-lg">
-      <Card title="Nhập kết quả xét nghiệm" subtitle="Mỗi lịch hẹn có thể tạo nhiều phiếu xét nghiệm nếu cần">
+      <Card title={caps.isDoctor ? "Xem và cập nhật kết quả xét nghiệm" : "Nhập chỉ số/xét nghiệm"} subtitle={caps.isDoctor ? "Bác sĩ tra cứu kết quả để hỗ trợ chẩn đoán" : "Điều dưỡng có thể nhập hoặc cập nhật các chỉ số/xét nghiệm được giao"}>
         {!appointments?.length ? (
           <div className="muted">Chưa có lịch hẹn để nhập xét nghiệm.</div>
         ) : (
           <div className="grid two-grid">
             <div>
               <label>Chọn lịch hẹn</label>
-              <select value={appointmentId} onChange={(e) => { setAppointmentId(e.target.value); setSelectedLabId(""); }}>
+              <select value={appointmentId} onChange={(e) => {
+                  setAppointmentId(e.target.value);
+                  setSelectedLabId("");
+                  setForm(emptyForm());
+                  setError("");
+                  setMessage("");
+                }}>
                 {appointments.map((item) => (
                   <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} • {item.dateText}</option>
                 ))}
@@ -107,7 +160,11 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
             </div>
             <div>
               <label>Phiếu hiện có</label>
-              <select value={selectedLabId} onChange={(e) => setSelectedLabId(e.target.value)}>
+              <select value={selectedLabId} onChange={(e) => {
+                setSelectedLabId(e.target.value);
+                setError("");
+                setMessage("");
+              }}>
                 <option value="">Tạo phiếu mới</option>
                 {labs.map((lab) => (
                   <option key={lab._id} value={lab._id}>{lab.resultAtText || lab._id} • {lab.status}</option>
@@ -121,7 +178,7 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
       {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
 
       {!!labs.length ? (
-        <Card title="Danh sách phiếu xét nghiệm hiện có">
+        <Card title="Danh sách phiếu xét nghiệm">
           <div className="stack-md">
             {labs.map((lab) => (
               <div className="record-box" key={lab._id}>
@@ -137,10 +194,10 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
                     <thead>
                       <tr>
                         <th>Mã</th>
-                        <th>Tên</th>
+                        <th>Tên xét nghiệm</th>
                         <th>Kết quả</th>
                         <th>Đơn vị</th>
-                        <th>Khoảng</th>
+                        <th>Khoảng tham chiếu</th>
                         <th>Cờ</th>
                       </tr>
                     </thead>
@@ -149,7 +206,7 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
                         <tr key={`${lab._id}-${index}`}>
                           <td>{item.testCode || "-"}</td>
                           <td>{item.testName || "-"}</td>
-                          <td>{item.value ?? "-"}</td>
+                          <td>{item.value || "-"}</td>
                           <td>{item.unit || "-"}</td>
                           <td>{item.refRange || "-"}</td>
                           <td>{item.flag || "-"}</td>
@@ -158,6 +215,7 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
                     </tbody>
                   </table>
                 </div>
+                {lab.note ? <div className="top-gap muted"><strong>Ghi chú:</strong> {lab.note}</div> : null}
               </div>
             ))}
           </div>
@@ -175,10 +233,11 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
               </select>
             </div>
             <div>
-              <label>Thời điểm trả kết quả</label>
+              <label>Thời gian kết quả</label>
               <input type="datetime-local" value={form.resultAt} onChange={(e) => setForm((p) => ({ ...p, resultAt: e.target.value }))} />
             </div>
           </div>
+
           <div>
             <label>Ghi chú</label>
             <textarea rows="3" value={form.note} onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))} />
@@ -186,7 +245,7 @@ export default function LabsPage({ appointments, contexts, onLoadContext, onSave
 
           <div className="stack-md">
             {form.items.map((item, index) => (
-              <div className="grid six-grid" key={index}>
+              <div className="grid seven-grid" key={index}>
                 <input placeholder="Mã xét nghiệm" value={item.testCode} onChange={(e) => updateItem(index, "testCode", e.target.value)} />
                 <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateItem(index, "testName", e.target.value)} />
                 <input placeholder="Kết quả" value={item.value} onChange={(e) => updateItem(index, "value", e.target.value)} />
