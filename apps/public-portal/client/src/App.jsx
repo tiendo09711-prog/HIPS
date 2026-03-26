@@ -24,7 +24,7 @@ export default function App() {
     <div className="app-shell">
       <Header />
 
-      <main className="container">
+      <main className="app-main container">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
