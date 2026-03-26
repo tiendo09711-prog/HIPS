@@ -23,3 +23,165 @@ label{font-size:14px; color:#444;}
 .table{width:100%; border-collapse:collapse; background:#fff; border:1px solid #eee; border-radius:12px; overflow:hidden;}
 .table th,.table td{padding:10px 12px; border-bottom:1px solid #eee; text-align:left; font-size:14px;}
 .badge{display:inline-block; padding:4px 8px; border:1px solid #ddd; border-radius:999px; font-size:12px; background:#fff;}
+.hotline-widget{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:12px;
+}
+.hotline-fab{
+  width:56px;
+  height:56px;
+  border:none;
+  border-radius:999px;
+  background:#0f766e;
+  color:#fff;
+  box-shadow:0 14px 30px rgba(15,118,110,.28);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.hotline-fab:hover{background:#115e59;}
+.hotline-fab-message{
+  background:#f6c744;
+  color:#fff;
+  box-shadow:0 14px 30px rgba(246,199,68,.28);
+}
+.hotline-fab-message:hover{background:#ecb91c;}
+.hotline-icon{width:24px; height:24px;}
+.hotline-card{
+  width:min(320px, calc(100vw - 32px));
+  padding:16px;
+  border:1px solid #d6eeeb;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 18px 48px rgba(15,23,42,.16);
+}
+.hotline-card-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.hotline-label{
+  font-size:13px;
+  color:#0f766e;
+  font-weight:700;
+}
+.hotline-number{
+  margin-top:4px;
+  font-size:24px;
+  line-height:1.2;
+  font-weight:800;
+}
+.hotline-text{margin-top:10px;}
+.hotline-close{
+  border:none;
+  background:transparent;
+  color:#666;
+  font-size:26px;
+  line-height:1;
+  cursor:pointer;
+  padding:0;
+}
+.hotline-call-btn{
+  width:100%;
+  margin-top:14px;
+  text-align:center;
+}
+.contact-modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.48);
+  z-index:70;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.contact-modal{
+  width:min(960px, 100%);
+  max-height:calc(100vh - 40px);
+  overflow:auto;
+  background:#fff;
+  border-radius:8px;
+  padding:36px 38px 40px;
+  box-shadow:0 28px 60px rgba(15,23,42,.22);
+}
+.contact-modal-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+.contact-modal-header h2{
+  margin:0;
+  font-size:24px;
+}
+.contact-modal-close{
+  border:none;
+  background:transparent;
+  font-size:34px;
+  line-height:1;
+  color:#777;
+  cursor:pointer;
+  padding:0;
+}
+.contact-form{
+  display:grid;
+  gap:22px;
+}
+.contact-form input,
+.contact-form textarea{
+  border:1px solid #cfcfcf;
+  border-radius:6px;
+  padding:18px 16px;
+  font-size:16px;
+}
+.contact-form textarea{
+  resize:vertical;
+  min-height:132px;
+}
+.contact-form-label{
+  display:block;
+  color:#2c7be5;
+  margin:0 0 8px;
+}
+.field-error{
+  border-color:#ff4d4f !important;
+}
+.field-error-text{
+  color:#ff4d4f;
+  font-size:14px;
+  margin-top:8px;
+}
+.contact-submit-btn{
+  width:100%;
+  border-radius:14px;
+  padding:16px;
+  font-size:18px;
+  background:#0b8f4d;
+  border-color:#0b8f4d;
+}
+.contact-submit-btn:hover{
+  background:#087440;
+  border-color:#087440;
+}
+@media (max-width: 600px){
+  .hotline-widget{
+    right:16px;
+    bottom:16px;
+  }
+  .contact-modal{
+    padding:24px 18px 24px;
+  }
+  .contact-modal-header h2{
+    font-size:20px;
+  }
+}
