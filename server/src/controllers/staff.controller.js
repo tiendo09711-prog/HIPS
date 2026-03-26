@@ -14,6 +14,10 @@ function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
 }
 
+function normalizeStaffType(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
 async function getStaffProfileByUser(req) {
   const tenantId = req.user?.tenantId;
   const userId = req.user?.id;
@@ -39,14 +43,34 @@ async function getStaffProfileByUser(req) {
   return profile;
 }
 
+async function getCurrentStaffContext(req) {
+  const staffProfile = await getStaffProfileByUser(req);
+  const staffType = normalizeStaffType(staffProfile.staffType);
+
+  return {
+    staffProfile,
+    staffType,
+    canFinalizeVisit: staffType === "DOCTOR",
+    canPrescribe: staffType === "DOCTOR",
+    canEditDiagnosis: staffType === "DOCTOR",
+    canManageLabs: ["DOCTOR", "NURSE", "TECH"].includes(staffType),
+    canTakeIntake: ["DOCTOR", "NURSE"].includes(staffType),
+  };
+}
+
+function assertCapability(ctx, allowed, message) {
+  if (!allowed) throw new HttpError(403, message || "Bạn không có quyền thực hiện thao tác này.");
+  return ctx;
+}
+
 async function mustAppointmentOfCurrentStaff(req, appointmentId) {
   if (!isValidObjectId(appointmentId)) throw new HttpError(400, "Invalid appointment id");
 
-  const staffProfile = await getStaffProfileByUser(req);
+  const ctx = await getCurrentStaffContext(req);
   const appointment = await Appointment.findOne({
     _id: appointmentId,
     tenantId: req.user.tenantId,
-    staffId: staffProfile._id,
+    staffId: ctx.staffProfile._id,
   })
     .populate("patientId", "fullName phone email address identityNo emergencyContact")
     .populate("departmentId", "name location phone")
@@ -55,7 +79,7 @@ async function mustAppointmentOfCurrentStaff(req, appointmentId) {
 
   if (!appointment) throw new HttpError(404, "Appointment not found for current staff");
 
-  return { staffProfile, appointment };
+  return { ...ctx, appointment };
 }
 
 async function ensureEncounterForAppointment(req, appointment, staffProfile) {
@@ -117,10 +141,18 @@ function mapAppointment(item) {
 }
 
 const getMyStaffProfile = asyncHandler(async (req, res) => {
-  const profile = await getStaffProfileByUser(req);
+  const ctx = await getCurrentStaffContext(req);
+  const profile = ctx.staffProfile;
   res.json({
     item: {
       ...profile,
+      permissions: {
+        canFinalizeVisit: ctx.canFinalizeVisit,
+        canPrescribe: ctx.canPrescribe,
+        canEditDiagnosis: ctx.canEditDiagnosis,
+        canManageLabs: ctx.canManageLabs,
+        canTakeIntake: ctx.canTakeIntake,
+      },
       department: profile.departmentId
         ? {
             _id: profile.departmentId._id,
@@ -135,10 +167,10 @@ const getMyStaffProfile = asyncHandler(async (req, res) => {
 });
 
 const getMySchedules = asyncHandler(async (req, res) => {
-  const profile = await getStaffProfileByUser(req);
+  const ctx = await getCurrentStaffContext(req);
   const items = await Schedule.find({
     tenantId: req.user.tenantId,
-    staffId: profile._id,
+    staffId: ctx.staffProfile._id,
     isDeleted: { $ne: true },
   })
     .populate("departmentId", "name location phone")
@@ -162,10 +194,10 @@ const getMySchedules = asyncHandler(async (req, res) => {
 });
 
 const getMyAppointments = asyncHandler(async (req, res) => {
-  const profile = await getStaffProfileByUser(req);
+  const ctx = await getCurrentStaffContext(req);
   const items = await Appointment.find({
     tenantId: req.user.tenantId,
-    staffId: profile._id,
+    staffId: ctx.staffProfile._id,
   })
     .populate("patientId", "fullName phone email address identityNo emergencyContact")
     .populate("departmentId", "name location phone")
@@ -177,7 +209,7 @@ const getMyAppointments = asyncHandler(async (req, res) => {
 });
 
 const getAppointmentContext = asyncHandler(async (req, res) => {
-  const { appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const { appointment, staffType } = await mustAppointmentOfCurrentStaff(req, req.params.id);
 
   const encounter = await Encounter.findOne({
     tenantId: req.user.tenantId,
@@ -203,17 +235,28 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
     medicalRecord,
     labs,
     prescriptions,
+    staffType,
   });
 });
 
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
-  const allowed = ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"];
-  const { staffProfile, appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const { staffProfile, canFinalizeVisit } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const allowed = canFinalizeVisit
+    ? ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"]
+    : ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED"];
+
   const status = String(req.body?.status || "").trim().toUpperCase();
-  if (!allowed.includes(status)) throw new HttpError(400, "Invalid appointment status");
+  if (!allowed.includes(status)) {
+    throw new HttpError(
+      403,
+      canFinalizeVisit
+        ? "Invalid appointment status"
+        : "Nurse chỉ được tiếp nhận/check-in hoặc hủy lịch, không được hoàn tất ca khám."
+    );
+  }
 
   const updated = await Appointment.findOneAndUpdate(
-    { _id: appointment._id, tenantId: req.user.tenantId, staffId: staffProfile._id },
+    { _id: req.params.id, tenantId: req.user.tenantId, staffId: staffProfile._id },
     { $set: { status } },
     { new: true }
   )
@@ -221,6 +264,8 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     .populate("departmentId", "name location phone")
     .populate("scheduleId", "date slots status")
     .lean();
+
+  if (!updated) throw new HttpError(404, "Appointment not found for current staff");
 
   if (["CHECKED_IN", "DONE"].includes(status)) {
     const encounter = await ensureEncounterForAppointment(req, updated, staffProfile);
@@ -233,39 +278,64 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
 });
 
 const upsertMedicalRecord = asyncHandler(async (req, res) => {
-  const { appointmentId, patientId, chiefComplaint = "", diagnosis = {}, clinicalNotes = "", vitalSigns = {}, attachments = [] } = req.body || {};
-  const { staffProfile, appointment } = await mustAppointmentOfCurrentStaff(req, appointmentId);
-  if (String(appointment.patientId._id) !== String(patientId)) {
+  const {
+    appointmentId,
+    patientId,
+    chiefComplaint = "",
+    diagnosis = {},
+    clinicalNotes = "",
+    vitalSigns = {},
+    attachments = [],
+  } = req.body || {};
+
+  const ctx = assertCapability(
+    await mustAppointmentOfCurrentStaff(req, appointmentId),
+    true,
+    "Bạn không có quyền cập nhật bệnh án."
+  );
+
+  if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
   }
 
-  const encounter = await ensureEncounterForAppointment(req, appointment, staffProfile);
+  const encounter = await ensureEncounterForAppointment(req, ctx.appointment, ctx.staffProfile);
+
+  const updateData = {
+    tenantId: req.user.tenantId,
+    encounterId: encounter._id,
+    patientId,
+    chiefComplaint,
+    clinicalNotes,
+    vitalSigns: {
+      bp: vitalSigns?.bp || "",
+      pulse: vitalSigns?.pulse ?? null,
+      temp: vitalSigns?.temp ?? null,
+      spo2: vitalSigns?.spo2 ?? null,
+      weight: vitalSigns?.weight ?? null,
+    },
+    attachments: Array.isArray(attachments) ? attachments : [],
+    updatedBy: req.user.id,
+    updatedAt: new Date(),
+  };
+
+  if (ctx.canEditDiagnosis) {
+    updateData.diagnosis = {
+      code: diagnosis?.code || "",
+      name: diagnosis?.name || "",
+    };
+  }
 
   const item = await MedicalRecord.findOneAndUpdate(
     { tenantId: req.user.tenantId, encounterId: encounter._id },
     {
-      $set: {
-        tenantId: req.user.tenantId,
-        encounterId: encounter._id,
-        patientId,
-        chiefComplaint,
+      $set: updateData,
+      $setOnInsert: {
+        createdBy: req.user.id,
         diagnosis: {
-          code: diagnosis?.code || "",
-          name: diagnosis?.name || "",
+          code: ctx.canEditDiagnosis ? diagnosis?.code || "" : "",
+          name: ctx.canEditDiagnosis ? diagnosis?.name || "" : "",
         },
-        clinicalNotes,
-        vitalSigns: {
-          bp: vitalSigns?.bp || "",
-          pulse: vitalSigns?.pulse ?? null,
-          temp: vitalSigns?.temp ?? null,
-          spo2: vitalSigns?.spo2 ?? null,
-          weight: vitalSigns?.weight ?? null,
-        },
-        attachments: Array.isArray(attachments) ? attachments : [],
-        updatedBy: req.user.id,
-        updatedAt: new Date(),
       },
-      $setOnInsert: { createdBy: req.user.id },
     },
     { upsert: true, new: true }
   ).lean();
@@ -275,18 +345,24 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
 
 const createLab = asyncHandler(async (req, res) => {
   const { appointmentId, patientId, items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
-  const { staffProfile, appointment } = await mustAppointmentOfCurrentStaff(req, appointmentId);
-  if (String(appointment.patientId._id) !== String(patientId)) {
+  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, appointmentId);
+  const ctx = assertCapability(
+    appointmentCtx,
+    appointmentCtx.canManageLabs,
+    "Chỉ doctor/nurse/tech mới được nhập kết quả xét nghiệm."
+  );
+
+  if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
   }
 
-  const encounter = await ensureEncounterForAppointment(req, appointment, staffProfile);
+  const encounter = await ensureEncounterForAppointment(req, ctx.appointment, ctx.staffProfile);
 
   const item = await LabResult.create({
     tenantId: req.user.tenantId,
     encounterId: encounter._id,
     patientId,
-    orderedByStaffId: staffProfile._id,
+    orderedByStaffId: ctx.staffProfile._id,
     items,
     status,
     note,
@@ -297,6 +373,13 @@ const createLab = asyncHandler(async (req, res) => {
 });
 
 const updateLab = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canManageLabs,
+    "Chỉ doctor/nurse/tech mới được sửa kết quả xét nghiệm."
+  );
+
   const { items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
   const item = await LabResult.findOneAndUpdate(
     { _id: req.params.id, tenantId: req.user.tenantId },
@@ -312,23 +395,29 @@ const updateLab = asyncHandler(async (req, res) => {
   ).lean();
 
   if (!item) throw new HttpError(404, "Lab result not found");
-  res.json({ item });
+  res.json({ item, actorStaffType: ctx.staffType });
 });
 
 const createPrescription = asyncHandler(async (req, res) => {
   const { appointmentId, patientId, medications = [], status = "ISSUED" } = req.body || {};
-  const { staffProfile, appointment } = await mustAppointmentOfCurrentStaff(req, appointmentId);
-  if (String(appointment.patientId._id) !== String(patientId)) {
+  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, appointmentId);
+  const ctx = assertCapability(
+    appointmentCtx,
+    appointmentCtx.canPrescribe,
+    "Chỉ doctor mới được kê đơn thuốc."
+  );
+
+  if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
   }
 
-  const encounter = await ensureEncounterForAppointment(req, appointment, staffProfile);
+  const encounter = await ensureEncounterForAppointment(req, ctx.appointment, ctx.staffProfile);
 
   const item = await Prescription.create({
     tenantId: req.user.tenantId,
     encounterId: encounter._id,
     patientId,
-    prescribedByStaffId: staffProfile._id,
+    prescribedByStaffId: ctx.staffProfile._id,
     medications,
     status,
     createdAt: new Date(),
@@ -338,6 +427,13 @@ const createPrescription = asyncHandler(async (req, res) => {
 });
 
 const updatePrescription = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canPrescribe,
+    "Chỉ doctor mới được sửa đơn thuốc."
+  );
+
   const { medications = [], status = "ISSUED" } = req.body || {};
   const item = await Prescription.findOneAndUpdate(
     { _id: req.params.id, tenantId: req.user.tenantId },
@@ -346,7 +442,7 @@ const updatePrescription = asyncHandler(async (req, res) => {
   ).lean();
 
   if (!item) throw new HttpError(404, "Prescription not found");
-  res.json({ item });
+  res.json({ item, actorStaffType: ctx.staffType });
 });
 
 module.exports = {

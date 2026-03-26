@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 function blankMedication() {
   return { drugCode: "", drugName: "", dose: "", unit: "", frequency: "", days: "", note: "" };
@@ -14,7 +15,7 @@ function emptyForm() {
   };
 }
 
-export default function PrescriptionsPage({ appointments, contexts, onLoadContext, onSave }) {
+export default function PrescriptionsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
   const defaultAppointmentId = appointments?.[0]?._id || "";
   const [appointmentId, setAppointmentId] = useState(defaultAppointmentId);
   const [selectedId, setSelectedId] = useState("");
@@ -23,6 +24,7 @@ export default function PrescriptionsPage({ appointments, contexts, onLoadContex
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const caps = getStaffCapabilities(profile);
 
   const selectedAppointment = useMemo(
     () => appointments.find((item) => item._id === appointmentId) || null,
@@ -32,13 +34,28 @@ export default function PrescriptionsPage({ appointments, contexts, onLoadContex
   const prescriptions = context?.prescriptions || [];
 
   useEffect(() => {
+    if (!appointments?.length) {
+      if (appointmentId) setAppointmentId("");
+      if (selectedId) setSelectedId("");
+      return;
+    }
+
+    const stillExists = appointments.some((item) => item._id === appointmentId);
+    if (!appointmentId || !stillExists) {
+      setAppointmentId(appointments[0]._id);
+      setSelectedId("");
+    }
+  }, [appointments, appointmentId, selectedId]);
+
+  useEffect(() => {
     if (!appointmentId) return;
     if (contexts[appointmentId]) return;
     setLoading(true);
-    onLoadContext(appointmentId)
+    setError("");
+    onOpenContext(appointmentId)
       .catch((err) => setError(err.message || "Không tải được dữ liệu đơn thuốc"))
       .finally(() => setLoading(false));
-  }, [appointmentId, contexts, onLoadContext]);
+  }, [appointmentId, contexts, onOpenContext]);
 
   useEffect(() => {
     if (!selectedId) {
@@ -56,7 +73,7 @@ export default function PrescriptionsPage({ appointments, contexts, onLoadContex
         days: med.days ?? "",
       })) : [blankMedication()],
     });
-  }, [selectedId, appointmentId]);
+  }, [selectedId, appointmentId, prescriptions]);
 
   function updateMedication(index, key, value) {
     setForm((prev) => ({
@@ -96,9 +113,17 @@ export default function PrescriptionsPage({ appointments, contexts, onLoadContex
     }
   }
 
+  if (!caps.canPrescribe) {
+    return (
+      <Card title="Kê đơn thuốc">
+        <div className="error-box">Tài khoản hiện tại không có quyền kê hoặc chỉnh sửa đơn thuốc. Nghiệp vụ này chỉ hiển thị cho bác sĩ.</div>
+      </Card>
+    );
+  }
+
   return (
     <div className="stack-lg">
-      <Card title="Quản lý đơn thuốc" subtitle="Chọn lịch hẹn để tạo hoặc chỉnh sửa đơn thuốc">
+      <Card title="Quản lý đơn thuốc" subtitle="Bác sĩ tạo hoặc chỉnh sửa đơn thuốc theo từng lịch hẹn">
         {!appointments?.length ? (
           <div className="muted">Chưa có lịch hẹn để tạo đơn thuốc.</div>
         ) : (
