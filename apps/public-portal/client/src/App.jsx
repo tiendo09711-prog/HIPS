@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
+import HotlineWidget from "./components/HotlineWidget.jsx";
 
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
@@ -45,6 +46,7 @@ export default function App() {
       </main>
 
       <Footer />
+      <HotlineWidget />
     </div>
   );
 }
