@@ -1,3 +1,4 @@
+const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 const { asyncHandler } = require("../utils/asyncHandler");
 const { HttpError } = require("../utils/httpError");
@@ -9,6 +10,7 @@ const { Encounter } = require("../models/Encounter");
 const { MedicalRecord } = require("../models/MedicalRecord");
 const { LabResult } = require("../models/LabResult");
 const { Prescription } = require("../models/Prescription");
+const { User } = require("../models/User");
 
 function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -16,6 +18,28 @@ function isValidObjectId(id) {
 
 function normalizeStaffType(value) {
   return String(value || "").trim().toUpperCase();
+}
+
+function looksLikeBcryptHash(value) {
+  return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
+}
+
+async function verifyPassword(input, passwordHash) {
+  if (looksLikeBcryptHash(passwordHash)) {
+    return bcrypt.compare(String(input || ""), passwordHash);
+  }
+  return String(input || "") === String(passwordHash || "");
+}
+
+function validateNextPassword(value) {
+  const password = String(value || "");
+  if (password.length < 7) {
+    throw new HttpError(400, "Mật khẩu mới phải dài hơn 6 ký tự.");
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    throw new HttpError(400, "Mật khẩu mới phải có cả chữ và số.");
+  }
+  return password;
 }
 
 async function getStaffProfileByUser(req) {
@@ -162,8 +186,45 @@ const getMyStaffProfile = asyncHandler(async (req, res) => {
           }
         : null,
       departmentId: profile.departmentId?._id || profile.departmentId,
+      linkedAccount: {
+        username: req.user.username,
+        email: req.user.email,
+      },
     },
   });
+});
+
+const changeMyPassword = asyncHandler(async (req, res) => {
+  const currentPassword = String(req.body?.currentPassword || "");
+  const nextPassword = validateNextPassword(req.body?.newPassword);
+
+  if (!currentPassword) {
+    throw new HttpError(400, "currentPassword is required");
+  }
+
+  if (currentPassword === nextPassword) {
+    throw new HttpError(400, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+  }
+
+  const user = await User.findOne({
+    _id: req.user.id,
+    tenantId: req.user.tenantId,
+    role: "STAFF",
+  });
+
+  if (!user) {
+    throw new HttpError(404, "Staff user not found");
+  }
+
+  const matches = await verifyPassword(currentPassword, user.passwordHash);
+  if (!matches) {
+    throw new HttpError(400, "Mật khẩu hiện tại không đúng.");
+  }
+
+  user.passwordHash = await bcrypt.hash(nextPassword, 10);
+  await user.save();
+
+  res.json({ ok: true, message: "Đổi mật khẩu thành công." });
 });
 
 const getMySchedules = asyncHandler(async (req, res) => {
@@ -447,6 +508,7 @@ const updatePrescription = asyncHandler(async (req, res) => {
 
 module.exports = {
   getMyStaffProfile,
+  changeMyPassword,
   getMySchedules,
   getMyAppointments,
   getAppointmentContext,

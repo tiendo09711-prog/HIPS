@@ -1,7 +1,17 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
 
-async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+function buildUrl(path, query = {}) {
+  const url = new URL(`${API_BASE_URL}${path}`);
+  Object.entries(query).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      url.searchParams.set(key, value);
+    }
+  });
+  return url.toString();
+}
+
+async function request(path, options = {}, query = {}) {
+  const response = await fetch(buildUrl(path, query), {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -92,8 +102,8 @@ function deleteDepartment(id) {
   });
 }
 
-function getDoctors() {
-  return request("/admin/doctors");
+function getDoctors(query = {}) {
+  return request("/admin/doctors", {}, query);
 }
 
 function createDoctor(payload) {
