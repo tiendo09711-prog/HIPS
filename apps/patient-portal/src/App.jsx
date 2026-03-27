@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { patientApi } from "./api/patientApi.js";
-import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import ProfilePage from "./pages/ProfilePage.jsx";
-import AppointmentsPage from "./pages/AppointmentsPage.jsx";
-import RecordsPage from "./pages/RecordsPage.jsx";
-import LabsPage from "./pages/LabsPage.jsx";
-import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
-import PaymentsPage from "./pages/PaymentsPage.jsx";
+import Header from "./components/Header.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import AppointmentsPage from "./pages/AppointmentsPage.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
+import LabsPage from "./pages/LabsPage.jsx";
+import PaymentsPage from "./pages/PaymentsPage.jsx";
+import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import RecordsPage from "./pages/RecordsPage.jsx";
 
 function toDateText(input) {
   if (!input) return "";
@@ -99,6 +100,7 @@ export default function App() {
   async function loadPortalData() {
     setLoading(true);
     setError("");
+
     try {
       const [profileRes, appointmentsRes, recordsRes, labsRes, prescriptionsRes, paymentsRes] = await Promise.all([
         patientApi.getProfile(),
@@ -118,7 +120,7 @@ export default function App() {
         payments: normalizePayments(paymentsRes.items),
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu patient portal");
+      setError(err.message || "Khong tai duoc du lieu patient portal");
     } finally {
       setLoading(false);
     }
@@ -143,6 +145,7 @@ export default function App() {
       identityNo: form.identityNo,
       emergencyContact: form.emergencyContact || {},
     };
+
     const result = await patientApi.updateProfile(payload);
     setData((prev) => ({ ...prev, profile: normalizeProfile(result.item) }));
   }
@@ -160,7 +163,7 @@ export default function App() {
       <div className="app-shell">
         <Header user={user} onLogout={handleLogout} />
         <main className="container main-space">
-          {loading ? <div className="loading-box">Đang tải dữ liệu patient portal...</div> : null}
+          {loading ? <div className="loading-box">Dang tai du lieu patient portal...</div> : null}
           {!loading && error ? <div className="error-box">{error}</div> : null}
           {!loading && !error ? (
             <Routes>
@@ -178,8 +181,21 @@ export default function App() {
         <Footer />
       </div>
     );
-  }, [user, loading, error, data]);
+  }, [data, error, loading, user]);
 
-  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
-  return shell;
+  if (booting) {
+    return (
+      <>
+        <ScrollToTop />
+        <div className="loading-box">Dang kiem tra phien dang nhap SSO...</div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ScrollToTop />
+      {shell}
+    </>
+  );
 }
