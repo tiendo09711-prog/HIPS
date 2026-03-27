@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { login } from "../api/authApi.js";
 
 export default function Login() {
@@ -11,16 +11,26 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const registeredPhone = searchParams.get("phone") || "";
+  const returnTo = searchParams.get("returnTo") || "";
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  useEffect(() => {
+    if (registeredPhone) {
+      setForm((prev) => ({
+        ...prev,
+        emailOrUsername: registeredPhone,
+      }));
+    }
+  }, [registeredPhone]);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
     setLoading(true);
     setError("");
 
     try {
       const result = await login(form.emailOrUsername, form.password);
 
-      const returnTo = searchParams.get("returnTo");
       if (returnTo) {
         window.location.href = returnTo;
         return;
@@ -38,15 +48,21 @@ export default function Login() {
     <section style={{ maxWidth: 480, margin: "32px auto" }}>
       <h1>Đăng nhập HIPS</h1>
 
+      {searchParams.get("registered") === "1" ? (
+        <div className="success-box" style={{ marginBottom: 16 }}>
+          Đăng ký thành công. Vui lòng đăng nhập bằng số điện thoại để tiếp tục.
+        </div>
+      ) : null}
+
       <form className="form" onSubmit={handleSubmit}>
         <div>
-          <label>Email hoặc username</label>
+          <label>Số điện thoại / username / email</label>
           <input
             value={form.emailOrUsername}
-            onChange={(e) =>
-              setForm((prev) => ({ ...prev, emailOrUsername: e.target.value }))
+            onChange={(event) =>
+              setForm((prev) => ({ ...prev, emailOrUsername: event.target.value }))
             }
-            placeholder="Bệnh nhân/ Nhân viên/ Quản trị"
+            placeholder="Nhập số điện thoại đăng ký"
           />
         </div>
 
@@ -57,8 +73,8 @@ export default function Login() {
               className="password-field-input"
               type={showPassword ? "text" : "password"}
               value={form.password}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, password: e.target.value }))
+              onChange={(event) =>
+                setForm((prev) => ({ ...prev, password: event.target.value }))
               }
               placeholder="Nhập mật khẩu"
               autoComplete="current-password"
@@ -70,41 +86,7 @@ export default function Login() {
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             >
-              {showPassword ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M10.58 10.58a2 2 0 1 0 2.83 2.83" />
-                  <path d="M9.88 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 11 7.5a11.76 11.76 0 0 1-4.29 5.09" />
-                  <path d="M6.61 6.61A11.76 11.76 0 0 0 1 11.5a11.76 11.76 0 0 0 7.39 6.11" />
-                  <path d="M3 3l18 18" />
-                </svg>
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              )}
+              {showPassword ? "Ẩn" : "Hiện"}
             </button>
           </div>
         </div>
@@ -115,6 +97,16 @@ export default function Login() {
           {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>
       </form>
+
+      <div className="muted" style={{ marginTop: 16 }}>
+        Chưa có tài khoản?{" "}
+        <Link
+          to={`/register${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}
+          style={{ color: "#0d9151", fontWeight: 700 }}
+        >
+          Đăng ký ngay
+        </Link>
+      </div>
     </section>
   );
 }

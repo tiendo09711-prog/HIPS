@@ -1,11 +1,36 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
+function appointmentTimeValue(item) {
+  if (!item?.dateRaw) return 0;
+  const [year, month, day] = String(item.dateRaw).split("-").map(Number);
+  if (!year || !month || !day) return 0;
+  return new Date(year, month - 1, day).getTime();
+}
+
 export default function DashboardPage({ data }) {
   const { profile, appointments, records, labs, prescriptions, payments } = data;
   const unpaid = (payments || []).filter((item) => item.status !== "PAID");
+
+  const upcomingAppointments = useMemo(
+    () =>
+      [...(appointments || [])]
+        .filter((item) => item.timelineGroup !== "completed")
+        .sort((left, right) => appointmentTimeValue(left) - appointmentTimeValue(right)),
+    [appointments]
+  );
+
+  const completedAppointments = useMemo(
+    () =>
+      [...(appointments || [])]
+        .filter((item) => item.timelineGroup === "completed")
+        .sort((left, right) => appointmentTimeValue(right) - appointmentTimeValue(left)),
+    [appointments]
+  );
+
+  const featuredAppointment = upcomingAppointments[0] || completedAppointments[0] || null;
 
   return (
     <div className="stack-lg">
@@ -13,14 +38,18 @@ export default function DashboardPage({ data }) {
         title={`Xin chào, ${profile?.fullName || "bệnh nhân"}`}
         subtitle="Trang tổng quan dành cho bệnh nhân sau đăng nhập"
         actions={[
-          <Link key="profile" className="btn primary" to="/profile">Xem hồ sơ</Link>,
-          <Link key="appointments" className="btn" to="/appointments">Xem lịch sử khám</Link>,
+          <Link key="booking" className="btn primary" to="/booking">Đặt lịch khám</Link>,
+          <Link key="appointments" className="btn" to="/appointments">Xem lịch khám</Link>,
         ]}
       >
         <div className="grid stats-grid">
           <div className="stat-box">
-            <div className="stat-label">Lịch sử khám</div>
-            <div className="stat-value">{appointments?.length || 0}</div>
+            <div className="stat-label">Lịch sắp tới</div>
+            <div className="stat-value">{upcomingAppointments.length}</div>
+          </div>
+          <div className="stat-box">
+            <div className="stat-label">Đã khám</div>
+            <div className="stat-value">{completedAppointments.length}</div>
           </div>
           <div className="stat-box">
             <div className="stat-label">Bệnh án</div>
@@ -29,10 +58,6 @@ export default function DashboardPage({ data }) {
           <div className="stat-box">
             <div className="stat-label">Kết quả xét nghiệm</div>
             <div className="stat-value">{labs?.length || 0}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Đơn thuốc</div>
-            <div className="stat-value">{prescriptions?.length || 0}</div>
           </div>
           <div className="stat-box">
             <div className="stat-label">Khoản cần thanh toán</div>
@@ -48,20 +73,22 @@ export default function DashboardPage({ data }) {
             <div><strong>Số điện thoại:</strong> {profile?.phone || "-"}</div>
             <div><strong>Email:</strong> {profile?.email || "-"}</div>
             <div><strong>Địa chỉ:</strong> {profile?.address || "-"}</div>
+            <div><strong>Đơn thuốc:</strong> {prescriptions?.length || 0}</div>
           </div>
         </Card>
 
-        <Card title="Lần khám gần nhất">
-          {appointments?.[0] ? (
+        <Card title={upcomingAppointments[0] ? "Lịch gần nhất sắp tới" : "Hoạt động gần nhất"}>
+          {featuredAppointment ? (
             <div className="list-rows">
-              <div><strong>Ngày:</strong> {appointments[0].createdAtText || appointments[0].dateText || "-"}</div>
-              <div><strong>Khoa:</strong> {appointments[0].department?.name || "-"}</div>
-              <div><strong>Bác sĩ:</strong> {appointments[0].staff?.fullName || "Chưa chọn"}</div>
-              <div><strong>Trạng thái:</strong> <StatusBadge value={appointments[0].status} /></div>
-              <div><strong>Lý do khám:</strong> {appointments[0].reason || "-"}</div>
+              <div><strong>Ngày:</strong> {featuredAppointment.dateText || featuredAppointment.createdAtText || "-"}</div>
+              <div><strong>Khoa:</strong> {featuredAppointment.department?.name || "-"}</div>
+              <div><strong>Bác sĩ:</strong> {featuredAppointment.staff?.fullName || "Chưa chọn"}</div>
+              <div><strong>Khung giờ:</strong> {featuredAppointment.slot?.startTime || "-"} - {featuredAppointment.slot?.endTime || "-"}</div>
+              <div><strong>Trạng thái:</strong> <StatusBadge value={featuredAppointment.status} /></div>
+              <div><strong>Lý do khám:</strong> {featuredAppointment.reason || "-"}</div>
             </div>
           ) : (
-            <div className="muted">Chưa có lịch sử khám.</div>
+            <div className="muted">Bạn chưa có lịch khám nào.</div>
           )}
         </Card>
       </div>

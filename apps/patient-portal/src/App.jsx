@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { patientApi } from "./api/patientApi.js";
 import Footer from "./components/Footer.jsx";
@@ -6,6 +6,8 @@ import Header from "./components/Header.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
+import BookingCheckoutPage from "./pages/BookingCheckoutPage.jsx";
+import BookingPage from "./pages/BookingPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
@@ -20,6 +22,13 @@ function toDateText(input) {
   return date.toLocaleString("vi-VN");
 }
 
+function parseDateOnly(input) {
+  if (!input) return null;
+  const [year, month, day] = String(input).split("-").map(Number);
+  if (!year || !month || !day) return null;
+  return new Date(year, month - 1, day);
+}
+
 function normalizeProfile(item) {
   return {
     ...(item || {}),
@@ -28,11 +37,26 @@ function normalizeProfile(item) {
 }
 
 function normalizeAppointments(items) {
-  return (items || []).map((item) => ({
-    ...item,
-    createdAtText: toDateText(item.createdAt),
-    dateText: item.schedule?.date || item.date || "",
-  }));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return (items || []).map((item) => {
+    const dateRaw = item.schedule?.date || item.date || "";
+    const dateObj = parseDateOnly(dateRaw);
+    const normalizedStatus = String(item.status || "").toUpperCase();
+    const timelineGroup =
+      ["DONE", "CHECKED_IN"].includes(normalizedStatus) || (dateObj && dateObj < today)
+        ? "completed"
+        : "upcoming";
+
+    return {
+      ...item,
+      createdAtText: toDateText(item.createdAt),
+      dateRaw,
+      dateText: dateObj ? dateObj.toLocaleDateString("vi-VN") : dateRaw,
+      timelineGroup,
+    };
+  });
 }
 
 function normalizeRecords(items) {
@@ -69,35 +93,7 @@ export default function App() {
     payments: [],
   });
 
-  useEffect(() => {
-    bootstrap();
-  }, []);
-
-  async function bootstrap() {
-    try {
-      const session = await patientApi.me();
-      const currentUser = session?.user;
-
-      if (!currentUser) {
-        redirectToPublicLogin();
-        return;
-      }
-
-      if (currentUser.role !== "PATIENT") {
-        redirectToRolePortal(currentUser);
-        return;
-      }
-
-      setUser(currentUser);
-      await loadPortalData();
-    } catch {
-      redirectToPublicLogin();
-    } finally {
-      setBooting(false);
-    }
-  }
-
-  async function loadPortalData() {
+  const loadPortalData = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -124,7 +120,37 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  const bootstrap = useCallback(async () => {
+    try {
+      const session = await patientApi.me();
+      const currentUser = session?.user;
+
+      if (!currentUser) {
+        redirectToPublicLogin();
+        return;
+      }
+
+      if (currentUser.role !== "PATIENT") {
+        redirectToRolePortal(currentUser);
+        return;
+      }
+
+      setUser(currentUser);
+      await loadPortalData();
+    } catch {
+      redirectToPublicLogin();
+    } finally {
+      setBooting(false);
+    }
+  }, [loadPortalData]);
+
+  useEffect(() => {
+    void (async () => {
+      await bootstrap();
+    })();
+  }, [bootstrap]);
 
   async function handleLogout() {
     try {
@@ -148,6 +174,14 @@ export default function App() {
 
     const result = await patientApi.updateProfile(payload);
     setData((prev) => ({ ...prev, profile: normalizeProfile(result.item) }));
+    setUser((prev) =>
+      prev
+        ? {
+            ...prev,
+            username: String(payload.phone || prev.username).replace(/\D/g, "") || prev.username,
+          }
+        : prev
+    );
   }
 
   async function handlePay(paymentId) {
@@ -156,32 +190,11 @@ export default function App() {
     setData((prev) => ({ ...prev, payments: normalizePayments(paymentsRes.items) }));
   }
 
-  const shell = useMemo(() => {
-    if (!user) return null;
-
-    return (
-      <div className="app-shell">
-        <Header user={user} onLogout={handleLogout} />
-        <main className="container main-space">
-          {loading ? <div className="loading-box">Dang tai du lieu patient portal...</div> : null}
-          {!loading && error ? <div className="error-box">{error}</div> : null}
-          {!loading && !error ? (
-            <Routes>
-              <Route path="/" element={<DashboardPage data={data} />} />
-              <Route path="/profile" element={<ProfilePage profile={data.profile} onSave={handleSaveProfile} />} />
-              <Route path="/appointments" element={<AppointmentsPage items={data.appointments} />} />
-              <Route path="/records" element={<RecordsPage items={data.records} />} />
-              <Route path="/labs" element={<LabsPage items={data.labs} />} />
-              <Route path="/prescriptions" element={<PrescriptionsPage items={data.prescriptions} />} />
-              <Route path="/payments" element={<PaymentsPage items={data.payments} onPay={handlePay} />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          ) : null}
-        </main>
-        <Footer />
-      </div>
-    );
-  }, [data, error, loading, user]);
+  async function handleCreateAppointment(payload) {
+    const result = await patientApi.createAppointment(payload);
+    await loadPortalData();
+    return result;
+  }
 
   if (booting) {
     return (
@@ -195,7 +208,30 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      {shell}
+      {user ? (
+        <div className="app-shell">
+          <Header user={user} displayName={data.profile?.fullName} onLogout={handleLogout} />
+          <main className="container main-space">
+            {loading ? <div className="loading-box">Dang tai du lieu patient portal...</div> : null}
+            {!loading && error ? <div className="error-box">{error}</div> : null}
+            {!loading && !error ? (
+              <Routes>
+                <Route path="/" element={<DashboardPage data={data} />} />
+                <Route path="/booking" element={<BookingPage />} />
+                <Route path="/booking/checkout" element={<BookingCheckoutPage onCreateAppointment={handleCreateAppointment} />} />
+                <Route path="/profile" element={<ProfilePage profile={data.profile} onSave={handleSaveProfile} />} />
+                <Route path="/appointments" element={<AppointmentsPage items={data.appointments} />} />
+                <Route path="/records" element={<RecordsPage items={data.records} />} />
+                <Route path="/labs" element={<LabsPage items={data.labs} />} />
+                <Route path="/prescriptions" element={<PrescriptionsPage items={data.prescriptions} />} />
+                <Route path="/payments" element={<PaymentsPage items={data.payments} onPay={handlePay} />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            ) : null}
+          </main>
+          <Footer />
+        </div>
+      ) : null}
     </>
   );
 }

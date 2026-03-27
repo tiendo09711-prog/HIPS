@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { buildPatientLoginUrl } from "../auth/navigation.js";
 
 const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971 129 058";
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "tiendo09711@gmail.com";
@@ -12,15 +13,16 @@ export default function Footer() {
           <div>
             <div className="footer-brand">HIPS Public Portal</div>
             <div className="footer-copy">
-              Cổng thông tin bệnh viện dành cho người bệnh, hỗ trợ xem tin tức, tra cứu lịch khám
-              và kết nối nhanh tới các dịch vụ cần thiết.
+              Cổng thông tin bệnh viện dành cho người dân, hỗ trợ xem tin tức và các nội dung giới thiệu chung.
+              Những nghiệp vụ cá nhân như đặt lịch, tra cứu lịch nay được chuyển vào Patient Portal sau đăng nhập.
             </div>
           </div>
 
           <div>
             <div className="footer-title">Liên kết nhanh</div>
             <div className="footer-links">
-              <Link to="/appointment">Đặt lịch khám</Link>
+              <Link to={buildPatientLoginUrl("/booking")}>Patient Portal</Link>
+              <Link to="/register">Đăng ký tài khoản</Link>
               <Link to="/news">Tin tức bệnh viện</Link>
               <Link to="/departments">Danh sách chuyên khoa</Link>
             </div>

@@ -1,7 +1,11 @@
 const { asyncHandler } = require("../utils/asyncHandler");
-const { validateLogin } = require("../validators/auth.validators");
-const { loginWithPassword } = require("../services/auth.service");
+const { validateLogin, validateRegister } = require("../validators/auth.validators");
+const { loginWithPassword, registerPatientAccount } = require("../services/auth.service");
 const { getPortalUrlByRole } = require("../utils/portalMap");
+
+function resolveTenantId(req) {
+  return req.query.tenantId || req.headers["x-tenant-id"] || process.env.DEFAULT_TENANT_ID || "";
+}
 
 function getCookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
@@ -46,4 +50,19 @@ const logout = asyncHandler(async (req, res) => {
   res.json({ success: true });
 });
 
-module.exports = { login, me, logout };
+const register = asyncHandler(async (req, res) => {
+  const tenantId = resolveTenantId(req);
+  const payload = validateRegister(req.body);
+  const result = await registerPatientAccount({
+    tenantId,
+    ...payload,
+  });
+
+  res.status(201).json({
+    success: true,
+    user: result.user,
+    targetPortal: getPortalUrlByRole("PATIENT"),
+  });
+});
+
+module.exports = { login, me, logout, register };
