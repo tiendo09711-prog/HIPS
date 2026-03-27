@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 
-const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "1900 1234";
-const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "support@hips.local";
+const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971 129 058";
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "tiendo09711@gmail.com";
 
 function PhoneIcon() {
   return (

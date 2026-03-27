@@ -1,10 +1,32 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import Card from "../../components/Card.jsx";
+import { Link, useSearchParams } from "react-router-dom";
 import Pagination from "../../components/Pagination.jsx";
 import { publicApi } from "../../api/publicApi.js";
 
+function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString("vi-VN");
+}
+
+function getCardMediaStyle(item, index) {
+  if (item?.coverImageUrl) {
+    return {
+      backgroundImage: `linear-gradient(180deg, rgba(3, 17, 41, 0.04), rgba(3, 17, 41, 0.74)), url(${item.coverImageUrl})`,
+    };
+  }
+
+  const gradients = [
+    "linear-gradient(135deg, #0e8f55 0%, #9fe7c3 100%)",
+    "linear-gradient(135deg, #f3f1db 0%, #ffffff 100%)",
+    "linear-gradient(135deg, #dceeff 0%, #fef1ca 100%)",
+  ];
+
+  return { backgroundImage: gradients[index % gradients.length] };
+}
+
 export default function NewsList() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [keyword, setKeyword] = useState(searchParams.get("q") || "");
   const [data, setData] = useState({
     items: [],
     page: 1,
@@ -14,73 +36,91 @@ export default function NewsList() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
-  const load = async (page) => {
+  async function load(params) {
     setLoading(true);
     setErr("");
 
     try {
-      const res = await publicApi.listNews({ page, limit: 9 });
+      const response = await publicApi.listNews({
+        page: Number(params.get("page") || 1),
+        limit: 9,
+        q: params.get("q") || "",
+      });
 
       setData({
-        items: res.items || [],
-        page: res.pagination?.page || 1,
-        totalPages: res.pagination?.totalPages || 1,
-        total: res.pagination?.totalItems || 0,
+        items: response.items || [],
+        page: response.pagination?.page || 1,
+        totalPages: response.pagination?.totalPages || 1,
+        total: response.pagination?.totalItems || 0,
       });
-    } catch (e) {
-      setErr(e.message || "Lỗi tải tin");
+    } catch (error) {
+      setErr(error.message || "Không thể tải danh sách bản tin");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   useEffect(() => {
-    load(1);
-  }, []);
+    setKeyword(searchParams.get("q") || "");
+    load(searchParams);
+  }, [searchParams]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const next = new URLSearchParams(searchParams);
+    const normalizedKeyword = keyword.trim();
+
+    if (normalizedKeyword) next.set("q", normalizedKeyword);
+    else next.delete("q");
+
+    next.delete("page");
+    setSearchParams(next);
+  }
+
+  function handlePage(page) {
+    const next = new URLSearchParams(searchParams);
+    next.set("page", String(page));
+    setSearchParams(next);
+  }
+
+  const currentKeyword = searchParams.get("q") || "";
 
   return (
-    <div style={{ display: "grid", gap: 12 }}>
-      <Card title="Tin tức – Thông báo" subtitle={`Tổng: ${data.total || 0}`}>
-        <div className="muted">Chỉ hiển thị bài đã PUBLISHED</div>
-      </Card>
+    <div className="news-page">
+      <section className="news-page-hero">
+        <div>
+          <div className="section-kicker">Tin tức & sự kiện</div>
+          <h1 className="section-heading">Thông tin mới nhất từ bệnh viện</h1>
+        </div>
+      </section>
 
-      {err ? (
-        <Card title="Lỗi">
-          <div style={{ color: "#b00" }}>{err}</div>
-        </Card>
-      ) : null}
+      {err ? <div className="home-error-banner">{err}</div> : null}
 
       {loading ? (
-        <Card title="Đang tải...">
-          <div className="muted">Vui lòng đợi</div>
-        </Card>
-      ) : (
+        <div className="news-empty-state">Đang tải bản tin, vui lòng chờ...</div>
+      ) : data.items.length ? (
         <>
-          <div className="grid">
-            {data.items.map((p) => (
-              <Card
-                key={p._id}
-                title={p.title}
-                subtitle={p.publishedAt ? new Date(p.publishedAt).toLocaleString() : ""}
-                actions={[
-                  <Link key="d" className="btn" to={`/news/${p.slug}`}>
-                    Xem chi tiết
-                  </Link>,
-                ]}
-              >
-                <div className="muted" style={{ fontSize: 13 }}>
-                  {p.tags?.length ? `Tags: ${p.tags.join(", ")}` : "—"}
+          <div className="news-page-grid">
+            {data.items.map((item, index) => (
+              <Link key={item._id} className="news-page-card" to={`/news/${item.slug}`}>
+                <div className="news-page-card-media" style={getCardMediaStyle(item, index)}>
+                  <div className="news-feature-tag">{item.tags?.[0] || "Bản tin"}</div>
                 </div>
-              </Card>
+                <div className="news-page-card-body">
+                  <div className="news-page-card-title">{item.title}</div>
+                  <div className="news-page-card-date">{formatDate(item.publishedAt)}</div>
+                  <div className="news-page-card-link">Xem chi tiết</div>
+                </div>
+              </Link>
             ))}
           </div>
 
-          <Pagination
-            page={data.page || 1}
-            totalPages={data.totalPages || 1}
-            onPage={(p) => load(p)}
-          />
+          <Pagination page={data.page} totalPages={data.totalPages} onPage={handlePage} />
         </>
+      ) : (
+        <div className="news-empty-state">
+          Không tìm thấy bản tin phù hợp. Hãy thử với từ khóa ngắn hơn hoặc bỏ bộ lọc hiện tại.
+        </div>
       )}
     </div>
   );

@@ -28,7 +28,7 @@ export default function AppointmentForm() {
     setErr("");
     if (!form.fullName.trim()) return setErr("Vui lòng nhập họ tên");
     if (!form.phone.trim()) return setErr("Vui lòng nhập số điện thoại");
-    if (!hasSlot) return setErr("Bạn chưa chọn slot. Hãy chọn ở trang Lịch khám.");
+    if (!hasSlot) return setErr("Bạn chưa chọn slot. Hãy chọn ở trang Tra cứu lịch khám.");
 
     setLoading(true);
     try {
@@ -61,7 +61,7 @@ export default function AppointmentForm() {
 
   return (
     <div style={{display:"grid", gap: 12}}>
-      <Card title="Đăng ký khám online" subtitle="Tạo Appointment (public)">
+      <Card title="Đăng ký khám online">
         <div className="muted">
           {hasSlot ? (
             <>Slot đã chọn: <b>{date} {startTime}-{endTime}</b></>
@@ -76,21 +76,21 @@ export default function AppointmentForm() {
       <Card title="Thông tin đặt lịch">
         <div className="form">
           <div>
-            <label>Họ tên</label>
+            <label>Họ tên*</label>
             <input value={form.fullName} onChange={(e) => setForm({...form, fullName: e.target.value})} placeholder="Nguyễn Văn A" />
           </div>
           <div className="row">
             <div>
-              <label>Số điện thoại</label>
+              <label>Số điện thoại*</label>
               <input value={form.phone} onChange={(e) => setForm({...form, phone: e.target.value})} placeholder="0901xxxxxx" />
             </div>
             <div>
-              <label>Email (tuỳ chọn)</label>
+              <label>Email</label>
               <input value={form.email} onChange={(e) => setForm({...form, email: e.target.value})} placeholder="a@gmail.com" />
             </div>
           </div>
           <div>
-            <label>Lý do khám (tuỳ chọn)</label>
+            <label>Lý do khám</label>
             <textarea rows={3} value={form.reason} onChange={(e) => setForm({...form, reason: e.target.value})} placeholder="Mô tả triệu chứng..." />
           </div>
           <div className="row" style={{justifyContent:"flex-start"}}>
