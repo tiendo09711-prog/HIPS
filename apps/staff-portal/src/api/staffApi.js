@@ -45,6 +45,13 @@ function getProfile() {
   return request("/staff/profile");
 }
 
+function changePassword(payload) {
+  return request("/staff/change-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 function getSchedules() {
   return request("/staff/schedules");
 }
@@ -103,6 +110,7 @@ export const staffApi = {
   me,
   logout,
   getProfile,
+  changePassword,
   getSchedules,
   getAppointments,
   getAppointmentContext,

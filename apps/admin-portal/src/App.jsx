@@ -105,7 +105,7 @@ export default function App() {
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors(),
+          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" }),
           adminApi.getSchedules(),
           adminApi.getNews(),
         ]);
@@ -159,7 +159,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors();
+      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" });
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
@@ -230,8 +230,9 @@ export default function App() {
     delete payload.specialtiesText;
     delete payload.dobInput;
 
-    await adminApi.createDoctor(payload);
+    const result = await adminApi.createDoctor(payload);
     await Promise.all([refreshSection("doctors"), refreshSection("stats")]);
+    return result;
   }
 
   async function handleUpdateDoctor(id, form) {
@@ -246,8 +247,9 @@ export default function App() {
     delete payload.specialtiesText;
     delete payload.dobInput;
 
-    await adminApi.updateDoctor(id, payload);
+    const result = await adminApi.updateDoctor(id, payload);
     await Promise.all([refreshSection("doctors"), refreshSection("stats")]);
+    return result;
   }
 
   async function handleDeleteDoctor(id) {
@@ -408,7 +410,7 @@ export default function App() {
                 element={
                   <SchedulesPage
                     items={data.schedules}
-                    doctors={data.doctors}
+                    doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
                     departments={data.departments}
                     onCreate={handleCreateSchedule}
                     onUpdate={handleUpdateSchedule}
