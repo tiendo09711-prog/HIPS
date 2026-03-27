@@ -12,17 +12,17 @@ export default function Footer() {
           <div className="footer-brand-block">
             <div className="footer-brand">HIPS Patient Portal</div>
             <div className="footer-copy">
-              Cổng thông tin dành riêng cho bệnh nhân, hỗ trợ theo dõi hồ sơ cá nhân, lịch sử khám,
-              kết quả xét nghiệm và các khoản thanh toán trong cùng một không gian bảo mật.
+              Cổng thông tin dành riêng cho bệnh nhân, hỗ trợ đặt lịch khám, theo dõi lịch hẹn,
+              quản lý hồ sơ cá nhân, kết quả xét nghiệm và các khoản thanh toán trong cùng một không gian bảo mật.
             </div>
           </div>
 
           <div>
             <div className="footer-title">Truy cập nhanh</div>
             <div className="footer-links">
+              <Link to="/booking">Đặt lịch khám</Link>
+              <Link to="/appointments">Lịch khám</Link>
               <Link to="/profile">Hồ sơ cá nhân</Link>
-              <Link to="/appointments">Lịch sử khám</Link>
-              <Link to="/records">Bệnh án</Link>
             </div>
           </div>
 

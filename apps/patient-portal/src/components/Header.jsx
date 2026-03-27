@@ -11,8 +11,9 @@ function BrandMark() {
   );
 }
 
-export default function Header({ user, onLogout }) {
-  const accountLabel = user ? `${user.username} • ${user.role}` : "Chưa đăng nhập";
+export default function Header({ user, displayName, onLogout }) {
+  const accountName = displayName || user?.fullName || user?.username || "Chưa đăng nhập";
+  const accountLabel = user ? `${accountName} • ${user.role}` : "Chưa đăng nhập";
 
   return (
     <header className="patient-header">
@@ -38,7 +39,7 @@ export default function Header({ user, onLogout }) {
             <div>
               <div className="patient-brand-kicker">Patient Portal</div>
               <div className="patient-brand-title">HIPS Hospital</div>
-              <div className="patient-brand-subtitle">Không gian dành riêng cho bệnh nhân sau đăng nhập</div>
+              <div className="patient-brand-subtitle">Không gian riêng cho bệnh nhân sau đăng nhập</div>
             </div>
           </div>
         </div>
@@ -47,8 +48,9 @@ export default function Header({ user, onLogout }) {
       <div className="patient-nav-shell">
         <nav className="container nav patient-nav">
           <NavLink to="/" end>Tổng quan</NavLink>
+          <NavLink to="/booking">Đặt lịch khám</NavLink>
+          <NavLink to="/appointments">Lịch khám</NavLink>
           <NavLink to="/profile">Hồ sơ</NavLink>
-          <NavLink to="/appointments">Lịch sử khám</NavLink>
           <NavLink to="/records">Bệnh án</NavLink>
           <NavLink to="/labs">Xét nghiệm</NavLink>
           <NavLink to="/prescriptions">Đơn thuốc</NavLink>

@@ -3,6 +3,7 @@ const { authRequired } = require("../middlewares/authRequired");
 const { requireRole } = require("../middlewares/requireRole");
 const {
   getMyStaffProfile,
+  changeMyPassword,
   getMySchedules,
   getMyAppointments,
   getAppointmentContext,
@@ -20,6 +21,7 @@ router.use(authRequired);
 router.use(requireRole("STAFF"));
 
 router.get("/profile", getMyStaffProfile);
+router.post("/change-password", changeMyPassword);
 router.get("/schedules", getMySchedules);
 router.get("/appointments", getMyAppointments);
 router.get("/appointments/:id/context", getAppointmentContext);

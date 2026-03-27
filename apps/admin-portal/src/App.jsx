@@ -5,6 +5,7 @@ import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
+import UserDetailPage from "./pages/UserDetailPage.jsx";
 import DepartmentsPage from "./pages/DepartmentsPage.jsx";
 import DoctorsPage from "./pages/DoctorsPage.jsx";
 import SchedulesPage from "./pages/SchedulesPage.jsx";
@@ -34,6 +35,14 @@ function normalizeNews(item) {
     publishedAtInput: item?.publishedAt
       ? new Date(item.publishedAt).toISOString().slice(0, 10)
       : "",
+  };
+}
+
+function normalizePatientSummary(item) {
+  return {
+    ...(item || {}),
+    createdAtText: toDateText(item?.createdAt),
+    lastLoginAtText: toDateText(item?.lastLoginAt),
   };
 }
 
@@ -105,7 +114,7 @@ export default function App() {
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors(),
+          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" }),
           adminApi.getSchedules(),
           adminApi.getNews(),
         ]);
@@ -113,11 +122,7 @@ export default function App() {
       setData({
         stats: statsRes.item,
         settings: settingsRes.item,
-        users: (usersRes.items || []).map((item) => ({
-          ...item,
-          createdAtText: toDateText(item.createdAt),
-          lastLoginAtText: toDateText(item.lastLoginAt),
-        })),
+        users: (usersRes.items || []).map(normalizePatientSummary),
         departments: departmentsRes.items || [],
         doctors: (doctorsRes.items || []).map(normalizeDoctor),
         schedules: (schedulesRes.items || []).map(normalizeSchedule),
@@ -143,11 +148,7 @@ export default function App() {
       const res = await adminApi.getUsers();
       setData((prev) => ({
         ...prev,
-        users: (res.items || []).map((item) => ({
-          ...item,
-          createdAtText: toDateText(item.createdAt),
-          lastLoginAtText: toDateText(item.lastLoginAt),
-        })),
+        users: (res.items || []).map(normalizePatientSummary),
       }));
       return;
     }
@@ -159,7 +160,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors();
+      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" });
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
@@ -186,21 +187,6 @@ export default function App() {
       const res = await adminApi.getStats();
       setData((prev) => ({ ...prev, stats: res.item }));
     }
-  }
-
-  async function handleCreateUser(form) {
-    await adminApi.createUser(form);
-    await Promise.all([refreshSection("users"), refreshSection("stats")]);
-  }
-
-  async function handleUpdateUser(id, form) {
-    await adminApi.updateUser(id, form);
-    await Promise.all([refreshSection("users"), refreshSection("stats")]);
-  }
-
-  async function handleDeleteUser(id) {
-    await adminApi.deleteUser(id);
-    await Promise.all([refreshSection("users"), refreshSection("stats")]);
   }
 
   async function handleCreateDepartment(form) {
@@ -230,8 +216,9 @@ export default function App() {
     delete payload.specialtiesText;
     delete payload.dobInput;
 
-    await adminApi.createDoctor(payload);
+    const result = await adminApi.createDoctor(payload);
     await Promise.all([refreshSection("doctors"), refreshSection("stats")]);
+    return result;
   }
 
   async function handleUpdateDoctor(id, form) {
@@ -246,8 +233,9 @@ export default function App() {
     delete payload.specialtiesText;
     delete payload.dobInput;
 
-    await adminApi.updateDoctor(id, payload);
+    const result = await adminApi.updateDoctor(id, payload);
     await Promise.all([refreshSection("doctors"), refreshSection("stats")]);
+    return result;
   }
 
   async function handleDeleteDoctor(id) {
@@ -371,15 +359,9 @@ export default function App() {
               <Route path="/" element={<DashboardPage stats={data.stats} settings={data.settings} />} />
               <Route
                 path="/users"
-                element={
-                  <UsersPage
-                    users={data.users}
-                    onCreate={handleCreateUser}
-                    onUpdate={handleUpdateUser}
-                    onDelete={handleDeleteUser}
-                  />
-                }
+                element={<UsersPage users={data.users} />}
               />
+              <Route path="/users/:id" element={<UserDetailPage />} />
               <Route
                 path="/departments"
                 element={
@@ -408,7 +390,7 @@ export default function App() {
                 element={
                   <SchedulesPage
                     items={data.schedules}
-                    doctors={data.doctors}
+                    doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
                     departments={data.departments}
                     onCreate={handleCreateSchedule}
                     onUpdate={handleUpdateSchedule}

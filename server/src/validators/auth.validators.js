@@ -11,4 +11,22 @@ function validateLogin(body) {
   return { emailOrUsername: emailOrUsername.trim(), password };
 }
 
-module.exports = { validateLogin };
+function validateRegister(body) {
+  const { fullName = "", phone, password } = body || {};
+
+  if (!phone || typeof phone !== "string") {
+    throw new HttpError(400, "phone is required");
+  }
+
+  if (!password || typeof password !== "string") {
+    throw new HttpError(400, "password is required");
+  }
+
+  return {
+    fullName: typeof fullName === "string" ? fullName.trim() : "",
+    phone: phone.trim(),
+    password,
+  };
+}
+
+module.exports = { validateLogin, validateRegister };

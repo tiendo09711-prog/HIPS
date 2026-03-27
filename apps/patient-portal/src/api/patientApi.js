@@ -52,6 +52,13 @@ function getAppointments() {
   return request("/patient/appointments");
 }
 
+function createAppointment(payload) {
+  return request("/patient/appointments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 function getRecords() {
   return request("/patient/records");
 }
@@ -74,15 +81,31 @@ function payPayment(paymentId) {
   });
 }
 
+function getDepartments() {
+  return request("/public/departments");
+}
+
+function getDoctors(params = {}) {
+  return request("/public/doctors", {}, params);
+}
+
+function getSchedules(params = {}) {
+  return request("/public/schedules", {}, params);
+}
+
 export const patientApi = {
   me,
   logout,
   getProfile,
   updateProfile,
   getAppointments,
+  createAppointment,
   getRecords,
   getLabs,
   getPrescriptions,
   getPayments,
   payPayment,
+  getDepartments,
+  getDoctors,
+  getSchedules,
 };

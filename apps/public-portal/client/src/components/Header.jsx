@@ -11,9 +11,7 @@ const navItems = [
   { to: "/about", label: "Giới thiệu" },
   { to: "/departments", label: "Tra cứu khoa ngành" },
   { to: "/doctors", label: "Đội ngũ bác sĩ" },
-  { to: "/appointment", label: "Đặt lịch khám" },
   { to: "/news", label: "Tin tức" },
-  { to: "/schedule", label: "Tra cứu lịch khám" },
 ];
 
 function SearchIcon() {
@@ -63,15 +61,14 @@ export default function Header() {
     <header className="public-header">
       <div className="public-topbar">
         <div className="container public-topbar-inner">
-          <div className="public-topbar-text"><h2>Nhóm 02 - HIPS</h2></div>
+          <div className="public-topbar-text">
+            <h2>Nhóm 02 - HIPS</h2>
+          </div>
 
           <div className="public-topbar-actions">
             <a className="public-pill-btn" href={`tel:${String(HOTLINE_NUMBER).replace(/[^\d+]/g, "")}`}>
               Gọi tổng đài {HOTLINE_NUMBER}
             </a>
-            <Link className="public-pill-btn public-pill-btn-solid" to="/appointment">
-              Đặt lịch khám
-            </Link>
           </div>
         </div>
       </div>
@@ -88,7 +85,31 @@ export default function Header() {
 
           <div className="public-motto">{HOSPITAL_MOTTO}</div>
 
-          <form className="public-search" onSubmit={handleSearchSubmit}>
+          <div className="public-auth-actions">
+            <Link className="public-auth-btn public-auth-btn-outline" to="/login">
+              Đăng nhập
+            </Link>
+            <Link className="public-auth-btn public-auth-btn-solid" to="/register">
+              Đăng ký
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="public-nav-shell">
+        <nav className="container public-nav">
+          <div className="public-nav-links">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+          <form className="public-search public-search-inline" onSubmit={handleSearchSubmit}>
             <input
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
@@ -99,26 +120,6 @@ export default function Header() {
               <SearchIcon />
             </button>
           </form>
-        </div>
-      </div>
-
-      <div className="public-nav-shell">
-        <nav className="container public-nav">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-          <NavLink
-            to="/login"
-            className={({ isActive }) => `public-nav-link public-nav-link-accent${isActive ? " active" : ""}`}
-          >
-            Đăng nhập
-          </NavLink>
         </nav>
       </div>
     </header>

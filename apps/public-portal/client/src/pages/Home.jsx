@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { publicApi } from "../api/publicApi.js";
+import { buildPatientLoginUrl } from "../auth/navigation.js";
 
 function PhoneIcon() {
   return (
@@ -137,8 +138,8 @@ export default function Home() {
     },
     {
       title: "Đặt lịch khám",
-      description: "Chọn lịch khám online theo khoa và thời gian phù hợp",
-      to: "/appointment",
+      description: "Đăng nhập patient portal để tra cứu slot và đặt lịch riêng tư",
+      to: buildPatientLoginUrl("/booking"),
       icon: <CalendarIcon />,
     },
     {
@@ -167,12 +168,12 @@ export default function Home() {
               </h1>
               <p className="home-hero-description">
                 Kết nối nhanh với bệnh viện, theo dõi bản tin y khoa, tìm chuyên khoa phù hợp và
-                đặt lịch khám trực tuyến chỉ trong vài bước.
+                chuyển sang patient portal để đặt lịch khám trực tuyến an toàn, riêng tư.
               </p>
 
               <div className="home-hero-actions">
-                <Link className="btn home-cta-primary" to="/appointment">
-                  Đặt lịch khám ngay
+                <Link className="btn home-cta-primary" to={buildPatientLoginUrl("/booking")}>
+                  Vào patient portal
                 </Link>
                 <Link className="btn home-cta-secondary" to="/news">
                   Xem bản tin mới

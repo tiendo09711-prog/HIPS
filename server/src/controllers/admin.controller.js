@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const { asyncHandler } = require('../utils/asyncHandler');
 const { HttpError } = require('../utils/httpError');
@@ -35,6 +36,47 @@ function asObjectId(id, label = 'id') {
     throw new HttpError(400, `${label} is invalid`);
   }
   return new mongoose.Types.ObjectId(id);
+}
+
+function normalizeStaffType(value) {
+  const normalized = String(value || 'DOCTOR').trim().toUpperCase();
+  if (!['DOCTOR', 'NURSE'].includes(normalized)) {
+    throw new HttpError(400, 'staffType must be DOCTOR or NURSE');
+  }
+  return normalized;
+}
+
+function getStaffAccountPrefix(staffType) {
+  return staffType === 'NURSE' ? 'nurse' : 'doctor';
+}
+
+function getStaffSeedEmail(username) {
+  return `${username}@staff.hips.local`;
+}
+
+async function generateStaffAccount(tenantId, staffType) {
+  const prefix = getStaffAccountPrefix(staffType);
+  const users = await User.find({
+    tenantId,
+    role: 'STAFF',
+    username: { $regex: `^${prefix}\\d+$`, $options: 'i' },
+  })
+    .select('username')
+    .lean();
+
+  const maxIndex = users.reduce((currentMax, item) => {
+    const match = String(item.username || '').toLowerCase().match(new RegExp(`^${prefix}(\\d+)$`));
+    const number = Number(match?.[1] || 0);
+    return Math.max(currentMax, number);
+  }, 0);
+
+  const nextNumber = maxIndex + 1;
+  const username = `${prefix}${String(nextNumber).padStart(2, '0')}`;
+  return {
+    username,
+    password: username,
+    email: getStaffSeedEmail(username),
+  };
 }
 
 const adminListNews = asyncHandler(async (req, res) => {
@@ -124,8 +166,15 @@ const adminDeleteDepartment = asyncHandler(async (req, res) => {
 
 const adminListDoctors = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const items = await StaffProfile.find({ tenantId, staffType: 'DOCTOR', isDeleted: { $ne: true } })
+  const requestedTypes = String(req.query?.staffTypes || '')
+    .split(',')
+    .map((value) => String(value || '').trim().toUpperCase())
+    .filter(Boolean);
+  const staffTypes = requestedTypes.length ? requestedTypes.filter((value) => ['DOCTOR', 'NURSE'].includes(value)) : ['DOCTOR', 'NURSE'];
+
+  const items = await StaffProfile.find({ tenantId, staffType: { $in: staffTypes }, isDeleted: { $ne: true } })
     .populate('departmentId', 'name')
+    .populate('userId', 'email username role status')
     .sort({ fullName: 1 })
     .lean();
   res.json({ items });
@@ -133,23 +182,62 @@ const adminListDoctors = asyncHandler(async (req, res) => {
 
 const adminCreateDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { fullName, departmentId, specialties = [], phone = '', licenseNo = '', gender = '', dob = null, isActive = true } = req.body || {};
+  const {
+    fullName,
+    departmentId,
+    specialties = [],
+    phone = '',
+    licenseNo = '',
+    gender = '',
+    dob = null,
+    isActive = true,
+    staffType: rawStaffType = 'DOCTOR',
+  } = req.body || {};
   if (!fullName) throw new HttpError(400, 'fullName is required');
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
+  const staffType = normalizeStaffType(rawStaffType);
 
-  const item = await StaffProfile.create({
+  const generatedAccount = await generateStaffAccount(tenantId, staffType);
+  const passwordHash = await bcrypt.hash(generatedAccount.password, 10);
+
+  const user = await User.create({
     tenantId,
-    staffType: 'DOCTOR',
-    fullName: String(fullName).trim(),
-    departmentId,
-    specialties: Array.isArray(specialties) ? specialties : [],
-    phone,
-    licenseNo,
-    gender,
-    dob: dob ? new Date(dob) : null,
-    isActive,
+    email: generatedAccount.email,
+    username: generatedAccount.username,
+    passwordHash,
+    role: 'STAFF',
+    status: isActive ? 'ACTIVE' : 'BLOCKED',
   });
-  res.status(201).json({ item });
+
+  let item;
+  try {
+    item = await StaffProfile.create({
+      tenantId,
+      userId: user._id,
+      staffType,
+      fullName: String(fullName).trim(),
+      departmentId,
+      specialties: Array.isArray(specialties) ? specialties : [],
+      phone,
+      licenseNo,
+      gender,
+      dob: dob ? new Date(dob) : null,
+      isActive,
+    });
+  } catch (error) {
+    await User.deleteOne({ _id: user._id, tenantId });
+    throw error;
+  }
+
+  const populatedItem = await StaffProfile.findById(item._id)
+    .populate('departmentId', 'name')
+    .populate('userId', 'email username role status')
+    .lean();
+
+  res.status(201).json({
+    item: populatedItem,
+    account: generatedAccount,
+  });
 });
 
 const adminUpdateDoctor = asyncHandler(async (req, res) => {
@@ -157,23 +245,49 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const update = { ...req.body };
   delete update.tenantId;
-  delete update.staffType;
   if (update.dob) update.dob = new Date(update.dob);
+  if (Object.prototype.hasOwnProperty.call(update, 'staffType')) {
+    update.staffType = normalizeStaffType(update.staffType);
+  }
+
+  const existingProfile = await StaffProfile.findOne({ _id: id, tenantId });
+  if (!existingProfile) throw new HttpError(404, 'Staff profile not found');
 
   const item = await StaffProfile.findOneAndUpdate(
-    { _id: id, tenantId, staffType: 'DOCTOR' },
+    { _id: id, tenantId },
     { $set: update },
     { new: true }
-  ).lean();
-  if (!item) throw new HttpError(404, 'Doctor not found');
+  )
+    .populate('departmentId', 'name')
+    .populate('userId', 'email username role status')
+    .lean();
+
+  if (!item) throw new HttpError(404, 'Staff profile not found');
+
+  if (existingProfile.userId && Object.prototype.hasOwnProperty.call(update, 'isActive')) {
+    await User.updateOne(
+      { _id: existingProfile.userId, tenantId },
+      { $set: { status: update.isActive ? 'ACTIVE' : 'BLOCKED' } }
+    );
+  }
+
   res.json({ item });
 });
 
 const adminDeleteDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
-  const result = await StaffProfile.deleteOne({ _id: id, tenantId, staffType: 'DOCTOR' });
-  if (!result.deletedCount) throw new HttpError(404, 'Doctor not found');
+
+  const profile = await StaffProfile.findOne({ _id: id, tenantId }).lean();
+  if (!profile) throw new HttpError(404, 'Staff profile not found');
+
+  const result = await StaffProfile.deleteOne({ _id: id, tenantId });
+  if (!result.deletedCount) throw new HttpError(404, 'Staff profile not found');
+
+  if (profile.userId) {
+    await User.deleteOne({ _id: profile.userId, tenantId });
+  }
+
   res.json({ ok: true });
 });
 
@@ -235,10 +349,152 @@ const adminDeleteSchedule = asyncHandler(async (req, res) => {
   res.json({ ok: true });
 });
 
+function mapAdminPatientItem(profile) {
+  const user = profile?.userId || null;
+  return {
+    _id: profile?._id,
+    patientId: profile?._id,
+    userId: user?._id || null,
+    account: user?.username || user?.email || '',
+    email: user?.email || profile?.email || '',
+    patientName: profile?.fullName || '',
+    phone: profile?.phone || '',
+    status: user?.status || (profile?.isActive ? 'ACTIVE' : 'BLOCKED'),
+    lastLoginAt: user?.lastLoginAt || null,
+    createdAt: user?.createdAt || profile?.createdAt || null,
+  };
+}
+
+function mapAdminAppointment(item) {
+  return {
+    _id: item?._id,
+    bookingCode: item?.bookingCode || '',
+    status: item?.status || '',
+    reason: item?.reason || '',
+    date: item?.scheduleId?.date || item?.date || '',
+    slot: item?.slot || null,
+    createdAt: item?.createdAt || null,
+    department: item?.departmentId
+      ? {
+          _id: item.departmentId._id || item.departmentId,
+          name: item.departmentId.name || '',
+        }
+      : null,
+    staff: item?.staffId
+      ? {
+          _id: item.staffId._id || item.staffId,
+          fullName: item.staffId.fullName || '',
+        }
+      : null,
+  };
+}
+
 const adminListUsers = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const items = await User.find({ tenantId }).sort({ createdAt: -1, _id: -1 }).lean();
-  res.json({ items });
+  const profiles = await PatientProfile.find({
+    tenantId,
+    userId: { $ne: null },
+    isDeleted: { $ne: true },
+  })
+    .populate({
+      path: 'userId',
+      select: 'email username role status lastLoginAt createdAt',
+      match: { role: 'PATIENT' },
+    })
+    .lean();
+
+  const items = profiles
+    .filter((profile) => profile.userId)
+    .map(mapAdminPatientItem)
+    .sort((left, right) => {
+      const leftTime = new Date(left.createdAt || 0).getTime();
+      const rightTime = new Date(right.createdAt || 0).getTime();
+      return rightTime - leftTime;
+    });
+
+  res.json({
+    totalPatients: items.length,
+    items,
+  });
+});
+
+const adminGetUserDetail = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const patientId = asObjectId(req.params.id, 'patientId');
+  const today = new Date().toISOString().slice(0, 10);
+
+  const profile = await PatientProfile.findOne({
+    _id: patientId,
+    tenantId,
+    isDeleted: { $ne: true },
+  })
+    .populate({
+      path: 'userId',
+      select: 'email username role status lastLoginAt createdAt',
+      match: { role: 'PATIENT' },
+    })
+    .lean();
+
+  if (!profile || !profile.userId) {
+    throw new HttpError(404, 'Patient not found');
+  }
+
+  const [appointmentsRaw, payments] = await Promise.all([
+    Appointment.find({
+      tenantId,
+      patientId,
+    })
+      .populate('departmentId', 'name')
+      .populate('staffId', 'fullName')
+      .populate('scheduleId', 'date')
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+    Payment.find({
+      tenantId,
+      patientId,
+    })
+      .sort({ paidAt: -1, _id: -1 })
+      .lean(),
+  ]);
+
+  const appointments = appointmentsRaw.map(mapAdminAppointment);
+  const completedAppointments = appointments.filter((item) => item.status === 'DONE');
+  const upcomingAppointments = appointments
+    .filter((item) => !['DONE', 'CANCELLED'].includes(item.status) && item.date && item.date >= today)
+    .sort((left, right) => {
+      const leftDate = `${left.date || ''} ${left.slot?.startTime || ''}`;
+      const rightDate = `${right.date || ''} ${right.slot?.startTime || ''}`;
+      return leftDate.localeCompare(rightDate);
+    });
+
+  const totalBookedAppointments = appointments.filter((item) => item.status !== 'CANCELLED').length;
+  const totalPaymentAmount = payments.reduce((sum, item) => {
+    if (item.status !== 'PAID') return sum;
+    return sum + Number(item.amount || 0);
+  }, 0);
+
+  res.json({
+    item: {
+      patient: {
+        ...mapAdminPatientItem(profile),
+        email: profile.email || profile.userId.email || '',
+        gender: profile.gender || '',
+        dob: profile.dob || null,
+        address: profile.address || '',
+        identityNo: profile.identityNo || '',
+        emergencyContact: profile.emergencyContact || null,
+      },
+      stats: {
+        completedAppointments: completedAppointments.length,
+        upcomingAppointments: upcomingAppointments.length,
+        totalBookedAppointments,
+        totalPaymentAmount,
+        totalPayments: payments.length,
+      },
+      completedAppointments,
+      upcomingAppointments,
+    },
+  });
 });
 
 const adminCreateUser = asyncHandler(async (req, res) => {
@@ -401,6 +657,7 @@ module.exports = {
   adminUpdateSchedule,
   adminDeleteSchedule,
   adminListUsers,
+  adminGetUserDetail,
   adminCreateUser,
   adminUpdateUser,
   adminDeleteUser,

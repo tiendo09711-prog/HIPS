@@ -46,6 +46,7 @@ input, select, textarea{font:inherit;}
   display:flex;
   align-items:center;
   gap:12px;
+  margin-left:auto;
 }
 .public-pill-btn{
   display:inline-flex;
@@ -68,20 +69,20 @@ input, select, textarea{font:inherit;}
 }
 .public-brandbar-inner{
   display:grid;
-  grid-template-columns:minmax(280px, 1.1fr) minmax(180px, .9fr) minmax(320px, .9fr);
+  grid-template-columns:minmax(280px, 1.1fr) minmax(180px, .9fr) minmax(300px, .72fr);
   align-items:center;
   gap:20px;
-  padding-top:20px;
-  padding-bottom:18px;
+  padding-top:10px;
+  padding-bottom:8px;
 }
 .public-brand{
   display:flex;
   align-items:center;
-  gap:16px;
+  gap:14px;
 }
 .brand-mark{
-  width:74px;
-  height:74px;
+  width:62px;
+  height:62px;
   border-radius:50%;
   border:3px solid #0d9151;
   position:relative;
@@ -126,20 +127,20 @@ input, select, textarea{font:inherit;}
   background:#f7be2f;
 }
 .public-brand-name{
-  font-size:28px;
+  font-size:24px;
   font-weight:800;
   color:#0d9151;
 }
 .public-brand-subtitle{
-  margin-top:4px;
-  font-size:15px;
+  margin-top:2px;
+  font-size:14px;
   color:#5a6d85;
 }
 .public-motto{
   text-align:center;
   font-family:"Cormorant Garamond", Georgia, serif;
-  font-size:48px;
-  line-height:1;
+  font-size:40px;
+  line-height:.95;
   font-weight:700;
   color:#f0ab1f;
 }
@@ -168,6 +169,38 @@ input, select, textarea{font:inherit;}
   cursor:pointer;
 }
 .public-search-icon{width:24px; height:24px;}
+.public-auth-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:12px;
+}
+.public-auth-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  min-width:126px;
+  padding:0 18px;
+  border-radius:16px;
+  font-size:15px;
+  font-weight:800;
+  border:1px solid rgba(13,145,81,.18);
+  box-shadow:0 14px 28px rgba(16,35,61,.08);
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease, color .2s ease;
+}
+.public-auth-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 18px 34px rgba(16,35,61,.12);
+}
+.public-auth-btn-outline{
+  background:#fff;
+  color:#0d9151;
+}
+.public-auth-btn-solid{
+  background:linear-gradient(135deg, #0d9151 0%, #0b7b45 100%);
+  color:#fff;
+  border-color:transparent;
+}
 .public-nav-shell{
   border-top:1px solid rgba(16,35,61,.08);
   border-bottom:1px solid rgba(16,35,61,.08);
@@ -179,10 +212,16 @@ input, select, textarea{font:inherit;}
   display:flex;
   align-items:center;
   gap:8px;
+  justify-content:space-between;
   overflow-x:auto;
   scrollbar-width:none;
 }
 .public-nav::-webkit-scrollbar{display:none;}
+.public-nav-links{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
 .public-nav-link{
   position:relative;
   white-space:nowrap;
@@ -204,9 +243,11 @@ input, select, textarea{font:inherit;}
   border-radius:999px;
   background:#0d9151;
 }
-.public-nav-link-accent{
-  margin-left:auto;
-  color:#0d9151;
+.public-search-inline{
+  min-height:48px;
+  width:min(360px, 100%);
+  margin-left:24px;
+  flex:0 0 auto;
 }
 
 .footer-shell{
@@ -743,6 +784,25 @@ input, select, textarea{font:inherit;}
 .news-page-summary{
   display:flex;
 }
+
+.error-box,
+.success-box{
+  padding:14px 16px;
+  border-radius:16px;
+  border:1px solid rgba(16,35,61,.08);
+}
+
+.error-box{
+  background:#fff4f4;
+  border-color:rgba(209, 96, 96, .22);
+  color:#a33737;
+}
+
+.success-box{
+  background:#eef9f2;
+  border-color:rgba(13,145,81,.2);
+  color:#0f7a34;
+}
 .news-summary-card{
   min-width:260px;
   padding:22px 24px;
@@ -1026,6 +1086,9 @@ label{font-size:14px; color:#41546d;}
   .public-motto{
     text-align:left;
   }
+  .public-auth-actions{
+    justify-content:flex-start;
+  }
   .quick-links-shell,
   .news-feature-grid,
   .news-page-grid,
@@ -1049,12 +1112,34 @@ label{font-size:14px; color:#41546d;}
   }
   .public-topbar-actions{
     width:100%;
-    flex-direction:column;
-    align-items:stretch;
+    justify-content:flex-end;
   }
   .public-pill-btn{width:100%;}
   .public-motto{font-size:40px;}
   .public-search{width:100%;}
+  .public-auth-actions{
+    width:100%;
+    justify-content:stretch;
+    flex-direction:column;
+  }
+  .public-auth-btn{
+    width:100%;
+  }
+  .public-nav{
+    display:grid;
+    gap:14px;
+  }
+  .public-nav-links{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .public-nav-links::-webkit-scrollbar{display:none;}
+  .public-search-inline{
+    width:100%;
+    margin-left:0;
+  }
   .public-nav-link{
     font-size:16px;
     padding:16px 10px;

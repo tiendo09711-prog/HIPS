@@ -172,6 +172,10 @@ export default function App() {
     await ensureContext(payload.appointmentId, true);
   }
 
+  async function handleChangePassword(payload) {
+    return staffApi.changePassword(payload);
+  }
+
   const shell = useMemo(() => {
     if (!user) return null;
     return (
@@ -183,7 +187,10 @@ export default function App() {
           {!loading && !error ? (
             <Routes>
               <Route path="/" element={<DashboardPage data={data} />} />
-              <Route path="/profile" element={<ProfilePage profile={data.profile} />} />
+              <Route
+                path="/profile"
+                element={<ProfilePage profile={data.profile} onChangePassword={handleChangePassword} />}
+              />
               <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
               <Route
                 path="/appointments"
