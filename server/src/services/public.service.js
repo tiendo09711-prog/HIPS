@@ -37,6 +37,19 @@ function isValidObjectId(id) {
     return mongoose.Types.ObjectId.isValid(id);
 }
 
+function buildDoctorStaffFilter(tenantId) {
+    return {
+        tenantId,
+        isActive: true,
+        ...notDeletedFilter(),
+        $or: [
+            { staffType: "DOCTOR" },
+            { staffType: { $exists: false } },
+            { staffType: null },
+        ],
+    };
+}
+
 // NEWS
 async function getNewsList(req) {
     const tenantId = ensureTenant(req);
@@ -125,11 +138,8 @@ async function getDepartmentDetail(req) {
     if (!department) throw new HttpError(404, "Department not found");
 
     const doctors = await StaffProfile.find({
-        tenantId,
-        staffType: "DOCTOR",
+        ...buildDoctorStaffFilter(tenantId),
         departmentId: department._id,
-        isActive: true,
-        ...notDeletedFilter(),
     })
         .sort({ fullName: 1 })
         .lean();
@@ -142,12 +152,7 @@ async function getDoctorList(req) {
     const tenantId = ensureTenant(req);
     const { departmentId = "", q = "" } = req.query;
 
-    const filter = {
-        tenantId,
-        staffType: "DOCTOR",
-        isActive: true,
-        ...notDeletedFilter(),
-    };
+    const filter = buildDoctorStaffFilter(tenantId);
 
     if (departmentId) {
         if (!isValidObjectId(departmentId)) {
@@ -187,9 +192,7 @@ async function getDoctorDetail(req) {
 
     const item = await StaffProfile.findOne({
         _id: id,
-        tenantId,
-        staffType: "DOCTOR",
-        ...notDeletedFilter(),
+        ...buildDoctorStaffFilter(tenantId),
     })
         .populate("departmentId", "name")
         .lean();
@@ -212,6 +215,10 @@ async function getDoctorDetail(req) {
 async function getScheduleList(req) {
     const tenantId = ensureTenant(req);
     const { date = "", departmentId = "", staffId = "" } = req.query;
+    const validStaffItems = await StaffProfile.find(buildDoctorStaffFilter(tenantId))
+        .select("_id fullName")
+        .lean();
+    const validStaffIds = validStaffItems.map((item) => String(item._id));
 
     const filter = {
         tenantId,
@@ -242,7 +249,9 @@ async function getScheduleList(req) {
         .lean();
 
     return {
-        items: items.map((item) => ({
+        items: items
+            .filter((item) => validStaffIds.includes(String(item.staffId?._id || item.staffId || "")))
+            .map((item) => ({
             ...item,
             department: item.departmentId
                 ? {
@@ -287,6 +296,12 @@ async function createPublicAppointment(req) {
     });
 
     if (!schedule) throw new HttpError(404, "Schedule not found");
+
+    const assignedDoctor = await StaffProfile.findOne({
+        _id: schedule.staffId,
+        ...buildDoctorStaffFilter(tenantId),
+    }).lean();
+    if (!assignedDoctor) throw new HttpError(404, "Doctor not found for selected schedule");
 
     const slotIndex = (schedule.slots || []).findIndex(
         (s) => s.startTime === slot.startTime && s.endTime === slot.endTime

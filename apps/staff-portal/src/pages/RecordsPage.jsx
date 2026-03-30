@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
-import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 function makeEmptyForm() {
   return {
@@ -16,7 +15,7 @@ function makeEmptyForm() {
   };
 }
 
-export default function RecordsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
+export default function RecordsPage({ appointments, contexts, onOpenContext, onSave }) {
   const defaultId = appointments?.[0]?._id || "";
   const [appointmentId, setAppointmentId] = useState(defaultId);
   const [form, setForm] = useState(makeEmptyForm());
@@ -24,7 +23,6 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const caps = getStaffCapabilities(profile);
 
   const selectedAppointment = useMemo(
     () => appointments.find((item) => item._id === appointmentId) || null,
@@ -85,8 +83,8 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
         patientId: selectedAppointment.patient._id,
         chiefComplaint: form.chiefComplaint,
         diagnosis: {
-          code: caps.canEditDiagnosis ? form.diagnosisCode : "",
-          name: caps.canEditDiagnosis ? form.diagnosisName : "",
+          code: form.diagnosisCode,
+          name: form.diagnosisName,
         },
         clinicalNotes: form.clinicalNotes,
         vitalSigns: {
@@ -97,7 +95,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
           weight: form.weight === "" ? null : Number(form.weight),
         },
       });
-      setMessage(caps.canEditDiagnosis ? "Lưu bệnh án thành công." : "Lưu phiếu tiền khám thành công.");
+      setMessage("Lưu bệnh án thành công.");
     } catch (err) {
       setError(err.message || "Lưu bệnh án thất bại");
     } finally {
@@ -107,7 +105,10 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
 
   return (
     <div className="stack-lg">
-      <Card title={caps.canEditDiagnosis ? "Quản lý và cập nhật bệnh án" : "Tiếp nhận và ghi nhận ban đầu"} subtitle={caps.canEditDiagnosis ? "Bác sĩ cập nhật bệnh án điện tử và chẩn đoán" : "Điều dưỡng ghi nhận dấu hiệu sinh tồn, lý do khám và ghi chú tiền khám"}>
+      <Card
+        title="Quản lý và cập nhật bệnh án"
+        subtitle="Bác sĩ cập nhật bệnh án điện tử, chẩn đoán và dấu hiệu sinh tồn"
+      >
         {!appointments?.length ? (
           <div className="muted">Chưa có lịch hẹn để thao tác hồ sơ.</div>
         ) : (
@@ -143,42 +144,30 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
         </Card>
       ) : null}
 
-      <Card title={caps.canEditDiagnosis ? "Form bệnh án" : "Form tiền khám/điều dưỡng"}>
+      <Card title="Form bệnh án">
         {loading ? <div className="loading-box">Đang tải hồ sơ liên quan...</div> : null}
-        {context?.medicalRecord ? <div className="muted section-space">Hồ sơ hiện tại cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}</div> : null}
-        {!caps.canEditDiagnosis ? (
-          <div className="muted section-space">Điều dưỡng chỉ được cập nhật dấu hiệu sinh tồn, lý do khám và ghi chú ban đầu. Chẩn đoán thuộc thẩm quyền bác sĩ.</div>
+        {context?.medicalRecord ? (
+          <div className="muted section-space">
+            Hồ sơ hiện tại cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}
+          </div>
         ) : null}
         <form className="form" onSubmit={handleSubmit}>
           <div>
             <label>Lý do khám</label>
             <input value={form.chiefComplaint} onChange={(e) => setForm((p) => ({ ...p, chiefComplaint: e.target.value }))} />
           </div>
-          {caps.canEditDiagnosis ? (
-            <div className="grid two-grid">
-              <div>
-                <label>Mã chẩn đoán</label>
-                <input value={form.diagnosisCode} onChange={(e) => setForm((p) => ({ ...p, diagnosisCode: e.target.value }))} />
-              </div>
-              <div>
-                <label>Tên chẩn đoán</label>
-                <input value={form.diagnosisName} onChange={(e) => setForm((p) => ({ ...p, diagnosisName: e.target.value }))} />
-              </div>
+          <div className="grid two-grid">
+            <div>
+              <label>Mã chẩn đoán</label>
+              <input value={form.diagnosisCode} onChange={(e) => setForm((p) => ({ ...p, diagnosisCode: e.target.value }))} />
             </div>
-          ) : (
-            <div className="grid two-grid">
-              <div>
-                <label>Mã chẩn đoán</label>
-                <input value={form.diagnosisCode} disabled placeholder="Chỉ bác sĩ được nhập" />
-              </div>
-              <div>
-                <label>Tên chẩn đoán</label>
-                <input value={form.diagnosisName} disabled placeholder="Chỉ bác sĩ được nhập" />
-              </div>
+            <div>
+              <label>Tên chẩn đoán</label>
+              <input value={form.diagnosisName} onChange={(e) => setForm((p) => ({ ...p, diagnosisName: e.target.value }))} />
             </div>
-          )}
+          </div>
           <div>
-            <label>{caps.canEditDiagnosis ? "Ghi chú lâm sàng" : "Ghi chú điều dưỡng"}</label>
+            <label>Ghi chú lâm sàng</label>
             <textarea rows="4" value={form.clinicalNotes} onChange={(e) => setForm((p) => ({ ...p, clinicalNotes: e.target.value }))} />
           </div>
           <div className="grid vitals-grid">
@@ -205,7 +194,9 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
           </div>
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
-          <button className="btn primary" disabled={saving || !appointmentId}>{saving ? "Đang lưu..." : caps.canEditDiagnosis ? "Lưu bệnh án" : "Lưu phiếu tiền khám"}</button>
+          <button className="btn primary" disabled={saving || !appointmentId}>
+            {saving ? "Đang lưu..." : "Lưu bệnh án"}
+          </button>
         </form>
       </Card>
     </div>

@@ -9,7 +9,7 @@ export default function Header({ user, onLogout }) {
           <div>
             <div className="brand-title">HIPS • Admin Portal</div>
             <div className="muted">
-              Quản lý người dùng, khoa phòng, bác sĩ/y tá, lịch khám, nội dung CMS và cấu hình hệ thống
+              Quản lý người dùng, khoa phòng, bác sĩ, lịch khám, nội dung CMS và cấu hình hệ thống
             </div>
           </div>
           <div className="row auto-fit">
@@ -25,7 +25,7 @@ export default function Header({ user, onLogout }) {
           <NavLink to="/">Tổng quan</NavLink>
           <NavLink to="/users">Người dùng</NavLink>
           <NavLink to="/departments">Khoa/phòng</NavLink>
-          <NavLink to="/doctors">Bác sĩ/Y tá</NavLink>
+          <NavLink to="/doctors">Bác sĩ</NavLink>
           <NavLink to="/schedules">Lịch khám</NavLink>
           <NavLink to="/news">CMS</NavLink>
           <NavLink to="/settings">Cấu hình</NavLink>

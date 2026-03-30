@@ -151,7 +151,7 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
 
       {loading ? <div className="loading-box">Đang tải dữ liệu đơn thuốc...</div> : null}
 
-      {!!prescriptions.length ? (
+      {prescriptions.length > 0 ? (
         <Card title="Danh sách đơn thuốc hiện có">
           <div className="stack-md">
             {prescriptions.map((prescription) => (

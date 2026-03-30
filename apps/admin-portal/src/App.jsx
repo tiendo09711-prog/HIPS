@@ -114,7 +114,7 @@ export default function App() {
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" }),
+          adminApi.getDoctors(),
           adminApi.getSchedules(),
           adminApi.getNews(),
         ]);
@@ -160,7 +160,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" });
+      const res = await adminApi.getDoctors();
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
@@ -390,7 +390,7 @@ export default function App() {
                 element={
                   <SchedulesPage
                     items={data.schedules}
-                    doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
+                    doctors={data.doctors}
                     departments={data.departments}
                     onCreate={handleCreateSchedule}
                     onUpdate={handleUpdateSchedule}

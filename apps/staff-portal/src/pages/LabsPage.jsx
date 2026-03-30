@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 const EMPTY_LABS = [];
 
@@ -19,7 +18,7 @@ function emptyForm() {
   };
 }
 
-export default function LabsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
+export default function LabsPage({ appointments, contexts, onOpenContext, onSave }) {
   const defaultAppointmentId = appointments?.[0]?._id || "";
   const [appointmentId, setAppointmentId] = useState(defaultAppointmentId);
   const [selectedLabId, setSelectedLabId] = useState("");
@@ -28,7 +27,6 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const caps = getStaffCapabilities(profile);
 
   const selectedAppointment = useMemo(
     () => appointments.find((item) => item._id === appointmentId) || null,
@@ -129,17 +127,12 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
     }
   }
 
-  if (!caps.canManageLabs) {
-    return (
-      <Card title="Xét nghiệm">
-        <div className="error-box">Tài khoản hiện tại không có quyền nhập hoặc cập nhật kết quả xét nghiệm.</div>
-      </Card>
-    );
-  }
-
   return (
     <div className="stack-lg">
-      <Card title={caps.isDoctor ? "Xem và cập nhật kết quả xét nghiệm" : "Nhập chỉ số/xét nghiệm"} subtitle={caps.isDoctor ? "Bác sĩ tra cứu kết quả để hỗ trợ chẩn đoán" : "Điều dưỡng có thể nhập hoặc cập nhật các chỉ số/xét nghiệm được giao"}>
+      <Card
+        title="Xem và cập nhật kết quả xét nghiệm"
+        subtitle="Bác sĩ tra cứu, nhập mới và cập nhật các chỉ số xét nghiệm của ca khám"
+      >
         {!appointments?.length ? (
           <div className="muted">Chưa có lịch hẹn để nhập xét nghiệm.</div>
         ) : (
@@ -147,12 +140,12 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
             <div>
               <label>Chọn lịch hẹn</label>
               <select value={appointmentId} onChange={(e) => {
-                  setAppointmentId(e.target.value);
-                  setSelectedLabId("");
-                  setForm(emptyForm());
-                  setError("");
-                  setMessage("");
-                }}>
+                setAppointmentId(e.target.value);
+                setSelectedLabId("");
+                setForm(emptyForm());
+                setError("");
+                setMessage("");
+              }}>
                 {appointments.map((item) => (
                   <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} • {item.dateText}</option>
                 ))}
@@ -177,7 +170,7 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
 
       {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
 
-      {!!labs.length ? (
+      {labs.length > 0 ? (
         <Card title="Danh sách phiếu xét nghiệm">
           <div className="stack-md">
             {labs.map((lab) => (

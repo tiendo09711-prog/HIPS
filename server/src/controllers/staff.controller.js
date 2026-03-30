@@ -17,7 +17,8 @@ function isValidObjectId(id) {
 }
 
 function normalizeStaffType(value) {
-  return String(value || "").trim().toUpperCase();
+  void value;
+  return "DOCTOR";
 }
 
 function looksLikeBcryptHash(value) {
@@ -69,16 +70,24 @@ async function getStaffProfileByUser(req) {
 
 async function getCurrentStaffContext(req) {
   const staffProfile = await getStaffProfileByUser(req);
-  const staffType = normalizeStaffType(staffProfile.staffType);
+  const staffType = normalizeStaffType();
 
   return {
     staffProfile,
     staffType,
-    canFinalizeVisit: staffType === "DOCTOR",
-    canPrescribe: staffType === "DOCTOR",
-    canEditDiagnosis: staffType === "DOCTOR",
-    canManageLabs: ["DOCTOR", "NURSE", "TECH"].includes(staffType),
-    canTakeIntake: ["DOCTOR", "NURSE"].includes(staffType),
+    canFinalizeVisit: true,
+    canPrescribe: true,
+    canEditDiagnosis: true,
+    canManageLabs: true,
+    canTakeIntake: true,
+  };
+}
+
+function normalizeStaffProfileOutput(profile) {
+  if (!profile) return profile;
+  return {
+    ...profile,
+    staffType: "DOCTOR",
   };
 }
 
@@ -169,7 +178,7 @@ const getMyStaffProfile = asyncHandler(async (req, res) => {
   const profile = ctx.staffProfile;
   res.json({
     item: {
-      ...profile,
+      ...normalizeStaffProfileOutput(profile),
       permissions: {
         canFinalizeVisit: ctx.canFinalizeVisit,
         canPrescribe: ctx.canPrescribe,
@@ -301,10 +310,9 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
 });
 
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
-  const { staffProfile, canFinalizeVisit } = await mustAppointmentOfCurrentStaff(req, req.params.id);
-  const allowed = canFinalizeVisit
-    ? ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"]
-    : ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED"];
+  const { staffProfile } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const allowed = ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"];
+  const canFinalizeVisit = true;
 
   const status = String(req.body?.status || "").trim().toUpperCase();
   if (!allowed.includes(status)) {
@@ -312,7 +320,7 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
       403,
       canFinalizeVisit
         ? "Invalid appointment status"
-        : "Nurse chỉ được tiếp nhận/check-in hoặc hủy lịch, không được hoàn tất ca khám."
+        : "Staff chỉ được tiếp nhận/check-in hoặc hủy lịch, không được hoàn tất ca khám."
     );
   }
 
@@ -415,7 +423,7 @@ const createLab = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     appointmentCtx,
     appointmentCtx.canManageLabs,
-    "Chỉ doctor/nurse/tech mới được nhập kết quả xét nghiệm."
+    "Chỉ doctor mới được nhập kết quả xét nghiệm."
   );
 
   if (String(ctx.appointment.patientId._id) !== String(patientId)) {
@@ -443,7 +451,7 @@ const updateLab = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     currentCtx,
     currentCtx.canManageLabs,
-    "Chỉ doctor/nurse/tech mới được sửa kết quả xét nghiệm."
+    "Chỉ doctor mới được sửa kết quả xét nghiệm."
   );
 
   const { items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
