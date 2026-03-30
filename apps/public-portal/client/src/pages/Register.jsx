@@ -76,9 +76,6 @@ export default function Register() {
   return (
     <section style={{ maxWidth: 520, margin: "32px auto" }}>
       <h1>Đăng ký tài khoản bệnh nhân</h1>
-      <p className="muted">
-        Tài khoản sẽ dùng số điện thoại làm username để đăng nhập vào Patient Portal.
-      </p>
 
       <form className="form" onSubmit={handleSubmit}>
         <div>
