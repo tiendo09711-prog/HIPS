@@ -386,18 +386,23 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     };
   }
 
+  const updateOps = {
+    $set: updateData,
+    $setOnInsert: {
+      createdBy: req.user.id,
+    },
+  };
+
+  if (!ctx.canEditDiagnosis) {
+    updateOps.$setOnInsert.diagnosis = {
+      code: "",
+      name: "",
+    };
+  }
+
   const item = await MedicalRecord.findOneAndUpdate(
     { tenantId: req.user.tenantId, encounterId: encounter._id },
-    {
-      $set: updateData,
-      $setOnInsert: {
-        createdBy: req.user.id,
-        diagnosis: {
-          code: ctx.canEditDiagnosis ? diagnosis?.code || "" : "",
-          name: ctx.canEditDiagnosis ? diagnosis?.name || "" : "",
-        },
-      },
-    },
+    updateOps,
     { upsert: true, new: true }
   ).lean();
 
