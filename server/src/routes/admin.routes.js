@@ -19,6 +19,7 @@ const {
   adminUpdateSchedule,
   adminDeleteSchedule,
   adminListUsers,
+  adminGetUserDetail,
   adminCreateUser,
   adminUpdateUser,
   adminDeleteUser,
@@ -35,6 +36,7 @@ router.get('/settings', adminGetSettings);
 router.put('/settings', adminUpdateSettings);
 
 router.get('/users', adminListUsers);
+router.get('/users/:id', adminGetUserDetail);
 router.post('/users', adminCreateUser);
 router.put('/users/:id', adminUpdateUser);
 router.delete('/users/:id', adminDeleteUser);

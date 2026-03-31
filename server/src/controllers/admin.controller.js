@@ -349,10 +349,152 @@ const adminDeleteSchedule = asyncHandler(async (req, res) => {
   res.json({ ok: true });
 });
 
+function mapAdminPatientItem(profile) {
+  const user = profile?.userId || null;
+  return {
+    _id: profile?._id,
+    patientId: profile?._id,
+    userId: user?._id || null,
+    account: user?.username || user?.email || '',
+    email: user?.email || profile?.email || '',
+    patientName: profile?.fullName || '',
+    phone: profile?.phone || '',
+    status: user?.status || (profile?.isActive ? 'ACTIVE' : 'BLOCKED'),
+    lastLoginAt: user?.lastLoginAt || null,
+    createdAt: user?.createdAt || profile?.createdAt || null,
+  };
+}
+
+function mapAdminAppointment(item) {
+  return {
+    _id: item?._id,
+    bookingCode: item?.bookingCode || '',
+    status: item?.status || '',
+    reason: item?.reason || '',
+    date: item?.scheduleId?.date || item?.date || '',
+    slot: item?.slot || null,
+    createdAt: item?.createdAt || null,
+    department: item?.departmentId
+      ? {
+          _id: item.departmentId._id || item.departmentId,
+          name: item.departmentId.name || '',
+        }
+      : null,
+    staff: item?.staffId
+      ? {
+          _id: item.staffId._id || item.staffId,
+          fullName: item.staffId.fullName || '',
+        }
+      : null,
+  };
+}
+
 const adminListUsers = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const items = await User.find({ tenantId }).sort({ createdAt: -1, _id: -1 }).lean();
-  res.json({ items });
+  const profiles = await PatientProfile.find({
+    tenantId,
+    userId: { $ne: null },
+    isDeleted: { $ne: true },
+  })
+    .populate({
+      path: 'userId',
+      select: 'email username role status lastLoginAt createdAt',
+      match: { role: 'PATIENT' },
+    })
+    .lean();
+
+  const items = profiles
+    .filter((profile) => profile.userId)
+    .map(mapAdminPatientItem)
+    .sort((left, right) => {
+      const leftTime = new Date(left.createdAt || 0).getTime();
+      const rightTime = new Date(right.createdAt || 0).getTime();
+      return rightTime - leftTime;
+    });
+
+  res.json({
+    totalPatients: items.length,
+    items,
+  });
+});
+
+const adminGetUserDetail = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const patientId = asObjectId(req.params.id, 'patientId');
+  const today = new Date().toISOString().slice(0, 10);
+
+  const profile = await PatientProfile.findOne({
+    _id: patientId,
+    tenantId,
+    isDeleted: { $ne: true },
+  })
+    .populate({
+      path: 'userId',
+      select: 'email username role status lastLoginAt createdAt',
+      match: { role: 'PATIENT' },
+    })
+    .lean();
+
+  if (!profile || !profile.userId) {
+    throw new HttpError(404, 'Patient not found');
+  }
+
+  const [appointmentsRaw, payments] = await Promise.all([
+    Appointment.find({
+      tenantId,
+      patientId,
+    })
+      .populate('departmentId', 'name')
+      .populate('staffId', 'fullName')
+      .populate('scheduleId', 'date')
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+    Payment.find({
+      tenantId,
+      patientId,
+    })
+      .sort({ paidAt: -1, _id: -1 })
+      .lean(),
+  ]);
+
+  const appointments = appointmentsRaw.map(mapAdminAppointment);
+  const completedAppointments = appointments.filter((item) => item.status === 'DONE');
+  const upcomingAppointments = appointments
+    .filter((item) => !['DONE', 'CANCELLED'].includes(item.status) && item.date && item.date >= today)
+    .sort((left, right) => {
+      const leftDate = `${left.date || ''} ${left.slot?.startTime || ''}`;
+      const rightDate = `${right.date || ''} ${right.slot?.startTime || ''}`;
+      return leftDate.localeCompare(rightDate);
+    });
+
+  const totalBookedAppointments = appointments.filter((item) => item.status !== 'CANCELLED').length;
+  const totalPaymentAmount = payments.reduce((sum, item) => {
+    if (item.status !== 'PAID') return sum;
+    return sum + Number(item.amount || 0);
+  }, 0);
+
+  res.json({
+    item: {
+      patient: {
+        ...mapAdminPatientItem(profile),
+        email: profile.email || profile.userId.email || '',
+        gender: profile.gender || '',
+        dob: profile.dob || null,
+        address: profile.address || '',
+        identityNo: profile.identityNo || '',
+        emergencyContact: profile.emergencyContact || null,
+      },
+      stats: {
+        completedAppointments: completedAppointments.length,
+        upcomingAppointments: upcomingAppointments.length,
+        totalBookedAppointments,
+        totalPaymentAmount,
+        totalPayments: payments.length,
+      },
+      completedAppointments,
+      upcomingAppointments,
+    },
+  });
 });
 
 const adminCreateUser = asyncHandler(async (req, res) => {
@@ -515,6 +657,7 @@ module.exports = {
   adminUpdateSchedule,
   adminDeleteSchedule,
   adminListUsers,
+  adminGetUserDetail,
   adminCreateUser,
   adminUpdateUser,
   adminDeleteUser,
