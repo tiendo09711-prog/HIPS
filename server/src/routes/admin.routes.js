@@ -22,6 +22,7 @@ const {
   adminCreateUser,
   adminUpdateUser,
   adminDeleteUser,
+  adminGetAuditLogs,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,
@@ -31,6 +32,7 @@ const router = express.Router();
 router.use(authRequired, requireRole('ADMIN'));
 
 router.get('/stats', adminGetStats);
+router.get('/audit-logs', adminGetAuditLogs);
 router.get('/settings', adminGetSettings);
 router.put('/settings', adminUpdateSettings);
 

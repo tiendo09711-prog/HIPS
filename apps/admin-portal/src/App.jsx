@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { adminApi } from "./api/adminApi.js";
 import Header from "./components/Header.jsx";
@@ -10,6 +10,7 @@ import DoctorsPage from "./pages/DoctorsPage.jsx";
 import SchedulesPage from "./pages/SchedulesPage.jsx";
 import NewsPage from "./pages/NewsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
+import AuditPage from "./pages/AuditPage.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 
 function toDateText(input) {
@@ -65,49 +66,57 @@ export default function App() {
     doctors: [],
     schedules: [],
     news: [],
+    audit: [],
   });
 
   useEffect(() => {
-    bootstrap();
-  }, []);
+    let active = true;
 
-  async function bootstrap() {
-    try {
-      const session = await adminApi.me();
-      const currentUser = session?.user;
+    async function runBootstrap() {
+      try {
+        const session = await adminApi.me();
+        const currentUser = session?.user;
 
-      if (!currentUser) {
+        if (!currentUser) {
+          redirectToPublicLogin();
+          return;
+        }
+
+        if (currentUser.role !== "ADMIN") {
+          redirectToRolePortal(currentUser);
+          return;
+        }
+
+        if (!active) return;
+        setUser(currentUser);
+        await loadPortalData();
+      } catch {
         redirectToPublicLogin();
-        return;
+      } finally {
+        if (active) setBooting(false);
       }
-
-      if (currentUser.role !== "ADMIN") {
-        redirectToRolePortal(currentUser);
-        return;
-      }
-
-      setUser(currentUser);
-      await loadPortalData();
-    } catch {
-      redirectToPublicLogin();
-    } finally {
-      setBooting(false);
     }
-  }
+
+    runBootstrap();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function loadPortalData() {
     setLoading(true);
     setError("");
     try {
-      const [statsRes, settingsRes, usersRes, departmentsRes, doctorsRes, schedulesRes, newsRes] =
+      const [statsRes, settingsRes, usersRes, departmentsRes, doctorsRes, schedulesRes, newsRes, auditRes] =
         await Promise.all([
           adminApi.getStats(),
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" }),
+          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,TECH,PHARMACIST,CASHIER" }),
           adminApi.getSchedules(),
           adminApi.getNews(),
+          adminApi.getAuditLogs({ limit: 50 }),
         ]);
 
       setData({
@@ -122,6 +131,7 @@ export default function App() {
         doctors: (doctorsRes.items || []).map(normalizeDoctor),
         schedules: (schedulesRes.items || []).map(normalizeSchedule),
         news: (newsRes.items || []).map(normalizeNews),
+        audit: auditRes.items || [],
       });
     } catch (err) {
       setError(err.message || "Không tải được dữ liệu admin portal");
@@ -159,7 +169,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE" });
+      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,TECH,PHARMACIST,CASHIER" });
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
@@ -185,6 +195,12 @@ export default function App() {
     if (section === "stats") {
       const res = await adminApi.getStats();
       setData((prev) => ({ ...prev, stats: res.item }));
+      return;
+    }
+
+    if (section === "audit") {
+      const res = await adminApi.getAuditLogs({ limit: 50 });
+      setData((prev) => ({ ...prev, audit: res.items || [] }));
     }
   }
 
@@ -358,90 +374,87 @@ export default function App() {
     await refreshSection("settings");
   }
 
-  const shell = useMemo(() => {
-    if (!user) return null;
-
-    return (
-      <div className="app-shell">
-        <Header user={user} onLogout={handleLogout} />
-        <main className="container main-space">
-          {loading ? <div className="loading-box">Đang tải dữ liệu admin portal...</div> : null}
-          {error ? <div className="error-box section-space">{error}</div> : null}
-
-          {!loading ? (
-            <Routes>
-              <Route path="/" element={<DashboardPage stats={data.stats} settings={data.settings} />} />
-              <Route
-                path="/users"
-                element={
-                  <UsersPage
-                    users={data.users}
-                    onCreate={handleCreateUser}
-                    onUpdate={handleUpdateUser}
-                    onDelete={handleDeleteUser}
-                  />
-                }
-              />
-              <Route
-                path="/departments"
-                element={
-                  <DepartmentsPage
-                    items={data.departments}
-                    onCreate={handleCreateDepartment}
-                    onUpdate={handleUpdateDepartment}
-                    onDelete={handleDeleteDepartment}
-                  />
-                }
-              />
-              <Route
-                path="/doctors"
-                element={
-                  <DoctorsPage
-                    items={data.doctors}
-                    departments={data.departments}
-                    onCreate={handleCreateDoctor}
-                    onUpdate={handleUpdateDoctor}
-                    onDelete={handleDeleteDoctor}
-                  />
-                }
-              />
-              <Route
-                path="/schedules"
-                element={
-                  <SchedulesPage
-                    items={data.schedules}
-                    doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
-                    departments={data.departments}
-                    onCreate={handleCreateSchedule}
-                    onUpdate={handleUpdateSchedule}
-                    onDelete={handleDeleteSchedule}
-                  />
-                }
-              />
-              <Route
-                path="/news"
-                element={
-                  <NewsPage
-                    items={data.news}
-                    onCreate={handleCreateNews}
-                    onUpdate={handleUpdateNews}
-                    onDelete={handleDeleteNews}
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={<SettingsPage settings={data.settings} onSave={handleSaveSettings} />}
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          ) : null}
-        </main>
-        <Footer />
-      </div>
-    );
-  }, [user, loading, error, data]);
-
   if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
-  return shell;
+  if (!user) return null;
+
+  return (
+    <div className="app-shell">
+      <Header user={user} onLogout={handleLogout} />
+      <main className="container main-space">
+        {loading ? <div className="loading-box">Đang tải dữ liệu admin portal...</div> : null}
+        {error ? <div className="error-box section-space">{error}</div> : null}
+
+        {!loading ? (
+          <Routes>
+            <Route path="/" element={<DashboardPage stats={data.stats} settings={data.settings} />} />
+            <Route
+              path="/users"
+              element={
+                <UsersPage
+                  users={data.users}
+                  onCreate={handleCreateUser}
+                  onUpdate={handleUpdateUser}
+                  onDelete={handleDeleteUser}
+                />
+              }
+            />
+            <Route
+              path="/departments"
+              element={
+                <DepartmentsPage
+                  items={data.departments}
+                  onCreate={handleCreateDepartment}
+                  onUpdate={handleUpdateDepartment}
+                  onDelete={handleDeleteDepartment}
+                />
+              }
+            />
+            <Route
+              path="/doctors"
+              element={
+                <DoctorsPage
+                  items={data.doctors}
+                  departments={data.departments}
+                  onCreate={handleCreateDoctor}
+                  onUpdate={handleUpdateDoctor}
+                  onDelete={handleDeleteDoctor}
+                />
+              }
+            />
+            <Route
+              path="/schedules"
+              element={
+                <SchedulesPage
+                  items={data.schedules}
+                  doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
+                  departments={data.departments}
+                  onCreate={handleCreateSchedule}
+                  onUpdate={handleUpdateSchedule}
+                  onDelete={handleDeleteSchedule}
+                />
+              }
+            />
+            <Route
+              path="/news"
+              element={
+                <NewsPage
+                  items={data.news}
+                  onCreate={handleCreateNews}
+                  onUpdate={handleUpdateNews}
+                  onDelete={handleDeleteNews}
+                />
+              }
+            />
+            <Route path="/audit" element={<AuditPage items={data.audit} />} />
+            <Route
+              path="/settings"
+              element={<SettingsPage settings={data.settings} onSave={handleSaveSettings} />}
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        ) : null}
+      </main>
+      <Footer />
+    </div>
+  );
 }

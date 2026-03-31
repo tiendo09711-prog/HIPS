@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { govApi } from "./api/govApi.js";
 import Header from "./components/Header.jsx";
@@ -29,7 +29,7 @@ function normalizeReport(item) {
     ...(item || {}),
     generatedAtText: toDateText(item?.generatedAt),
     periodText: item?.period
-      ? `${toDateOnly(item.period.from)} → ${toDateOnly(item.period.to)}`
+      ? `${toDateOnly(item.period.from)} -> ${toDateOnly(item.period.to)}`
       : "-",
   };
 }
@@ -71,32 +71,38 @@ export default function App() {
   });
 
   useEffect(() => {
-    bootstrap();
-  }, []);
+    let active = true;
 
-  async function bootstrap() {
-    try {
-      const session = await govApi.me();
-      const currentUser = session?.user;
+    async function runBootstrap() {
+      try {
+        const session = await govApi.me();
+        const currentUser = session?.user;
 
-      if (!currentUser) {
+        if (!currentUser) {
+          redirectToPublicLogin();
+          return;
+        }
+
+        if (currentUser.role !== "GOV") {
+          redirectToRolePortal(currentUser);
+          return;
+        }
+
+        if (!active) return;
+        setUser(currentUser);
+        await loadPortalData();
+      } catch {
         redirectToPublicLogin();
-        return;
+      } finally {
+        if (active) setBooting(false);
       }
-
-      if (currentUser.role !== "GOV") {
-        redirectToRolePortal(currentUser);
-        return;
-      }
-
-      setUser(currentUser);
-      await loadPortalData();
-    } catch {
-      redirectToPublicLogin();
-    } finally {
-      setBooting(false);
     }
-  }
+
+    runBootstrap();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function loadPortalData() {
     setLoading(true);
@@ -128,7 +134,7 @@ export default function App() {
         },
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu gov portal");
+      setError(err.message || "Khong tai duoc du lieu gov portal");
     } finally {
       setLoading(false);
     }
@@ -160,48 +166,45 @@ export default function App() {
     }));
   }
 
-  const shell = useMemo(() => {
-    if (!user) return null;
-    return (
-      <div className="app-shell">
-        <Header user={user} onLogout={handleLogout} />
-        <main className="container main-space">
-          {loading ? <div className="loading-box">Đang tải dữ liệu gov portal...</div> : null}
-          {!loading && error ? <div className="error-box">{error}</div> : null}
-          {!loading && !error ? (
-            <Routes>
-              <Route path="/" element={<DashboardPage data={data.dashboard} />} />
-              <Route
-                path="/reports"
-                element={
-                  <ReportsPage
-                    items={data.reports}
-                    summary={data.reportSummary}
-                    onFilter={handleFilterReports}
-                  />
-                }
-              />
-              <Route
-                path="/epidemic"
-                element={
-                  <EpidemicPage
-                    items={data.epidemicSignals}
-                    summary={data.epidemicSummary}
-                    onFilter={handleFilterEpidemic}
-                  />
-                }
-              />
-              <Route path="/exports" element={<ExportsPage data={data.exportSummary} />} />
-              <Route path="/audit" element={<AuditPage data={data.audit} />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          ) : null}
-        </main>
-        <Footer />
-      </div>
-    );
-  }, [user, loading, error, data]);
+  if (booting) return <div className="loading-box">Dang kiem tra phien dang nhap SSO...</div>;
+  if (!user) return null;
 
-  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
-  return shell;
+  return (
+    <div className="app-shell">
+      <Header user={user} onLogout={handleLogout} />
+      <main className="container main-space">
+        {loading ? <div className="loading-box">Dang tai du lieu gov portal...</div> : null}
+        {!loading && error ? <div className="error-box">{error}</div> : null}
+        {!loading && !error ? (
+          <Routes>
+            <Route path="/" element={<DashboardPage data={data.dashboard} />} />
+            <Route
+              path="/reports"
+              element={
+                <ReportsPage
+                  items={data.reports}
+                  summary={data.reportSummary}
+                  onFilter={handleFilterReports}
+                />
+              }
+            />
+            <Route
+              path="/epidemic"
+              element={
+                <EpidemicPage
+                  items={data.epidemicSignals}
+                  summary={data.epidemicSummary}
+                  onFilter={handleFilterEpidemic}
+                />
+              }
+            />
+            <Route path="/exports" element={<ExportsPage data={data.exportSummary} />} />
+            <Route path="/audit" element={<AuditPage data={data.audit} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        ) : null}
+      </main>
+      <Footer />
+    </div>
+  );
 }

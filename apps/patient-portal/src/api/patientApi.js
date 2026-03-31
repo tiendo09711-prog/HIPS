@@ -52,6 +52,34 @@ function getAppointments() {
   return request("/patient/appointments");
 }
 
+function createAppointment(payload) {
+  return request("/patient/appointments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function rescheduleAppointment(appointmentId, payload) {
+  return request(`/patient/appointments/${appointmentId}/reschedule`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+function cancelAppointment(appointmentId) {
+  return request(`/patient/appointments/${appointmentId}/cancel`, {
+    method: "PATCH",
+  });
+}
+
+function getWaitStatus() {
+  return request("/patient/wait-status");
+}
+
+function getSchedules(query = {}) {
+  return request("/public/schedules", {}, query);
+}
+
 function getRecords() {
   return request("/patient/records");
 }
@@ -74,15 +102,32 @@ function payPayment(paymentId) {
   });
 }
 
+function getNotifications() {
+  return request("/patient/notifications");
+}
+
+function markNotificationRead(notificationId) {
+  return request(`/patient/notifications/${notificationId}/read`, {
+    method: "PATCH",
+  });
+}
+
 export const patientApi = {
   me,
   logout,
   getProfile,
   updateProfile,
   getAppointments,
+  createAppointment,
+  rescheduleAppointment,
+  cancelAppointment,
+  getWaitStatus,
+  getSchedules,
   getRecords,
   getLabs,
   getPrescriptions,
   getPayments,
   payPayment,
+  getNotifications,
+  markNotificationRead,
 };

@@ -10,14 +10,38 @@ const { Encounter } = require("../models/Encounter");
 const { MedicalRecord } = require("../models/MedicalRecord");
 const { LabResult } = require("../models/LabResult");
 const { Prescription } = require("../models/Prescription");
+const { MedicationStock } = require("../models/MedicationStock");
+const { Payment } = require("../models/Payment");
 const { User } = require("../models/User");
+const {
+  cancelAppointmentInvoice,
+  recordPayment,
+  serializeInvoice,
+  syncAppointmentBilling,
+  syncLabBilling,
+  syncPrescriptionBilling,
+} = require("../utils/billing");
+const {
+  LAB_ACTION,
+  LAB_STATUS,
+  decorateLabResult,
+  getLabSortDate,
+  normalizeLabItems,
+  normalizeLabStatus,
+  transitionLabStatus,
+} = require("../utils/labWorkflow");
+const {
+  createAppointmentCancelledNotification,
+  createLabResultReadyNotification,
+  createPrescriptionReadyNotification,
+} = require("../services/notification.service");
+const { createMedicalRecordAuditLog } = require("../services/audit.service");
+const { getStaffCapabilities, normalizeStaffType } = require("../utils/staffCapabilities");
+
+const PATIENT_SUMMARY_POPULATE = "fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
 
 function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
-}
-
-function normalizeStaffType(value) {
-  return String(value || "").trim().toUpperCase();
 }
 
 function looksLikeBcryptHash(value) {
@@ -34,10 +58,10 @@ async function verifyPassword(input, passwordHash) {
 function validateNextPassword(value) {
   const password = String(value || "");
   if (password.length < 7) {
-    throw new HttpError(400, "Mật khẩu mới phải dài hơn 6 ký tự.");
+    throw new HttpError(400, "Mat khau moi phai dai hon 6 ky tu.");
   }
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    throw new HttpError(400, "Mật khẩu mới phải có cả chữ và số.");
+    throw new HttpError(400, "Mat khau moi phai co ca chu va so.");
   }
   return password;
 }
@@ -58,10 +82,7 @@ async function getStaffProfileByUser(req) {
     .lean();
 
   if (!profile) {
-    throw new HttpError(
-      404,
-      "Staff profile not found. Hãy kiểm tra users và staffProfiles đã link đúng userId chưa."
-    );
+    throw new HttpError(404, "Staff profile not found");
   }
 
   return profile;
@@ -69,21 +90,16 @@ async function getStaffProfileByUser(req) {
 
 async function getCurrentStaffContext(req) {
   const staffProfile = await getStaffProfileByUser(req);
-  const staffType = normalizeStaffType(staffProfile.staffType);
+  const capabilities = getStaffCapabilities(staffProfile.staffType);
 
   return {
     staffProfile,
-    staffType,
-    canFinalizeVisit: staffType === "DOCTOR",
-    canPrescribe: staffType === "DOCTOR",
-    canEditDiagnosis: staffType === "DOCTOR",
-    canManageLabs: ["DOCTOR", "NURSE", "TECH"].includes(staffType),
-    canTakeIntake: ["DOCTOR", "NURSE"].includes(staffType),
+    ...capabilities,
   };
 }
 
 function assertCapability(ctx, allowed, message) {
-  if (!allowed) throw new HttpError(403, message || "Bạn không có quyền thực hiện thao tác này.");
+  if (!allowed) throw new HttpError(403, message || "Ban khong co quyen thuc hien thao tac nay.");
   return ctx;
 }
 
@@ -91,12 +107,15 @@ async function mustAppointmentOfCurrentStaff(req, appointmentId) {
   if (!isValidObjectId(appointmentId)) throw new HttpError(400, "Invalid appointment id");
 
   const ctx = await getCurrentStaffContext(req);
+  if (!ctx.canViewAssignedAppointments) {
+    throw new HttpError(403, "Tai khoan hien tai khong thao tac tren lich hen duoc phan cong.");
+  }
   const appointment = await Appointment.findOne({
     _id: appointmentId,
     tenantId: req.user.tenantId,
     staffId: ctx.staffProfile._id,
   })
-    .populate("patientId", "fullName phone email address identityNo emergencyContact")
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
     .populate("departmentId", "name location phone")
     .populate("scheduleId", "date slots status")
     .lean();
@@ -128,6 +147,360 @@ async function ensureEncounterForAppointment(req, appointment, staffProfile) {
   return encounter;
 }
 
+const LAB_POPULATE_OPTIONS = [
+  { path: "orderedByStaffId", select: "fullName specialties" },
+  { path: "collectedByStaffId", select: "fullName specialties" },
+  { path: "processingByStaffId", select: "fullName specialties" },
+  { path: "resultEnteredByStaffId", select: "fullName specialties" },
+  { path: "finalizedByStaffId", select: "fullName specialties" },
+  { path: "verifiedByStaffId", select: "fullName specialties" },
+  { path: "statusHistory.actorStaffId", select: "fullName specialties" },
+];
+const PRESCRIPTION_POPULATE_OPTIONS = [
+  { path: "prescribedByStaffId", select: "fullName specialties" },
+  { path: "reviewedByStaffId", select: "fullName specialties" },
+  { path: "dispensedByStaffId", select: "fullName specialties" },
+  { path: "instructionConfirmedByStaffId", select: "fullName specialties" },
+];
+const APPOINTMENT_WORKLIST_POPULATE = {
+  path: "appointmentId",
+  select: "bookingCode status slot scheduleId departmentId staffId createdAt",
+  populate: [
+    { path: "scheduleId", select: "date status" },
+    { path: "departmentId", select: "name location phone" },
+    { path: "staffId", select: "fullName specialties phone" },
+  ],
+};
+const EDITABLE_PRESCRIPTION_STATUSES = ["DRAFT", "ISSUED"];
+const DRAFT_PRESCRIPTION_STATUSES = ["DRAFT", "ISSUED", "CANCELLED"];
+
+function normalizeOptionalNumber(value, fieldName, { min = 0, defaultValue = null } = {}) {
+  if (value === undefined || value === null || value === "") return defaultValue;
+
+  const normalized = Number(value);
+  if (!Number.isFinite(normalized) || normalized < min) {
+    throw new HttpError(400, `${fieldName} is invalid`);
+  }
+
+  return normalized;
+}
+
+function normalizePrescriptionStatus(value, allowed = DRAFT_PRESCRIPTION_STATUSES) {
+  const normalized = String(value || "ISSUED").trim().toUpperCase();
+  if (!allowed.includes(normalized)) {
+    throw new HttpError(400, `Unsupported prescription status: ${normalized}`);
+  }
+  return normalized;
+}
+
+function getMedicationLookupKey(item = {}, index = 0) {
+  const drugCode = String(item.drugCode || "").trim().toUpperCase();
+  const drugName = String(item.drugName || "").trim().toUpperCase();
+
+  if (drugCode) return `code:${drugCode}`;
+  if (drugName) return `name:${drugName}`;
+  return `index:${index}`;
+}
+
+function normalizePrescriptionMedication(item = {}, index = 0) {
+  const drugCode = String(item.drugCode || "").trim();
+  const drugName = String(item.drugName || "").trim();
+
+  if (!drugCode && !drugName) return null;
+
+  return {
+    drugCode,
+    drugName,
+    dose: normalizeOptionalNumber(item.dose, `medications[${index}].dose`),
+    unit: String(item.unit || "").trim(),
+    frequency: String(item.frequency || "").trim(),
+    days: normalizeOptionalNumber(item.days, `medications[${index}].days`),
+    quantity: normalizeOptionalNumber(item.quantity, `medications[${index}].quantity`),
+    note: String(item.note || "").trim(),
+    dispensedQty: 0,
+    stockDeductedQty: 0,
+    stockAfterDispense: null,
+    dispenseNote: "",
+  };
+}
+
+function normalizePrescriptionPayload(body = {}) {
+  const medications = Array.isArray(body.medications)
+    ? body.medications.map(normalizePrescriptionMedication).filter(Boolean)
+    : [];
+  const status = normalizePrescriptionStatus(body.status);
+
+  if (status !== "DRAFT" && medications.length === 0) {
+    throw new HttpError(400, "Prescription must contain at least one medication.");
+  }
+
+  return {
+    appointmentId: String(body.appointmentId || "").trim(),
+    patientId: String(body.patientId || "").trim(),
+    status,
+    medications,
+  };
+}
+
+function normalizeDispensePayload(body = {}) {
+  const medications = Array.isArray(body.medications)
+    ? body.medications.map((item = {}, index) => ({
+        drugCode: String(item.drugCode || "").trim(),
+        drugName: String(item.drugName || "").trim(),
+        dispensedQty: normalizeOptionalNumber(item.dispensedQty, `medications[${index}].dispensedQty`, {
+          min: 0,
+          defaultValue: 0,
+        }),
+        dispenseNote: String(item.dispenseNote || "").trim(),
+      }))
+    : [];
+
+  return {
+    medications,
+    instructionNote: String(body.instructionNote || "").trim(),
+    instructionConfirmed: Boolean(body.instructionConfirmed),
+  };
+}
+
+function isMedicationFulfilled(item = {}) {
+  const prescribedQty = item.quantity ?? null;
+  const dispensedQty = item.dispensedQty ?? 0;
+
+  if (prescribedQty !== null && prescribedQty > 0) {
+    return dispensedQty >= prescribedQty;
+  }
+
+  return dispensedQty > 0;
+}
+
+function resolveDispensingStatus(medications = []) {
+  const anyDispensed = medications.some((item) => (item.dispensedQty || 0) > 0);
+  if (!anyDispensed) return "NOT_DISPENSED";
+
+  const relevantItems = medications.filter((item) => (item.quantity ?? 0) > 0 || (item.dispensedQty || 0) > 0);
+  const fulfilled = relevantItems.length > 0 && relevantItems.every(isMedicationFulfilled);
+  return fulfilled ? "DISPENSED" : "PARTIALLY_DISPENSED";
+}
+
+function buildStockLookupQuery(medications = []) {
+  const codes = [...new Set(medications.map((item) => String(item.drugCode || "").trim()).filter(Boolean))];
+  const names = [...new Set(medications.map((item) => String(item.drugName || "").trim()).filter(Boolean))];
+  const or = [];
+
+  if (codes.length) or.push({ drugCode: { $in: codes } });
+  if (names.length) or.push({ drugName: { $in: names } });
+
+  return or.length ? { $or: or } : null;
+}
+
+async function attachCurrentStockToPrescriptions(tenantId, prescriptions = []) {
+  const medications = prescriptions.flatMap((item) => item.medications || []);
+  const stockQuery = buildStockLookupQuery(medications);
+  if (!stockQuery) return prescriptions;
+
+  const stocks = await MedicationStock.find({ tenantId, ...stockQuery }).lean();
+  const stockMap = new Map();
+
+  stocks.forEach((item) => {
+    if (item.drugCode) {
+      stockMap.set(`code:${String(item.drugCode).trim().toUpperCase()}`, item);
+    }
+    if (item.drugName) {
+      stockMap.set(`name:${String(item.drugName).trim().toUpperCase()}`, item);
+    }
+  });
+
+  return prescriptions.map((prescription) => ({
+    ...prescription,
+    medications: (prescription.medications || []).map((medication, index) => {
+      const stock = stockMap.get(getMedicationLookupKey(medication, index));
+      return {
+        ...medication,
+        currentStock: stock?.quantityOnHand ?? null,
+      };
+    }),
+  }));
+}
+
+async function mustPrescriptionByTenant(req, prescriptionId) {
+  if (!isValidObjectId(prescriptionId)) throw new HttpError(400, "Invalid prescription id");
+
+  const item = await Prescription.findOne({
+    _id: prescriptionId,
+    tenantId: req.user.tenantId,
+  });
+
+  if (!item) throw new HttpError(404, "Prescription not found");
+  return item;
+}
+
+async function savePrescriptionAndRespond(req, res, item, statusCode = 200, billingContext = null, afterSave = null) {
+  await item.save();
+  if (billingContext?.appointmentId) {
+    await syncPrescriptionBilling({
+      tenantId: req.user.tenantId,
+      patientId: item.patientId,
+      appointmentId: billingContext.appointmentId,
+      encounterId: item.encounterId,
+      prescription: item,
+    });
+  }
+  if (afterSave) {
+    await afterSave(item);
+  }
+  const populated = await Prescription.findById(item._id).populate(PRESCRIPTION_POPULATE_OPTIONS).lean();
+  const [decorated] = await attachCurrentStockToPrescriptions(req.user.tenantId, populated ? [populated] : []);
+  res.status(statusCode).json({ item: decorated || populated || item });
+}
+
+function sortLabsByWorkflowDate(items = []) {
+  return [...items].sort((left, right) => {
+    const leftTime = getLabSortDate(left) ? new Date(getLabSortDate(left)).getTime() : 0;
+    const rightTime = getLabSortDate(right) ? new Date(getLabSortDate(right)).getTime() : 0;
+    if (rightTime !== leftTime) return rightTime - leftTime;
+    return String(right._id || "").localeCompare(String(left._id || ""));
+  });
+}
+
+async function getDecoratedEncounterLabs(tenantId, encounterId) {
+  if (!encounterId) return [];
+  const items = await LabResult.find({ tenantId, encounterId }).populate(LAB_POPULATE_OPTIONS).lean();
+  return sortLabsByWorkflowDate(items.map((item) => decorateLabResult(item)));
+}
+
+async function getLabWorklistQuery(ctx, tenantId) {
+  if (!ctx.canManageLabs) {
+    throw new HttpError(403, "Tai khoan hien tai khong co quyen xem worklist xet nghiem.");
+  }
+
+  if (ctx.canViewAssignedAppointments) {
+    const appointmentIds = await Appointment.find({
+      tenantId,
+      staffId: ctx.staffProfile._id,
+    })
+      .select("_id")
+      .lean();
+
+    return {
+      tenantId,
+      appointmentId: { $in: appointmentIds.map((item) => item._id) },
+    };
+  }
+
+  return {
+    tenantId,
+    status: { $in: [LAB_STATUS.ORDERED, LAB_STATUS.COLLECTED, LAB_STATUS.PROCESSING, LAB_STATUS.RESULT_ENTERED, LAB_STATUS.FINAL] },
+  };
+}
+
+async function attachPrescriptionWorklistContext(tenantId, prescriptions = []) {
+  if (!prescriptions.length) return [];
+
+  const encounterIds = prescriptions.map((item) => item.encounterId).filter(Boolean);
+  const encounters = await Encounter.find({
+    tenantId,
+    _id: { $in: encounterIds },
+  })
+    .select("_id appointmentId")
+    .lean();
+
+  const encounterMap = new Map(encounters.map((item) => [String(item._id), item]));
+  const appointmentIds = encounters.map((item) => item.appointmentId).filter(Boolean);
+  const appointments = await Appointment.find({
+    tenantId,
+    _id: { $in: appointmentIds },
+  })
+    .populate("scheduleId", "date status")
+    .populate("departmentId", "name location phone")
+    .populate("staffId", "fullName specialties phone")
+    .lean();
+
+  const appointmentMap = new Map(appointments.map((item) => [String(item._id), item]));
+  const withStock = await attachCurrentStockToPrescriptions(tenantId, prescriptions);
+
+  return withStock.map((item) => {
+    const encounter = encounterMap.get(String(item.encounterId || ""));
+    const appointment = encounter?.appointmentId
+      ? appointmentMap.get(String(encounter.appointmentId))
+      : null;
+
+    return {
+      ...item,
+      appointment,
+    };
+  });
+}
+
+async function mustLabOfCurrentStaff(req, labId) {
+  if (!isValidObjectId(labId)) throw new HttpError(400, "Invalid lab id");
+
+  const ctx = await getCurrentStaffContext(req);
+  const lab = await LabResult.findOne({ _id: labId, tenantId: req.user.tenantId });
+  if (!lab) throw new HttpError(404, "Lab result not found");
+
+  let encounter = null;
+  if (lab.encounterId) {
+    const encounterFilter = {
+      _id: lab.encounterId,
+      tenantId: req.user.tenantId,
+    };
+    if (ctx.canViewAssignedAppointments) {
+      encounterFilter.staffId = ctx.staffProfile._id;
+    }
+    encounter = await Encounter.findOne(encounterFilter);
+  }
+
+  const appointmentId = lab.appointmentId || encounter?.appointmentId;
+  let appointment = null;
+  if (appointmentId) {
+    const appointmentFilter = {
+      _id: appointmentId,
+      tenantId: req.user.tenantId,
+    };
+    if (ctx.canViewAssignedAppointments) {
+      appointmentFilter.staffId = ctx.staffProfile._id;
+    }
+    appointment = await Appointment.findOne(appointmentFilter)
+      .populate("patientId", PATIENT_SUMMARY_POPULATE)
+      .populate("departmentId", "name location phone")
+      .populate("scheduleId", "date slots status")
+      .lean();
+  }
+
+  if (!ctx.canViewAssignedAppointments && !appointment) {
+    appointment = appointmentId
+      ? await Appointment.findOne({
+          _id: appointmentId,
+          tenantId: req.user.tenantId,
+        })
+          .populate("patientId", PATIENT_SUMMARY_POPULATE)
+          .populate("departmentId", "name location phone")
+          .populate("scheduleId", "date slots status")
+          .lean()
+      : null;
+  }
+
+  if (!appointment) {
+    throw new HttpError(404, "Lab result not found for current staff");
+  }
+
+  if (!encounter) {
+    encounter = await ensureEncounterForAppointment(req, appointment, ctx.staffProfile);
+    lab.encounterId = encounter._id;
+  }
+
+  if (!lab.appointmentId) {
+    lab.appointmentId = appointment._id;
+  }
+
+  return {
+    ...ctx,
+    lab,
+    encounter,
+    appointment,
+  };
+}
+
 function mapAppointment(item) {
   return {
     ...item,
@@ -139,6 +512,8 @@ function mapAppointment(item) {
           email: item.patientId.email,
           address: item.patientId.address,
           identityNo: item.patientId.identityNo,
+          identityDocument: item.patientId.identityDocument,
+          healthInsurance: item.patientId.healthInsurance,
           emergencyContact: item.patientId.emergencyContact,
         }
       : null,
@@ -167,15 +542,28 @@ function mapAppointment(item) {
 const getMyStaffProfile = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
   const profile = ctx.staffProfile;
+
   res.json({
     item: {
       ...profile,
+      staffLabel: ctx.label,
       permissions: {
         canFinalizeVisit: ctx.canFinalizeVisit,
         canPrescribe: ctx.canPrescribe,
+        canApprovePrescriptions: ctx.canApprovePrescriptions,
+        canDispensePrescriptions: ctx.canDispensePrescriptions,
         canEditDiagnosis: ctx.canEditDiagnosis,
         canManageLabs: ctx.canManageLabs,
         canTakeIntake: ctx.canTakeIntake,
+        canOrderLabs: ctx.canOrderLabs,
+        canCollectLabs: ctx.canCollectLabs,
+        canProcessLabs: ctx.canProcessLabs,
+        canEnterLabResults: ctx.canEnterLabResults,
+        canFinalizeLabResults: ctx.canFinalizeLabResults,
+        canVerifyLabResults: ctx.canVerifyLabResults,
+        canManagePayments: ctx.canManagePayments,
+        canViewAssignedAppointments: ctx.canViewAssignedAppointments,
+        canAccessPrescriptions: ctx.canAccessPrescriptions,
       },
       department: profile.departmentId
         ? {
@@ -203,7 +591,7 @@ const changeMyPassword = asyncHandler(async (req, res) => {
   }
 
   if (currentPassword === nextPassword) {
-    throw new HttpError(400, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+    throw new HttpError(400, "Mat khau moi phai khac mat khau hien tai.");
   }
 
   const user = await User.findOne({
@@ -218,17 +606,21 @@ const changeMyPassword = asyncHandler(async (req, res) => {
 
   const matches = await verifyPassword(currentPassword, user.passwordHash);
   if (!matches) {
-    throw new HttpError(400, "Mật khẩu hiện tại không đúng.");
+    throw new HttpError(400, "Mat khau hien tai khong dung.");
   }
 
   user.passwordHash = await bcrypt.hash(nextPassword, 10);
   await user.save();
 
-  res.json({ ok: true, message: "Đổi mật khẩu thành công." });
+  res.json({ ok: true, message: "Doi mat khau thanh cong." });
 });
 
 const getMySchedules = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
+  if (!ctx.canViewAssignedAppointments) {
+    res.json({ items: [] });
+    return;
+  }
   const items = await Schedule.find({
     tenantId: req.user.tenantId,
     staffId: ctx.staffProfile._id,
@@ -256,17 +648,85 @@ const getMySchedules = asyncHandler(async (req, res) => {
 
 const getMyAppointments = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
+  if (!ctx.canViewAssignedAppointments) {
+    res.json({ items: [] });
+    return;
+  }
   const items = await Appointment.find({
     tenantId: req.user.tenantId,
     staffId: ctx.staffProfile._id,
   })
-    .populate("patientId", "fullName phone email address identityNo emergencyContact")
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
     .populate("departmentId", "name location phone")
     .populate("scheduleId", "date slots status")
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
   res.json({ items: items.map(mapAppointment) });
+});
+
+const getLabWorklist = asyncHandler(async (req, res) => {
+  const ctx = await getCurrentStaffContext(req);
+  const query = await getLabWorklistQuery(ctx, req.user.tenantId);
+
+  const items = await LabResult.find(query)
+    .populate(LAB_POPULATE_OPTIONS)
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
+    .populate(APPOINTMENT_WORKLIST_POPULATE)
+    .sort({ orderedAt: -1, createdAt: -1, _id: -1 })
+    .lean();
+
+  res.json({
+    items: sortLabsByWorkflowDate(items.map((item) => decorateLabResult(item))),
+  });
+});
+
+const getPrescriptionWorklist = asyncHandler(async (req, res) => {
+  const ctx = await getCurrentStaffContext(req);
+  assertCapability(ctx, ctx.canAccessPrescriptions, "Tai khoan hien tai khong co quyen xem worklist don thuoc.");
+
+  const prescriptionQuery = { tenantId: req.user.tenantId };
+  if (!ctx.canDispensePrescriptions) {
+    const encounters = await Encounter.find({
+      tenantId: req.user.tenantId,
+      staffId: ctx.staffProfile._id,
+    })
+      .select("_id")
+      .lean();
+    prescriptionQuery.encounterId = { $in: encounters.map((item) => item._id) };
+  }
+
+  const items = await Prescription.find(prescriptionQuery)
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
+    .populate(PRESCRIPTION_POPULATE_OPTIONS)
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+
+  res.json({
+    items: await attachPrescriptionWorklistContext(req.user.tenantId, items),
+  });
+});
+
+const getPaymentWorklist = asyncHandler(async (req, res) => {
+  const ctx = await getCurrentStaffContext(req);
+  assertCapability(ctx, ctx.canManagePayments, "Tai khoan hien tai khong co quyen xem cong viec thu ngan.");
+
+  const items = await Payment.find({
+    tenantId: req.user.tenantId,
+    status: { $ne: "VOID" },
+  })
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
+    .populate(APPOINTMENT_WORKLIST_POPULATE)
+    .sort({ updatedAt: -1, _id: -1 })
+    .lean();
+
+  res.json({
+    items: items.map((item) => ({
+      ...serializeInvoice(item),
+      patient: item.patientId || null,
+      appointment: item.appointmentId || null,
+    })),
+  });
 });
 
 const getAppointmentContext = asyncHandler(async (req, res) => {
@@ -277,17 +737,19 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
     appointmentId: appointment._id,
   }).lean();
 
-  const [medicalRecord, labs, prescriptions] = await Promise.all([
+  const [medicalRecord, labs, rawPrescriptions] = await Promise.all([
     encounter
       ? MedicalRecord.findOne({ tenantId: req.user.tenantId, encounterId: encounter._id }).sort({ updatedAt: -1 }).lean()
       : null,
+    encounter ? getDecoratedEncounterLabs(req.user.tenantId, encounter._id) : [],
     encounter
-      ? LabResult.find({ tenantId: req.user.tenantId, encounterId: encounter._id }).sort({ resultAt: -1, _id: -1 }).lean()
-      : [],
-    encounter
-      ? Prescription.find({ tenantId: req.user.tenantId, encounterId: encounter._id }).sort({ createdAt: -1, _id: -1 }).lean()
+      ? Prescription.find({ tenantId: req.user.tenantId, encounterId: encounter._id })
+          .populate(PRESCRIPTION_POPULATE_OPTIONS)
+          .sort({ createdAt: -1, _id: -1 })
+          .lean()
       : [],
   ]);
+  const prescriptions = await attachCurrentStockToPrescriptions(req.user.tenantId, rawPrescriptions);
 
   res.json({
     appointment: mapAppointment(appointment),
@@ -301,19 +763,14 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
 });
 
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
-  const { staffProfile, canFinalizeVisit } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const { staffProfile, canFinalizeVisit, appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
   const allowed = canFinalizeVisit
     ? ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"]
     : ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED"];
 
   const status = String(req.body?.status || "").trim().toUpperCase();
   if (!allowed.includes(status)) {
-    throw new HttpError(
-      403,
-      canFinalizeVisit
-        ? "Invalid appointment status"
-        : "Nurse chỉ được tiếp nhận/check-in hoặc hủy lịch, không được hoàn tất ca khám."
-    );
+    throw new HttpError(403, "Invalid appointment status");
   }
 
   const updated = await Appointment.findOneAndUpdate(
@@ -321,7 +778,7 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     { $set: { status } },
     { new: true }
   )
-    .populate("patientId", "fullName phone email address identityNo emergencyContact")
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
     .populate("departmentId", "name location phone")
     .populate("scheduleId", "date slots status")
     .lean();
@@ -332,6 +789,47 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     const encounter = await ensureEncounterForAppointment(req, updated, staffProfile);
     await Encounter.findByIdAndUpdate(encounter._id, {
       $set: { status: status === "DONE" ? "FINISHED" : "IN_PROGRESS" },
+    });
+    await syncAppointmentBilling({
+      tenantId: req.user.tenantId,
+      patientId: updated.patientId?._id || updated.patientId,
+      appointmentId: updated._id,
+      encounterId: encounter._id,
+      appointmentLabel: `${updated.scheduleId?.date || ""} ${updated.slot?.startTime || ""}-${updated.slot?.endTime || ""}`.trim(),
+    });
+  }
+
+  if (status === "CANCELLED" && String(appointment.status || "").toUpperCase() !== "CANCELLED") {
+    if (updated.scheduleId?._id && updated.slot?.startTime && updated.slot?.endTime) {
+      await Schedule.updateOne(
+        { _id: updated.scheduleId._id, tenantId: req.user.tenantId },
+        { $inc: { "slots.$[elem].bookedCount": -1 } },
+        {
+          arrayFilters: [
+            {
+              "elem.startTime": updated.slot.startTime,
+              "elem.endTime": updated.slot.endTime,
+              "elem.bookedCount": { $gt: 0 },
+            },
+          ],
+        }
+      );
+    }
+
+    await cancelAppointmentInvoice({
+      tenantId: req.user.tenantId,
+      appointmentId: updated._id,
+      reason: "Staff cancelled appointment",
+    });
+
+    await createAppointmentCancelledNotification({
+      tenantId: req.user.tenantId,
+      patient: updated.patientId,
+      appointment: updated,
+      schedule: updated.scheduleId,
+      department: updated.departmentId,
+      staff: { _id: staffProfile._id, fullName: staffProfile.fullName },
+      actorLabel: staffProfile.fullName || "Nhan vien y te",
     });
   }
 
@@ -352,7 +850,7 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     await mustAppointmentOfCurrentStaff(req, appointmentId),
     true,
-    "Bạn không có quyền cập nhật bệnh án."
+    "Ban khong co quyen cap nhat benh an."
   );
 
   if (String(ctx.appointment.patientId._id) !== String(patientId)) {
@@ -360,6 +858,10 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
   }
 
   const encounter = await ensureEncounterForAppointment(req, ctx.appointment, ctx.staffProfile);
+  const existingRecord = await MedicalRecord.findOne({
+    tenantId: req.user.tenantId,
+    encounterId: encounter._id,
+  }).lean();
 
   const updateData = {
     tenantId: req.user.tenantId,
@@ -375,6 +877,7 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
       weight: vitalSigns?.weight ?? null,
     },
     attachments: Array.isArray(attachments) ? attachments : [],
+    revision: Number(existingRecord?.revision || 0) + 1,
     updatedBy: req.user.id,
     updatedAt: new Date(),
   };
@@ -401,90 +904,211 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     { upsert: true, new: true }
   ).lean();
 
+  await createMedicalRecordAuditLog({
+    req,
+    appointment: ctx.appointment,
+    encounter,
+    staffProfile: ctx.staffProfile,
+    previousRecord: existingRecord,
+    currentRecord: item,
+  });
+
   res.json({ item });
 });
 
-const createLab = asyncHandler(async (req, res) => {
-  const { appointmentId, patientId, items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
-  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, appointmentId);
-  const ctx = assertCapability(
-    appointmentCtx,
-    appointmentCtx.canManageLabs,
-    "Chỉ doctor/nurse/tech mới được nhập kết quả xét nghiệm."
-  );
+function normalizeLabOrderPayload(body = {}) {
+  const orderName = String(body.orderName || "").trim();
+  const testGroup = String(body.testGroup || "").trim();
+  const patientId = String(body.patientId || "").trim();
 
-  if (String(ctx.appointment.patientId._id) !== String(patientId)) {
+  if (!patientId) throw new HttpError(400, "patientId is required");
+  if (!orderName && !testGroup && !body.testCatalog) {
+    throw new HttpError(400, "orderName or testGroup is required");
+  }
+
+  return {
+    appointmentId: String(body.appointmentId || "").trim(),
+    encounterId: String(body.encounterId || "").trim(),
+    patientId,
+    orderName,
+    testGroup,
+    testCatalog: body.testCatalog ?? null,
+    note: String(body.note || "").trim(),
+    indication: String(body.indication || "").trim(),
+    clinicalNote: String(body.clinicalNote || "").trim(),
+  };
+}
+
+function normalizeLabResultPayload(body = {}) {
+  return {
+    items: normalizeLabItems(body.items, {
+      requireArray: true,
+      requireAtLeastOne: true,
+      enforceTestName: true,
+    }),
+    note: String(body.note || "").trim(),
+    summary: String(body.summary || "").trim(),
+    isAbnormal: body.isAbnormal,
+  };
+}
+
+async function saveLabAndRespond(res, item, statusCode = 200, afterSave = null) {
+  await item.save();
+  const populated = await LabResult.findById(item._id).populate(LAB_POPULATE_OPTIONS).lean();
+  const decorated = decorateLabResult(populated || item);
+  await syncLabBilling({
+    tenantId: decorated.tenantId,
+    patientId: decorated.patientId,
+    appointmentId: decorated.appointmentId,
+    encounterId: decorated.encounterId,
+    lab: decorated,
+  });
+  if (afterSave) {
+    await afterSave(decorated);
+  }
+  res.status(statusCode).json({ item: decorated });
+}
+
+const createLabOrder = asyncHandler(async (req, res) => {
+  const payload = normalizeLabOrderPayload(req.body || {});
+  if (!payload.appointmentId) {
+    throw new HttpError(400, "appointmentId is required");
+  }
+
+  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, payload.appointmentId);
+  const ctx = assertCapability(appointmentCtx, appointmentCtx.canOrderLabs, "Ban khong co quyen tao chi dinh xet nghiem.");
+
+  if (String(ctx.appointment.patientId._id) !== payload.patientId) {
     throw new HttpError(400, "patientId does not match appointment");
   }
 
   const encounter = await ensureEncounterForAppointment(req, ctx.appointment, ctx.staffProfile);
+  if (payload.encounterId && String(encounter._id) !== payload.encounterId) {
+    throw new HttpError(400, "encounterId does not match appointment context");
+  }
 
-  const item = await LabResult.create({
+  const item = new LabResult({
     tenantId: req.user.tenantId,
     encounterId: encounter._id,
-    patientId,
-    orderedByStaffId: ctx.staffProfile._id,
-    items,
-    status,
-    note,
-    resultAt: resultAt ? new Date(resultAt) : new Date(),
+    appointmentId: ctx.appointment._id,
+    patientId: payload.patientId,
+    orderName: payload.orderName,
+    testGroup: payload.testGroup,
+    testCatalog: payload.testCatalog,
+    note: payload.note,
+    indication: payload.indication,
+    clinicalNote: payload.clinicalNote,
+    items: [],
+    status: LAB_STATUS.ORDERED,
   });
 
-  res.status(201).json({ item });
+  transitionLabStatus(item, LAB_ACTION.ORDER, ctx.staffProfile, { note: payload.note });
+  await saveLabAndRespond(res, item, 201);
 });
 
-const updateLab = asyncHandler(async (req, res) => {
-  const currentCtx = await getCurrentStaffContext(req);
-  const ctx = assertCapability(
-    currentCtx,
-    currentCtx.canManageLabs,
-    "Chỉ doctor/nurse/tech mới được sửa kết quả xét nghiệm."
-  );
+const collectLabSample = asyncHandler(async (req, res) => {
+  const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
+  const ctx = assertCapability(rawCtx, rawCtx.canCollectLabs, "Tai khoan hien tai khong co quyen thu mau.");
+  const { lab, staffProfile } = ctx;
+  transitionLabStatus(lab, LAB_ACTION.COLLECT, staffProfile, { note: req.body?.note });
+  await saveLabAndRespond(res, lab);
+});
 
-  const { items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
-  const item = await LabResult.findOneAndUpdate(
-    { _id: req.params.id, tenantId: req.user.tenantId },
-    {
-      $set: {
-        items,
-        status,
-        note,
-        resultAt: resultAt ? new Date(resultAt) : null,
-      },
-    },
-    { new: true }
-  ).lean();
+const startLabProcessing = asyncHandler(async (req, res) => {
+  const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
+  const ctx = assertCapability(rawCtx, rawCtx.canProcessLabs, "Tai khoan hien tai khong co quyen xu ly xet nghiem.");
+  const { lab, staffProfile } = ctx;
+  transitionLabStatus(lab, LAB_ACTION.START_PROCESSING, staffProfile, { note: req.body?.note });
+  await saveLabAndRespond(res, lab);
+});
 
-  if (!item) throw new HttpError(404, "Lab result not found");
-  res.json({ item, actorStaffType: ctx.staffType });
+const upsertLabResults = asyncHandler(async (req, res) => {
+  const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
+  const ctx = assertCapability(rawCtx, rawCtx.canEnterLabResults, "Tai khoan hien tai khong co quyen nhap ket qua xet nghiem.");
+  const { lab, staffProfile } = ctx;
+  const payload = normalizeLabResultPayload(req.body || {});
+  transitionLabStatus(lab, LAB_ACTION.ENTER_RESULTS, staffProfile, payload);
+  await saveLabAndRespond(res, lab);
+});
+
+const finalizeLabResult = asyncHandler(async (req, res) => {
+  const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
+  const ctx = assertCapability(rawCtx, rawCtx.canFinalizeLabResults, "Tai khoan hien tai khong co quyen chot ket qua.");
+  const { lab, staffProfile, appointment } = ctx;
+  transitionLabStatus(lab, LAB_ACTION.FINALIZE, staffProfile, {
+    note: req.body?.note,
+    summary: req.body?.summary,
+  });
+  await saveLabAndRespond(res, lab, 200, async (decoratedLab) => {
+    await createLabResultReadyNotification({
+      tenantId: req.user.tenantId,
+      patient: appointment.patientId,
+      lab: decoratedLab,
+      appointment,
+      schedule: appointment.scheduleId,
+    });
+  });
+});
+
+const verifyLabResult = asyncHandler(async (req, res) => {
+  const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
+  const ctx = assertCapability(rawCtx, rawCtx.canVerifyLabResults, "Tai khoan hien tai khong co quyen phat hanh ket qua.");
+  const { lab, staffProfile, appointment } = ctx;
+  transitionLabStatus(lab, LAB_ACTION.VERIFY, staffProfile, { note: req.body?.note });
+  await saveLabAndRespond(res, lab, 200, async (decoratedLab) => {
+    await createLabResultReadyNotification({
+      tenantId: req.user.tenantId,
+      patient: appointment.patientId,
+      lab: decoratedLab,
+      appointment,
+      schedule: appointment.scheduleId,
+    });
+  });
+});
+
+const cancelLabResult = asyncHandler(async (req, res) => {
+  const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
+  const ctx = assertCapability(rawCtx, rawCtx.canManageLabs, "Tai khoan hien tai khong co quyen huy phieu xet nghiem.");
+  const { lab, staffProfile } = ctx;
+  const currentStatus = normalizeLabStatus(lab.status, lab);
+
+  if ([LAB_STATUS.FINAL, LAB_STATUS.VERIFIED, LAB_STATUS.CANCELLED].includes(currentStatus)) {
+    throw new HttpError(409, "Only labs before FINAL can be cancelled");
+  }
+
+  transitionLabStatus(lab, LAB_ACTION.CANCEL, staffProfile, { note: req.body?.note });
+  await saveLabAndRespond(res, lab);
 });
 
 const createPrescription = asyncHandler(async (req, res) => {
-  const { appointmentId, patientId, medications = [], status = "ISSUED" } = req.body || {};
-  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, appointmentId);
+  const payload = normalizePrescriptionPayload(req.body || {});
+  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, payload.appointmentId);
   const ctx = assertCapability(
     appointmentCtx,
     appointmentCtx.canPrescribe,
-    "Chỉ doctor mới được kê đơn thuốc."
+    "Chi doctor moi duoc ke don thuoc."
   );
 
-  if (String(ctx.appointment.patientId._id) !== String(patientId)) {
+  if (String(ctx.appointment.patientId._id) !== String(payload.patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
   }
 
   const encounter = await ensureEncounterForAppointment(req, ctx.appointment, ctx.staffProfile);
 
-  const item = await Prescription.create({
+  const item = new Prescription({
     tenantId: req.user.tenantId,
     encounterId: encounter._id,
-    patientId,
+    patientId: payload.patientId,
     prescribedByStaffId: ctx.staffProfile._id,
-    medications,
-    status,
+    medications: payload.medications,
+    status: payload.status,
+    dispensingStatus: "NOT_DISPENSED",
     createdAt: new Date(),
   });
 
-  res.status(201).json({ item });
+  await savePrescriptionAndRespond(req, res, item, 201, {
+    appointmentId: ctx.appointment._id,
+  });
 });
 
 const updatePrescription = asyncHandler(async (req, res) => {
@@ -492,18 +1116,207 @@ const updatePrescription = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     currentCtx,
     currentCtx.canPrescribe,
-    "Chỉ doctor mới được sửa đơn thuốc."
+    "Chi doctor moi duoc sua don thuoc."
   );
 
-  const { medications = [], status = "ISSUED" } = req.body || {};
-  const item = await Prescription.findOneAndUpdate(
-    { _id: req.params.id, tenantId: req.user.tenantId },
-    { $set: { medications, status } },
-    { new: true }
-  ).lean();
+  const payload = normalizePrescriptionPayload(req.body || {});
+  const item = await mustPrescriptionByTenant(req, req.params.id);
 
-  if (!item) throw new HttpError(404, "Prescription not found");
-  res.json({ item, actorStaffType: ctx.staffType });
+  if (!EDITABLE_PRESCRIPTION_STATUSES.includes(String(item.status || "").toUpperCase())) {
+    throw new HttpError(409, "Prescription already entered dispensing workflow and can no longer be edited.");
+  }
+
+  item.medications = payload.medications;
+  item.status = payload.status;
+  const encounter = item.encounterId
+    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
+    : null;
+
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId || payload.appointmentId,
+  });
+});
+
+const approvePrescription = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canApprovePrescriptions,
+    "Tai khoan hien tai khong co quyen duyet don thuoc."
+  );
+
+  const item = await mustPrescriptionByTenant(req, req.params.id);
+  const currentStatus = String(item.status || "").toUpperCase();
+
+  if (!["DRAFT", "ISSUED"].includes(currentStatus)) {
+    throw new HttpError(409, "Only draft or issued prescriptions can be approved.");
+  }
+  if (!Array.isArray(item.medications) || item.medications.length === 0) {
+    throw new HttpError(400, "Prescription must contain at least one medication before approval.");
+  }
+
+  item.status = "APPROVED";
+  item.reviewNote = String(req.body?.reviewNote || "").trim();
+  item.reviewedAt = new Date();
+  item.reviewedByStaffId = ctx.staffProfile._id;
+
+  const encounter = item.encounterId
+    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
+    : null;
+
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId,
+  });
+});
+
+const dispensePrescription = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canDispensePrescriptions,
+    "Tai khoan hien tai khong co quyen cap phat don thuoc."
+  );
+  const payload = normalizeDispensePayload(req.body || {});
+  const item = await mustPrescriptionByTenant(req, req.params.id);
+  const previousDispensingStatus = String(item.dispensingStatus || "").toUpperCase();
+
+  if (String(item.status || "").toUpperCase() !== "APPROVED") {
+    throw new HttpError(409, "Prescription must be approved before dispensing.");
+  }
+  if (String(item.dispensingStatus || "").toUpperCase() === "DISPENSED") {
+    throw new HttpError(409, "Prescription has already been fully dispensed.");
+  }
+
+  const dispenseMap = new Map(
+    payload.medications.map((medication, index) => [getMedicationLookupKey(medication, index), medication])
+  );
+  const now = new Date();
+
+  for (let index = 0; index < item.medications.length; index += 1) {
+    const currentMedication = item.medications[index];
+    const payloadMedication =
+      dispenseMap.get(getMedicationLookupKey(currentMedication, index)) ||
+      payload.medications[index] ||
+      null;
+
+    if (!payloadMedication) continue;
+
+    const nextDispensedQty = payloadMedication.dispensedQty ?? currentMedication.dispensedQty ?? 0;
+    const previousDispensedQty = currentMedication.dispensedQty ?? 0;
+    const stockDelta = nextDispensedQty - previousDispensedQty;
+
+    if (stockDelta < 0) {
+      throw new HttpError(409, "Dispensed quantity cannot be reduced because stock has already been deducted.");
+    }
+    if (currentMedication.quantity !== null && nextDispensedQty > currentMedication.quantity) {
+      throw new HttpError(400, `Dispensed quantity exceeds prescribed quantity for ${currentMedication.drugName || currentMedication.drugCode || "medication"}.`);
+    }
+
+    currentMedication.dispensedQty = nextDispensedQty;
+    currentMedication.stockDeductedQty = nextDispensedQty;
+    currentMedication.dispenseNote = payloadMedication.dispenseNote || currentMedication.dispenseNote || "";
+
+    if (stockDelta > 0) {
+      const stockFilter = currentMedication.drugCode
+        ? { tenantId: req.user.tenantId, drugCode: currentMedication.drugCode }
+        : { tenantId: req.user.tenantId, drugCode: "", drugName: currentMedication.drugName };
+
+      let stock = await MedicationStock.findOne(stockFilter);
+      if (!stock) {
+        stock = new MedicationStock({
+          ...stockFilter,
+          drugName: currentMedication.drugName || currentMedication.drugCode || "Thuoc",
+          unit: currentMedication.unit || "",
+          quantityOnHand: 0,
+        });
+      }
+
+      stock.drugName = currentMedication.drugName || stock.drugName;
+      stock.unit = currentMedication.unit || stock.unit;
+      stock.quantityOnHand -= stockDelta;
+      stock.updatedByStaffId = ctx.staffProfile._id;
+      stock.updatedAt = now;
+      await stock.save();
+
+      currentMedication.stockAfterDispense = stock.quantityOnHand;
+    }
+  }
+
+  item.dispensingStatus = resolveDispensingStatus(item.medications);
+  if (item.dispensingStatus !== "NOT_DISPENSED") {
+    item.dispensedAt = now;
+    item.dispensedByStaffId = ctx.staffProfile._id;
+  }
+  item.instructionNote = payload.instructionNote;
+  item.instructionConfirmed = payload.instructionConfirmed;
+  item.instructionConfirmedAt = payload.instructionConfirmed ? now : null;
+  item.instructionConfirmedByStaffId = payload.instructionConfirmed ? ctx.staffProfile._id : null;
+
+  const encounter = item.encounterId
+    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
+    : null;
+  const appointment = encounter?.appointmentId
+    ? await Appointment.findOne({ _id: encounter.appointmentId, tenantId: req.user.tenantId })
+        .populate("patientId", PATIENT_SUMMARY_POPULATE)
+        .populate("scheduleId", "date status")
+        .lean()
+    : null;
+
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId,
+  }, async (savedItem) => {
+    if (previousDispensingStatus === "DISPENSED" || String(savedItem.dispensingStatus || "").toUpperCase() !== "DISPENSED") {
+      return;
+    }
+
+    await createPrescriptionReadyNotification({
+      tenantId: req.user.tenantId,
+      patient: appointment?.patientId || { _id: savedItem.patientId },
+      prescription: savedItem,
+      appointment,
+      schedule: appointment?.scheduleId || null,
+    });
+  });
+});
+
+const collectPayment = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canManagePayments,
+    "Tai khoan hien tai khong co quyen thu tien."
+  );
+  const payment = await Payment.findOne({
+    _id: req.params.id,
+    tenantId: req.user.tenantId,
+  });
+
+  if (!payment) {
+    throw new HttpError(404, "Invoice not found");
+  }
+
+  const invoiceView = serializeInvoice(payment);
+  const defaultStage = invoiceView.depositDue > 0 ? "DEPOSIT" : "FINAL";
+  const dueAmount = invoiceView.depositDue > 0 ? invoiceView.depositDue : invoiceView.balanceDue;
+  if (dueAmount <= 0) {
+    throw new HttpError(409, "Invoice has no outstanding amount");
+  }
+
+  const requestedAmount = Number(req.body?.amount || 0);
+  const amount = requestedAmount > 0 ? Math.min(requestedAmount, dueAmount) : dueAmount;
+  const stage = String(req.body?.stage || defaultStage).trim().toUpperCase();
+  const method = String(req.body?.method || "CASH").trim().toUpperCase();
+
+  await recordPayment(payment, {
+    amount,
+    stage,
+    method,
+    note: String(req.body?.note || `Collected by ${ctx.staffProfile.fullName || "cashier"}`),
+  });
+
+  res.json({
+    item: serializeInvoice(payment),
+  });
 });
 
 module.exports = {
@@ -511,11 +1324,22 @@ module.exports = {
   changeMyPassword,
   getMySchedules,
   getMyAppointments,
+  getLabWorklist,
+  getPrescriptionWorklist,
+  getPaymentWorklist,
   getAppointmentContext,
   updateAppointmentStatus,
   upsertMedicalRecord,
-  createLab,
-  updateLab,
+  createLabOrder,
+  collectLabSample,
+  startLabProcessing,
+  upsertLabResults,
+  finalizeLabResult,
+  verifyLabResult,
+  cancelLabResult,
   createPrescription,
   updatePrescription,
+  approvePrescription,
+  dispensePrescription,
+  collectPayment,
 };

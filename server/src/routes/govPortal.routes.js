@@ -5,6 +5,7 @@ const {
   getGovAuditLogs,
   getGovDashboard,
   getGovEpidemicSignals,
+  getGovExportDataset,
   getGovExportSummary,
   getGovReports,
 } = require("../controllers/govPortal.controller");
@@ -17,6 +18,7 @@ router.get("/dashboard", getGovDashboard);
 router.get("/reports", getGovReports);
 router.get("/epidemic-signals", getGovEpidemicSignals);
 router.get("/export-summary", getGovExportSummary);
+router.get("/exports/:dataset", getGovExportDataset);
 router.get("/audit-logs", getGovAuditLogs);
 
 module.exports = router;

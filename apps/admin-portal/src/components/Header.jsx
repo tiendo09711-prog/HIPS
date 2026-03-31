@@ -7,28 +7,25 @@ export default function Header({ user, onLogout }) {
       <div className="container stack-lg">
         <div className="row between top-gap">
           <div>
-            <div className="brand-title">HIPS • Admin Portal</div>
+            <div className="brand-title">HIPS - Admin Portal</div>
             <div className="muted">
-              Quản lý người dùng, khoa phòng, bác sĩ/y tá, lịch khám, nội dung CMS và cấu hình hệ thống
+              Quan tri danh muc, staff, lich lam viec, CMS, thong ke van hanh va audit.
             </div>
           </div>
           <div className="row auto-fit">
-            <div className="badge">{user ? `${user.username} • ${user.role}` : "Chưa đăng nhập"}</div>
-            {user ? (
-              <button className="btn" onClick={onLogout}>
-                Đăng xuất
-              </button>
-            ) : null}
+            <div className="badge">{user ? `${user.username} - ${user.role}` : "Chua dang nhap"}</div>
+            {user ? <button className="btn" onClick={onLogout}>Dang xuat</button> : null}
           </div>
         </div>
         <nav className="nav">
-          <NavLink to="/">Tổng quan</NavLink>
-          <NavLink to="/users">Người dùng</NavLink>
-          <NavLink to="/departments">Khoa/phòng</NavLink>
-          <NavLink to="/doctors">Bác sĩ/Y tá</NavLink>
-          <NavLink to="/schedules">Lịch khám</NavLink>
+          <NavLink to="/">Tong quan</NavLink>
+          <NavLink to="/users">Nguoi dung</NavLink>
+          <NavLink to="/departments">Khoa phong</NavLink>
+          <NavLink to="/doctors">Nhan su</NavLink>
+          <NavLink to="/schedules">Lich kham</NavLink>
           <NavLink to="/news">CMS</NavLink>
-          <NavLink to="/settings">Cấu hình</NavLink>
+          <NavLink to="/audit">Audit</NavLink>
+          <NavLink to="/settings">Cau hinh</NavLink>
         </nav>
       </div>
     </header>

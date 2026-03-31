@@ -326,6 +326,7 @@ button,input,select,textarea{font:inherit}
 .section-space{margin-top:8px}
 .stack-lg{display:grid;gap:20px}
 .stack-md{display:grid;gap:14px}
+.stack-sm{display:grid;gap:8px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .between{justify-content:space-between}
 .auto-fit>*{flex:0 0 auto}
@@ -556,6 +557,22 @@ label{
 }
 
 .list-rows{display:grid;gap:10px}
+.invoice-summary-grid{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.invoice-item-list{display:grid;gap:10px;margin-top:10px}
+.invoice-item-row{
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  padding:12px 14px;
+  border:1px solid rgba(16,35,61,.08);
+  border-radius:18px;
+  background:#fffdf9;
+}
+.invoice-item-amount{
+  white-space:nowrap;
+  font-weight:700;
+  color:var(--brand-green);
+}
 
 .section-actions{
   display:flex;
@@ -605,7 +622,8 @@ label{
   .footer-grid,
   .two-grid,
   .stats-grid,
-  .vitals-grid{
+  .vitals-grid,
+  .invoice-summary-grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
@@ -658,7 +676,8 @@ label{
   .footer-grid,
   .two-grid,
   .stats-grid,
-  .vitals-grid{
+  .vitals-grid,
+  .invoice-summary-grid{
     grid-template-columns:1fr;
   }
 

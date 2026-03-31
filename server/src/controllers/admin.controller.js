@@ -17,6 +17,8 @@ const { MedicalRecord } = require('../models/MedicalRecord');
 const { LabResult } = require('../models/LabResult');
 const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
+const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
+const { normalizeStaffType, STAFF_TYPE } = require('../utils/staffCapabilities');
 
 function mustTenant(req) {
   const tenantId = req.user?.tenantId;
@@ -38,20 +40,42 @@ function asObjectId(id, label = 'id') {
   return new mongoose.Types.ObjectId(id);
 }
 
-function normalizeStaffType(value) {
-  const normalized = String(value || 'DOCTOR').trim().toUpperCase();
-  if (!['DOCTOR', 'NURSE'].includes(normalized)) {
-    throw new HttpError(400, 'staffType must be DOCTOR or NURSE');
+function normalizeStaffTypeOrThrow(value) {
+  const normalized = normalizeStaffType(value);
+  const raw = String(value || '').trim().toUpperCase();
+  if (raw && raw !== normalized) {
+    throw new HttpError(400, 'staffType is invalid');
   }
   return normalized;
 }
 
 function getStaffAccountPrefix(staffType) {
-  return staffType === 'NURSE' ? 'nurse' : 'doctor';
+  if (staffType === STAFF_TYPE.NURSE) return 'nurse';
+  if (staffType === STAFF_TYPE.TECH) return 'tech';
+  if (staffType === STAFF_TYPE.PHARMACIST) return 'pharm';
+  if (staffType === STAFF_TYPE.CASHIER) return 'cashier';
+  return 'doctor';
 }
 
 function getStaffSeedEmail(username) {
   return `${username}@staff.hips.local`;
+}
+
+function stripSensitiveUserFields(item) {
+  if (!item) return item;
+  const { passwordHash, ...safeItem } = item;
+  return safeItem;
+}
+
+async function resolveUserPasswordHash(rawPassword) {
+  const input = String(rawPassword || '').trim();
+  if (!input) {
+    throw new HttpError(400, 'password is required');
+  }
+  if (/^\$2[aby]\$\d{2}\$/.test(input)) {
+    return input;
+  }
+  return bcrypt.hash(input, 10);
 }
 
 async function generateStaffAccount(tenantId, staffType) {
@@ -170,7 +194,10 @@ const adminListDoctors = asyncHandler(async (req, res) => {
     .split(',')
     .map((value) => String(value || '').trim().toUpperCase())
     .filter(Boolean);
-  const staffTypes = requestedTypes.length ? requestedTypes.filter((value) => ['DOCTOR', 'NURSE'].includes(value)) : ['DOCTOR', 'NURSE'];
+  const allowedStaffTypes = Object.values(STAFF_TYPE);
+  const staffTypes = requestedTypes.length
+    ? requestedTypes.filter((value) => allowedStaffTypes.includes(value))
+    : allowedStaffTypes;
 
   const items = await StaffProfile.find({ tenantId, staffType: { $in: staffTypes }, isDeleted: { $ne: true } })
     .populate('departmentId', 'name')
@@ -195,7 +222,7 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
   } = req.body || {};
   if (!fullName) throw new HttpError(400, 'fullName is required');
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
-  const staffType = normalizeStaffType(rawStaffType);
+  const staffType = normalizeStaffTypeOrThrow(rawStaffType);
 
   const generatedAccount = await generateStaffAccount(tenantId, staffType);
   const passwordHash = await bcrypt.hash(generatedAccount.password, 10);
@@ -247,7 +274,7 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   delete update.tenantId;
   if (update.dob) update.dob = new Date(update.dob);
   if (Object.prototype.hasOwnProperty.call(update, 'staffType')) {
-    update.staffType = normalizeStaffType(update.staffType);
+    update.staffType = normalizeStaffTypeOrThrow(update.staffType);
   }
 
   const existingProfile = await StaffProfile.findOne({ _id: id, tenantId });
@@ -336,8 +363,31 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
     }));
   }
 
+  const previous = await Schedule.findOne({ _id: id, tenantId }).lean();
+  if (!previous) throw new HttpError(404, 'Schedule not found');
+
   const item = await Schedule.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Schedule not found');
+
+  if (previous.date !== item.date) {
+    const appointments = await Appointment.find({
+      tenantId,
+      scheduleId: item._id,
+      status: { $in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] },
+    })
+      .populate('patientId', 'fullName phone email')
+      .populate('departmentId', 'name location phone')
+      .populate('staffId', 'fullName specialties phone')
+      .lean();
+
+    await createAppointmentScheduleChangedNotifications({
+      tenantId,
+      appointments,
+      beforeSchedule: previous,
+      afterSchedule: item,
+    });
+  }
+
   res.json({ item });
 });
 
@@ -352,15 +402,15 @@ const adminDeleteSchedule = asyncHandler(async (req, res) => {
 const adminListUsers = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const items = await User.find({ tenantId }).sort({ createdAt: -1, _id: -1 }).lean();
-  res.json({ items });
+  res.json({ items: items.map(stripSensitiveUserFields) });
 });
 
 const adminCreateUser = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { email, username, passwordHash, role = 'PATIENT', status = 'ACTIVE' } = req.body || {};
+  const { email, username, password, passwordHash, role = 'PATIENT', status = 'ACTIVE' } = req.body || {};
   if (!email) throw new HttpError(400, 'email is required');
   if (!username) throw new HttpError(400, 'username is required');
-  if (!passwordHash) throw new HttpError(400, 'passwordHash is required');
+  if (!password && !passwordHash) throw new HttpError(400, 'password is required');
 
   const exists = await User.findOne({ $or: [{ email: String(email).toLowerCase() }, { username: String(username).trim() }] }).lean();
   if (exists) throw new HttpError(409, 'Email hoặc username đã tồn tại');
@@ -369,12 +419,12 @@ const adminCreateUser = asyncHandler(async (req, res) => {
     tenantId,
     email: String(email).toLowerCase().trim(),
     username: String(username).trim(),
-    passwordHash: String(passwordHash),
+    passwordHash: await resolveUserPasswordHash(password || passwordHash),
     role,
     status,
   });
 
-  res.status(201).json({ item });
+  res.status(201).json({ item: stripSensitiveUserFields(item.toObject()) });
 });
 
 const adminUpdateUser = asyncHandler(async (req, res) => {
@@ -384,19 +434,36 @@ const adminUpdateUser = asyncHandler(async (req, res) => {
   delete update.tenantId;
   delete update.createdAt;
   delete update.lastLoginAt;
+  delete update.passwordHash;
 
   if (update.email) update.email = String(update.email).toLowerCase().trim();
   if (update.username) update.username = String(update.username).trim();
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, 'password')) {
+    update.passwordHash = await resolveUserPasswordHash(req.body.password);
+  }
+
+  if (update.email || update.username) {
+    const duplicate = await User.findOne({
+      _id: { $ne: id },
+      $or: [
+        ...(update.email ? [{ email: update.email }] : []),
+        ...(update.username ? [{ username: update.username }] : []),
+      ],
+    }).lean();
+    if (duplicate) {
+      throw new HttpError(409, 'Email hoac username da ton tai');
+    }
+  }
 
   const item = await User.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'User not found');
-  res.json({ item });
+  res.json({ item: stripSensitiveUserFields(item) });
 });
 
 const adminDeleteUser = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
-  if (String(id) === String(req.user?.sub)) {
+  if (String(id) === String(req.user?.id)) {
     throw new HttpError(400, 'Không thể xoá chính tài khoản admin đang đăng nhập');
   }
   const result = await User.deleteOne({ _id: id, tenantId });
@@ -423,6 +490,22 @@ const adminUpdateSettings = asyncHandler(async (req, res) => {
   const item = await Tenant.findByIdAndUpdate(tenantId, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Tenant not found');
   res.json({ item });
+});
+
+const adminGetAuditLogs = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const db = mongoose.connection.db;
+  if (!db) throw new HttpError(500, 'Database connection is not ready');
+
+  const limit = Math.max(1, Math.min(Number(req.query?.limit || 50), 200));
+  const auditLogs = await db
+    .collection('auditLogs')
+    .find({ tenantId: asObjectId(tenantId, 'tenantId') })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit)
+    .toArray();
+
+  res.json({ items: auditLogs });
 });
 
 const adminGetStats = asyncHandler(async (req, res) => {
@@ -456,7 +539,14 @@ const adminGetStats = asyncHandler(async (req, res) => {
     LabResult.countDocuments({ tenantId }),
     Prescription.countDocuments({ tenantId }),
     Payment.countDocuments({ tenantId }),
-    Payment.countDocuments({ tenantId, status: 'PAID' }),
+    Payment.countDocuments({
+      tenantId,
+      $or: [
+        { status: 'PAID' },
+        { status: 'PARTIALLY_PAID' },
+        { amountPaid: { $gt: 0 } },
+      ],
+    }),
     Appointment.find({ tenantId })
       .populate('patientId', 'fullName')
       .populate('departmentId', 'name')
@@ -518,6 +608,7 @@ module.exports = {
   adminCreateUser,
   adminUpdateUser,
   adminDeleteUser,
+  adminGetAuditLogs,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,

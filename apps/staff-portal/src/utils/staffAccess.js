@@ -1,6 +1,14 @@
 export function normalizeStaffType(value) {
-  return String(value || "").trim().toUpperCase();
+  return String(value || "DOCTOR").trim().toUpperCase();
 }
+
+const LABEL_BY_TYPE = {
+  DOCTOR: "Bac si",
+  NURSE: "Dieu duong tiep don",
+  TECH: "Ky thuat vien",
+  PHARMACIST: "Duoc si",
+  CASHIER: "Thu ngan",
+};
 
 export function getStaffCapabilities(profile) {
   const staffType = normalizeStaffType(profile?.staffType);
@@ -8,36 +16,57 @@ export function getStaffCapabilities(profile) {
 
   return {
     staffType,
-    label: staffType === "DOCTOR" ? "Bác sĩ" : staffType === "NURSE" ? "Điều dưỡng" : staffType || "Nhân viên y tế",
+    label: profile?.staffLabel || LABEL_BY_TYPE[staffType] || "Staff",
     isDoctor: staffType === "DOCTOR",
     isNurse: staffType === "NURSE",
-    canTakeIntake: apiPermissions.canTakeIntake ?? ["DOCTOR", "NURSE"].includes(staffType),
-    canEditDiagnosis: apiPermissions.canEditDiagnosis ?? staffType === "DOCTOR",
-    canManageLabs: apiPermissions.canManageLabs ?? ["DOCTOR", "NURSE", "TECH"].includes(staffType),
-    canPrescribe: apiPermissions.canPrescribe ?? staffType === "DOCTOR",
-    canFinalizeVisit: apiPermissions.canFinalizeVisit ?? staffType === "DOCTOR",
+    isTechnician: staffType === "TECH",
+    isPharmacist: staffType === "PHARMACIST",
+    isCashier: staffType === "CASHIER",
+    canViewAssignedAppointments: apiPermissions.canViewAssignedAppointments ?? true,
+    canTakeIntake: apiPermissions.canTakeIntake ?? false,
+    canEditDiagnosis: apiPermissions.canEditDiagnosis ?? false,
+    canManageLabs: apiPermissions.canManageLabs ?? false,
+    canOrderLabs: apiPermissions.canOrderLabs ?? false,
+    canCollectLabs: apiPermissions.canCollectLabs ?? false,
+    canProcessLabs: apiPermissions.canProcessLabs ?? false,
+    canEnterLabResults: apiPermissions.canEnterLabResults ?? false,
+    canFinalizeLabResults: apiPermissions.canFinalizeLabResults ?? false,
+    canVerifyLabResults: apiPermissions.canVerifyLabResults ?? false,
+    canPrescribe: apiPermissions.canPrescribe ?? false,
+    canApprovePrescriptions: apiPermissions.canApprovePrescriptions ?? false,
+    canDispensePrescriptions: apiPermissions.canDispensePrescriptions ?? false,
+    canAccessPrescriptions: apiPermissions.canAccessPrescriptions ?? false,
+    canFinalizeVisit: apiPermissions.canFinalizeVisit ?? false,
+    canManagePayments: apiPermissions.canManagePayments ?? false,
   };
 }
 
 export function getVisibleNavItems(profile) {
   const caps = getStaffCapabilities(profile);
   const items = [
-    { to: "/", label: "Tổng quan" },
-    { to: "/profile", label: "Hồ sơ staff" },
-    { to: "/schedules", label: "Lịch làm việc" },
-    { to: "/appointments", label: caps.isDoctor ? "Khám bệnh" : "Tiếp nhận" },
+    { to: "/", label: "Tong quan" },
+    { to: "/profile", label: "Ho so staff" },
   ];
 
-  if (caps.canTakeIntake) {
-    items.push({ to: "/records", label: caps.isDoctor ? "Bệnh án & chẩn đoán" : "Tiền khám & dấu hiệu sinh tồn" });
+  if (caps.canViewAssignedAppointments) {
+    items.push({ to: "/schedules", label: "Lich lam viec" });
+    items.push({ to: "/appointments", label: caps.isNurse ? "Tiep don" : "Kham benh" });
+  }
+
+  if (caps.canTakeIntake || caps.canEditDiagnosis) {
+    items.push({ to: "/records", label: caps.isNurse ? "Tien kham" : "Benh an" });
   }
 
   if (caps.canManageLabs) {
-    items.push({ to: "/labs", label: caps.isDoctor ? "Xét nghiệm" : "Nhập chỉ số/xét nghiệm" });
+    items.push({ to: "/labs", label: caps.isTechnician ? "Can lam sang" : "Xet nghiem" });
   }
 
-  if (caps.canPrescribe) {
-    items.push({ to: "/prescriptions", label: "Kê đơn thuốc" });
+  if (caps.canAccessPrescriptions) {
+    items.push({ to: "/prescriptions", label: caps.isPharmacist ? "Cap phat thuoc" : "Don thuoc" });
+  }
+
+  if (caps.canManagePayments) {
+    items.push({ to: "/payments", label: "Thu ngan" });
   }
 
   return items;

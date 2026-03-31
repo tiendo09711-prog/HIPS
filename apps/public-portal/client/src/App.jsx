@@ -7,6 +7,7 @@ import HotlineWidget from "./components/HotlineWidget.jsx";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
 import NewsList from "./pages/news/NewsList.jsx";
 import NewsDetail from "./pages/news/NewsDetail.jsx";
 import DepartmentList from "./pages/departments/DepartmentList.jsx";
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
           <Route path="/news" element={<NewsList />} />
           <Route path="/news/:slug" element={<NewsDetail />} />

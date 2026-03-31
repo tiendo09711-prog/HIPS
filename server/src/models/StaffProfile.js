@@ -9,7 +9,12 @@ const StaffProfileSchema = new mongoose.Schema(
     gender: { type: String, default: "" },
     dob: { type: Date, default: null },
 
-    staffType: { type: String, enum: ["DOCTOR", "NURSE", "TECH"], required: true, index: true },
+    staffType: {
+      type: String,
+      enum: ["DOCTOR", "NURSE", "TECH", "PHARMACIST", "CASHIER"],
+      required: true,
+      index: true,
+    },
     departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Department", required: true, index: true },
 
     specialties: { type: [String], default: [] },
