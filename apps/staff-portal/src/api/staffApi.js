@@ -78,6 +78,13 @@ function upsertMedicalRecord(payload) {
   });
 }
 
+function uploadMedicalRecordAttachment(payload) {
+  return request("/staff/medical-records/attachments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 function createLab(payload) {
   return request("/staff/labs", {
     method: "POST",
@@ -116,6 +123,7 @@ export const staffApi = {
   getAppointmentContext,
   updateAppointmentStatus,
   upsertMedicalRecord,
+  uploadMedicalRecordAttachment,
   createLab,
   updateLab,
   createPrescription,

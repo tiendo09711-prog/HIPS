@@ -1,5 +1,8 @@
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
+const fs = require("fs/promises");
 const mongoose = require("mongoose");
+const path = require("path");
 const { asyncHandler } = require("../utils/asyncHandler");
 const { HttpError } = require("../utils/httpError");
 
@@ -11,6 +14,26 @@ const { MedicalRecord } = require("../models/MedicalRecord");
 const { LabResult } = require("../models/LabResult");
 const { Prescription } = require("../models/Prescription");
 const { User } = require("../models/User");
+
+const MAX_ATTACHMENT_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_ATTACHMENT_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "text/plain",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+const MIME_EXTENSION_MAP = {
+  "application/pdf": ".pdf",
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "text/plain": ".txt",
+  "application/msword": ".doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+};
 
 function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
@@ -41,6 +64,48 @@ function validateNextPassword(value) {
     throw new HttpError(400, "Mật khẩu mới phải có cả chữ và số.");
   }
   return password;
+}
+
+function normalizeAttachmentName(fileName, mimeType) {
+  const parsed = path.parse(String(fileName || "attachment"));
+  const safeBaseName = String(parsed.name || "attachment")
+    .normalize("NFKD")
+    .replace(/[^\w.-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80) || "attachment";
+
+  const normalizedExt = String(parsed.ext || "").toLowerCase();
+  const safeExt = /^[a-z0-9.]{0,10}$/.test(normalizedExt)
+    ? normalizedExt
+    : "";
+
+  return {
+    safeBaseName,
+    extension: safeExt || MIME_EXTENSION_MAP[mimeType] || ".bin",
+  };
+}
+
+function decodeBase64Payload(value) {
+  const normalized = String(value || "").replace(/^data:[^;]+;base64,/, "");
+  return Buffer.from(normalized, "base64");
+}
+
+function buildAttachmentUrl(req, relativePath) {
+  const normalized = relativePath.split(path.sep).join("/");
+  return `${req.protocol}://${req.get("host")}/${normalized}`;
+}
+
+function normalizeAttachmentList(items) {
+  if (!Array.isArray(items)) return [];
+
+  return items
+    .map((item) => {
+      if (typeof item === "string") return item;
+      if (item && typeof item.url === "string") return item.url;
+      return "";
+    })
+    .filter(Boolean);
 }
 
 async function getStaffProfileByUser(req) {
@@ -382,7 +447,7 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
       spo2: vitalSigns?.spo2 ?? null,
       weight: vitalSigns?.weight ?? null,
     },
-    attachments: Array.isArray(attachments) ? attachments : [],
+    attachments: normalizeAttachmentList(attachments),
     updatedBy: req.user.id,
     updatedAt: new Date(),
   };
@@ -415,6 +480,57 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
   ).lean();
 
   res.json({ item });
+});
+
+const uploadMedicalRecordAttachment = asyncHandler(async (req, res) => {
+  const {
+    appointmentId,
+    fileName = "",
+    mimeType = "",
+    contentBase64 = "",
+  } = req.body || {};
+
+  if (!contentBase64) {
+    throw new HttpError(400, "contentBase64 is required");
+  }
+
+  const normalizedMimeType = String(mimeType || "").toLowerCase();
+  if (!ALLOWED_ATTACHMENT_TYPES.has(normalizedMimeType)) {
+    throw new HttpError(400, "Unsupported attachment type");
+  }
+
+  const { appointment } = await mustAppointmentOfCurrentStaff(req, appointmentId);
+  const buffer = decodeBase64Payload(contentBase64);
+
+  if (!buffer.length) {
+    throw new HttpError(400, "Attachment content is empty");
+  }
+
+  if (buffer.length > MAX_ATTACHMENT_SIZE_BYTES) {
+    throw new HttpError(400, "Attachment exceeds 5MB limit");
+  }
+
+  const { safeBaseName, extension } = normalizeAttachmentName(fileName, normalizedMimeType);
+  const generatedName = `${Date.now()}-${crypto.randomUUID()}__${safeBaseName}${extension}`;
+  const relativeDir = path.join("uploads", "medical-records", String(req.user.tenantId), String(appointment._id));
+  const absoluteDir = path.resolve(__dirname, "..", "..", relativeDir);
+
+  await fs.mkdir(absoluteDir, { recursive: true });
+
+  const absolutePath = path.join(absoluteDir, generatedName);
+  await fs.writeFile(absolutePath, buffer);
+
+  const relativePath = path.join(relativeDir, generatedName);
+  const url = buildAttachmentUrl(req, relativePath);
+
+  res.status(201).json({
+    item: {
+      url,
+      fileName: `${safeBaseName}${extension}`,
+      mimeType: normalizedMimeType,
+      size: buffer.length,
+    },
+  });
 });
 
 const createLab = asyncHandler(async (req, res) => {
@@ -527,6 +643,7 @@ module.exports = {
   getAppointmentContext,
   updateAppointmentStatus,
   upsertMedicalRecord,
+  uploadMedicalRecordAttachment,
   createLab,
   updateLab,
   createPrescription,

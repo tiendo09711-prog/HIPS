@@ -10,7 +10,6 @@ export function getStaffCapabilities(profile) {
     staffType: "DOCTOR",
     label: "Bác sĩ",
     isDoctor: true,
-    isNurse: false,
     canTakeIntake: true,
     canEditDiagnosis: true,
     canManageLabs: true,

@@ -80,11 +80,7 @@ function buildDoctorStaffFilter(tenantId) {
   return {
     tenantId,
     isDeleted: { $ne: true },
-    $or: [
-      { staffType: 'DOCTOR' },
-      { staffType: { $exists: false } },
-      { staffType: null },
-    ],
+    staffType: 'DOCTOR',
   };
 }
 

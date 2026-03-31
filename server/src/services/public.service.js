@@ -42,11 +42,7 @@ function buildDoctorStaffFilter(tenantId) {
         tenantId,
         isActive: true,
         ...notDeletedFilter(),
-        $or: [
-            { staffType: "DOCTOR" },
-            { staffType: { $exists: false } },
-            { staffType: null },
-        ],
+        staffType: "DOCTOR",
     };
 }
 
