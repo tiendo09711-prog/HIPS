@@ -42,7 +42,6 @@ function buildDoctorStaffFilter(tenantId) {
         tenantId,
         isActive: true,
         ...notDeletedFilter(),
-        staffType: "DOCTOR",
     };
 }
 
