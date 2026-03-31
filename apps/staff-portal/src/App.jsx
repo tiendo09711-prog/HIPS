@@ -194,13 +194,7 @@ export default function App() {
               <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
               <Route
                 path="/appointments"
-                element={
-                  <AppointmentsPage
-                    items={data.appointments}
-                    profile={data.profile}
-                    onUpdateStatus={handleUpdateAppointmentStatus}
-                  />
-                }
+                element={<AppointmentsPage items={data.appointments} onUpdateStatus={handleUpdateAppointmentStatus} />}
               />
               <Route
                 path="/records"
@@ -208,7 +202,6 @@ export default function App() {
                   <RecordsPage
                     appointments={data.appointments}
                     contexts={contexts}
-                    profile={data.profile}
                     onOpenContext={ensureContext}
                     onSave={handleSaveMedicalRecord}
                   />
@@ -220,7 +213,6 @@ export default function App() {
                   <LabsPage
                     appointments={data.appointments}
                     contexts={contexts}
-                    profile={data.profile}
                     onOpenContext={ensureContext}
                     onSave={handleSaveLab}
                   />

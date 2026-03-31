@@ -12,29 +12,21 @@ export default function DashboardPage({ data }) {
 
   const primaryActions = [
     <Link key="appointments" className="btn primary" to="/appointments">
-      {caps.isDoctor ? "Vào khu khám bệnh" : "Vào khu tiếp nhận"}
+      Vào khu khám bệnh
+    </Link>,
+    <Link key="records" className="btn" to="/records">
+      Mở bệnh án
+    </Link>,
+    <Link key="prescriptions" className="btn" to="/prescriptions">
+      Kê đơn
     </Link>,
   ];
-
-  if (caps.canTakeIntake) {
-    primaryActions.push(
-      <Link key="records" className="btn" to="/records">
-        {caps.isDoctor ? "Mở bệnh án" : "Ghi nhận tiền khám"}
-      </Link>
-    );
-  }
-
-  if (caps.canPrescribe) {
-    primaryActions.push(
-      <Link key="prescriptions" className="btn" to="/prescriptions">Kê đơn</Link>
-    );
-  }
 
   return (
     <div className="stack-lg">
       <Card
-        title={`Xin chào, ${profile?.fullName || "nhân viên y tế"}`}
-        subtitle={caps.isDoctor ? "Không gian làm việc dành cho bác sĩ" : caps.isNurse ? "Không gian làm việc dành cho điều dưỡng" : "Trang tổng quan staff"}
+        title={`Xin chào, ${profile?.fullName || "bác sĩ"}`}
+        subtitle="Không gian làm việc dành cho bác sĩ"
         actions={primaryActions}
       >
         <div className="grid stats-grid four-grid">
@@ -51,7 +43,7 @@ export default function DashboardPage({ data }) {
             <div className="stat-value">{pending.length}</div>
           </div>
           <div className="stat-box">
-            <div className="stat-label">Đang khám/điều phối</div>
+            <div className="stat-label">Đang khám</div>
             <div className="stat-value">{checkedIn.length}</div>
           </div>
         </div>
@@ -68,7 +60,7 @@ export default function DashboardPage({ data }) {
           </div>
         </Card>
 
-        <Card title={caps.isDoctor ? "Ca khám gần nhất" : "Ca tiếp nhận gần nhất"}>
+        <Card title="Ca khám gần nhất">
           {appointments[0] ? (
             <div className="list-rows">
               <div><strong>Bệnh nhân:</strong> {appointments[0].patient?.fullName || "-"}</div>
@@ -83,28 +75,19 @@ export default function DashboardPage({ data }) {
         </Card>
       </div>
 
-      <Card title="Phân quyền theo staff type">
+      <Card title="Phân quyền hiện tại">
         <div className="grid two-grid">
           <div className="list-rows">
-            <div><strong>{caps.isDoctor ? "Bác sĩ" : "Điều dưỡng"} được thấy:</strong></div>
+            <div><strong>Bác sĩ được thấy:</strong></div>
             <div>• Lịch làm việc và lịch hẹn của chính mình</div>
             <div>• Thông tin bệnh nhân thuộc các ca được phân công</div>
             <div>• Ngữ cảnh hồ sơ của từng lịch hẹn</div>
           </div>
           <div className="list-rows">
-            {caps.isDoctor ? (
-              <>
-                <div>• Chẩn đoán và cập nhật bệnh án đầy đủ</div>
-                <div>• Kê và chỉnh sửa đơn thuốc</div>
-                <div>• Được hoàn tất ca khám</div>
-              </>
-            ) : (
-              <>
-                <div>• Tiếp nhận/check-in bệnh nhân</div>
-                <div>• Ghi nhận dấu hiệu sinh tồn và tiền sử ngắn</div>
-                <div>• Không có quyền chẩn đoán, kê đơn hay hoàn tất ca khám</div>
-              </>
-            )}
+            <div>• Chẩn đoán và cập nhật bệnh án đầy đủ</div>
+            <div>• Nhập và cập nhật kết quả xét nghiệm</div>
+            <div>• Kê và chỉnh sửa đơn thuốc</div>
+            <div>• Check-in và hoàn tất ca khám</div>
           </div>
         </div>
       </Card>
