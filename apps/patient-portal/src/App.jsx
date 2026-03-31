@@ -45,7 +45,7 @@ function normalizeAppointments(items) {
     const dateObj = parseDateOnly(dateRaw);
     const normalizedStatus = String(item.status || "").toUpperCase();
     const timelineGroup =
-      ["DONE", "CHECKED_IN"].includes(normalizedStatus) || (dateObj && dateObj < today)
+      ["DONE", "CHECKED_IN", "CANCELLED", "NO_SHOW"].includes(normalizedStatus) || (dateObj && dateObj < today)
         ? "completed"
         : "upcoming";
 
@@ -87,6 +87,7 @@ export default function App() {
   const [data, setData] = useState({
     profile: null,
     appointments: [],
+    appointmentPolicy: null,
     records: [],
     labs: [],
     prescriptions: [],
@@ -110,6 +111,7 @@ export default function App() {
       setData({
         profile: normalizeProfile(profileRes.item),
         appointments: normalizeAppointments(appointmentsRes.items),
+        appointmentPolicy: appointmentsRes.policy || null,
         records: normalizeRecords(recordsRes.items),
         labs: normalizeLabs(labsRes.items),
         prescriptions: normalizePrescriptions(prescriptionsRes.items),
@@ -196,6 +198,24 @@ export default function App() {
     return result;
   }
 
+  async function handleCancelAppointment(appointmentId, payload = {}) {
+    const result = await patientApi.cancelAppointment(appointmentId, payload);
+    await loadPortalData();
+    return result;
+  }
+
+  async function handleRescheduleAppointment(appointmentId, payload) {
+    const result = await patientApi.rescheduleAppointment(appointmentId, payload);
+    await loadPortalData();
+    return result;
+  }
+
+  async function handleConfirmNoShow(appointmentId) {
+    const result = await patientApi.confirmAppointmentNoShow(appointmentId);
+    await loadPortalData();
+    return result;
+  }
+
   if (booting) {
     return (
       <>
@@ -218,9 +238,27 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<DashboardPage data={data} />} />
                 <Route path="/booking" element={<BookingPage />} />
-                <Route path="/booking/checkout" element={<BookingCheckoutPage onCreateAppointment={handleCreateAppointment} />} />
+                <Route
+                  path="/booking/checkout"
+                  element={
+                    <BookingCheckoutPage
+                      onCreateAppointment={handleCreateAppointment}
+                      onRescheduleAppointment={handleRescheduleAppointment}
+                    />
+                  }
+                />
                 <Route path="/profile" element={<ProfilePage profile={data.profile} onSave={handleSaveProfile} />} />
-                <Route path="/appointments" element={<AppointmentsPage items={data.appointments} />} />
+                <Route
+                  path="/appointments"
+                  element={
+                    <AppointmentsPage
+                      items={data.appointments}
+                      policy={data.appointmentPolicy}
+                      onCancelAppointment={handleCancelAppointment}
+                      onConfirmNoShow={handleConfirmNoShow}
+                    />
+                  }
+                />
                 <Route path="/records" element={<RecordsPage items={data.records} />} />
                 <Route path="/labs" element={<LabsPage items={data.labs} />} />
                 <Route path="/prescriptions" element={<PrescriptionsPage items={data.prescriptions} />} />

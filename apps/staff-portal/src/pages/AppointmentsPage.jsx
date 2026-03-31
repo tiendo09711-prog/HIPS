@@ -110,6 +110,7 @@ export default function AppointmentsPage({ items, onUpdateStatus }) {
                   <option value="CHECKED_IN">CHECKED_IN</option>
                   <option value="DONE">DONE</option>
                   <option value="CANCELLED">CANCELLED</option>
+                  <option value="NO_SHOW">NO_SHOW</option>
                 </select>
               </div>
             </div>

@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { staffApi } from "./api/staffApi.js";
-import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import ProfilePage from "./pages/ProfilePage.jsx";
-import SchedulePage from "./pages/SchedulePage.jsx";
+import Header from "./components/Header.jsx";
+import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
-import RecordsPage from "./pages/RecordsPage.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
-import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import RecordsPage from "./pages/RecordsPage.jsx";
+import SchedulePage from "./pages/SchedulePage.jsx";
 
 function toDateText(input) {
   if (!input) return "";
@@ -120,7 +120,7 @@ export default function App() {
         appointments: normalizeAppointments(appointmentsRes.items),
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu staff portal");
+      setError(err.message || "Không tải được dữ liệu doctor portal");
     } finally {
       setLoading(false);
     }
@@ -182,20 +182,14 @@ export default function App() {
       <div className="app-shell">
         <Header user={user} profile={data.profile} onLogout={handleLogout} />
         <main className="container main-space">
-          {loading ? <div className="loading-box">Đang tải dữ liệu staff portal...</div> : null}
+          {loading ? <div className="loading-box">Đang tải dữ liệu doctor portal...</div> : null}
           {!loading && error ? <div className="error-box">{error}</div> : null}
           {!loading && !error ? (
             <Routes>
               <Route path="/" element={<DashboardPage data={data} />} />
-              <Route
-                path="/profile"
-                element={<ProfilePage profile={data.profile} onChangePassword={handleChangePassword} />}
-              />
+              <Route path="/profile" element={<ProfilePage profile={data.profile} onChangePassword={handleChangePassword} />} />
               <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
-              <Route
-                path="/appointments"
-                element={<AppointmentsPage items={data.appointments} onUpdateStatus={handleUpdateAppointmentStatus} />}
-              />
+              <Route path="/appointments" element={<AppointmentsPage items={data.appointments} onUpdateStatus={handleUpdateAppointmentStatus} />} />
               <Route
                 path="/records"
                 element={

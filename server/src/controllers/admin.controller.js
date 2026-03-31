@@ -31,6 +31,14 @@ function normalizeDateOnly(value) {
   return date.toISOString().slice(0, 10);
 }
 
+function normalizeAppointmentCutoffHours(value) {
+  const hours = Number(value);
+  if (!Number.isFinite(hours) || hours < 0) {
+    throw new HttpError(400, 'appointmentCancelCutoffHours must be a non-negative number');
+  }
+  return Math.round(hours);
+}
+
 function asObjectId(id, label = 'id') {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new HttpError(400, `${label} is invalid`);
@@ -242,7 +250,7 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   if (update.dob) update.dob = new Date(update.dob);
 
   const existingProfile = await StaffProfile.findOne({ _id: id, tenantId });
-  if (!existingProfile) throw new HttpError(404, 'Staff profile not found');
+  if (!existingProfile) throw new HttpError(404, 'Doctor profile not found');
 
   const item = await StaffProfile.findOneAndUpdate(
     { _id: id, tenantId },
@@ -253,7 +261,7 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
     .populate('userId', 'email username role status')
     .lean();
 
-  if (!item) throw new HttpError(404, 'Staff profile not found');
+  if (!item) throw new HttpError(404, 'Doctor profile not found');
 
   if (existingProfile.userId && Object.prototype.hasOwnProperty.call(update, 'isActive')) {
     await User.updateOne(
@@ -270,10 +278,10 @@ const adminDeleteDoctor = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
   const profile = await StaffProfile.findOne({ _id: id, tenantId }).lean();
-  if (!profile) throw new HttpError(404, 'Staff profile not found');
+  if (!profile) throw new HttpError(404, 'Doctor profile not found');
 
   const result = await StaffProfile.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, 'Staff profile not found');
+  if (!result.deletedCount) throw new HttpError(404, 'Doctor profile not found');
 
   if (profile.userId) {
     await User.deleteOne({ _id: profile.userId, tenantId });
@@ -458,7 +466,7 @@ const adminGetUserDetail = asyncHandler(async (req, res) => {
   const appointments = appointmentsRaw.map(mapAdminAppointment);
   const completedAppointments = appointments.filter((item) => item.status === 'DONE');
   const upcomingAppointments = appointments
-    .filter((item) => !['DONE', 'CANCELLED'].includes(item.status) && item.date && item.date >= today)
+    .filter((item) => !['DONE', 'CANCELLED', 'NO_SHOW'].includes(item.status) && item.date && item.date >= today)
     .sort((left, right) => {
       const leftDate = `${left.date || ''} ${left.slot?.startTime || ''}`;
       const rightDate = `${right.date || ''} ${right.slot?.startTime || ''}`;
@@ -553,11 +561,14 @@ const adminGetSettings = asyncHandler(async (req, res) => {
 
 const adminUpdateSettings = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const allowed = ['code', 'name', 'address', 'phone', 'isActive'];
+  const allowed = ['code', 'name', 'address', 'phone', 'isActive', 'appointmentCancelCutoffHours'];
   const update = {};
   for (const key of allowed) {
     if (Object.prototype.hasOwnProperty.call(req.body || {}, key)) {
-      update[key] = req.body[key];
+      update[key] =
+        key === 'appointmentCancelCutoffHours'
+          ? normalizeAppointmentCutoffHours(req.body[key])
+          : req.body[key];
     }
   }
   const item = await Tenant.findByIdAndUpdate(tenantId, { $set: update }, { new: true }).lean();

@@ -2,11 +2,9 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 export default function DashboardPage({ data }) {
   const { profile, schedules, appointments } = data;
-  const caps = getStaffCapabilities(profile);
   const pending = appointments.filter((item) => ["PENDING", "CONFIRMED"].includes(item.status));
   const checkedIn = appointments.filter((item) => item.status === "CHECKED_IN");
 
@@ -50,10 +48,10 @@ export default function DashboardPage({ data }) {
       </Card>
 
       <div className="grid two-grid">
-        <Card title="Thông tin staff">
+        <Card title="Thông tin bác sĩ">
           <div className="list-rows">
             <div><strong>Họ tên:</strong> {profile?.fullName || "-"}</div>
-            <div><strong>Chức danh:</strong> {caps.label}</div>
+            <div><strong>Chức danh:</strong> Bác sĩ</div>
             <div><strong>Khoa:</strong> {profile?.department?.name || "-"}</div>
             <div><strong>Chuyên môn:</strong> {(profile?.specialties || []).join(", ") || "-"}</div>
             <div><strong>Số điện thoại:</strong> {profile?.phone || "-"}</div>
@@ -75,7 +73,7 @@ export default function DashboardPage({ data }) {
         </Card>
       </div>
 
-      <Card title="Phân quyền hiện tại">
+      <Card title="Phạm vi sử dụng">
         <div className="grid two-grid">
           <div className="list-rows">
             <div><strong>Bác sĩ được thấy:</strong></div>

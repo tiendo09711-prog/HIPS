@@ -2,14 +2,11 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { HttpError } = require("../utils/httpError");
 const { User } = require("../models/User");
-const { PatientProfile } = require("../models/PatientProfile");
+const { normalizePhone, isValidPhone } = require("../utils/phone");
+const { linkPatientUserToExistingProfile } = require("./patientProfile.service");
 
 function looksLikeBcryptHash(value) {
   return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
-}
-
-function normalizePhone(value) {
-  return String(value || "").replace(/\D/g, "");
 }
 
 function makeSyntheticPatientEmail(phone) {
@@ -86,7 +83,7 @@ async function registerPatientAccount({ tenantId, fullName, phone, password }) {
   }
 
   const normalizedPhone = normalizePhone(phone);
-  if (!/^\d{9,11}$/.test(normalizedPhone)) {
+  if (!isValidPhone(normalizedPhone)) {
     throw new HttpError(400, "Phone number is invalid");
   }
 
@@ -103,16 +100,6 @@ async function registerPatientAccount({ tenantId, fullName, phone, password }) {
     throw new HttpError(409, "Phone number is already registered");
   }
 
-  const existingProfile = await PatientProfile.findOne({
-    tenantId,
-    phone: normalizedPhone,
-    isDeleted: { $ne: true },
-  });
-
-  if (existingProfile?.userId) {
-    throw new HttpError(409, "Phone number is already linked to another account");
-  }
-
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await User.create({
     tenantId,
@@ -125,24 +112,17 @@ async function registerPatientAccount({ tenantId, fullName, phone, password }) {
 
   const resolvedFullName = String(fullName || "").trim() || `Benh nhan ${normalizedPhone.slice(-4)}`;
 
-  if (existingProfile) {
-    existingProfile.userId = user._id;
-    existingProfile.fullName = existingProfile.fullName || resolvedFullName;
-    existingProfile.phone = normalizedPhone;
-    if (!existingProfile.email) {
-      existingProfile.email = syntheticEmail;
-    }
-    existingProfile.isActive = true;
-    await existingProfile.save();
-  } else {
-    await PatientProfile.create({
+  try {
+    await linkPatientUserToExistingProfile({
       tenantId,
       userId: user._id,
       fullName: resolvedFullName,
       phone: normalizedPhone,
       email: syntheticEmail,
-      isActive: true,
     });
+  } catch (error) {
+    await User.deleteOne({ _id: user._id, tenantId });
+    throw error;
   }
 
   return {
