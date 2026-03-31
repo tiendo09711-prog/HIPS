@@ -13,11 +13,7 @@ export default function Header({ user, profile, onLogout }) {
           <div>
             <div className="brand-title">HIPS • Staff Portal</div>
             <div className="muted">
-              {caps.isDoctor
-                ? "Khu vực bác sĩ: khám bệnh, chẩn đoán, xem xét nghiệm và kê đơn"
-                : caps.isNurse
-                  ? "Khu vực điều dưỡng: tiếp nhận bệnh nhân, lấy dấu hiệu sinh tồn và hỗ trợ điều trị"
-                  : "Tiếp nhận bệnh nhân, cập nhật hồ sơ nghiệp vụ và xem lịch làm việc"}
+              Khu vực bác sĩ: khám bệnh, chẩn đoán, xem xét nghiệm và kê đơn
             </div>
           </div>
           <div className="row auto-fit">

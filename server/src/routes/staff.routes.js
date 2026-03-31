@@ -9,6 +9,7 @@ const {
   getAppointmentContext,
   updateAppointmentStatus,
   upsertMedicalRecord,
+  uploadMedicalRecordAttachment,
   createLab,
   updateLab,
   createPrescription,
@@ -28,6 +29,7 @@ router.get("/appointments/:id/context", getAppointmentContext);
 router.patch("/appointments/:id/status", updateAppointmentStatus);
 
 router.post("/medical-records/upsert", upsertMedicalRecord);
+router.post("/medical-records/attachments", uploadMedicalRecordAttachment);
 router.post("/labs", createLab);
 router.put("/labs/:id", updateLab);
 router.post("/prescriptions", createPrescription);

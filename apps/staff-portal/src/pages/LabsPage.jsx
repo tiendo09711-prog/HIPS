@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { getStaffCapabilities } from "../utils/staffAccess.js";
+import AppointmentLinks from "../components/AppointmentLinks.jsx";
+import { downloadCsv, escapeHtml, printHtmlDocument } from "../utils/documentExport.js";
 
 const EMPTY_LABS = [];
 
@@ -19,8 +21,70 @@ function emptyForm() {
   };
 }
 
-export default function LabsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
-  const defaultAppointmentId = appointments?.[0]?._id || "";
+function buildLabPrintHtml(appointment, lab) {
+  const rows = (lab.items || [])
+    .map(
+      (item) => `<tr>
+        <td>${escapeHtml(item.testCode || "-")}</td>
+        <td>${escapeHtml(item.testName || "-")}</td>
+        <td>${escapeHtml(item.value || "-")}</td>
+        <td>${escapeHtml(item.unit || "-")}</td>
+        <td>${escapeHtml(item.refRange || "-")}</td>
+        <td>${escapeHtml(item.flag || "-")}</td>
+      </tr>`
+    )
+    .join("");
+
+  return `
+    <h1>Phiếu xét nghiệm</h1>
+    <div class="meta">Bệnh nhân: ${escapeHtml(appointment?.patient?.fullName || "-")}</div>
+    <div class="meta">Ngày khám: ${escapeHtml(appointment?.dateText || "-")}</div>
+    <div class="meta">Khoa: ${escapeHtml(appointment?.department?.name || "-")}</div>
+    <div class="meta">Trạng thái phiếu: ${escapeHtml(lab.status || "-")}</div>
+    <div class="meta">Thời gian kết quả: ${escapeHtml(lab.resultAtText || "-")}</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Tên xét nghiệm</th>
+          <th>Kết quả</th>
+          <th>Đơn vị</th>
+          <th>Khoảng tham chiếu</th>
+          <th>Cờ</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="section"><strong>Ghi chú:</strong> ${escapeHtml(lab.note || "-")}</div>
+  `;
+}
+
+function exportLabCsv(appointment, lab) {
+  const rows = [
+    ["Benh nhan", appointment?.patient?.fullName || ""],
+    ["Ngay kham", appointment?.dateText || ""],
+    ["Khoa", appointment?.department?.name || ""],
+    ["Trang thai phieu", lab.status || ""],
+    ["Thoi gian ket qua", lab.resultAtText || ""],
+    [],
+    ["Ma", "Ten xet nghiem", "Ket qua", "Don vi", "Khoang tham chieu", "Co"],
+    ...(lab.items || []).map((item) => [
+      item.testCode || "",
+      item.testName || "",
+      item.value || "",
+      item.unit || "",
+      item.refRange || "",
+      item.flag || "",
+    ]),
+  ];
+
+  downloadCsv(`phieu-xet-nghiem-${appointment?._id || lab._id}.csv`, rows);
+}
+
+export default function LabsPage({ appointments, contexts, onOpenContext, onSave }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryAppointmentId = searchParams.get("appointmentId") || "";
+  const defaultAppointmentId = queryAppointmentId || appointments?.[0]?._id || "";
   const [appointmentId, setAppointmentId] = useState(defaultAppointmentId);
   const [selectedLabId, setSelectedLabId] = useState("");
   const [form, setForm] = useState(emptyForm());
@@ -28,7 +92,6 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const caps = getStaffCapabilities(profile);
 
   const selectedAppointment = useMemo(
     () => appointments.find((item) => item._id === appointmentId) || null,
@@ -36,6 +99,14 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
   );
   const context = contexts[appointmentId] || null;
   const labs = context?.labs ?? EMPTY_LABS;
+
+  useEffect(() => {
+    if (!queryAppointmentId) return;
+    const exists = appointments.some((item) => item._id === queryAppointmentId);
+    if (exists && queryAppointmentId !== appointmentId) {
+      setAppointmentId(queryAppointmentId);
+    }
+  }, [appointments, appointmentId, queryAppointmentId]);
 
   useEffect(() => {
     if (!appointments?.length) {
@@ -49,8 +120,11 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
       const firstId = appointments[0]._id;
       if (appointmentId !== firstId) setAppointmentId(firstId);
       if (selectedLabId !== "") setSelectedLabId("");
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set("appointmentId", firstId);
+      setSearchParams(nextParams, { replace: true });
     }
-  }, [appointments, appointmentId, selectedLabId]);
+  }, [appointmentId, appointments, searchParams, selectedLabId, setSearchParams]);
 
   useEffect(() => {
     if (!selectedLabId) return;
@@ -72,16 +146,7 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
 
   useEffect(() => {
     if (!selectedLabId) {
-      setForm((prev) => {
-        const next = emptyForm();
-        const same =
-          prev.id === next.id &&
-          prev.status === next.status &&
-          prev.note === next.note &&
-          prev.resultAt === next.resultAt &&
-          prev.items?.length === next.items?.length;
-        return same ? prev : next;
-      });
+      setForm(emptyForm());
       return;
     }
 
@@ -95,12 +160,21 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
       resultAt: lab.resultAt ? new Date(lab.resultAt).toISOString().slice(0, 16) : "",
       items: lab.items?.length ? lab.items : [blankItem()],
     });
-  }, [selectedLabId, labs]);
+  }, [labs, selectedLabId]);
 
   function updateItem(index, key, value) {
     setForm((prev) => ({
       ...prev,
       items: prev.items.map((item, i) => (i === index ? { ...item, [key]: value } : item)),
+    }));
+  }
+
+  function removeItem(index) {
+    setForm((prev) => ({
+      ...prev,
+      items: prev.items.length === 1
+        ? [blankItem()]
+        : prev.items.filter((_, itemIndex) => itemIndex !== index),
     }));
   }
 
@@ -129,30 +203,32 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
     }
   }
 
-  if (!caps.canManageLabs) {
-    return (
-      <Card title="Xét nghiệm">
-        <div className="error-box">Tài khoản hiện tại không có quyền nhập hoặc cập nhật kết quả xét nghiệm.</div>
-      </Card>
-    );
+  function handleAppointmentChange(nextId) {
+    setAppointmentId(nextId);
+    setSelectedLabId("");
+    setForm(emptyForm());
+    setError("");
+    setMessage("");
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextId) nextParams.set("appointmentId", nextId);
+    else nextParams.delete("appointmentId");
+    setSearchParams(nextParams, { replace: true });
   }
 
   return (
     <div className="stack-lg">
-      <Card title={caps.isDoctor ? "Xem và cập nhật kết quả xét nghiệm" : "Nhập chỉ số/xét nghiệm"} subtitle={caps.isDoctor ? "Bác sĩ tra cứu kết quả để hỗ trợ chẩn đoán" : "Điều dưỡng có thể nhập hoặc cập nhật các chỉ số/xét nghiệm được giao"}>
+      <Card
+        title="Xem và cập nhật kết quả xét nghiệm"
+        subtitle="Bác sĩ tra cứu, nhập mới, xóa từng dòng chỉ số và in/xuất phiếu xét nghiệm của ca khám đang chọn"
+        actions={<AppointmentLinks appointmentId={appointmentId} currentPath="/labs" />}
+      >
         {!appointments?.length ? (
           <div className="muted">Chưa có lịch hẹn để nhập xét nghiệm.</div>
         ) : (
           <div className="grid two-grid">
             <div>
               <label>Chọn lịch hẹn</label>
-              <select value={appointmentId} onChange={(e) => {
-                  setAppointmentId(e.target.value);
-                  setSelectedLabId("");
-                  setForm(emptyForm());
-                  setError("");
-                  setMessage("");
-                }}>
+              <select value={appointmentId} onChange={(e) => handleAppointmentChange(e.target.value)}>
                 {appointments.map((item) => (
                   <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} • {item.dateText}</option>
                 ))}
@@ -175,9 +251,26 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
         )}
       </Card>
 
+      {selectedAppointment ? (
+        <Card title="Thông tin lịch hẹn đang thao tác">
+          <div className="grid two-grid">
+            <div className="list-rows">
+              <div><strong>Bệnh nhân:</strong> {selectedAppointment.patient?.fullName || "-"}</div>
+              <div><strong>SĐT:</strong> {selectedAppointment.patient?.phone || "-"}</div>
+              <div><strong>Email:</strong> {selectedAppointment.patient?.email || "-"}</div>
+            </div>
+            <div className="list-rows">
+              <div><strong>Khoa:</strong> {selectedAppointment.department?.name || "-"}</div>
+              <div><strong>Ngày khám:</strong> {selectedAppointment.dateText}</div>
+              <div><strong>Trạng thái:</strong> <StatusBadge value={selectedAppointment.status} /></div>
+            </div>
+          </div>
+        </Card>
+      ) : null}
+
       {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
 
-      {!!labs.length ? (
+      {labs.length > 0 ? (
         <Card title="Danh sách phiếu xét nghiệm">
           <div className="stack-md">
             {labs.map((lab) => (
@@ -216,6 +309,11 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
                   </table>
                 </div>
                 {lab.note ? <div className="top-gap muted"><strong>Ghi chú:</strong> {lab.note}</div> : null}
+                <div className="section-actions">
+                  <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>Sửa phiếu</button>
+                  <button type="button" className="btn" onClick={() => printHtmlDocument("Phiếu xét nghiệm", buildLabPrintHtml(selectedAppointment, lab))}>In phiếu</button>
+                  <button type="button" className="btn" onClick={() => exportLabCsv(selectedAppointment, lab)}>Xuất CSV</button>
+                </div>
               </div>
             ))}
           </div>
@@ -227,36 +325,43 @@ export default function LabsPage({ appointments, contexts, profile, onOpenContex
           <div className="grid two-grid">
             <div>
               <label>Trạng thái</label>
-              <select value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}>
+              <select value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}>
                 <option value="PENDING">PENDING</option>
                 <option value="FINAL">FINAL</option>
               </select>
             </div>
             <div>
               <label>Thời gian kết quả</label>
-              <input type="datetime-local" value={form.resultAt} onChange={(e) => setForm((p) => ({ ...p, resultAt: e.target.value }))} />
+              <input type="datetime-local" value={form.resultAt} onChange={(e) => setForm((prev) => ({ ...prev, resultAt: e.target.value }))} />
             </div>
           </div>
 
           <div>
             <label>Ghi chú</label>
-            <textarea rows="3" value={form.note} onChange={(e) => setForm((p) => ({ ...p, note: e.target.value }))} />
+            <textarea rows="3" value={form.note} onChange={(e) => setForm((prev) => ({ ...prev, note: e.target.value }))} />
           </div>
 
           <div className="stack-md">
             {form.items.map((item, index) => (
-              <div className="grid seven-grid" key={index}>
-                <input placeholder="Mã xét nghiệm" value={item.testCode} onChange={(e) => updateItem(index, "testCode", e.target.value)} />
-                <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateItem(index, "testName", e.target.value)} />
-                <input placeholder="Kết quả" value={item.value} onChange={(e) => updateItem(index, "value", e.target.value)} />
-                <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateItem(index, "unit", e.target.value)} />
-                <input placeholder="Khoảng tham chiếu" value={item.refRange} onChange={(e) => updateItem(index, "refRange", e.target.value)} />
-                <input placeholder="Cờ" value={item.flag} onChange={(e) => updateItem(index, "flag", e.target.value)} />
+              <div className="record-box" key={index}>
+                <div className="grid seven-grid">
+                  <input placeholder="Mã xét nghiệm" value={item.testCode} onChange={(e) => updateItem(index, "testCode", e.target.value)} />
+                  <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateItem(index, "testName", e.target.value)} />
+                  <input placeholder="Kết quả" value={item.value} onChange={(e) => updateItem(index, "value", e.target.value)} />
+                  <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateItem(index, "unit", e.target.value)} />
+                  <input placeholder="Khoảng tham chiếu" value={item.refRange} onChange={(e) => updateItem(index, "refRange", e.target.value)} />
+                  <input placeholder="Cờ" value={item.flag} onChange={(e) => updateItem(index, "flag", e.target.value)} />
+                </div>
+                <div className="section-actions">
+                  <button type="button" className="btn" onClick={() => removeItem(index)}>
+                    Xóa dòng xét nghiệm
+                  </button>
+                </div>
               </div>
             ))}
           </div>
           <div className="section-actions">
-            <button type="button" className="btn" onClick={() => setForm((p) => ({ ...p, items: [...p.items, blankItem()] }))}>Thêm dòng xét nghiệm</button>
+            <button type="button" className="btn" onClick={() => setForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}>Thêm dòng xét nghiệm</button>
           </div>
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}

@@ -44,7 +44,7 @@ function AppointmentTable({ items, emptyText }) {
             <th>Ngày khám</th>
             <th>Khung giờ</th>
             <th>Khoa/phòng</th>
-            <th>Bác sĩ/Y tá</th>
+            <th>Bác sĩ</th>
             <th>Trạng thái</th>
             <th>Mã đặt lịch</th>
           </tr>

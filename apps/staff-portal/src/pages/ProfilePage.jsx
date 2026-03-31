@@ -56,7 +56,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
 
   return (
     <div className="stack-lg">
-      <Card title="Hồ sơ staff" subtitle="Đọc thông tin nhân sự được liên kết với tài khoản STAFF hiện tại">
+      <Card title="Hồ sơ staff" subtitle="Thông tin nhân sự được liên kết với tài khoản STAFF hiện tại">
         {!profile ? (
           <div className="muted">Không tìm thấy staff profile.</div>
         ) : (
@@ -66,7 +66,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
                 <strong>Họ tên:</strong> {profile.fullName || "-"}
               </div>
               <div>
-                <strong>Loại nhân sự:</strong> {profile.staffType || "-"}
+                <strong>Vai trò xử lý chính:</strong> Bác sĩ
               </div>
               <div>
                 <strong>Giới tính:</strong> {profile.gender || "-"}

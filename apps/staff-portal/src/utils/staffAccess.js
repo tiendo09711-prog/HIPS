@@ -1,44 +1,33 @@
 export function normalizeStaffType(value) {
-  return String(value || "").trim().toUpperCase();
+  void value;
+  return "DOCTOR";
 }
 
 export function getStaffCapabilities(profile) {
-  const staffType = normalizeStaffType(profile?.staffType);
-  const apiPermissions = profile?.permissions || {};
+  void profile;
 
   return {
-    staffType,
-    label: staffType === "DOCTOR" ? "Bác sĩ" : staffType === "NURSE" ? "Điều dưỡng" : staffType || "Nhân viên y tế",
-    isDoctor: staffType === "DOCTOR",
-    isNurse: staffType === "NURSE",
-    canTakeIntake: apiPermissions.canTakeIntake ?? ["DOCTOR", "NURSE"].includes(staffType),
-    canEditDiagnosis: apiPermissions.canEditDiagnosis ?? staffType === "DOCTOR",
-    canManageLabs: apiPermissions.canManageLabs ?? ["DOCTOR", "NURSE", "TECH"].includes(staffType),
-    canPrescribe: apiPermissions.canPrescribe ?? staffType === "DOCTOR",
-    canFinalizeVisit: apiPermissions.canFinalizeVisit ?? staffType === "DOCTOR",
+    staffType: "DOCTOR",
+    label: "Bác sĩ",
+    isDoctor: true,
+    canTakeIntake: true,
+    canEditDiagnosis: true,
+    canManageLabs: true,
+    canPrescribe: true,
+    canFinalizeVisit: true,
   };
 }
 
 export function getVisibleNavItems(profile) {
-  const caps = getStaffCapabilities(profile);
-  const items = [
+  void profile;
+
+  return [
     { to: "/", label: "Tổng quan" },
     { to: "/profile", label: "Hồ sơ staff" },
     { to: "/schedules", label: "Lịch làm việc" },
-    { to: "/appointments", label: caps.isDoctor ? "Khám bệnh" : "Tiếp nhận" },
+    { to: "/appointments", label: "Khám bệnh" },
+    { to: "/records", label: "Bệnh án & chẩn đoán" },
+    { to: "/labs", label: "Xét nghiệm" },
+    { to: "/prescriptions", label: "Kê đơn thuốc" },
   ];
-
-  if (caps.canTakeIntake) {
-    items.push({ to: "/records", label: caps.isDoctor ? "Bệnh án & chẩn đoán" : "Tiền khám & dấu hiệu sinh tồn" });
-  }
-
-  if (caps.canManageLabs) {
-    items.push({ to: "/labs", label: caps.isDoctor ? "Xét nghiệm" : "Nhập chỉ số/xét nghiệm" });
-  }
-
-  if (caps.canPrescribe) {
-    items.push({ to: "/prescriptions", label: "Kê đơn thuốc" });
-  }
-
-  return items;
 }
