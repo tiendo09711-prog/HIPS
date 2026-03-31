@@ -38,11 +38,6 @@ function asObjectId(id, label = 'id') {
   return new mongoose.Types.ObjectId(id);
 }
 
-function normalizeStaffType(value) {
-  void value;
-  return 'DOCTOR';
-}
-
 function getStaffAccountPrefix() {
   return 'doctor';
 }
@@ -80,16 +75,11 @@ function buildDoctorStaffFilter(tenantId) {
   return {
     tenantId,
     isDeleted: { $ne: true },
-    staffType: 'DOCTOR',
   };
 }
 
 function normalizeStaffProfileOutput(item) {
-  if (!item) return item;
-  return {
-    ...item,
-    staffType: 'DOCTOR',
-  };
+  return item;
 }
 
 const adminListNews = asyncHandler(async (req, res) => {
@@ -201,7 +191,6 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
   } = req.body || {};
   if (!fullName) throw new HttpError(400, 'fullName is required');
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
-  const staffType = normalizeStaffType();
 
   const generatedAccount = await generateStaffAccount(tenantId);
   const passwordHash = await bcrypt.hash(generatedAccount.password, 10);
@@ -220,7 +209,6 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
     item = await StaffProfile.create({
       tenantId,
       userId: user._id,
-      staffType,
       fullName: String(fullName).trim(),
       departmentId,
       specialties: Array.isArray(specialties) ? specialties : [],
@@ -252,9 +240,6 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   const update = { ...req.body };
   delete update.tenantId;
   if (update.dob) update.dob = new Date(update.dob);
-  if (Object.prototype.hasOwnProperty.call(update, 'staffType')) {
-    update.staffType = normalizeStaffType(update.staffType);
-  }
 
   const existingProfile = await StaffProfile.findOne({ _id: id, tenantId });
   if (!existingProfile) throw new HttpError(404, 'Staff profile not found');

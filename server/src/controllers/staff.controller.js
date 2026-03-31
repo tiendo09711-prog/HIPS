@@ -39,11 +39,6 @@ function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
 }
 
-function normalizeStaffType(value) {
-  void value;
-  return "DOCTOR";
-}
-
 function looksLikeBcryptHash(value) {
   return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
 }
@@ -135,11 +130,9 @@ async function getStaffProfileByUser(req) {
 
 async function getCurrentStaffContext(req) {
   const staffProfile = await getStaffProfileByUser(req);
-  const staffType = normalizeStaffType();
 
   return {
     staffProfile,
-    staffType,
     canFinalizeVisit: true,
     canPrescribe: true,
     canEditDiagnosis: true,
@@ -149,11 +142,7 @@ async function getCurrentStaffContext(req) {
 }
 
 function normalizeStaffProfileOutput(profile) {
-  if (!profile) return profile;
-  return {
-    ...profile,
-    staffType: "DOCTOR",
-  };
+  return profile;
 }
 
 function assertCapability(ctx, allowed, message) {
@@ -344,7 +333,7 @@ const getMyAppointments = asyncHandler(async (req, res) => {
 });
 
 const getAppointmentContext = asyncHandler(async (req, res) => {
-  const { appointment, staffType } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const { appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
 
   const encounter = await Encounter.findOne({
     tenantId: req.user.tenantId,
@@ -370,7 +359,6 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
     medicalRecord,
     labs,
     prescriptions,
-    staffType,
   });
 });
 
@@ -585,7 +573,7 @@ const updateLab = asyncHandler(async (req, res) => {
   ).lean();
 
   if (!item) throw new HttpError(404, "Lab result not found");
-  res.json({ item, actorStaffType: ctx.staffType });
+  res.json({ item });
 });
 
 const createPrescription = asyncHandler(async (req, res) => {
@@ -632,7 +620,7 @@ const updatePrescription = asyncHandler(async (req, res) => {
   ).lean();
 
   if (!item) throw new HttpError(404, "Prescription not found");
-  res.json({ item, actorStaffType: ctx.staffType });
+  res.json({ item });
 });
 
 module.exports = {
