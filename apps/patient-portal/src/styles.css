@@ -333,7 +333,9 @@ button,input,select,textarea{font:inherit}
 .grid{display:grid;gap:16px}
 .two-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.three-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .vitals-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}
+.text-sm{font-size:12px}
 
 .card,
 .record-box,
@@ -659,6 +661,7 @@ label{
 
   .footer-grid,
   .two-grid,
+  .three-grid,
   .stats-grid,
   .vitals-grid,
   .booking-summary-grid{
@@ -717,6 +720,7 @@ label{
 @media (max-width:600px){
   .footer-grid,
   .two-grid,
+  .three-grid,
   .stats-grid,
   .vitals-grid,
   .booking-summary-grid{

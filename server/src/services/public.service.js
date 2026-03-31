@@ -6,8 +6,9 @@ const { NewsPost } = require("../models/NewsPost");
 const { StaffProfile } = require("../models/StaffProfile");
 const { Schedule } = require("../models/Schedule");
 const { Appointment } = require("../models/Appointment");
-const { PatientProfile } = require("../models/PatientProfile");
 const { makeBookingCode } = require("../utils/bookingCode");
+const { normalizePhone, isValidPhone } = require("../utils/phone");
+const { findOrCreatePatientProfileByPhone } = require("./patientProfile.service");
 
 function pickTenantId(req) {
     return (
@@ -309,23 +310,17 @@ async function createPublicAppointment(req) {
 
     if (remain <= 0) throw new HttpError(409, "Slot is full");
 
-    const normalizedPhone = String(patient.phone).trim();
-
-    let patientDoc = await PatientProfile.findOne({
-        tenantId,
-        phone: normalizedPhone,
-        ...notDeletedFilter(),
-    });
-
-    if (!patientDoc) {
-        patientDoc = await PatientProfile.create({
-            tenantId,
-            fullName: String(patient.fullName).trim(),
-            phone: normalizedPhone,
-            email: patient.email ? String(patient.email).trim() : "",
-            isActive: true,
-        });
+    const normalizedPhone = normalizePhone(patient.phone);
+    if (!isValidPhone(normalizedPhone)) {
+        throw new HttpError(400, "patient.phone is invalid");
     }
+
+    const patientDoc = await findOrCreatePatientProfileByPhone({
+        tenantId,
+        fullName: String(patient.fullName).trim(),
+        phone: normalizedPhone,
+        email: patient.email ? String(patient.email).trim() : "",
+    });
 
     let bookingCode = makeBookingCode("BK");
     for (let i = 0; i < 3; i += 1) {

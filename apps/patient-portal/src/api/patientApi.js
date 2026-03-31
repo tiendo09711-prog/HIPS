@@ -59,6 +59,26 @@ function createAppointment(payload) {
   });
 }
 
+function cancelAppointment(id, payload = {}) {
+  return request(`/patient/appointments/${id}/cancel`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+function rescheduleAppointment(id, payload) {
+  return request(`/patient/appointments/${id}/reschedule`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+function confirmAppointmentNoShow(id) {
+  return request(`/patient/appointments/${id}/no-show`, {
+    method: "PATCH",
+  });
+}
+
 function getRecords() {
   return request("/patient/records");
 }
@@ -100,6 +120,9 @@ export const patientApi = {
   updateProfile,
   getAppointments,
   createAppointment,
+  cancelAppointment,
+  rescheduleAppointment,
+  confirmAppointmentNoShow,
   getRecords,
   getLabs,
   getPrescriptions,

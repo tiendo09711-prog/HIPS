@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import AppointmentLinks from "../components/AppointmentLinks.jsx";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import AppointmentLinks from "../components/AppointmentLinks.jsx";
-import { getStaffCapabilities } from "../utils/staffAccess.js";
 import { downloadCsv, escapeHtml, printHtmlDocument } from "../utils/documentExport.js";
 
 function blankMedication() {
@@ -34,22 +33,22 @@ function buildPrescriptionPrintHtml(appointment, prescription) {
     .join("");
 
   return `
-    <h1>Đơn thuốc</h1>
-    <div class="meta">Bệnh nhân: ${escapeHtml(appointment?.patient?.fullName || "-")}</div>
-    <div class="meta">Ngày khám: ${escapeHtml(appointment?.dateText || "-")}</div>
+    <h1>Don thuoc</h1>
+    <div class="meta">Benh nhan: ${escapeHtml(appointment?.patient?.fullName || "-")}</div>
+    <div class="meta">Ngay kham: ${escapeHtml(appointment?.dateText || "-")}</div>
     <div class="meta">Khoa: ${escapeHtml(appointment?.department?.name || "-")}</div>
-    <div class="meta">Trạng thái đơn: ${escapeHtml(prescription.status || "-")}</div>
-    <div class="meta">Ngày tạo: ${escapeHtml(prescription.createdAtText || "-")}</div>
+    <div class="meta">Trang thai don: ${escapeHtml(prescription.status || "-")}</div>
+    <div class="meta">Ngay tao: ${escapeHtml(prescription.createdAtText || "-")}</div>
     <table>
       <thead>
         <tr>
-          <th>Mã thuốc</th>
-          <th>Tên thuốc</th>
-          <th>Liều</th>
-          <th>Đơn vị</th>
-          <th>Tần suất</th>
-          <th>Số ngày</th>
-          <th>Ghi chú</th>
+          <th>Ma thuoc</th>
+          <th>Ten thuoc</th>
+          <th>Lieu</th>
+          <th>Don vi</th>
+          <th>Tan suat</th>
+          <th>So ngay</th>
+          <th>Ghi chu</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -81,6 +80,7 @@ function exportPrescriptionCsv(appointment, prescription) {
 }
 
 export default function PrescriptionsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
+  void profile;
   const [searchParams, setSearchParams] = useSearchParams();
   const queryAppointmentId = searchParams.get("appointmentId") || "";
   const defaultAppointmentId = queryAppointmentId || appointments?.[0]?._id || "";
@@ -91,7 +91,6 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const caps = getStaffCapabilities(profile);
 
   const selectedAppointment = useMemo(
     () => appointments.find((item) => item._id === appointmentId) || null,
@@ -132,7 +131,7 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
     setLoading(true);
     setError("");
     onOpenContext(appointmentId)
-      .catch((err) => setError(err.message || "Không tải được dữ liệu đơn thuốc"))
+      .catch((err) => setError(err.message || "Khong tai duoc du lieu don thuoc"))
       .finally(() => setLoading(false));
   }, [appointmentId, contexts, onOpenContext]);
 
@@ -146,11 +145,13 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
     setForm({
       id: item._id,
       status: item.status || "ISSUED",
-      medications: item.medications?.length ? item.medications.map((med) => ({
-        ...med,
-        dose: med.dose ?? "",
-        days: med.days ?? "",
-      })) : [blankMedication()],
+      medications: item.medications?.length
+        ? item.medications.map((med) => ({
+            ...med,
+            dose: med.dose ?? "",
+            days: med.days ?? "",
+          }))
+        : [blankMedication()],
     });
   }, [appointmentId, prescriptions, selectedId]);
 
@@ -164,14 +165,15 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
   function removeMedication(index) {
     setForm((prev) => ({
       ...prev,
-      medications: prev.medications.length === 1
-        ? [blankMedication()]
-        : prev.medications.filter((_, itemIndex) => itemIndex !== index),
+      medications:
+        prev.medications.length === 1
+          ? [blankMedication()]
+          : prev.medications.filter((_, itemIndex) => itemIndex !== index),
     }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     if (!appointmentId || !selectedAppointment?.patient?._id) return;
     setSaving(true);
     setError("");
@@ -189,13 +191,13 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
             days: item.days === "" ? null : Number(item.days),
           })),
       });
-      setMessage(form.id ? "Cập nhật đơn thuốc thành công." : "Tạo đơn thuốc thành công.");
+      setMessage(form.id ? "Cap nhat don thuoc thanh cong." : "Tao don thuoc thanh cong.");
       if (!form.id) {
         setSelectedId("");
         setForm(emptyForm());
       }
     } catch (err) {
-      setError(err.message || "Lưu đơn thuốc thất bại");
+      setError(err.message || "Luu don thuoc that bai");
     } finally {
       setSaving(false);
     }
@@ -212,39 +214,35 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
     setSearchParams(nextParams, { replace: true });
   }
 
-  if (!caps.canPrescribe) {
-    return (
-      <Card title="Kê đơn thuốc">
-        <div className="error-box">Tài khoản hiện tại không có quyền kê hoặc chỉnh sửa đơn thuốc. Nghiệp vụ này chỉ hiển thị cho bác sĩ.</div>
-      </Card>
-    );
-  }
-
   return (
     <div className="stack-lg">
       <Card
-        title="Quản lý đơn thuốc"
-        subtitle="Bác sĩ tạo hoặc chỉnh sửa đơn thuốc, xóa từng dòng thuốc và in/xuất đơn theo từng lịch hẹn"
+        title="Quan ly don thuoc"
+        subtitle="Bac si tao hoac chinh sua don thuoc, xoa tung dong thuoc va in/xuat don theo tung lich hen"
         actions={<AppointmentLinks appointmentId={appointmentId} currentPath="/prescriptions" />}
       >
         {!appointments?.length ? (
-          <div className="muted">Chưa có lịch hẹn để tạo đơn thuốc.</div>
+          <div className="muted">Chua co lich hen de tao don thuoc.</div>
         ) : (
           <div className="grid two-grid">
             <div>
-              <label>Chọn lịch hẹn</label>
+              <label>Chon lich hen</label>
               <select value={appointmentId} onChange={(e) => handleAppointmentChange(e.target.value)}>
                 {appointments.map((item) => (
-                  <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} • {item.dateText}</option>
+                  <option key={item._id} value={item._id}>
+                    {item.patient?.fullName || "Benh nhan"} • {item.dateText}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label>Đơn hiện có</label>
+              <label>Don hien co</label>
               <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-                <option value="">Tạo đơn mới</option>
+                <option value="">Tao don moi</option>
                 {prescriptions.map((item) => (
-                  <option key={item._id} value={item._id}>{item.createdAtText || item._id} • {item.status}</option>
+                  <option key={item._id} value={item._id}>
+                    {item.createdAtText || item._id} • {item.status}
+                  </option>
                 ))}
               </select>
             </div>
@@ -253,31 +251,31 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
       </Card>
 
       {selectedAppointment ? (
-        <Card title="Thông tin lịch hẹn đang thao tác">
+        <Card title="Thong tin lich hen dang thao tac">
           <div className="grid two-grid">
             <div className="list-rows">
-              <div><strong>Bệnh nhân:</strong> {selectedAppointment.patient?.fullName || "-"}</div>
-              <div><strong>SĐT:</strong> {selectedAppointment.patient?.phone || "-"}</div>
+              <div><strong>Benh nhan:</strong> {selectedAppointment.patient?.fullName || "-"}</div>
+              <div><strong>SDT:</strong> {selectedAppointment.patient?.phone || "-"}</div>
               <div><strong>Email:</strong> {selectedAppointment.patient?.email || "-"}</div>
             </div>
             <div className="list-rows">
               <div><strong>Khoa:</strong> {selectedAppointment.department?.name || "-"}</div>
-              <div><strong>Ngày khám:</strong> {selectedAppointment.dateText}</div>
-              <div><strong>Trạng thái:</strong> <StatusBadge value={selectedAppointment.status} /></div>
+              <div><strong>Ngay kham:</strong> {selectedAppointment.dateText}</div>
+              <div><strong>Trang thai:</strong> <StatusBadge value={selectedAppointment.status} /></div>
             </div>
           </div>
         </Card>
       ) : null}
 
-      {loading ? <div className="loading-box">Đang tải dữ liệu đơn thuốc...</div> : null}
+      {loading ? <div className="loading-box">Dang tai du lieu don thuoc...</div> : null}
 
       {prescriptions.length > 0 ? (
-        <Card title="Danh sách đơn thuốc hiện có">
+        <Card title="Danh sach don thuoc hien co">
           <div className="stack-md">
             {prescriptions.map((prescription) => (
               <div className="record-box" key={prescription._id}>
                 <div className="row between">
-                  <strong>Đơn thuốc</strong>
+                  <strong>Don thuoc</strong>
                   <div className="row auto-fit">
                     <StatusBadge value={prescription.status} />
                     <span className="badge">{prescription.createdAtText || "-"}</span>
@@ -287,11 +285,11 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
                   <table className="table">
                     <thead>
                       <tr>
-                        <th>Tên thuốc</th>
-                        <th>Liều</th>
-                        <th>Tần suất</th>
-                        <th>Số ngày</th>
-                        <th>Ghi chú</th>
+                        <th>Ten thuoc</th>
+                        <th>Lieu</th>
+                        <th>Tan suat</th>
+                        <th>So ngay</th>
+                        <th>Ghi chu</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -308,9 +306,21 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
                   </table>
                 </div>
                 <div className="section-actions">
-                  <button type="button" className="btn" onClick={() => setSelectedId(prescription._id)}>Sửa đơn</button>
-                  <button type="button" className="btn" onClick={() => printHtmlDocument("Đơn thuốc", buildPrescriptionPrintHtml(selectedAppointment, prescription))}>In đơn</button>
-                  <button type="button" className="btn" onClick={() => exportPrescriptionCsv(selectedAppointment, prescription)}>Xuất CSV</button>
+                  <button type="button" className="btn" onClick={() => setSelectedId(prescription._id)}>Sua don</button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => printHtmlDocument("Don thuoc", buildPrescriptionPrintHtml(selectedAppointment, prescription))}
+                  >
+                    In don
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => exportPrescriptionCsv(selectedAppointment, prescription)}
+                  >
+                    Xuat CSV
+                  </button>
                 </div>
               </div>
             ))}
@@ -318,10 +328,10 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
         </Card>
       ) : null}
 
-      <Card title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn thuốc mới"}>
+      <Card title={form.id ? "Cap nhat don thuoc" : "Tao don thuoc moi"}>
         <form className="form" onSubmit={handleSubmit}>
           <div>
-            <label>Trạng thái</label>
+            <label>Trang thai</label>
             <select value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}>
               <option value="DRAFT">DRAFT</option>
               <option value="ISSUED">ISSUED</option>
@@ -333,28 +343,38 @@ export default function PrescriptionsPage({ appointments, contexts, profile, onO
             {form.medications.map((item, index) => (
               <div className="record-box" key={index}>
                 <div className="grid seven-grid">
-                  <input placeholder="Mã thuốc" value={item.drugCode} onChange={(e) => updateMedication(index, "drugCode", e.target.value)} />
-                  <input placeholder="Tên thuốc" value={item.drugName} onChange={(e) => updateMedication(index, "drugName", e.target.value)} />
-                  <input placeholder="Liều" type="number" value={item.dose} onChange={(e) => updateMedication(index, "dose", e.target.value)} />
-                  <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateMedication(index, "unit", e.target.value)} />
-                  <input placeholder="Tần suất" value={item.frequency} onChange={(e) => updateMedication(index, "frequency", e.target.value)} />
-                  <input placeholder="Số ngày" type="number" value={item.days} onChange={(e) => updateMedication(index, "days", e.target.value)} />
-                  <input placeholder="Ghi chú" value={item.note} onChange={(e) => updateMedication(index, "note", e.target.value)} />
+                  <input placeholder="Ma thuoc" value={item.drugCode} onChange={(e) => updateMedication(index, "drugCode", e.target.value)} />
+                  <input placeholder="Ten thuoc" value={item.drugName} onChange={(e) => updateMedication(index, "drugName", e.target.value)} />
+                  <input placeholder="Lieu" type="number" value={item.dose} onChange={(e) => updateMedication(index, "dose", e.target.value)} />
+                  <input placeholder="Don vi" value={item.unit} onChange={(e) => updateMedication(index, "unit", e.target.value)} />
+                  <input placeholder="Tan suat" value={item.frequency} onChange={(e) => updateMedication(index, "frequency", e.target.value)} />
+                  <input placeholder="So ngay" type="number" value={item.days} onChange={(e) => updateMedication(index, "days", e.target.value)} />
+                  <input placeholder="Ghi chu" value={item.note} onChange={(e) => updateMedication(index, "note", e.target.value)} />
                 </div>
                 <div className="section-actions">
                   <button type="button" className="btn" onClick={() => removeMedication(index)}>
-                    Xóa dòng thuốc
+                    Xoa dong thuoc
                   </button>
                 </div>
               </div>
             ))}
           </div>
+
           <div className="section-actions">
-            <button type="button" className="btn" onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}>Thêm dòng thuốc</button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}
+            >
+              Them dong thuoc
+            </button>
           </div>
+
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
-          <button className="btn primary" disabled={saving || !appointmentId}>{saving ? "Đang lưu..." : form.id ? "Cập nhật đơn" : "Tạo đơn"}</button>
+          <button className="btn primary" disabled={saving || !appointmentId}>
+            {saving ? "Dang luu..." : form.id ? "Cap nhat don" : "Tao don"}
+          </button>
         </form>
       </Card>
     </div>

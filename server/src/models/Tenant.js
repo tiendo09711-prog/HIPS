@@ -7,6 +7,7 @@ const TenantSchema = new mongoose.Schema(
     address: { type: String, default: "" },
     phone: { type: String, default: "" },
     isActive: { type: Boolean, default: true },
+    appointmentCancelCutoffHours: { type: Number, default: 24, min: 0 },
     createdAt: { type: Date, default: Date.now },
   },
   { collection: "tenants" }

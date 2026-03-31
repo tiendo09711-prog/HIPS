@@ -53,10 +53,10 @@ async function verifyPassword(input, passwordHash) {
 function validateNextPassword(value) {
   const password = String(value || "");
   if (password.length < 7) {
-    throw new HttpError(400, "Mật khẩu mới phải dài hơn 6 ký tự.");
+    throw new HttpError(400, "Máº­t kháº©u má»›i pháº£i dÃ i hÆ¡n 6 kÃ½ tá»±.");
   }
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    throw new HttpError(400, "Mật khẩu mới phải có cả chữ và số.");
+    throw new HttpError(400, "Máº­t kháº©u má»›i pháº£i cÃ³ cáº£ chá»¯ vÃ  sá»‘.");
   }
   return password;
 }
@@ -121,7 +121,7 @@ async function getStaffProfileByUser(req) {
   if (!profile) {
     throw new HttpError(
       404,
-      "Staff profile not found. Hãy kiểm tra users và staffProfiles đã link đúng userId chưa."
+      "Doctor profile not found. HÃ£y kiá»ƒm tra users vÃ  staffProfiles Ä‘Ã£ link Ä‘Ãºng userId chÆ°a."
     );
   }
 
@@ -129,25 +129,13 @@ async function getStaffProfileByUser(req) {
 }
 
 async function getCurrentStaffContext(req) {
-  const staffProfile = await getStaffProfileByUser(req);
-
   return {
-    staffProfile,
-    canFinalizeVisit: true,
-    canPrescribe: true,
-    canEditDiagnosis: true,
-    canManageLabs: true,
-    canTakeIntake: true,
+    staffProfile: await getStaffProfileByUser(req),
   };
 }
 
 function normalizeStaffProfileOutput(profile) {
   return profile;
-}
-
-function assertCapability(ctx, allowed, message) {
-  if (!allowed) throw new HttpError(403, message || "Bạn không có quyền thực hiện thao tác này.");
-  return ctx;
 }
 
 async function mustAppointmentOfCurrentStaff(req, appointmentId) {
@@ -233,13 +221,6 @@ const getMyStaffProfile = asyncHandler(async (req, res) => {
   res.json({
     item: {
       ...normalizeStaffProfileOutput(profile),
-      permissions: {
-        canFinalizeVisit: ctx.canFinalizeVisit,
-        canPrescribe: ctx.canPrescribe,
-        canEditDiagnosis: ctx.canEditDiagnosis,
-        canManageLabs: ctx.canManageLabs,
-        canTakeIntake: ctx.canTakeIntake,
-      },
       department: profile.departmentId
         ? {
             _id: profile.departmentId._id,
@@ -266,7 +247,7 @@ const changeMyPassword = asyncHandler(async (req, res) => {
   }
 
   if (currentPassword === nextPassword) {
-    throw new HttpError(400, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+    throw new HttpError(400, "Máº­t kháº©u má»›i pháº£i khÃ¡c máº­t kháº©u hiá»‡n táº¡i.");
   }
 
   const user = await User.findOne({
@@ -281,13 +262,13 @@ const changeMyPassword = asyncHandler(async (req, res) => {
 
   const matches = await verifyPassword(currentPassword, user.passwordHash);
   if (!matches) {
-    throw new HttpError(400, "Mật khẩu hiện tại không đúng.");
+    throw new HttpError(400, "Máº­t kháº©u hiá»‡n táº¡i khÃ´ng Ä‘Ãºng.");
   }
 
   user.passwordHash = await bcrypt.hash(nextPassword, 10);
   await user.save();
 
-  res.json({ ok: true, message: "Đổi mật khẩu thành công." });
+  res.json({ ok: true, message: "Äá»•i máº­t kháº©u thÃ nh cÃ´ng." });
 });
 
 const getMySchedules = asyncHandler(async (req, res) => {
@@ -364,17 +345,11 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
 
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
   const { staffProfile } = await mustAppointmentOfCurrentStaff(req, req.params.id);
-  const allowed = ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"];
-  const canFinalizeVisit = true;
+  const allowed = ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "NO_SHOW", "DONE"];
 
   const status = String(req.body?.status || "").trim().toUpperCase();
   if (!allowed.includes(status)) {
-    throw new HttpError(
-      403,
-      canFinalizeVisit
-        ? "Invalid appointment status"
-        : "Staff chỉ được tiếp nhận/check-in hoặc hủy lịch, không được hoàn tất ca khám."
-    );
+    throw new HttpError(403, "Invalid appointment status");
   }
 
   const updated = await Appointment.findOneAndUpdate(
@@ -410,11 +385,7 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     attachments = [],
   } = req.body || {};
 
-  const ctx = assertCapability(
-    await mustAppointmentOfCurrentStaff(req, appointmentId),
-    true,
-    "Bạn không có quyền cập nhật bệnh án."
-  );
+  const ctx = await mustAppointmentOfCurrentStaff(req, appointmentId);
 
   if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
@@ -428,6 +399,10 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     patientId,
     chiefComplaint,
     clinicalNotes,
+    diagnosis: {
+      code: diagnosis?.code || "",
+      name: diagnosis?.name || "",
+    },
     vitalSigns: {
       bp: vitalSigns?.bp || "",
       pulse: vitalSigns?.pulse ?? null,
@@ -440,30 +415,14 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     updatedAt: new Date(),
   };
 
-  if (ctx.canEditDiagnosis) {
-    updateData.diagnosis = {
-      code: diagnosis?.code || "",
-      name: diagnosis?.name || "",
-    };
-  }
-
-  const updateOps = {
-    $set: updateData,
-    $setOnInsert: {
-      createdBy: req.user.id,
-    },
-  };
-
-  if (!ctx.canEditDiagnosis) {
-    updateOps.$setOnInsert.diagnosis = {
-      code: "",
-      name: "",
-    };
-  }
-
   const item = await MedicalRecord.findOneAndUpdate(
     { tenantId: req.user.tenantId, encounterId: encounter._id },
-    updateOps,
+    {
+      $set: updateData,
+      $setOnInsert: {
+        createdBy: req.user.id,
+      },
+    },
     { upsert: true, new: true }
   ).lean();
 
@@ -523,12 +482,7 @@ const uploadMedicalRecordAttachment = asyncHandler(async (req, res) => {
 
 const createLab = asyncHandler(async (req, res) => {
   const { appointmentId, patientId, items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
-  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, appointmentId);
-  const ctx = assertCapability(
-    appointmentCtx,
-    appointmentCtx.canManageLabs,
-    "Chỉ doctor mới được nhập kết quả xét nghiệm."
-  );
+  const ctx = await mustAppointmentOfCurrentStaff(req, appointmentId);
 
   if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
@@ -551,12 +505,7 @@ const createLab = asyncHandler(async (req, res) => {
 });
 
 const updateLab = asyncHandler(async (req, res) => {
-  const currentCtx = await getCurrentStaffContext(req);
-  const ctx = assertCapability(
-    currentCtx,
-    currentCtx.canManageLabs,
-    "Chỉ doctor mới được sửa kết quả xét nghiệm."
-  );
+  await getCurrentStaffContext(req);
 
   const { items = [], status = "FINAL", note = "", resultAt = null } = req.body || {};
   const item = await LabResult.findOneAndUpdate(
@@ -578,12 +527,7 @@ const updateLab = asyncHandler(async (req, res) => {
 
 const createPrescription = asyncHandler(async (req, res) => {
   const { appointmentId, patientId, medications = [], status = "ISSUED" } = req.body || {};
-  const appointmentCtx = await mustAppointmentOfCurrentStaff(req, appointmentId);
-  const ctx = assertCapability(
-    appointmentCtx,
-    appointmentCtx.canPrescribe,
-    "Chỉ doctor mới được kê đơn thuốc."
-  );
+  const ctx = await mustAppointmentOfCurrentStaff(req, appointmentId);
 
   if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
@@ -605,12 +549,7 @@ const createPrescription = asyncHandler(async (req, res) => {
 });
 
 const updatePrescription = asyncHandler(async (req, res) => {
-  const currentCtx = await getCurrentStaffContext(req);
-  const ctx = assertCapability(
-    currentCtx,
-    currentCtx.canPrescribe,
-    "Chỉ doctor mới được sửa đơn thuốc."
-  );
+  await getCurrentStaffContext(req);
 
   const { medications = [], status = "ISSUED" } = req.body || {};
   const item = await Prescription.findOneAndUpdate(
