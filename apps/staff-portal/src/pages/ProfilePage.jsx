@@ -29,8 +29,8 @@ export default function ProfilePage({ profile, onChangePassword }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setMessage("");
     const validationError = validatePasswordForm(passwordForm);
     if (validationError) {
@@ -56,44 +56,24 @@ export default function ProfilePage({ profile, onChangePassword }) {
 
   return (
     <div className="stack-lg">
-      <Card title="Hồ sơ staff" subtitle="Đọc thông tin nhân sự được liên kết với tài khoản STAFF hiện tại">
+      <Card title="Hồ sơ bác sĩ" subtitle="Thông tin nhân sự được liên kết với tài khoản STAFF hiện tại">
         {!profile ? (
-          <div className="muted">Không tìm thấy staff profile.</div>
+          <div className="muted">Không tìm thấy hồ sơ bác sĩ.</div>
         ) : (
           <div className="grid two-grid">
             <div className="list-rows">
-              <div>
-                <strong>Họ tên:</strong> {profile.fullName || "-"}
-              </div>
-              <div>
-                <strong>Loại nhân sự:</strong> {profile.staffType || "-"}
-              </div>
-              <div>
-                <strong>Giới tính:</strong> {profile.gender || "-"}
-              </div>
-              <div>
-                <strong>Ngày sinh:</strong> {profile.dobText || "-"}
-              </div>
-              <div>
-                <strong>Tài khoản đăng nhập:</strong> {profile.linkedAccount?.username || "-"}
-              </div>
+              <div><strong>Họ tên:</strong> {profile.fullName || "-"}</div>
+              <div><strong>Vai trò xử lý chính:</strong> Bác sĩ</div>
+              <div><strong>Giới tính:</strong> {profile.gender || "-"}</div>
+              <div><strong>Ngày sinh:</strong> {profile.dobText || "-"}</div>
+              <div><strong>Tài khoản đăng nhập:</strong> {profile.linkedAccount?.username || "-"}</div>
             </div>
             <div className="list-rows">
-              <div>
-                <strong>Khoa/phòng:</strong> {profile.department?.name || "-"}
-              </div>
-              <div>
-                <strong>Giấy phép:</strong> {profile.licenseNo || "-"}
-              </div>
-              <div>
-                <strong>Số điện thoại:</strong> {profile.phone || "-"}
-              </div>
-              <div>
-                <strong>Chuyên môn:</strong> {(profile.specialties || []).join(", ") || "-"}
-              </div>
-              <div>
-                <strong>Email tài khoản:</strong> {profile.linkedAccount?.email || "-"}
-              </div>
+              <div><strong>Khoa/phòng:</strong> {profile.department?.name || "-"}</div>
+              <div><strong>Giấy phép:</strong> {profile.licenseNo || "-"}</div>
+              <div><strong>Số điện thoại:</strong> {profile.phone || "-"}</div>
+              <div><strong>Chuyên môn:</strong> {(profile.specialties || []).join(", ") || "-"}</div>
+              <div><strong>Email tài khoản:</strong> {profile.linkedAccount?.email || "-"}</div>
             </div>
           </div>
         )}
@@ -108,9 +88,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
                 type="password"
                 autoComplete="current-password"
                 value={passwordForm.currentPassword}
-                onChange={(e) =>
-                  setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
-                }
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
               />
             </div>
             <div>
@@ -128,9 +106,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
                 type="password"
                 autoComplete="new-password"
                 value={passwordForm.confirmPassword}
-                onChange={(e) =>
-                  setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
-                }
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
               />
             </div>
           </div>

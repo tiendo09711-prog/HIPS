@@ -17,10 +17,17 @@ const AppointmentSchema = new mongoose.Schema(
     reason: { type: String, default: "" },
     status: {
       type: String,
-      enum: ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"],
+      enum: ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "NO_SHOW", "DONE"],
       default: "PENDING",
       index: true,
     },
+    cancelReason: { type: String, default: "" },
+    cancelledAt: { type: Date, default: null },
+    cancelledByRole: { type: String, default: "" },
+    rescheduledAt: { type: Date, default: null },
+    rescheduleCount: { type: Number, default: 0 },
+    noShowReportedAt: { type: Date, default: null },
+    noShowReportedByRole: { type: String, default: "" },
 
     // Public Portal: mã đặt lịch để tra cứu nhanh (không bắt buộc để không phá dữ liệu seed cũ)
     bookingCode: { type: String, default: "", index: true },

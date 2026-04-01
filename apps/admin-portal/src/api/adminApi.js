@@ -62,6 +62,10 @@ function getUsers() {
   return request("/admin/users");
 }
 
+function getUserDetail(id) {
+  return request(`/admin/users/${id}`);
+}
+
 function createUser(payload) {
   return request("/admin/users", {
     method: "POST",
@@ -186,6 +190,7 @@ export const adminApi = {
   getSettings,
   updateSettings,
   getUsers,
+  getUserDetail,
   createUser,
   updateUser,
   deleteUser,

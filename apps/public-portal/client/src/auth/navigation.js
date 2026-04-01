@@ -6,6 +6,16 @@ export const PORTAL_URLS = {
   GOV: import.meta.env.VITE_GOV_PORTAL_URL || "http://localhost:5177",
 };
 
+export function buildPatientPortalUrl(path = "/") {
+  return new URL(path, PORTAL_URLS.PATIENT).toString();
+}
+
+export function buildPatientLoginUrl(path = "/") {
+  const url = new URL("/login", PORTAL_URLS.PUBLIC);
+  url.searchParams.set("returnTo", buildPatientPortalUrl(path));
+  return `${url.pathname}${url.search}`;
+}
+
 export function redirectToRolePortal(user, returnTo = "") {
   const url = PORTAL_URLS[user?.role] || PORTAL_URLS.PUBLIC;
 
