@@ -17,6 +17,9 @@ const { MedicalRecord } = require('../models/MedicalRecord');
 const { LabResult } = require('../models/LabResult');
 const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
+const { AuditLog } = require('../models/AuditLog');
+const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
+const { normalizeStaffType, STAFF_TYPE } = require('../utils/staffCapabilities');
 
 function mustTenant(req) {
   const tenantId = req.user?.tenantId;
@@ -38,12 +41,20 @@ function asObjectId(id, label = 'id') {
   return new mongoose.Types.ObjectId(id);
 }
 
-function normalizeStaffType(value) {
-  void value;
-  return 'DOCTOR';
+function normalizeStaffTypeOrThrow(value) {
+  const normalized = normalizeStaffType(value);
+  const raw = String(value || '').trim().toUpperCase();
+  if (raw && raw !== normalized) {
+    throw new HttpError(400, 'staffType is invalid');
+  }
+  return normalized;
 }
 
-function getStaffAccountPrefix() {
+function getStaffAccountPrefix(staffType) {
+  if (staffType === STAFF_TYPE.NURSE) return 'nurse';
+  if (staffType === STAFF_TYPE.TECH) return 'tech';
+  if (staffType === STAFF_TYPE.PHARMACIST) return 'pharm';
+  if (staffType === STAFF_TYPE.CASHIER) return 'cashier';
   return 'doctor';
 }
 
@@ -51,8 +62,25 @@ function getStaffSeedEmail(username) {
   return `${username}@staff.hips.local`;
 }
 
-async function generateStaffAccount(tenantId) {
-  const prefix = getStaffAccountPrefix();
+function stripSensitiveUserFields(item) {
+  if (!item) return item;
+  const { passwordHash, ...safeItem } = item;
+  return safeItem;
+}
+
+async function resolveUserPasswordHash(rawPassword) {
+  const input = String(rawPassword || '').trim();
+  if (!input) {
+    throw new HttpError(400, 'password is required');
+  }
+  if (/^\$2[aby]\$\d{2}\$/.test(input)) {
+    return input;
+  }
+  return bcrypt.hash(input, 10);
+}
+
+async function generateStaffAccount(tenantId, staffType) {
+  const prefix = getStaffAccountPrefix(staffType);
   const users = await User.find({
     tenantId,
     role: 'STAFF',
@@ -73,22 +101,6 @@ async function generateStaffAccount(tenantId) {
     username,
     password: username,
     email: getStaffSeedEmail(username),
-  };
-}
-
-function buildDoctorStaffFilter(tenantId) {
-  return {
-    tenantId,
-    isDeleted: { $ne: true },
-    staffType: 'DOCTOR',
-  };
-}
-
-function normalizeStaffProfileOutput(item) {
-  if (!item) return item;
-  return {
-    ...item,
-    staffType: 'DOCTOR',
   };
 }
 
@@ -179,12 +191,21 @@ const adminDeleteDepartment = asyncHandler(async (req, res) => {
 
 const adminListDoctors = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const items = await StaffProfile.find(buildDoctorStaffFilter(tenantId))
+  const requestedTypes = String(req.query?.staffTypes || '')
+    .split(',')
+    .map((value) => String(value || '').trim().toUpperCase())
+    .filter(Boolean);
+  const allowedStaffTypes = Object.values(STAFF_TYPE);
+  const staffTypes = requestedTypes.length
+    ? requestedTypes.filter((value) => allowedStaffTypes.includes(value))
+    : allowedStaffTypes;
+
+  const items = await StaffProfile.find({ tenantId, staffType: { $in: staffTypes }, isDeleted: { $ne: true } })
     .populate('departmentId', 'name')
     .populate('userId', 'email username role status')
     .sort({ fullName: 1 })
     .lean();
-  res.json({ items: items.map(normalizeStaffProfileOutput) });
+  res.json({ items });
 });
 
 const adminCreateDoctor = asyncHandler(async (req, res) => {
@@ -198,12 +219,13 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
     gender = '',
     dob = null,
     isActive = true,
+    staffType: rawStaffType = 'DOCTOR',
   } = req.body || {};
   if (!fullName) throw new HttpError(400, 'fullName is required');
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
-  const staffType = normalizeStaffType();
+  const staffType = normalizeStaffTypeOrThrow(rawStaffType);
 
-  const generatedAccount = await generateStaffAccount(tenantId);
+  const generatedAccount = await generateStaffAccount(tenantId, staffType);
   const passwordHash = await bcrypt.hash(generatedAccount.password, 10);
 
   const user = await User.create({
@@ -241,7 +263,7 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
     .lean();
 
   res.status(201).json({
-    item: normalizeStaffProfileOutput(populatedItem),
+    item: populatedItem,
     account: generatedAccount,
   });
 });
@@ -253,7 +275,7 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   delete update.tenantId;
   if (update.dob) update.dob = new Date(update.dob);
   if (Object.prototype.hasOwnProperty.call(update, 'staffType')) {
-    update.staffType = normalizeStaffType(update.staffType);
+    update.staffType = normalizeStaffTypeOrThrow(update.staffType);
   }
 
   const existingProfile = await StaffProfile.findOne({ _id: id, tenantId });
@@ -277,7 +299,7 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
     );
   }
 
-  res.json({ item: normalizeStaffProfileOutput(item) });
+  res.json({ item });
 });
 
 const adminDeleteDoctor = asyncHandler(async (req, res) => {
@@ -314,9 +336,6 @@ const adminCreateSchedule = asyncHandler(async (req, res) => {
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
   if (!date) throw new HttpError(400, 'date is required (YYYY-MM-DD)');
 
-  const doctor = await StaffProfile.findOne({ _id: staffId, ...buildDoctorStaffFilter(tenantId) }).lean();
-  if (!doctor) throw new HttpError(404, 'Doctor not found');
-
   const normalizedSlots = Array.isArray(slots)
     ? slots.map((slot) => ({
         startTime: slot.startTime || '',
@@ -336,10 +355,6 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
   const update = { ...req.body };
   delete update.tenantId;
   if (update.date) update.date = normalizeDateOnly(update.date);
-  if (update.staffId) {
-    const doctor = await StaffProfile.findOne({ _id: update.staffId, ...buildDoctorStaffFilter(tenantId) }).lean();
-    if (!doctor) throw new HttpError(404, 'Doctor not found');
-  }
   if (Array.isArray(update.slots)) {
     update.slots = update.slots.map((slot) => ({
       startTime: slot.startTime || '',
@@ -349,8 +364,31 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
     }));
   }
 
+  const previous = await Schedule.findOne({ _id: id, tenantId }).lean();
+  if (!previous) throw new HttpError(404, 'Schedule not found');
+
   const item = await Schedule.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Schedule not found');
+
+  if (previous.date !== item.date) {
+    const appointments = await Appointment.find({
+      tenantId,
+      scheduleId: item._id,
+      status: { $in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] },
+    })
+      .populate('patientId', 'fullName phone email')
+      .populate('departmentId', 'name location phone')
+      .populate('staffId', 'fullName specialties phone')
+      .lean();
+
+    await createAppointmentScheduleChangedNotifications({
+      tenantId,
+      appointments,
+      beforeSchedule: previous,
+      afterSchedule: item,
+    });
+  }
+
   res.json({ item });
 });
 
@@ -362,160 +400,18 @@ const adminDeleteSchedule = asyncHandler(async (req, res) => {
   res.json({ ok: true });
 });
 
-function mapAdminPatientItem(profile) {
-  const user = profile?.userId || null;
-  return {
-    _id: profile?._id,
-    patientId: profile?._id,
-    userId: user?._id || null,
-    account: user?.username || user?.email || '',
-    email: user?.email || profile?.email || '',
-    patientName: profile?.fullName || '',
-    phone: profile?.phone || '',
-    status: user?.status || (profile?.isActive ? 'ACTIVE' : 'BLOCKED'),
-    lastLoginAt: user?.lastLoginAt || null,
-    createdAt: user?.createdAt || profile?.createdAt || null,
-  };
-}
-
-function mapAdminAppointment(item) {
-  return {
-    _id: item?._id,
-    bookingCode: item?.bookingCode || '',
-    status: item?.status || '',
-    reason: item?.reason || '',
-    date: item?.scheduleId?.date || item?.date || '',
-    slot: item?.slot || null,
-    createdAt: item?.createdAt || null,
-    department: item?.departmentId
-      ? {
-          _id: item.departmentId._id || item.departmentId,
-          name: item.departmentId.name || '',
-        }
-      : null,
-    staff: item?.staffId
-      ? {
-          _id: item.staffId._id || item.staffId,
-          fullName: item.staffId.fullName || '',
-        }
-      : null,
-  };
-}
-
 const adminListUsers = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const profiles = await PatientProfile.find({
-    tenantId,
-    userId: { $ne: null },
-    isDeleted: { $ne: true },
-  })
-    .populate({
-      path: 'userId',
-      select: 'email username role status lastLoginAt createdAt',
-      match: { role: 'PATIENT' },
-    })
-    .lean();
-
-  const items = profiles
-    .filter((profile) => profile.userId)
-    .map(mapAdminPatientItem)
-    .sort((left, right) => {
-      const leftTime = new Date(left.createdAt || 0).getTime();
-      const rightTime = new Date(right.createdAt || 0).getTime();
-      return rightTime - leftTime;
-    });
-
-  res.json({
-    totalPatients: items.length,
-    items,
-  });
-});
-
-const adminGetUserDetail = asyncHandler(async (req, res) => {
-  const tenantId = mustTenant(req);
-  const patientId = asObjectId(req.params.id, 'patientId');
-  const today = new Date().toISOString().slice(0, 10);
-
-  const profile = await PatientProfile.findOne({
-    _id: patientId,
-    tenantId,
-    isDeleted: { $ne: true },
-  })
-    .populate({
-      path: 'userId',
-      select: 'email username role status lastLoginAt createdAt',
-      match: { role: 'PATIENT' },
-    })
-    .lean();
-
-  if (!profile || !profile.userId) {
-    throw new HttpError(404, 'Patient not found');
-  }
-
-  const [appointmentsRaw, payments] = await Promise.all([
-    Appointment.find({
-      tenantId,
-      patientId,
-    })
-      .populate('departmentId', 'name')
-      .populate('staffId', 'fullName')
-      .populate('scheduleId', 'date')
-      .sort({ createdAt: -1, _id: -1 })
-      .lean(),
-    Payment.find({
-      tenantId,
-      patientId,
-    })
-      .sort({ paidAt: -1, _id: -1 })
-      .lean(),
-  ]);
-
-  const appointments = appointmentsRaw.map(mapAdminAppointment);
-  const completedAppointments = appointments.filter((item) => item.status === 'DONE');
-  const upcomingAppointments = appointments
-    .filter((item) => !['DONE', 'CANCELLED'].includes(item.status) && item.date && item.date >= today)
-    .sort((left, right) => {
-      const leftDate = `${left.date || ''} ${left.slot?.startTime || ''}`;
-      const rightDate = `${right.date || ''} ${right.slot?.startTime || ''}`;
-      return leftDate.localeCompare(rightDate);
-    });
-
-  const totalBookedAppointments = appointments.filter((item) => item.status !== 'CANCELLED').length;
-  const totalPaymentAmount = payments.reduce((sum, item) => {
-    if (item.status !== 'PAID') return sum;
-    return sum + Number(item.amount || 0);
-  }, 0);
-
-  res.json({
-    item: {
-      patient: {
-        ...mapAdminPatientItem(profile),
-        email: profile.email || profile.userId.email || '',
-        gender: profile.gender || '',
-        dob: profile.dob || null,
-        address: profile.address || '',
-        identityNo: profile.identityNo || '',
-        emergencyContact: profile.emergencyContact || null,
-      },
-      stats: {
-        completedAppointments: completedAppointments.length,
-        upcomingAppointments: upcomingAppointments.length,
-        totalBookedAppointments,
-        totalPaymentAmount,
-        totalPayments: payments.length,
-      },
-      completedAppointments,
-      upcomingAppointments,
-    },
-  });
+  const items = await User.find({ tenantId }).sort({ createdAt: -1, _id: -1 }).lean();
+  res.json({ items: items.map(stripSensitiveUserFields) });
 });
 
 const adminCreateUser = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { email, username, passwordHash, role = 'PATIENT', status = 'ACTIVE' } = req.body || {};
+  const { email, username, password, passwordHash, role = 'PATIENT', status = 'ACTIVE' } = req.body || {};
   if (!email) throw new HttpError(400, 'email is required');
   if (!username) throw new HttpError(400, 'username is required');
-  if (!passwordHash) throw new HttpError(400, 'passwordHash is required');
+  if (!password && !passwordHash) throw new HttpError(400, 'password is required');
 
   const exists = await User.findOne({ $or: [{ email: String(email).toLowerCase() }, { username: String(username).trim() }] }).lean();
   if (exists) throw new HttpError(409, 'Email hoặc username đã tồn tại');
@@ -524,12 +420,12 @@ const adminCreateUser = asyncHandler(async (req, res) => {
     tenantId,
     email: String(email).toLowerCase().trim(),
     username: String(username).trim(),
-    passwordHash: String(passwordHash),
+    passwordHash: await resolveUserPasswordHash(password || passwordHash),
     role,
     status,
   });
 
-  res.status(201).json({ item });
+  res.status(201).json({ item: stripSensitiveUserFields(item.toObject()) });
 });
 
 const adminUpdateUser = asyncHandler(async (req, res) => {
@@ -539,19 +435,36 @@ const adminUpdateUser = asyncHandler(async (req, res) => {
   delete update.tenantId;
   delete update.createdAt;
   delete update.lastLoginAt;
+  delete update.passwordHash;
 
   if (update.email) update.email = String(update.email).toLowerCase().trim();
   if (update.username) update.username = String(update.username).trim();
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, 'password')) {
+    update.passwordHash = await resolveUserPasswordHash(req.body.password);
+  }
+
+  if (update.email || update.username) {
+    const duplicate = await User.findOne({
+      _id: { $ne: id },
+      $or: [
+        ...(update.email ? [{ email: update.email }] : []),
+        ...(update.username ? [{ username: update.username }] : []),
+      ],
+    }).lean();
+    if (duplicate) {
+      throw new HttpError(409, 'Email hoac username da ton tai');
+    }
+  }
 
   const item = await User.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'User not found');
-  res.json({ item });
+  res.json({ item: stripSensitiveUserFields(item) });
 });
 
 const adminDeleteUser = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
-  if (String(id) === String(req.user?.sub)) {
+  if (String(id) === String(req.user?.id)) {
     throw new HttpError(400, 'Không thể xoá chính tài khoản admin đang đăng nhập');
   }
   const result = await User.deleteOne({ _id: id, tenantId });
@@ -580,6 +493,17 @@ const adminUpdateSettings = asyncHandler(async (req, res) => {
   res.json({ item });
 });
 
+const adminGetAuditLogs = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const limit = Math.max(1, Math.min(Number(req.query?.limit || 50), 200));
+  const auditLogs = await AuditLog.find({ tenantId: asObjectId(tenantId, 'tenantId') })
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit)
+    .lean();
+
+  res.json({ items: auditLogs });
+});
+
 const adminGetStats = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const tenantObjectId = asObjectId(tenantId, 'tenantId');
@@ -602,7 +526,7 @@ const adminGetStats = asyncHandler(async (req, res) => {
   ] = await Promise.all([
     User.countDocuments({ tenantId }),
     Department.countDocuments({ tenantId }),
-    StaffProfile.countDocuments(buildDoctorStaffFilter(tenantId)),
+    StaffProfile.countDocuments({ tenantId, staffType: 'DOCTOR', isDeleted: { $ne: true } }),
     Schedule.countDocuments({ tenantId }),
     Appointment.countDocuments({ tenantId }),
     PatientProfile.countDocuments({ tenantId, isDeleted: { $ne: true } }),
@@ -611,7 +535,14 @@ const adminGetStats = asyncHandler(async (req, res) => {
     LabResult.countDocuments({ tenantId }),
     Prescription.countDocuments({ tenantId }),
     Payment.countDocuments({ tenantId }),
-    Payment.countDocuments({ tenantId, status: 'PAID' }),
+    Payment.countDocuments({
+      tenantId,
+      $or: [
+        { status: 'PAID' },
+        { status: 'PARTIALLY_PAID' },
+        { amountPaid: { $gt: 0 } },
+      ],
+    }),
     Appointment.find({ tenantId })
       .populate('patientId', 'fullName')
       .populate('departmentId', 'name')
@@ -670,10 +601,10 @@ module.exports = {
   adminUpdateSchedule,
   adminDeleteSchedule,
   adminListUsers,
-  adminGetUserDetail,
   adminCreateUser,
   adminUpdateUser,
   adminDeleteUser,
+  adminGetAuditLogs,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,

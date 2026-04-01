@@ -60,6 +60,18 @@ function getAppointments() {
   return request("/staff/appointments");
 }
 
+function getLabWorklist() {
+  return request("/staff/labs/worklist");
+}
+
+function getPrescriptionWorklist() {
+  return request("/staff/prescriptions/worklist");
+}
+
+function getPaymentWorklist() {
+  return request("/staff/payments/worklist");
+}
+
 function getAppointmentContext(appointmentId) {
   return request(`/staff/appointments/${appointmentId}/context`);
 }
@@ -78,23 +90,51 @@ function upsertMedicalRecord(payload) {
   });
 }
 
-function uploadMedicalRecordAttachment(payload) {
-  return request("/staff/medical-records/attachments", {
+function createLabOrder(payload) {
+  return request("/staff/labs/orders", {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
-function createLab(payload) {
-  return request("/staff/labs", {
+function collectLab(id, payload = {}) {
+  return request(`/staff/labs/${id}/collect`, {
     method: "POST",
     body: JSON.stringify(payload),
   });
 }
 
-function updateLab(id, payload) {
-  return request(`/staff/labs/${id}`, {
+function startLabProcessing(id, payload = {}) {
+  return request(`/staff/labs/${id}/start-processing`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function saveLabResults(id, payload) {
+  return request(`/staff/labs/${id}/results`, {
     method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+function finalizeLab(id, payload = {}) {
+  return request(`/staff/labs/${id}/finalize`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function verifyLab(id, payload = {}) {
+  return request(`/staff/labs/${id}/verify`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function cancelLab(id, payload = {}) {
+  return request(`/staff/labs/${id}/cancel`, {
+    method: "POST",
     body: JSON.stringify(payload),
   });
 }
@@ -113,6 +153,27 @@ function updatePrescription(id, payload) {
   });
 }
 
+function approvePrescription(id, payload = {}) {
+  return request(`/staff/prescriptions/${id}/approve`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function dispensePrescription(id, payload = {}) {
+  return request(`/staff/prescriptions/${id}/dispense`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function collectPayment(id, payload = {}) {
+  return request(`/staff/payments/${id}/collect`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export const staffApi = {
   me,
   logout,
@@ -120,12 +181,22 @@ export const staffApi = {
   changePassword,
   getSchedules,
   getAppointments,
+  getLabWorklist,
+  getPrescriptionWorklist,
+  getPaymentWorklist,
   getAppointmentContext,
   updateAppointmentStatus,
   upsertMedicalRecord,
-  uploadMedicalRecordAttachment,
-  createLab,
-  updateLab,
+  createLabOrder,
+  collectLab,
+  startLabProcessing,
+  saveLabResults,
+  finalizeLab,
+  verifyLab,
+  cancelLab,
   createPrescription,
   updatePrescription,
+  approvePrescription,
+  dispensePrescription,
+  collectPayment,
 };

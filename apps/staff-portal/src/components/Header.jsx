@@ -11,16 +11,16 @@ export default function Header({ user, profile, onLogout }) {
       <div className="container stack-lg">
         <div className="row between top-gap">
           <div>
-            <div className="brand-title">HIPS • Staff Portal</div>
+            <div className="brand-title">HIPS - Staff Portal</div>
             <div className="muted">
-              Khu vực bác sĩ: khám bệnh, chẩn đoán, xem xét nghiệm và kê đơn
+              He thong nghiep vu cho tiep don, kham benh, can lam sang, cap phat thuoc va thanh toan.
             </div>
           </div>
           <div className="row auto-fit">
             <div className="badge">
-              {user ? `${user.username} • ${caps.label}` : "Chưa đăng nhập"}
+              {user ? `${user.username} - ${caps.label}` : "Chua dang nhap"}
             </div>
-            {user ? <button className="btn" onClick={onLogout}>Đăng xuất</button> : null}
+            {user ? <button className="btn" onClick={onLogout}>Dang xuat</button> : null}
           </div>
         </div>
 

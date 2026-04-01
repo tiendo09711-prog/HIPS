@@ -1,146 +1,107 @@
-import React, { useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { register } from "../api/authApi.js";
 
-function normalizePhone(value) {
-  return String(value || "").replace(/\D/g, "");
-}
-
-function isStrongPassword(value) {
-  return /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(String(value || ""));
-}
-
 export default function Register() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const returnTo = searchParams.get("returnTo") || "";
-  const loginHref = useMemo(
-    () => `/login${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`,
-    [returnTo]
-  );
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
+    email: "",
+    username: "",
     password: "",
     confirmPassword: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setLoading(true);
+  async function handleSubmit(e) {
+    e.preventDefault();
     setError("");
 
-    const normalizedPhone = normalizePhone(form.phone);
-    if (!normalizedPhone) {
-      setLoading(false);
-      setError("Vui lòng nhập số điện thoại");
+    if (!form.fullName.trim() || !form.phone.trim() || !form.email.trim() || !form.password) {
+      setError("Vui long nhap day du thong tin bat buoc.");
       return;
     }
-
-    if (!isStrongPassword(form.password)) {
-      setLoading(false);
-      setError("Mật khẩu phải có ít nhất 8 ký tự, gồm cả chữ và số");
-      return;
-    }
-
     if (form.password !== form.confirmPassword) {
-      setLoading(false);
-      setError("Mật khẩu xác nhận chưa khớp");
+      setError("Xac nhan mat khau chua khop.");
       return;
     }
 
+    setLoading(true);
     try {
-      await register({
+      const result = await register({
         fullName: form.fullName.trim(),
-        phone: normalizedPhone,
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        username: form.username.trim(),
         password: form.password,
       });
 
-      const next = new URLSearchParams();
-      next.set("registered", "1");
-      next.set("phone", normalizedPhone);
+      const returnTo = searchParams.get("returnTo");
       if (returnTo) {
-        next.set("returnTo", returnTo);
+        window.location.href = returnTo;
+        return;
       }
-      navigate(`/login?${next.toString()}`, { replace: true });
+
+      window.location.href = result.targetPortal || "http://localhost:5174";
     } catch (err) {
-      setError(err.message || "Đăng ký thất bại");
+      setError(err.message || "Dang ky that bai");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <section style={{ maxWidth: 520, margin: "32px auto" }}>
-      <h1>Đăng ký tài khoản bệnh nhân</h1>
+    <section style={{ maxWidth: 560, margin: "32px auto" }}>
+      <h1>Dang ky tai khoan benh nhan</h1>
+      <p className="muted">
+        Sau khi tao tai khoan, he thong se chuyen thang sang Patient Portal de quan ly ho so va lich hen.
+      </p>
 
       <form className="form" onSubmit={handleSubmit}>
-        <div>
-          <label>Họ và tên</label>
-          <input
-            value={form.fullName}
-            onChange={(event) => setForm((prev) => ({ ...prev, fullName: event.target.value }))}
-            placeholder="Nguyễn Văn A"
-          />
-        </div>
-
-        <div>
-          <label>Số điện thoại</label>
-          <input
-            value={form.phone}
-            onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
-            placeholder="0901234567"
-            inputMode="numeric"
-          />
-        </div>
-
-        <div>
-          <label>Mật khẩu</label>
-          <div className="password-field">
-            <input
-              className="password-field-input"
-              type={showPassword ? "text" : "password"}
-              value={form.password}
-              onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
-              placeholder="Ít nhất 8 ký tự, gồm chữ và số"
-            />
-            <button
-              type="button"
-              className="password-toggle"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-            >
-              {showPassword ? "Ẩn" : "Hiện"}
-            </button>
+        <div className="grid two-grid">
+          <div>
+            <label>Ho ten</label>
+            <input value={form.fullName} onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))} />
           </div>
-        </div>
-
-        <div>
-          <label>Xác nhận mật khẩu</label>
-          <input
-            type={showPassword ? "text" : "password"}
-            value={form.confirmPassword}
-            onChange={(event) => setForm((prev) => ({ ...prev, confirmPassword: event.target.value }))}
-            placeholder="Nhập lại mật khẩu"
-          />
+          <div>
+            <label>So dien thoai</label>
+            <input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
+          </div>
+          <div>
+            <label>Email</label>
+            <input value={form.email} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} />
+          </div>
+          <div>
+            <label>Username (tuy chon)</label>
+            <input value={form.username} onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))} />
+          </div>
+          <div>
+            <label>Mat khau</label>
+            <input type="password" value={form.password} onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))} />
+          </div>
+          <div>
+            <label>Xac nhan mat khau</label>
+            <input
+              type="password"
+              value={form.confirmPassword}
+              onChange={(e) => setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
+            />
+          </div>
         </div>
 
         {error ? <div className="error-box">{error}</div> : null}
 
-        <button className="btn primary" disabled={loading}>
-          {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
-        </button>
+        <div className="section-actions">
+          <button className="btn primary" disabled={loading}>
+            {loading ? "Dang tao tai khoan..." : "Tao tai khoan"}
+          </button>
+          <Link className="btn" to="/login">
+            Da co tai khoan
+          </Link>
+        </div>
       </form>
-
-      <div className="muted" style={{ marginTop: 16 }}>
-        Đã có tài khoản?{" "}
-        <Link to={loginHref} style={{ color: "#0d9151", fontWeight: 700 }}>
-          Đăng nhập
-        </Link>
-      </div>
     </section>
   );
 }

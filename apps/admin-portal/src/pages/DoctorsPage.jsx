@@ -3,6 +3,7 @@ import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 const emptyForm = {
+  staffType: "DOCTOR",
   fullName: "",
   departmentId: "",
   specialtiesText: "",
@@ -13,12 +14,20 @@ const emptyForm = {
   isActive: true,
 };
 
-function getSuccessMessage(result) {
-  const account = result?.account;
-  if (!account) {
-    return "Tạo bác sĩ thành công.";
-  }
-  return `Tạo bác sĩ thành công. Tài khoản staff: ${account.username} / ${account.password}.`;
+function getStaffTypeLabel(value) {
+  if (value === "NURSE") return "Dieu duong";
+  if (value === "TECH") return "Ky thuat vien";
+  if (value === "PHARMACIST") return "Duoc si";
+  if (value === "CASHIER") return "Thu ngan";
+  return "Bac si";
+}
+
+function getAccountHint(staffType) {
+  if (staffType === "NURSE") return "nurse01";
+  if (staffType === "TECH") return "tech01";
+  if (staffType === "PHARMACIST") return "pharm01";
+  if (staffType === "CASHIER") return "cashier01";
+  return "doctor01";
 }
 
 export default function DoctorsPage({ items, departments, onCreate, onUpdate, onDelete }) {
@@ -31,19 +40,19 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
     e.preventDefault();
     setMessage("");
     setError("");
-
     try {
       if (editingId) {
         await onUpdate(editingId, form);
-        setMessage("Cập nhật bác sĩ thành công.");
+        setMessage("Cap nhat nhan su thanh cong.");
       } else {
         const result = await onCreate(form);
-        setMessage(getSuccessMessage(result));
+        const account = result?.account;
+        setMessage(account ? `Da tao ${account.username} / ${account.password}.` : "Tao nhan su thanh cong.");
       }
       setEditingId("");
       setForm(emptyForm);
     } catch (err) {
-      setError(err.message || "Lưu bác sĩ thất bại");
+      setError(err.message || "Luu nhan su that bai");
     }
   }
 
@@ -52,6 +61,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
     setMessage("");
     setError("");
     setForm({
+      staffType: item.staffType || "DOCTOR",
       fullName: item.fullName || "",
       departmentId: item.departmentId?._id || item.departmentId || "",
       specialtiesText: item.specialtiesText || "",
@@ -64,134 +74,81 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
   }
 
   async function handleDelete(id) {
-    if (!window.confirm("Xóa bác sĩ này và tài khoản staff liên kết?")) return;
+    if (!window.confirm("Xoa nhan su nay va tai khoan staff lien ket?")) return;
     try {
       await onDelete(id);
-      setMessage("Đã xóa bác sĩ.");
+      setMessage("Da xoa nhan su.");
     } catch (err) {
-      setError(err.message || "Xóa thất bại");
+      setError(err.message || "Xoa that bai");
     }
   }
 
   return (
     <div className="stack-lg">
-      <Card
-        title="Quản lý bác sĩ"
-        subtitle="Khi tạo mới bác sĩ, hệ thống sẽ tự sinh tài khoản STAFF để đăng nhập Staff Portal."
-      >
+      <Card title="Quan ly nhan su y te" subtitle="Admin tao tai khoan staff theo tung vai tro: doctor, nurse, tech, pharmacist, cashier">
         <form className="form" onSubmit={handleSubmit}>
           <div className="grid two-grid">
             <div>
-              <label>Khoa/phòng</label>
-              <select
-                value={form.departmentId}
-                onChange={(e) => setForm((prev) => ({ ...prev, departmentId: e.target.value }))}
-              >
-                <option value="">Chọn khoa/phòng</option>
-                {departments.map((dep) => (
-                  <option key={dep._id} value={dep._id}>
-                    {dep.name}
-                  </option>
-                ))}
+              <label>Loai nhan su</label>
+              <select value={form.staffType} onChange={(e) => setForm((prev) => ({ ...prev, staffType: e.target.value }))}>
+                <option value="DOCTOR">Doctor / Bac si</option>
+                <option value="NURSE">Nurse / Dieu duong</option>
+                <option value="TECH">Technician / Ky thuat vien</option>
+                <option value="PHARMACIST">Pharmacist / Duoc si</option>
+                <option value="CASHIER">Cashier / Thu ngan</option>
               </select>
             </div>
             <div>
-              <label>Họ tên</label>
-              <input
-                value={form.fullName}
-                onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))}
-              />
+              <label>Khoa/phong</label>
+              <select value={form.departmentId} onChange={(e) => setForm((prev) => ({ ...prev, departmentId: e.target.value }))}>
+                <option value="">Chon khoa/phong</option>
+                {departments.map((dep) => <option key={dep._id} value={dep._id}>{dep.name}</option>)}
+              </select>
             </div>
+            <div><label>Ho ten</label><input value={form.fullName} onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))} /></div>
+            <div><label>Dien thoai</label><input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} /></div>
+            <div><label>Chuyen mon</label><input value={form.specialtiesText} onChange={(e) => setForm((prev) => ({ ...prev, specialtiesText: e.target.value }))} /></div>
+            <div><label>So chung chi</label><input value={form.licenseNo} onChange={(e) => setForm((prev) => ({ ...prev, licenseNo: e.target.value }))} /></div>
             <div>
-              <label>Điện thoại</label>
-              <input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
-            </div>
-            <div>
-              <label>Chuyên môn (cách nhau bằng dấu phẩy)</label>
-              <input
-                value={form.specialtiesText}
-                onChange={(e) => setForm((prev) => ({ ...prev, specialtiesText: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label>Số chứng chỉ</label>
-              <input
-                value={form.licenseNo}
-                onChange={(e) => setForm((prev) => ({ ...prev, licenseNo: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label>Giới tính</label>
-              <select
-                value={form.gender}
-                onChange={(e) => setForm((prev) => ({ ...prev, gender: e.target.value }))}
-              >
-                <option value="">Chọn giới tính</option>
+              <label>Gioi tinh</label>
+              <select value={form.gender} onChange={(e) => setForm((prev) => ({ ...prev, gender: e.target.value }))}>
+                <option value="">Chon gioi tinh</option>
                 <option value="MALE">Nam</option>
-                <option value="FEMALE">Nữ</option>
-                <option value="OTHER">Khác</option>
+                <option value="FEMALE">Nu</option>
+                <option value="OTHER">Khac</option>
               </select>
             </div>
-            <div>
-              <label>Ngày sinh</label>
-              <input
-                type="date"
-                value={form.dobInput}
-                onChange={(e) => setForm((prev) => ({ ...prev, dobInput: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(e) => setForm((prev) => ({ ...prev, isActive: e.target.checked }))}
-                />{" "}
-                Kích hoạt
-              </label>
-            </div>
+            <div><label>Ngay sinh</label><input type="date" value={form.dobInput} onChange={(e) => setForm((prev) => ({ ...prev, dobInput: e.target.value }))} /></div>
           </div>
 
-          <div className="muted">
-            {editingId
-              ? "Tài khoản staff liên kết chỉ tự sinh khi tạo mới. Khi khóa bác sĩ, tài khoản staff cũng bị khóa theo."
-              : "Tài khoản mặc định sẽ được tạo theo dạng doctor01, mật khẩu mặc định trùng username."}
-          </div>
+          <label>
+            <input type="checkbox" checked={form.isActive} onChange={(e) => setForm((prev) => ({ ...prev, isActive: e.target.checked }))} /> Kich hoat
+          </label>
+
+          <div className="muted">Tai khoan mac dinh se tao theo dang {getAccountHint(form.staffType)} va mat khau trung username.</div>
 
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
 
           <div className="section-actions">
-            <button className="btn primary">{editingId ? "Cập nhật" : "Tạo mới"}</button>
-            {editingId ? (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setEditingId("");
-                  setForm(emptyForm);
-                  setMessage("");
-                  setError("");
-                }}
-              >
-                Hủy sửa
-              </button>
-            ) : null}
+            <button className="btn primary">{editingId ? "Cap nhat" : "Tao moi"}</button>
+            {editingId ? <button type="button" className="btn" onClick={() => { setEditingId(""); setForm(emptyForm); }}>Huy sua</button> : null}
           </div>
         </form>
       </Card>
 
-      <Card title="Danh sách bác sĩ">
+      <Card title="Danh sach nhan su">
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Họ tên</th>
-                <th>Tài khoản staff</th>
+                <th>Ho ten</th>
+                <th>Loai</th>
+                <th>Tai khoan</th>
                 <th>Khoa</th>
-                <th>Chuyên môn</th>
-                <th>Điện thoại</th>
-                <th>Trạng thái</th>
+                <th>Chuyen mon</th>
+                <th>Dien thoai</th>
+                <th>Trang thai</th>
                 <th></th>
               </tr>
             </thead>
@@ -199,21 +156,16 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
               {items.map((item) => (
                 <tr key={item._id}>
                   <td>{item.fullName}</td>
+                  <td>{getStaffTypeLabel(item.staffType)}</td>
                   <td>{item.userId?.username || "-"}</td>
                   <td>{item.departmentId?.name || "-"}</td>
                   <td>{item.specialtiesText || "-"}</td>
                   <td>{item.phone || "-"}</td>
-                  <td>
-                    <StatusBadge value={item.isActive ? "ACTIVE" : "BLOCKED"} />
-                  </td>
+                  <td><StatusBadge value={item.isActive ? "ACTIVE" : "BLOCKED"} /></td>
                   <td>
                     <div className="row compact-actions">
-                      <button className="btn" onClick={() => startEdit(item)}>
-                        Sửa
-                      </button>
-                      <button className="btn" onClick={() => handleDelete(item._id)}>
-                        Xóa
-                      </button>
+                      <button className="btn" onClick={() => startEdit(item)}>Sua</button>
+                      <button className="btn" onClick={() => handleDelete(item._id)}>Xoa</button>
                     </div>
                   </td>
                 </tr>

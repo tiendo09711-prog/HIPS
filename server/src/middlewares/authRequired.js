@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const { HttpError } = require("../utils/httpError");
 const { User } = require("../models/User");
+const { loadPermissionCodesForRole } = require("../services/rbac.service");
 
 async function authRequired(req, res, next) {
   const header = req.headers.authorization || "";
@@ -17,12 +18,16 @@ async function authRequired(req, res, next) {
     if (!user) return next(new HttpError(401, "Invalid token (user not found)"));
     if (user.status !== "ACTIVE") return next(new HttpError(403, "User is not active"));
 
+    const permissionContext = await loadPermissionCodesForRole(user.role);
+
     req.user = {
       id: String(user._id),
       tenantId: String(user.tenantId),
       role: user.role,
       email: user.email,
       username: user.username,
+      permissions: permissionContext.permissionCodes,
+      permissionSource: permissionContext.source,
     };
 
     return next();

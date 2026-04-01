@@ -21,6 +21,7 @@ const MedicalRecordSchema = new mongoose.Schema(
     },
     attachments: { type: [String], default: [] },
 
+    revision: { type: Number, default: 0 },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     updatedAt: { type: Date, default: Date.now, index: true },

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { staffApi } from "./api/staffApi.js";
 import Header from "./components/Header.jsx";
@@ -10,7 +10,9 @@ import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
+import PaymentsPage from "./pages/PaymentsPage.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import { getStaffCapabilities } from "./utils/staffAccess.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -44,6 +46,49 @@ function normalizeAppointments(items) {
   }));
 }
 
+function normalizeLab(item) {
+  const timeline = (item?.timeline || []).map((step) => ({
+    ...step,
+    atText: toDateText(step.at),
+  }));
+
+  return {
+    ...(item || {}),
+    orderedAtText: toDateText(item?.orderedAt),
+    collectedAtText: toDateText(item?.collectedAt),
+    processingAtText: toDateText(item?.processingAt),
+    resultEnteredAtText: toDateText(item?.resultEnteredAt),
+    finalizedAtText: toDateText(item?.finalizedAt),
+    verifiedAtText: toDateText(item?.verifiedAt),
+    resultAtText: toDateText(item?.resultAt),
+    sortAtText: toDateText(item?.sortAt),
+    timeline,
+  };
+}
+
+function normalizeLabs(items) {
+  return (items || []).map(normalizeLab);
+}
+
+function normalizePrescriptions(items) {
+  return (items || []).map((item) => ({
+    ...item,
+    createdAtText: toDateText(item.createdAt),
+    reviewedAtText: toDateText(item.reviewedAt),
+    dispensedAtText: toDateText(item.dispensedAt),
+    instructionConfirmedAtText: toDateText(item.instructionConfirmedAt),
+  }));
+}
+
+function normalizePayments(items) {
+  return (items || []).map((item) => ({
+    ...item,
+    createdAtText: toDateText(item.createdAt),
+    updatedAtText: toDateText(item.updatedAt),
+    lastPaymentAtText: toDateText(item.lastPaymentAt),
+  }));
+}
+
 function normalizeContext(payload) {
   if (!payload) return null;
   return {
@@ -52,19 +97,10 @@ function normalizeContext(payload) {
       ? {
           ...payload.medicalRecord,
           updatedAtText: toDateText(payload.medicalRecord.updatedAt),
-          dobInput: payload.medicalRecord.dob
-            ? new Date(payload.medicalRecord.dob).toISOString().slice(0, 10)
-            : "",
         }
       : null,
-    labs: (payload.labs || []).map((item) => ({
-      ...item,
-      resultAtText: toDateText(item.resultAt),
-    })),
-    prescriptions: (payload.prescriptions || []).map((item) => ({
-      ...item,
-      createdAtText: toDateText(item.createdAt),
-    })),
+    labs: (payload.labs || []).map(normalizeLab),
+    prescriptions: normalizePrescriptions(payload.prescriptions || []),
   };
 }
 
@@ -73,54 +109,77 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [data, setData] = useState({ profile: null, schedules: [], appointments: [] });
+  const [data, setData] = useState({
+    profile: null,
+    schedules: [],
+    appointments: [],
+    labWorklist: [],
+    prescriptionWorklist: [],
+    paymentWorklist: [],
+  });
   const [contexts, setContexts] = useState({});
 
   useEffect(() => {
-    bootstrap();
-  }, []);
+    let active = true;
 
-  async function bootstrap() {
-    try {
-      const session = await staffApi.me();
-      const currentUser = session?.user;
+    async function runBootstrap() {
+      try {
+        const session = await staffApi.me();
+        const currentUser = session?.user;
 
-      if (!currentUser) {
+        if (!currentUser) {
+          redirectToPublicLogin();
+          return;
+        }
+
+        if (currentUser.role !== "STAFF") {
+          redirectToRolePortal(currentUser);
+          return;
+        }
+
+        if (!active) return;
+        setUser(currentUser);
+        await loadPortalData();
+      } catch {
         redirectToPublicLogin();
-        return;
+      } finally {
+        if (active) setBooting(false);
       }
-
-      if (currentUser.role !== "STAFF") {
-        redirectToRolePortal(currentUser);
-        return;
-      }
-
-      setUser(currentUser);
-      await loadPortalData();
-    } catch {
-      redirectToPublicLogin();
-    } finally {
-      setBooting(false);
     }
-  }
+
+    runBootstrap();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function loadPortalData() {
     setLoading(true);
     setError("");
     try {
-      const [profileRes, schedulesRes, appointmentsRes] = await Promise.all([
-        staffApi.getProfile(),
-        staffApi.getSchedules(),
-        staffApi.getAppointments(),
-      ]);
+      const profileRes = await staffApi.getProfile();
+      const profile = normalizeProfile(profileRes.item);
+      const caps = getStaffCapabilities(profile);
+
+      const [schedulesRes, appointmentsRes, labWorklistRes, prescriptionWorklistRes, paymentWorklistRes] =
+        await Promise.all([
+          caps.canViewAssignedAppointments ? staffApi.getSchedules() : Promise.resolve({ items: [] }),
+          caps.canViewAssignedAppointments ? staffApi.getAppointments() : Promise.resolve({ items: [] }),
+          caps.canManageLabs ? staffApi.getLabWorklist() : Promise.resolve({ items: [] }),
+          caps.canAccessPrescriptions ? staffApi.getPrescriptionWorklist() : Promise.resolve({ items: [] }),
+          caps.canManagePayments ? staffApi.getPaymentWorklist() : Promise.resolve({ items: [] }),
+        ]);
 
       setData({
-        profile: normalizeProfile(profileRes.item),
+        profile,
         schedules: normalizeSchedules(schedulesRes.items),
         appointments: normalizeAppointments(appointmentsRes.items),
+        labWorklist: normalizeLabs(labWorklistRes.items),
+        prescriptionWorklist: normalizePrescriptions(prescriptionWorklistRes.items),
+        paymentWorklist: normalizePayments(paymentWorklistRes.items),
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu staff portal");
+      setError(err.message || "Khong tai duoc du lieu staff portal");
     } finally {
       setLoading(false);
     }
@@ -143,6 +202,21 @@ export default function App() {
     return normalized;
   }
 
+  async function refreshLabWorklist() {
+    const res = await staffApi.getLabWorklist();
+    setData((prev) => ({ ...prev, labWorklist: normalizeLabs(res.items) }));
+  }
+
+  async function refreshPrescriptionWorklist() {
+    const res = await staffApi.getPrescriptionWorklist();
+    setData((prev) => ({ ...prev, prescriptionWorklist: normalizePrescriptions(res.items) }));
+  }
+
+  async function refreshPaymentWorklist() {
+    const res = await staffApi.getPaymentWorklist();
+    setData((prev) => ({ ...prev, paymentWorklist: normalizePayments(res.items) }));
+  }
+
   async function handleUpdateAppointmentStatus(id, status) {
     await staffApi.updateAppointmentStatus(id, status);
     await loadPortalData();
@@ -154,13 +228,26 @@ export default function App() {
     await ensureContext(payload.appointmentId, true);
   }
 
-  async function handleSaveLab(payload) {
-    if (payload.id) {
-      await staffApi.updateLab(payload.id, payload);
-    } else {
-      await staffApi.createLab(payload);
+  async function handleLabAction(action, payload) {
+    let result;
+
+    if (action === "order") result = await staffApi.createLabOrder(payload);
+    if (action === "collect") result = await staffApi.collectLab(payload.id, payload);
+    if (action === "start-processing") result = await staffApi.startLabProcessing(payload.id, payload);
+    if (action === "enter-results") result = await staffApi.saveLabResults(payload.id, payload);
+    if (action === "finalize") result = await staffApi.finalizeLab(payload.id, payload);
+    if (action === "verify") result = await staffApi.verifyLab(payload.id, payload);
+    if (action === "cancel") result = await staffApi.cancelLab(payload.id, payload);
+
+    if (!result) {
+      throw new Error("Unsupported lab action");
     }
-    await ensureContext(payload.appointmentId, true);
+
+    if (payload.appointmentId) {
+      await ensureContext(payload.appointmentId, true);
+    }
+    await refreshLabWorklist().catch(() => null);
+    return normalizeLab(result.item);
   }
 
   async function handleSavePrescription(payload) {
@@ -169,76 +256,122 @@ export default function App() {
     } else {
       await staffApi.createPrescription(payload);
     }
-    await ensureContext(payload.appointmentId, true);
+
+    if (payload.appointmentId) {
+      await ensureContext(payload.appointmentId, true);
+    }
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleApprovePrescription(payload) {
+    await staffApi.approvePrescription(payload.id, {
+      reviewNote: payload.reviewNote || "",
+    });
+
+    if (payload.appointmentId) {
+      await ensureContext(payload.appointmentId, true);
+    }
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleDispensePrescription(payload) {
+    await staffApi.dispensePrescription(payload.id, {
+      medications: payload.medications || [],
+      instructionNote: payload.instructionNote || "",
+      instructionConfirmed: payload.instructionConfirmed,
+    });
+
+    if (payload.appointmentId) {
+      await ensureContext(payload.appointmentId, true);
+    }
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleCollectPayment(payload) {
+    await staffApi.collectPayment(payload.id, payload);
+    await refreshPaymentWorklist();
   }
 
   async function handleChangePassword(payload) {
     return staffApi.changePassword(payload);
   }
 
-  const shell = useMemo(() => {
-    if (!user) return null;
-    return (
-      <div className="app-shell">
-        <Header user={user} profile={data.profile} onLogout={handleLogout} />
-        <main className="container main-space">
-          {loading ? <div className="loading-box">Đang tải dữ liệu staff portal...</div> : null}
-          {!loading && error ? <div className="error-box">{error}</div> : null}
-          {!loading && !error ? (
-            <Routes>
-              <Route path="/" element={<DashboardPage data={data} />} />
-              <Route
-                path="/profile"
-                element={<ProfilePage profile={data.profile} onChangePassword={handleChangePassword} />}
-              />
-              <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
-              <Route
-                path="/appointments"
-                element={<AppointmentsPage items={data.appointments} onUpdateStatus={handleUpdateAppointmentStatus} />}
-              />
-              <Route
-                path="/records"
-                element={
-                  <RecordsPage
-                    appointments={data.appointments}
-                    contexts={contexts}
-                    onOpenContext={ensureContext}
-                    onSave={handleSaveMedicalRecord}
-                  />
-                }
-              />
-              <Route
-                path="/labs"
-                element={
-                  <LabsPage
-                    appointments={data.appointments}
-                    contexts={contexts}
-                    onOpenContext={ensureContext}
-                    onSave={handleSaveLab}
-                  />
-                }
-              />
-              <Route
-                path="/prescriptions"
-                element={
-                  <PrescriptionsPage
-                    appointments={data.appointments}
-                    contexts={contexts}
-                    profile={data.profile}
-                    onOpenContext={ensureContext}
-                    onSave={handleSavePrescription}
-                  />
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          ) : null}
-        </main>
-        <Footer />
-      </div>
-    );
-  }, [user, loading, error, data, contexts]);
+  if (booting) return <div className="loading-box">Dang kiem tra phien dang nhap SSO...</div>;
+  if (!user) return null;
 
-  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
-  return shell;
+  return (
+    <div className="app-shell">
+      <Header user={user} profile={data.profile} onLogout={handleLogout} />
+      <main className="container main-space">
+        {loading ? <div className="loading-box">Dang tai du lieu staff portal...</div> : null}
+        {!loading && error ? <div className="error-box">{error}</div> : null}
+        {!loading && !error ? (
+          <Routes>
+            <Route path="/" element={<DashboardPage data={data} />} />
+            <Route
+              path="/profile"
+              element={<ProfilePage profile={data.profile} onChangePassword={handleChangePassword} />}
+            />
+            <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
+            <Route
+              path="/appointments"
+              element={
+                <AppointmentsPage
+                  items={data.appointments}
+                  profile={data.profile}
+                  onUpdateStatus={handleUpdateAppointmentStatus}
+                />
+              }
+            />
+            <Route
+              path="/records"
+              element={
+                <RecordsPage
+                  appointments={data.appointments}
+                  contexts={contexts}
+                  profile={data.profile}
+                  onOpenContext={ensureContext}
+                  onSave={handleSaveMedicalRecord}
+                />
+              }
+            />
+            <Route
+              path="/labs"
+              element={
+                <LabsPage
+                  appointments={data.appointments}
+                  contexts={contexts}
+                  worklist={data.labWorklist}
+                  profile={data.profile}
+                  onOpenContext={ensureContext}
+                  onAction={handleLabAction}
+                />
+              }
+            />
+            <Route
+              path="/prescriptions"
+              element={
+                <PrescriptionsPage
+                  appointments={data.appointments}
+                  contexts={contexts}
+                  worklist={data.prescriptionWorklist}
+                  profile={data.profile}
+                  onOpenContext={ensureContext}
+                  onSave={handleSavePrescription}
+                  onApprove={handleApprovePrescription}
+                  onDispense={handleDispensePrescription}
+                />
+              }
+            />
+            <Route
+              path="/payments"
+              element={<PaymentsPage items={data.paymentWorklist} profile={data.profile} onCollect={handleCollectPayment} />}
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        ) : null}
+      </main>
+      <Footer />
+    </div>
+  );
 }
