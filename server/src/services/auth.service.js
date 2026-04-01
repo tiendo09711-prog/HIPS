@@ -4,6 +4,7 @@ const { HttpError } = require("../utils/httpError");
 const { User } = require("../models/User");
 const { PatientProfile } = require("../models/PatientProfile");
 const { AuthOtp } = require("../models/AuthOtp");
+const { ensurePatientCode } = require("../utils/patientCode");
 
 function looksLikeBcryptHash(value) {
   return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
@@ -156,9 +157,10 @@ async function registerPatient({
       existingProfile.fullName = normalizedFullName || existingProfile.fullName;
       existingProfile.email = normalizedEmail || existingProfile.email;
       existingProfile.isActive = true;
+      await ensurePatientCode(existingProfile);
       await existingProfile.save();
     } else {
-      await PatientProfile.create({
+      const profile = new PatientProfile({
         tenantId,
         userId: user._id,
         fullName: normalizedFullName,
@@ -166,6 +168,8 @@ async function registerPatient({
         email: normalizedEmail,
         isActive: true,
       });
+      await ensurePatientCode(profile);
+      await profile.save();
     }
   } catch (error) {
     await User.deleteOne({ _id: user._id });

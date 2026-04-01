@@ -10,6 +10,7 @@ const { PatientProfile } = require("../models/PatientProfile");
 const { Payment } = require("../models/Payment");
 const { makeBookingCode } = require("../utils/bookingCode");
 const { serializeInvoice, syncAppointmentBilling } = require("../utils/billing");
+const { ensurePatientCode } = require("../utils/patientCode");
 const { createAppointmentBookedNotifications } = require("./notification.service");
 const { consumeVerifiedPhoneOtp } = require("./auth.service");
 
@@ -138,13 +139,15 @@ async function upsertPatientProfileForBooking({
   });
 
   if (!profile) {
-    profile = await PatientProfile.create({
+    profile = new PatientProfile({
       tenantId,
       fullName: String(patient.fullName).trim(),
       phone: normalizedPhone,
       email: patient.email ? String(patient.email).trim() : "",
       isActive: true,
     });
+    await ensurePatientCode(profile);
+    await profile.save();
     return profile;
   }
 
@@ -157,7 +160,8 @@ async function upsertPatientProfileForBooking({
     profile.email = String(patient.email).trim();
     changed = true;
   }
-  if (changed) {
+  await ensurePatientCode(profile);
+  if (changed || profile.isModified("patientCode")) {
     await profile.save();
   }
 

@@ -1,5 +1,6 @@
 const express = require('express');
 const { authRequired } = require('../middlewares/authRequired');
+const { requirePermission } = require('../middlewares/requirePermission');
 const { requireRole } = require('../middlewares/requireRole');
 const {
   adminListNews,
@@ -31,34 +32,34 @@ const {
 const router = express.Router();
 router.use(authRequired, requireRole('ADMIN'));
 
-router.get('/stats', adminGetStats);
-router.get('/audit-logs', adminGetAuditLogs);
+router.get('/stats', requirePermission('REPORT_VIEW'), adminGetStats);
+router.get('/audit-logs', requirePermission('REPORT_VIEW'), adminGetAuditLogs);
 router.get('/settings', adminGetSettings);
 router.put('/settings', adminUpdateSettings);
 
-router.get('/users', adminListUsers);
-router.post('/users', adminCreateUser);
-router.put('/users/:id', adminUpdateUser);
-router.delete('/users/:id', adminDeleteUser);
+router.get('/users', requirePermission('USER_MANAGE'), adminListUsers);
+router.post('/users', requirePermission('USER_MANAGE'), adminCreateUser);
+router.put('/users/:id', requirePermission('USER_MANAGE'), adminUpdateUser);
+router.delete('/users/:id', requirePermission('USER_MANAGE'), adminDeleteUser);
 
-router.get('/news', adminListNews);
-router.post('/news', adminCreateNews);
-router.put('/news/:id', adminUpdateNews);
-router.delete('/news/:id', adminDeleteNews);
+router.get('/news', requirePermission('NEWS_MANAGE'), adminListNews);
+router.post('/news', requirePermission('NEWS_MANAGE'), adminCreateNews);
+router.put('/news/:id', requirePermission('NEWS_MANAGE'), adminUpdateNews);
+router.delete('/news/:id', requirePermission('NEWS_MANAGE'), adminDeleteNews);
 
-router.get('/departments', adminListDepartments);
-router.post('/departments', adminCreateDepartment);
-router.put('/departments/:id', adminUpdateDepartment);
-router.delete('/departments/:id', adminDeleteDepartment);
+router.get('/departments', requirePermission('DEPARTMENT_MANAGE'), adminListDepartments);
+router.post('/departments', requirePermission('DEPARTMENT_MANAGE'), adminCreateDepartment);
+router.put('/departments/:id', requirePermission('DEPARTMENT_MANAGE'), adminUpdateDepartment);
+router.delete('/departments/:id', requirePermission('DEPARTMENT_MANAGE'), adminDeleteDepartment);
 
-router.get('/doctors', adminListDoctors);
-router.post('/doctors', adminCreateDoctor);
-router.put('/doctors/:id', adminUpdateDoctor);
-router.delete('/doctors/:id', adminDeleteDoctor);
+router.get('/doctors', requirePermission('DEPARTMENT_MANAGE'), adminListDoctors);
+router.post('/doctors', requirePermission('DEPARTMENT_MANAGE'), adminCreateDoctor);
+router.put('/doctors/:id', requirePermission('DEPARTMENT_MANAGE'), adminUpdateDoctor);
+router.delete('/doctors/:id', requirePermission('DEPARTMENT_MANAGE'), adminDeleteDoctor);
 
-router.get('/schedules', adminListSchedules);
-router.post('/schedules', adminCreateSchedule);
-router.put('/schedules/:id', adminUpdateSchedule);
-router.delete('/schedules/:id', adminDeleteSchedule);
+router.get('/schedules', requirePermission('DEPARTMENT_MANAGE'), adminListSchedules);
+router.post('/schedules', requirePermission('DEPARTMENT_MANAGE'), adminCreateSchedule);
+router.put('/schedules/:id', requirePermission('DEPARTMENT_MANAGE'), adminUpdateSchedule);
+router.delete('/schedules/:id', requirePermission('DEPARTMENT_MANAGE'), adminDeleteSchedule);
 
 module.exports = router;

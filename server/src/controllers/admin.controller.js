@@ -17,6 +17,7 @@ const { MedicalRecord } = require('../models/MedicalRecord');
 const { LabResult } = require('../models/LabResult');
 const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
+const { AuditLog } = require('../models/AuditLog');
 const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
 const { normalizeStaffType, STAFF_TYPE } = require('../utils/staffCapabilities');
 
@@ -494,16 +495,11 @@ const adminUpdateSettings = asyncHandler(async (req, res) => {
 
 const adminGetAuditLogs = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const db = mongoose.connection.db;
-  if (!db) throw new HttpError(500, 'Database connection is not ready');
-
   const limit = Math.max(1, Math.min(Number(req.query?.limit || 50), 200));
-  const auditLogs = await db
-    .collection('auditLogs')
-    .find({ tenantId: asObjectId(tenantId, 'tenantId') })
+  const auditLogs = await AuditLog.find({ tenantId: asObjectId(tenantId, 'tenantId') })
     .sort({ createdAt: -1, _id: -1 })
     .limit(limit)
-    .toArray();
+    .lean();
 
   res.json({ items: auditLogs });
 });

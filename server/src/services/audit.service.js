@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { HttpError } = require("../utils/httpError");
+const { AuditLog } = require("../models/AuditLog");
 
 const MEDICAL_RECORD_FIELD_LABELS = [
   { field: "chiefComplaint", label: "Ly do kham" },
@@ -144,8 +145,8 @@ async function createMedicalRecordAuditLog({
     createdAt,
   };
 
-  await db.collection("auditLogs").insertOne(auditLog);
-  return auditLog;
+  const created = await AuditLog.create(auditLog);
+  return created.toObject();
 }
 
 module.exports = {
