@@ -8,26 +8,16 @@ function blankItem() {
 }
 
 function emptyOrderForm() {
-  return {
-    orderName: "",
-    testGroup: "",
-    indication: "",
-    clinicalNote: "",
-    note: "",
-  };
+  return { orderName: "", testGroup: "", indication: "", clinicalNote: "", note: "" };
 }
 
 function emptyResultForm() {
-  return {
-    note: "",
-    summary: "",
-    items: [blankItem()],
-  };
+  return { note: "", summary: "", items: [blankItem()] };
 }
 
 function getLabTitle(lab) {
-  if (!lab) return "Phieu xet nghiem";
-  return lab.orderName || lab.testGroup || lab.testCatalog?.name || lab.testCatalog || "Phieu xet nghiem";
+  if (!lab) return "Phiếu xét nghiệm";
+  return lab.orderName || lab.testGroup || lab.testCatalog?.name || lab.testCatalog || "Phiếu xét nghiệm";
 }
 
 function buildResultFormFromLab(lab) {
@@ -52,12 +42,12 @@ function canRunAction(lab, action, caps) {
 }
 
 function getActionLabel(action) {
-  if (action === "collect") return "Thu mau";
-  if (action === "start-processing") return "Bat dau xu ly";
-  if (action === "enter-results") return "Nhap ket qua";
-  if (action === "finalize") return "Chot ket qua";
-  if (action === "verify") return "Phat hanh";
-  if (action === "cancel") return "Huy phieu";
+  if (action === "collect") return "Thu mẫu";
+  if (action === "start-processing") return "Bắt đầu xử lý";
+  if (action === "enter-results") return "Nhập kết quả";
+  if (action === "finalize") return "Chốt kết quả";
+  if (action === "verify") return "Phát hành";
+  if (action === "cancel") return "Hủy phiếu";
   return action;
 }
 
@@ -73,45 +63,27 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   const [message, setMessage] = useState("");
 
   const context = appointmentId ? contexts[appointmentId] || null : null;
-  const labs = useMemo(() => {
-    if (caps.canViewAssignedAppointments) return context?.labs || [];
-    return worklist || [];
-  }, [caps.canViewAssignedAppointments, context, worklist]);
-  const selectedLab = useMemo(
-    () => labs.find((item) => item._id === selectedLabId) || null,
-    [labs, selectedLabId]
-  );
-  const selectedAppointment = useMemo(
-    () => appointments.find((item) => item._id === appointmentId) || null,
-    [appointments, appointmentId]
-  );
+  const labs = useMemo(() => (caps.canViewAssignedAppointments ? context?.labs || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
+  const selectedLab = useMemo(() => labs.find((item) => item._id === selectedLabId) || null, [labs, selectedLabId]);
+  const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
 
   useEffect(() => {
     if (!caps.canViewAssignedAppointments || !appointments?.length) return;
-    if (!appointmentId || !appointments.some((item) => item._id === appointmentId)) {
-      setAppointmentId(appointments[0]._id);
-    }
+    if (!appointmentId || !appointments.some((item) => item._id === appointmentId)) setAppointmentId(appointments[0]._id);
   }, [appointments, appointmentId, caps.canViewAssignedAppointments]);
 
   useEffect(() => {
-    if (!caps.canViewAssignedAppointments || !appointmentId) return;
-    if (contexts[appointmentId]) return;
-
+    if (!caps.canViewAssignedAppointments || !appointmentId || contexts[appointmentId]) return;
     setLoading(true);
     setError("");
     onOpenContext(appointmentId)
-      .catch((err) => setError(err.message || "Khong tai duoc du lieu xet nghiem"))
+      .catch((err) => setError(err.message || "Không tải được dữ liệu xét nghiệm"))
       .finally(() => setLoading(false));
   }, [appointmentId, caps.canViewAssignedAppointments, contexts, onOpenContext]);
 
   useEffect(() => {
-    if (!labs.length) {
-      setSelectedLabId("");
-      return;
-    }
-    if (!labs.some((item) => item._id === selectedLabId)) {
-      setSelectedLabId(labs[0]._id);
-    }
+    if (!labs.length) return setSelectedLabId("");
+    if (!labs.some((item) => item._id === selectedLabId)) setSelectedLabId(labs[0]._id);
   }, [labs, selectedLabId]);
 
   useEffect(() => {
@@ -130,20 +102,13 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
     setError("");
     setMessage("");
     try {
-      const appointmentRef =
-        payload.appointmentId ||
-        selectedLab?.appointmentId?._id ||
-        selectedLab?.appointmentId ||
-        appointmentId;
-      const item = await onAction(action, {
-        ...payload,
-        appointmentId: appointmentRef,
-      });
+      const appointmentRef = payload.appointmentId || selectedLab?.appointmentId?._id || selectedLab?.appointmentId || appointmentId;
+      const item = await onAction(action, { ...payload, appointmentId: appointmentRef });
       setSelectedLabId(item?._id || "");
       setMessage(successMessage);
       return item;
     } catch (err) {
-      setError(err.message || "Thao tac xet nghiem that bai");
+      setError(err.message || "Thao tác xét nghiệm thất bại");
       return null;
     } finally {
       setSaving("");
@@ -153,108 +118,62 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   async function handleOrderSubmit(e) {
     e.preventDefault();
     if (!caps.canOrderLabs || !selectedAppointment?.patient?._id) return;
-
-    const item = await runAction(
-      "order",
-      {
-        appointmentId,
-        patientId: selectedAppointment.patient._id,
-        orderName: orderForm.orderName,
-        testGroup: orderForm.testGroup,
-        indication: orderForm.indication,
-        clinicalNote: orderForm.clinicalNote,
-        note: orderForm.note,
-      },
-      "Da tao chi dinh xet nghiem."
-    );
-
-    if (item) {
-      setOrderForm(emptyOrderForm());
-    }
+    const item = await runAction("order", {
+      appointmentId,
+      patientId: selectedAppointment.patient._id,
+      orderName: orderForm.orderName,
+      testGroup: orderForm.testGroup,
+      indication: orderForm.indication,
+      clinicalNote: orderForm.clinicalNote,
+      note: orderForm.note,
+    }, "Đã tạo chỉ định xét nghiệm.");
+    if (item) setOrderForm(emptyOrderForm());
   }
 
   async function handleSaveResults(e) {
     e.preventDefault();
     if (!selectedLab) return;
-
-    await runAction(
-      "enter-results",
-      {
-        id: selectedLab._id,
-        note: resultForm.note,
-        summary: resultForm.summary,
-        items: resultForm.items.filter(
-          (item) =>
-            item.testCode ||
-            item.testName ||
-            item.value === 0 ||
-            item.value ||
-            item.unit ||
-            item.refRange ||
-            item.flag
-        ),
-      },
-      "Da cap nhat ket qua xet nghiem."
-    );
+    await runAction("enter-results", {
+      id: selectedLab._id,
+      note: resultForm.note,
+      summary: resultForm.summary,
+      items: resultForm.items.filter((item) => item.testCode || item.testName || item.value === 0 || item.value || item.unit || item.refRange || item.flag),
+    }, "Đã cập nhật kết quả xét nghiệm.");
   }
 
   if (!caps.canManageLabs) {
-    return (
-      <Card title="Xet nghiem">
-        <div className="error-box">Tai khoan hien tai khong co quyen thao tac workflow xet nghiem.</div>
-      </Card>
-    );
+    return <Card title="Xét nghiệm"><div className="error-box">Tài khoản hiện tại không có quyền thao tác workflow xét nghiệm.</div></Card>;
   }
 
   return (
     <div className="stack-lg">
       {caps.canOrderLabs ? (
-        <Card title="Chi dinh xet nghiem" subtitle="Bac si tao phieu xet nghiem tu appointment da duoc phan cong">
-          {!appointments?.length ? (
-            <div className="muted">Chua co lich hen de tao chi dinh.</div>
-          ) : (
+        <Card title="Chỉ định xét nghiệm" subtitle="Bác sĩ tạo phiếu xét nghiệm từ appointment đã được phân công">
+          {!appointments?.length ? <div className="muted">Chưa có lịch hẹn để tạo chỉ định.</div> : (
             <form className="form" onSubmit={handleOrderSubmit}>
               <div>
                 <label>Appointment</label>
                 <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
-                  {appointments.map((item) => (
-                    <option key={item._id} value={item._id}>
-                      {item.patient?.fullName || "Benh nhan"} - {item.dateText}
-                    </option>
-                  ))}
+                  {appointments.map((item) => <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} - {item.dateText}</option>)}
                 </select>
               </div>
               <div className="grid two-grid">
-                <div>
-                  <label>Ten phieu</label>
-                  <input value={orderForm.orderName} onChange={(e) => setOrderForm((prev) => ({ ...prev, orderName: e.target.value }))} />
-                </div>
-                <div>
-                  <label>Nhom xet nghiem</label>
-                  <input value={orderForm.testGroup} onChange={(e) => setOrderForm((prev) => ({ ...prev, testGroup: e.target.value }))} />
-                </div>
+                <div><label>Tên phiếu</label><input value={orderForm.orderName} onChange={(e) => setOrderForm((prev) => ({ ...prev, orderName: e.target.value }))} /></div>
+                <div><label>Nhóm xét nghiệm</label><input value={orderForm.testGroup} onChange={(e) => setOrderForm((prev) => ({ ...prev, testGroup: e.target.value }))} /></div>
               </div>
-              <div>
-                <label>Chi dinh / indication</label>
-                <textarea rows="2" value={orderForm.indication} onChange={(e) => setOrderForm((prev) => ({ ...prev, indication: e.target.value }))} />
-              </div>
-              <div>
-                <label>Ghi chu lam sang</label>
-                <textarea rows="2" value={orderForm.clinicalNote} onChange={(e) => setOrderForm((prev) => ({ ...prev, clinicalNote: e.target.value }))} />
-              </div>
-              <button className="btn primary" disabled={saving === "order"}>{saving === "order" ? "Dang tao..." : "Tao phieu"}</button>
+              <div><label>Chỉ định / indication</label><textarea rows="2" value={orderForm.indication} onChange={(e) => setOrderForm((prev) => ({ ...prev, indication: e.target.value }))} /></div>
+              <div><label>Ghi chú lâm sàng</label><textarea rows="2" value={orderForm.clinicalNote} onChange={(e) => setOrderForm((prev) => ({ ...prev, clinicalNote: e.target.value }))} /></div>
+              <button className="btn primary" disabled={saving === "order"}>{saving === "order" ? "Đang tạo..." : "Tạo phiếu"}</button>
             </form>
           )}
         </Card>
       ) : null}
 
-      <Card title={caps.isTechnician ? "Worklist can lam sang" : "Danh sach phieu xet nghiem"}>
-        {loading ? <div className="loading-box">Dang tai du lieu xet nghiem...</div> : null}
+      <Card title={caps.isTechnician ? "Worklist cận lâm sàng" : "Danh sách phiếu xét nghiệm"}>
+        {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
         {message ? <div className="success-box">{message}</div> : null}
         {error ? <div className="error-box">{error}</div> : null}
-        {!labs.length ? (
-          <div className="muted">Chua co phieu xet nghiem.</div>
-        ) : (
+        {!labs.length ? <div className="muted">Chưa có phiếu xét nghiệm.</div> : (
           <div className="stack-md">
             {labs.map((lab) => (
               <div className="record-box" key={lab._id}>
@@ -265,12 +184,10 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                   </div>
                   <div className="row auto-fit">
                     <StatusBadge value={lab.status} />
-                    <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>Chi tiet</button>
+                    <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>Chi tiết</button>
                   </div>
                 </div>
-                <div className="muted top-gap">
-                  {lab.appointmentId?.scheduleId?.date || "-"} - {lab.appointmentId?.departmentId?.name || "-"}
-                </div>
+                <div className="muted top-gap">{lab.appointmentId?.scheduleId?.date || "-"} - {lab.appointmentId?.departmentId?.name || "-"}</div>
               </div>
             ))}
           </div>
@@ -278,110 +195,66 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
       </Card>
 
       {selectedLab ? (
-        <Card title={`Chi tiet phieu: ${getLabTitle(selectedLab)}`}>
+        <Card title={`Chi tiết phiếu: ${getLabTitle(selectedLab)}`}>
           <div className="stack-lg">
             <div className="list-rows">
-              <div><strong>Benh nhan:</strong> {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</div>
-              <div><strong>Trang thai:</strong> <StatusBadge value={selectedLab.status} /></div>
-              <div><strong>Nhom:</strong> {selectedLab.testGroup || "-"}</div>
-              <div><strong>Tom tat:</strong> {selectedLab.summary || "-"}</div>
+              <div><strong>Bệnh nhân:</strong> {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</div>
+              <div><strong>Trạng thái:</strong> <StatusBadge value={selectedLab.status} /></div>
+              <div><strong>Nhóm:</strong> {selectedLab.testGroup || "-"}</div>
+              <div><strong>Tóm tắt:</strong> {selectedLab.summary || "-"}</div>
             </div>
-
             <div className="section-actions">
-              {["collect", "start-processing", "finalize", "verify", "cancel"].map((action) =>
-                canRunAction(selectedLab, action, caps) ? (
-                  <button
-                    key={action}
-                    type="button"
-                    className={action === "verify" ? "btn primary" : "btn"}
-                    disabled={saving === action}
-                    onClick={() => runAction(action, { id: selectedLab._id }, `${getActionLabel(action)} thanh cong.`)}
-                  >
-                    {saving === action ? "Dang xu ly..." : getActionLabel(action)}
-                  </button>
-                ) : null
-              )}
+              {["collect", "start-processing", "finalize", "verify", "cancel"].map((action) => canRunAction(selectedLab, action, caps) ? (
+                <button key={action} type="button" className={action === "verify" ? "btn primary" : "btn"} disabled={saving === action} onClick={() => runAction(action, { id: selectedLab._id }, `${getActionLabel(action)} thành công.`)}>
+                  {saving === action ? "Đang xử lý..." : getActionLabel(action)}
+                </button>
+              ) : null)}
             </div>
-
             <div className="record-box">
               <strong>Timeline</strong>
               <div className="stack-md top-gap">
                 {(selectedLab.timeline || []).map((step) => (
                   <div key={step.key} className="row between">
-                    <div>
-                      <StatusBadge value={step.status} /> <strong>{step.label}</strong>
-                    </div>
-                    <div className="muted">{step.atText || "Chua thuc hien"}</div>
+                    <div><StatusBadge value={step.status} /> <strong>{step.label}</strong></div>
+                    <div className="muted">{step.atText || "Chưa thực hiện"}</div>
                   </div>
                 ))}
               </div>
             </div>
-
             <div className="record-box">
-              <strong>Ket qua hien co</strong>
-              {!selectedLab.items?.length ? (
-                <div className="muted top-gap">Chua co ket qua.</div>
-              ) : (
+              <strong>Kết quả hiện có</strong>
+              {!selectedLab.items?.length ? <div className="muted top-gap">Chưa có kết quả.</div> : (
                 <div className="table-wrap top-gap">
                   <table className="table">
-                    <thead>
-                      <tr>
-                        <th>Ma</th>
-                        <th>Ten xet nghiem</th>
-                        <th>Ket qua</th>
-                        <th>Don vi</th>
-                        <th>Khoang tham chieu</th>
-                        <th>Flag</th>
-                      </tr>
-                    </thead>
+                    <thead><tr><th>Mã</th><th>Tên xét nghiệm</th><th>Kết quả</th><th>Đơn vị</th><th>Khoảng tham chiếu</th><th>Flag</th></tr></thead>
                     <tbody>
                       {selectedLab.items.map((item, index) => (
-                        <tr key={`${selectedLab._id}-${index}`}>
-                          <td>{item.testCode || "-"}</td>
-                          <td>{item.testName || "-"}</td>
-                          <td>{item.value ?? "-"}</td>
-                          <td>{item.unit || "-"}</td>
-                          <td>{item.refRange || "-"}</td>
-                          <td>{item.flag || "-"}</td>
-                        </tr>
+                        <tr key={`${selectedLab._id}-${index}`}><td>{item.testCode || "-"}</td><td>{item.testName || "-"}</td><td>{item.value ?? "-"}</td><td>{item.unit || "-"}</td><td>{item.refRange || "-"}</td><td>{item.flag || "-"}</td></tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               )}
             </div>
-
             {canRunAction(selectedLab, "enter-results", caps) ? (
               <form className="form" onSubmit={handleSaveResults}>
-                <div>
-                  <label>Ghi chu ket qua</label>
-                  <textarea rows="2" value={resultForm.note} onChange={(e) => setResultForm((prev) => ({ ...prev, note: e.target.value }))} />
-                </div>
-                <div>
-                  <label>Tom tat</label>
-                  <textarea rows="2" value={resultForm.summary} onChange={(e) => setResultForm((prev) => ({ ...prev, summary: e.target.value }))} />
-                </div>
-
+                <div><label>Ghi chú kết quả</label><textarea rows="2" value={resultForm.note} onChange={(e) => setResultForm((prev) => ({ ...prev, note: e.target.value }))} /></div>
+                <div><label>Tóm tắt</label><textarea rows="2" value={resultForm.summary} onChange={(e) => setResultForm((prev) => ({ ...prev, summary: e.target.value }))} /></div>
                 <div className="stack-md">
                   {resultForm.items.map((item, index) => (
                     <div className="grid seven-grid" key={`${selectedLab._id}-edit-${index}`}>
-                      <input placeholder="Ma" value={item.testCode} onChange={(e) => updateResultItem(index, "testCode", e.target.value)} />
-                      <input placeholder="Ten xet nghiem" value={item.testName} onChange={(e) => updateResultItem(index, "testName", e.target.value)} />
-                      <input placeholder="Ket qua" value={item.value} onChange={(e) => updateResultItem(index, "value", e.target.value)} />
-                      <input placeholder="Don vi" value={item.unit} onChange={(e) => updateResultItem(index, "unit", e.target.value)} />
-                      <input placeholder="Khoang tham chieu" value={item.refRange} onChange={(e) => updateResultItem(index, "refRange", e.target.value)} />
+                      <input placeholder="Mã" value={item.testCode} onChange={(e) => updateResultItem(index, "testCode", e.target.value)} />
+                      <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateResultItem(index, "testName", e.target.value)} />
+                      <input placeholder="Kết quả" value={item.value} onChange={(e) => updateResultItem(index, "value", e.target.value)} />
+                      <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateResultItem(index, "unit", e.target.value)} />
+                      <input placeholder="Khoảng tham chiếu" value={item.refRange} onChange={(e) => updateResultItem(index, "refRange", e.target.value)} />
                       <input placeholder="Flag" value={item.flag} onChange={(e) => updateResultItem(index, "flag", e.target.value)} />
                     </div>
                   ))}
                 </div>
-
                 <div className="section-actions">
-                  <button type="button" className="btn" onClick={() => setResultForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}>
-                    Them dong
-                  </button>
-                  <button className="btn primary" disabled={saving === "enter-results"}>
-                    {saving === "enter-results" ? "Dang luu..." : "Luu ket qua"}
-                  </button>
+                  <button type="button" className="btn" onClick={() => setResultForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}>Thêm dòng</button>
+                  <button className="btn primary" disabled={saving === "enter-results"}>{saving === "enter-results" ? "Đang lưu..." : "Lưu kết quả"}</button>
                 </div>
               </form>
             ) : null}

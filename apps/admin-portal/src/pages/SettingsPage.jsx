@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import Card from '../components/Card.jsx';
+import React, { useEffect, useState } from "react";
+import Card from "../components/Card.jsx";
 
 export default function SettingsPage({ settings, onSave }) {
   const [form, setForm] = useState(settings || {});
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setForm(settings || {});
@@ -14,17 +14,17 @@ export default function SettingsPage({ settings, onSave }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setSaving(true);
-    setMessage('');
-    setError('');
+    setMessage("");
+    setError("");
 
     try {
       await onSave({
         ...form,
         appointmentCancelCutoffHours: Number(form.appointmentCancelCutoffHours || 0),
       });
-      setMessage('Luu cau hinh thanh cong.');
+      setMessage("Lưu cấu hình thành công.");
     } catch (err) {
-      setError(err.message || 'Luu cau hinh that bai');
+      setError(err.message || "Lưu cấu hình thất bại");
     } finally {
       setSaving(false);
     }
@@ -32,25 +32,25 @@ export default function SettingsPage({ settings, onSave }) {
 
   return (
     <Card
-      title="Cau hinh he thong"
-      subtitle="Cap nhat thong tin tenant va chinh sach dat lich danh cho patient portal."
+      title="Cấu hình hệ thống"
+      subtitle="Cập nhật thông tin tenant và chính sách đặt lịch dành cho patient portal."
     >
       <form className="form" onSubmit={handleSubmit}>
         <div className="grid two-grid">
           <div>
-            <label>Ma don vi</label>
-            <input value={form.code || ''} onChange={(e) => setForm((prev) => ({ ...prev, code: e.target.value }))} />
+            <label>Mã đơn vị</label>
+            <input value={form.code || ""} onChange={(e) => setForm((prev) => ({ ...prev, code: e.target.value }))} />
           </div>
           <div>
-            <label>Ten benh vien</label>
-            <input value={form.name || ''} onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))} />
+            <label>Tên bệnh viện</label>
+            <input value={form.name || ""} onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))} />
           </div>
           <div>
-            <label>Dien thoai</label>
-            <input value={form.phone || ''} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
+            <label>Điện thoại</label>
+            <input value={form.phone || ""} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
           </div>
           <div>
-            <label>Cutoff huy/doi lich (gio)</label>
+            <label>Cutoff hủy/đổi lịch (giờ)</label>
             <input
               type="number"
               min="0"
@@ -69,17 +69,17 @@ export default function SettingsPage({ settings, onSave }) {
                 type="checkbox"
                 checked={!!form.isActive}
                 onChange={(e) => setForm((prev) => ({ ...prev, isActive: e.target.checked }))}
-              />{' '}
-              Hoat dong
+              />{" "}
+              Hoạt động
             </label>
           </div>
         </div>
 
         <div>
-          <label>Dia chi</label>
+          <label>Địa chỉ</label>
           <textarea
             rows="3"
-            value={form.address || ''}
+            value={form.address || ""}
             onChange={(e) => setForm((prev) => ({ ...prev, address: e.target.value }))}
           />
         </div>
@@ -88,7 +88,7 @@ export default function SettingsPage({ settings, onSave }) {
         {error ? <div className="error-box">{error}</div> : null}
 
         <button className="btn primary" disabled={saving}>
-          {saving ? 'Dang luu...' : 'Luu cau hinh'}
+          {saving ? "Đang lưu..." : "Lưu cấu hình"}
         </button>
       </form>
     </Card>

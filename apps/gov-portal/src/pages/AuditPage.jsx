@@ -37,7 +37,7 @@ function renderAuditEntity(item) {
     <div className="stack-sm">
       <div>{item.entity || '-'}</div>
       {item.entityId ? <div className="muted audit-code">{String(item.entityId)}</div> : null}
-      {item.revision ? <div className="muted">Lan sua: {item.revision}</div> : null}
+      {item.revision ? <div className="muted">Lần sửa: {item.revision}</div> : null}
     </div>
   );
 }
@@ -50,12 +50,12 @@ function renderAuditDetails(item) {
       <div>{item.summary || '-'}</div>
       {changes.length ? (
         <details className="audit-details">
-          <summary>{changes.length} thay doi</summary>
+          <summary>{changes.length} thay đổi</summary>
           <div className="audit-change-list">
             {changes.map((change) => (
               <div key={change.field} className="audit-change-item">
                 <div><strong>{change.label || change.field}</strong></div>
-                <div className="muted">Truoc: <span className="audit-code">{formatAuditValue(change.before)}</span></div>
+                <div className="muted">Trước: <span className="audit-code">{formatAuditValue(change.before)}</span></div>
                 <div className="muted">Sau: <span className="audit-code">{formatAuditValue(change.after)}</span></div>
               </div>
             ))}
@@ -72,11 +72,11 @@ export default function AuditPage({ data }) {
 
   return (
     <div className="stack-lg">
-      <Card title="Audit log" subtitle="Theo doi thao tac va hoat dong dong bo de phuc vu bao cao quan ly">
+      <Card title="Audit log" subtitle="Theo dõi thao tác và hoạt động đồng bộ để phục vụ báo cáo quản lý">
         {auditLogs.length ? (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Action</th><th>Actor</th><th>Entity</th><th>Noi dung thay doi</th><th>Thoi gian</th></tr></thead>
+              <thead><tr><th>Action</th><th>Actor</th><th>Entity</th><th>Nội dung thay đổi</th><th>Thời gian</th></tr></thead>
               <tbody>
                 {auditLogs.map((item) => (
                   <tr key={item._id}>
@@ -90,14 +90,14 @@ export default function AuditPage({ data }) {
               </tbody>
             </table>
           </div>
-        ) : <div className="muted">Chua co audit log.</div>}
+        ) : <div className="muted">Chưa có audit log.</div>}
       </Card>
 
       <Card title="Sync log">
         {syncLogs.length ? (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Direction</th><th>Entity</th><th>Entity ID</th><th>Status</th><th>Error</th><th>Thoi gian</th></tr></thead>
+              <thead><tr><th>Direction</th><th>Entity</th><th>Entity ID</th><th>Status</th><th>Error</th><th>Thời gian</th></tr></thead>
               <tbody>
                 {syncLogs.map((item) => (
                   <tr key={item._id}>
@@ -112,7 +112,7 @@ export default function AuditPage({ data }) {
               </tbody>
             </table>
           </div>
-        ) : <div className="muted">Chua co sync log.</div>}
+        ) : <div className="muted">Chưa có sync log.</div>}
       </Card>
     </div>
   );

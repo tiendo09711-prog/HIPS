@@ -48,7 +48,7 @@ export default function AppointmentForm() {
     setErr("");
     setOtpMessage("");
     if (!form.phone.trim()) {
-      setErr("Vui long nhap so dien thoai de nhan OTP.");
+      setErr("Vui lòng nhập số điện thoại để nhận OTP.");
       return;
     }
 
@@ -66,9 +66,9 @@ export default function AppointmentForm() {
         expiresAt: result.expiresAt || "",
         mockOtp: result.mockOtp || "",
       });
-      setOtpMessage("OTP da duoc tao. Vui long nhap ma de xac nhan dat lich.");
+      setOtpMessage("OTP đã được tạo. Vui lòng nhập mã để xác nhận đặt lịch.");
     } catch (error) {
-      setErr(error.message || "Khong tao duoc OTP");
+      setErr(error.message || "Không tạo được OTP");
     } finally {
       setOtpLoading(false);
     }
@@ -78,7 +78,7 @@ export default function AppointmentForm() {
     setErr("");
     setOtpMessage("");
     if (!otp.requestId || !otp.code.trim()) {
-      setErr("Vui long nhap OTP da nhan.");
+      setErr("Vui lòng nhập OTP đã nhận.");
       return;
     }
 
@@ -95,9 +95,9 @@ export default function AppointmentForm() {
         ...prev,
         verificationId: result.verificationId || "",
       }));
-      setOtpMessage("So dien thoai da duoc xac thuc. Ban co the gui dang ky.");
+      setOtpMessage("Số điện thoại đã được xác thực. Bạn có thể gửi đăng ký.");
     } catch (error) {
-      setErr(error.message || "OTP khong hop le");
+      setErr(error.message || "OTP không hợp lệ");
     } finally {
       setOtpLoading(false);
     }
@@ -105,10 +105,10 @@ export default function AppointmentForm() {
 
   async function onSubmit() {
     setErr("");
-    if (!form.fullName.trim()) return setErr("Vui long nhap ho ten");
-    if (!form.phone.trim()) return setErr("Vui long nhap so dien thoai");
-    if (!hasSlot) return setErr("Ban chua chon slot. Hay quay lai trang lich kham.");
-    if (!otp.verificationId) return setErr("Ban can xac thuc OTP truoc khi dat lich.");
+    if (!form.fullName.trim()) return setErr("Vui lòng nhập họ tên");
+    if (!form.phone.trim()) return setErr("Vui lòng nhập số điện thoại");
+    if (!hasSlot) return setErr("Bạn chưa chọn slot. Hãy quay lại trang lịch khám.");
+    if (!otp.verificationId) return setErr("Bạn cần xác thực OTP trước khi đặt lịch.");
 
     setLoading(true);
     try {
@@ -129,7 +129,7 @@ export default function AppointmentForm() {
       const code = res.bookingCode || res.item?.bookingCode || res.item?._id || res.item?.id || res._id;
       navigate(`/appointment/success/${code}`);
     } catch (e) {
-      setErr(e.message || "Dat lich that bai");
+      setErr(e.message || "Đặt lịch thất bại");
     } finally {
       setLoading(false);
     }
@@ -137,31 +137,31 @@ export default function AppointmentForm() {
 
   return (
     <div style={{ display: "grid", gap: 12 }}>
-      <Card title="Dang ky kham online">
+      <Card title="Đăng ký khám online">
         <div className="muted">
           {hasSlot ? (
             <>
-              Slot da chon: <b>{date} {startTime}-{endTime}</b>
+              Slot đã chọn: <b>{date} {startTime}-{endTime}</b>
             </>
           ) : (
             <>
-              Ban chua chon slot. Vao <Link to="/schedule" className="badge">Tra cuu lich kham</Link> de chon slot.
+              Bạn chưa chọn slot. Vào <Link to="/schedule" className="badge">Tra cứu lịch khám</Link> để chọn slot.
             </>
           )}
         </div>
       </Card>
 
-      {err ? <Card title="Loi"><div style={{ color: "#b00" }}>{err}</div></Card> : null}
+      {err ? <Card title="Lỗi"><div style={{ color: "#b00" }}>{err}</div></Card> : null}
 
-      <Card title="Thong tin dat lich">
+      <Card title="Thông tin đặt lịch">
         <div className="form">
           <div>
-            <label>Ho ten*</label>
+            <label>Họ tên*</label>
             <input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
           </div>
           <div className="row">
             <div>
-              <label>So dien thoai*</label>
+              <label>Số điện thoại*</label>
               <input value={form.phone} onChange={(e) => handlePhoneChange(e.target.value)} placeholder="0901xxxxxx" />
             </div>
             <div>
@@ -170,45 +170,45 @@ export default function AppointmentForm() {
             </div>
           </div>
           <div>
-            <label>Ly do kham</label>
+            <label>Lý do khám</label>
             <textarea rows={3} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
           </div>
 
           <div className="record-box">
-            <strong>Xac thuc so dien thoai bang OTP</strong>
+            <strong>Xác thực số điện thoại bằng OTP</strong>
             <div className="muted top-gap">
-              Public booking chi duoc tao sau khi xac thuc OTP. Trong moi truong demo, ma OTP se hien ngay tren man hinh.
+              Public booking chỉ được tạo sau khi xác thực OTP. Trong môi trường demo, mã OTP sẽ hiện ngay trên màn hình.
             </div>
             <div className="section-actions top-gap">
               <button type="button" className="btn" disabled={otpLoading || !form.phone.trim()} onClick={handleRequestOtp}>
-                {otpLoading ? "Dang tao OTP..." : otp.requestId ? "Gui lai OTP" : "Nhan OTP"}
+                {otpLoading ? "Đang tạo OTP..." : otp.requestId ? "Gửi lại OTP" : "Nhận OTP"}
               </button>
             </div>
 
             {otp.requestId ? (
               <div className="grid two-grid top-gap">
                 <div>
-                  <label>Ma OTP</label>
+                  <label>Mã OTP</label>
                   <input value={otp.code} onChange={(e) => setOtp((prev) => ({ ...prev, code: e.target.value }))} />
                 </div>
                 <div className="section-actions" style={{ alignItems: "end" }}>
                   <button type="button" className="btn primary" disabled={otpLoading} onClick={handleVerifyOtp}>
-                    {otpLoading ? "Dang xac thuc..." : otp.verificationId ? "Da xac thuc" : "Xac thuc OTP"}
+                    {otpLoading ? "Đang xác thực..." : otp.verificationId ? "Đã xác thực" : "Xác thực OTP"}
                   </button>
                 </div>
               </div>
             ) : null}
 
-            {otp.expiresAt ? <div className="muted top-gap">Hieu luc den: {new Date(otp.expiresAt).toLocaleString("vi-VN")}</div> : null}
+            {otp.expiresAt ? <div className="muted top-gap">Hiệu lực đến: {new Date(otp.expiresAt).toLocaleString("vi-VN")}</div> : null}
             {otp.mockOtp ? <div className="badge top-gap">Demo OTP: {otp.mockOtp}</div> : null}
             {otpMessage ? <div className="success-box top-gap">{otpMessage}</div> : null}
           </div>
 
           <div className="row" style={{ justifyContent: "flex-start" }}>
             <button className="btn primary" disabled={loading} onClick={onSubmit}>
-              {loading ? "Dang gui..." : "Gui dang ky"}
+              {loading ? "Đang gửi..." : "Gửi đăng ký"}
             </button>
-            <Link className="btn" to="/schedule">Chon lai slot</Link>
+            <Link className="btn" to="/schedule">Chọn lại slot</Link>
           </div>
         </div>
       </Card>

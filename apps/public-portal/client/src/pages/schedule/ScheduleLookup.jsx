@@ -64,7 +64,7 @@ export default function ScheduleLookup() {
   };
 
   return (
-    <div style={{display:"grid", gap: 12}}>
+    <div style={{ display: "grid", gap: 12 }}>
       <Card title="Tra cứu lịch khám" subtitle="Chọn ngày/khoa/bác sĩ để xem slot còn trống">
         <div className="row">
           <div>
@@ -75,23 +75,23 @@ export default function ScheduleLookup() {
             <label>Khoa/Phòng</label>
             <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
               <option value="">-- Tất cả --</option>
-              {departments.map(d => <option key={d._id} value={d._id}>{d.name}</option>)}
+              {departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
             </select>
           </div>
           <div>
             <label>Bác sĩ</label>
             <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
               <option value="">-- Tất cả --</option>
-              {doctors.map(d => <option key={d._id} value={d._id}>{d.fullName}</option>)}
+              {doctors.map((d) => <option key={d._id} value={d._id}>{d.fullName}</option>)}
             </select>
           </div>
-          <div style={{flex:"0 0 160px", alignSelf:"end"}}>
+          <div style={{ flex: "0 0 160px", alignSelf: "end" }}>
             <button className="btn primary" onClick={onSearch}>Tra cứu</button>
           </div>
         </div>
       </Card>
 
-      {err ? <Card title="Lỗi"><div style={{color:"#b00"}}>{err}</div></Card> : null}
+      {err ? <Card title="Lỗi"><div style={{ color: "#b00" }}>{err}</div></Card> : null}
 
       <Card title={`Kết quả (${items.length})`} subtitle="Bấm Đặt lịch ở slot còn chỗ">
         {items.length === 0 ? (
@@ -107,7 +107,7 @@ export default function ScheduleLookup() {
               </tr>
             </thead>
             <tbody>
-              {items.map(s => (
+              {items.map((s) => (
                 <tr key={s._id}>
                   <td>{s.date}</td>
                   <td>{s.department?.name || "—"}</td>
@@ -117,7 +117,7 @@ export default function ScheduleLookup() {
                     </Link>
                   </td>
                   <td>
-                    <div style={{display:"flex", gap:8, flexWrap:"wrap"}}>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       {(s.slots || []).map((slot, idx) => {
                         const remain = (slot.capacity ?? 0) - (slot.bookedCount ?? 0);
                         const canBook = remain > 0;
@@ -130,11 +130,11 @@ export default function ScheduleLookup() {
                           endTime: slot.endTime,
                         });
                         return (
-                          <div key={idx} className="badge" style={{display:"flex", alignItems:"center", gap:8}}>
+                          <div key={idx} className="badge" style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <span>{slot.startTime}-{slot.endTime}</span>
                             <span className="muted">({remain}/{slot.capacity})</span>
                             {canBook ? (
-                              <Link className="btn primary" to={`/appointment?${qs.toString()}`} style={{padding:"6px 10px"}}>
+                              <Link className="btn primary" to={`/appointment?${qs.toString()}`} style={{ padding: "6px 10px" }}>
                                 Đặt lịch
                               </Link>
                             ) : (

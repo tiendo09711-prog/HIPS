@@ -10,9 +10,9 @@ function formatValue(value) {
 
 export default function AuditPage({ items }) {
   return (
-    <Card title="Audit log" subtitle="Admin theo doi thay doi nghiep vu va lich su cap nhat benh an">
+    <Card title="Audit log" subtitle="Admin theo dõi thay đổi nghiệp vụ và lịch sử cập nhật bệnh án">
       {!items?.length ? (
-        <div className="muted">Chua co audit log.</div>
+        <div className="muted">Chưa có audit log.</div>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -22,7 +22,7 @@ export default function AuditPage({ items }) {
                 <th>Actor</th>
                 <th>Entity</th>
                 <th>Summary</th>
-                <th>Thoi gian</th>
+                <th>Thời gian</th>
               </tr>
             </thead>
             <tbody>

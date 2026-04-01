@@ -11,14 +11,14 @@ function currency(value, code = "VND") {
 }
 
 function renderItemSummary(items = [], code = "VND") {
-  if (!items.length) return <span className="muted">Chua co billing item.</span>;
+  if (!items.length) return <span className="muted">Chưa có mục thanh toán.</span>;
 
   return (
     <div className="invoice-item-list">
       {items.map((item, index) => (
         <div className="invoice-item-row" key={`${item.sourceKey || item.sourceId || item.title}-${index}`}>
           <div>
-            <strong>{item.title || "Chi phi"}</strong>
+            <strong>{item.title || "Chi phí"}</strong>
             <div className="muted">{item.description || item.itemType || "-"}</div>
           </div>
           <div className="invoice-item-amount">{currency(item.amount, code)}</div>
@@ -38,7 +38,7 @@ export default function PaymentsPage({ items, onPay }) {
     try {
       await onPay(id);
     } catch (err) {
-      setError(err.message || "Thanh toan that bai");
+      setError(err.message || "Thanh toán thất bại");
     } finally {
       setLoadingId("");
     }
@@ -46,17 +46,17 @@ export default function PaymentsPage({ items, onPay }) {
 
   return (
     <Card
-      title="Thanh toan va hoa don"
-      subtitle="Invoice gom billing items, dat coc, so da thu, so can thu them va refund khi huy lich"
+      title="Thanh toán và hóa đơn"
+      subtitle="Invoice gồm billing items, đặt cọc, số đã thu, số cần thu thêm và refund khi hủy lịch"
     >
       {error ? <div className="error-box">{error}</div> : null}
       {!items?.length ? (
-        <div className="muted">Chua co du lieu thanh toan.</div>
+        <div className="muted">Chưa có dữ liệu thanh toán.</div>
       ) : (
         <div className="stack-md">
           {items.map((item) => {
             const dueNow = Number(item.depositDue || 0) > 0 ? Number(item.depositDue || 0) : Number(item.balanceDue || 0);
-            const actionLabel = Number(item.depositDue || 0) > 0 ? "Thanh toan dat coc" : "Thanh toan phan con lai";
+            const actionLabel = Number(item.depositDue || 0) > 0 ? "Thanh toán đặt cọc" : "Thanh toán phần còn lại";
 
             return (
               <div className="record-box" key={item._id}>
@@ -64,7 +64,7 @@ export default function PaymentsPage({ items, onPay }) {
                   <div>
                     <strong>{item.invoiceNumber || item._id}</strong>
                     <div className="muted">
-                      Cap nhat: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
+                      Cập nhật: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
                     </div>
                   </div>
                   <div className="row auto-fit">
@@ -75,23 +75,23 @@ export default function PaymentsPage({ items, onPay }) {
 
                 <div className="invoice-summary-grid">
                   <div className="stat-box">
-                    <div className="stat-label">Tong chi phi</div>
+                    <div className="stat-label">Tổng chi phí</div>
                     <div className="stat-value">{currency(item.totalAmount, item.currency || "VND")}</div>
                   </div>
                   <div className="stat-box">
-                    <div className="stat-label">Dat coc den han</div>
+                    <div className="stat-label">Đặt cọc đến hạn</div>
                     <div className="stat-value">{currency(item.depositDue, item.currency || "VND")}</div>
                   </div>
                   <div className="stat-box">
-                    <div className="stat-label">Da thu</div>
+                    <div className="stat-label">Đã thu</div>
                     <div className="stat-value">{currency(item.amountPaid, item.currency || "VND")}</div>
                   </div>
                   <div className="stat-box">
-                    <div className="stat-label">Da hoan</div>
+                    <div className="stat-label">Đã hoàn</div>
                     <div className="stat-value">{currency(item.amountRefunded, item.currency || "VND")}</div>
                   </div>
                   <div className="stat-box">
-                    <div className="stat-label">Con phai thu</div>
+                    <div className="stat-label">Còn phải thu</div>
                     <div className="stat-value">{currency(item.amountOutstanding, item.currency || "VND")}</div>
                   </div>
                 </div>
@@ -103,7 +103,7 @@ export default function PaymentsPage({ items, onPay }) {
 
                 <div className="row between">
                   <div className="muted">
-                    Giao dich gan nhat: {item.lastPaymentAtText || item.refundedAtText || "-"}
+                    Giao dịch gần nhất: {item.lastPaymentAtText || item.refundedAtText || "-"}
                   </div>
                   {dueNow > 0 ? (
                     <button
@@ -111,10 +111,10 @@ export default function PaymentsPage({ items, onPay }) {
                       disabled={loadingId === item._id}
                       onClick={() => handlePay(item._id)}
                     >
-                      {loadingId === item._id ? "Dang xu ly..." : `${actionLabel} (${currency(dueNow, item.currency || "VND")})`}
+                      {loadingId === item._id ? "Đang xử lý..." : `${actionLabel} (${currency(dueNow, item.currency || "VND")})`}
                     </button>
                   ) : (
-                    <span className="muted">Khong con khoan den han</span>
+                    <span className="muted">Không còn khoản đến hạn</span>
                   )}
                 </div>
               </div>

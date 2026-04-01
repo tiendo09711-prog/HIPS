@@ -27,7 +27,7 @@ export default function Login() {
 
       window.location.href = result.targetPortal || "http://localhost:5173";
     } catch (err) {
-      setError(err.message || "Dang nhap that bai");
+      setError(err.message || "Đăng nhập thất bại");
     } finally {
       setLoading(false);
     }
@@ -35,37 +35,37 @@ export default function Login() {
 
   return (
     <section style={{ maxWidth: 480, margin: "32px auto" }}>
-      <h1>Dang nhap HIPS</h1>
+      <h1>Đăng nhập HIPS</h1>
 
       <form className="form" onSubmit={handleSubmit}>
         <div>
-          <label>Email hoac username</label>
+          <label>Email hoặc username</label>
           <input
             value={form.emailOrUsername}
             onChange={(e) => setForm((prev) => ({ ...prev, emailOrUsername: e.target.value }))}
-            placeholder="Benh nhan / nhan vien / quan tri"
+            placeholder="Bệnh nhân / nhân viên / quản trị"
           />
         </div>
 
         <div>
-          <label>Mat khau</label>
+          <label>Mật khẩu</label>
           <div className="password-field">
             <input
               className="password-field-input"
               type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-              placeholder="Nhap mat khau"
+              placeholder="Nhập mật khẩu"
               autoComplete="current-password"
             />
             <button
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "An mat khau" : "Hien mat khau"}
-              title={showPassword ? "An mat khau" : "Hien mat khau"}
+              aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             >
-              {showPassword ? "An" : "Hien"}
+              {showPassword ? "Ẩn" : "Hiện"}
             </button>
           </div>
         </div>
@@ -73,11 +73,11 @@ export default function Login() {
         {error ? <div className="error-box">{error}</div> : null}
 
         <button className="btn primary" disabled={loading}>
-          {loading ? "Dang dang nhap..." : "Dang nhap"}
+          {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>
 
         <div className="muted">
-          Chua co tai khoan? <Link to="/register">Dang ky patient portal</Link>
+          Chưa có tài khoản? <Link to="/register">Đăng ký patient portal</Link>
         </div>
       </form>
     </section>

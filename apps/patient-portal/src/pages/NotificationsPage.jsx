@@ -18,17 +18,17 @@ export default function NotificationsPage({ items, onMarkRead }) {
     try {
       await onMarkRead(id);
     } catch (err) {
-      setError(err.message || "Khong the cap nhat trang thai thong bao");
+      setError(err.message || "Không thể cập nhật trạng thái thông báo");
     } finally {
       setLoadingId("");
     }
   }
 
   return (
-    <Card title="Thong bao tu dong" subtitle="Xac nhan dat lich, reminder, ket qua xet nghiem va don thuoc san sang">
+    <Card title="Thông báo tự động" subtitle="Xác nhận đặt lịch, reminder, kết quả xét nghiệm và đơn thuốc sẵn sàng">
       {error ? <div className="error-box">{error}</div> : null}
       {!items?.length ? (
-        <div className="muted">Chua co thong bao nao.</div>
+        <div className="muted">Chưa có thông báo nào.</div>
       ) : (
         <div className="stack-md">
           {items.map((item) => (
@@ -40,7 +40,7 @@ export default function NotificationsPage({ items, onMarkRead }) {
                     <StatusBadge value={item.status} />
                     {!item.isRead ? <span className="badge badge-warn">UNREAD</span> : null}
                   </div>
-                  <strong>{item.title || "Thong bao"}</strong>
+                  <strong>{item.title || "Thông báo"}</strong>
                 </div>
                 {!item.isRead ? (
                   <button
@@ -48,17 +48,17 @@ export default function NotificationsPage({ items, onMarkRead }) {
                     disabled={loadingId === item._id}
                     onClick={() => handleMarkRead(item._id)}
                   >
-                    {loadingId === item._id ? "Dang cap nhat..." : "Danh dau da doc"}
+                    {loadingId === item._id ? "Đang cập nhật..." : "Đánh dấu đã đọc"}
                   </button>
                 ) : null}
               </div>
 
               <div>{item.message || "-"}</div>
               <div className="list-rows muted">
-                <div><strong>Tao luc:</strong> {item.createdAtText || "-"}</div>
-                <div><strong>Hen gui:</strong> {item.scheduledForText || "-"}</div>
-                <div><strong>Kenh:</strong> {summarizeChannels(item.deliveries)}</div>
-                <div><strong>Da doc:</strong> {item.readAtText || (item.isRead ? "Da doc" : "Chua doc")}</div>
+                <div><strong>Tạo lúc:</strong> {item.createdAtText || "-"}</div>
+                <div><strong>Hẹn gửi:</strong> {item.scheduledForText || "-"}</div>
+                <div><strong>Kênh:</strong> {summarizeChannels(item.deliveries)}</div>
+                <div><strong>Đã đọc:</strong> {item.readAtText || (item.isRead ? "Đã đọc" : "Chưa đọc")}</div>
               </div>
             </div>
           ))}

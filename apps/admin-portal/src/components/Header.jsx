@@ -9,23 +9,23 @@ export default function Header({ user, onLogout }) {
           <div>
             <div className="brand-title">HIPS - Admin Portal</div>
             <div className="muted">
-              Quan tri danh muc, staff, lich lam viec, CMS, thong ke van hanh va audit.
+              Quản trị danh mục, staff, lịch làm việc, CMS, thống kê vận hành và audit.
             </div>
           </div>
           <div className="row auto-fit">
-            <div className="badge">{user ? `${user.username} - ${user.role}` : "Chua dang nhap"}</div>
-            {user ? <button className="btn" onClick={onLogout}>Dang xuat</button> : null}
+            <div className="badge">{user ? `${user.username} - ${user.role}` : "Chưa đăng nhập"}</div>
+            {user ? <button className="btn" onClick={onLogout}>Đăng xuất</button> : null}
           </div>
         </div>
         <nav className="nav">
-          <NavLink to="/">Tong quan</NavLink>
-          <NavLink to="/users">Nguoi dung</NavLink>
-          <NavLink to="/departments">Khoa phong</NavLink>
-          <NavLink to="/doctors">Nhan su</NavLink>
-          <NavLink to="/schedules">Lich kham</NavLink>
+          <NavLink to="/">Tổng quan</NavLink>
+          <NavLink to="/users">Người dùng</NavLink>
+          <NavLink to="/departments">Khoa phòng</NavLink>
+          <NavLink to="/doctors">Nhân sự</NavLink>
+          <NavLink to="/schedules">Lịch khám</NavLink>
           <NavLink to="/news">CMS</NavLink>
           <NavLink to="/audit">Audit</NavLink>
-          <NavLink to="/settings">Cau hinh</NavLink>
+          <NavLink to="/settings">Cấu hình</NavLink>
         </nav>
       </div>
     </header>

@@ -45,7 +45,7 @@ export default function BookingPage() {
       });
       setItems(response.items || []);
     } catch (err) {
-      setError(err.message || "Khong tai duoc lich kham");
+      setError(err.message || "Không tải được lịch khám");
     } finally {
       setLoading(false);
     }
@@ -61,7 +61,7 @@ export default function BookingPage() {
           staffId: params.get("staffId") || "",
         });
       } catch (err) {
-        setError(err.message || "Khong tai duoc du lieu dat lich");
+        setError(err.message || "Không tải được dữ liệu đặt lịch");
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,36 +81,36 @@ export default function BookingPage() {
   return (
     <div className="stack-lg">
       <Card
-        title={rescheduleId ? "Doi lich kham" : "Dat lich kham"}
+        title={rescheduleId ? "Đổi lịch khám" : "Đặt lịch khám"}
         subtitle={
           rescheduleId
-            ? "Chon slot moi de doi lich tren ma hen hien tai."
-            : "Tra cuu slot con trong trong khu vuc rieng tu cua benh nhan truoc khi giu cho."
+            ? "Chọn slot mới để đổi lịch trên mã hẹn hiện tại."
+            : "Tra cứu slot còn trống trong khu vực riêng tư của bệnh nhân trước khi giữ chỗ."
         }
-        actions={[<Link key="appointments" className="btn" to="/appointments">Xem lich kham</Link>]}
+        actions={[<Link key="appointments" className="btn" to="/appointments">Xem lịch khám</Link>]}
       >
         {rescheduleId ? (
-          <div className="success-box">Ban dang o che do doi lich. Hay chon slot kham moi phu hop.</div>
+          <div className="success-box">Bạn đang ở chế độ đổi lịch. Hãy chọn slot khám mới phù hợp.</div>
         ) : null}
 
         <div className="row">
           <div>
-            <label>Ngay kham</label>
+            <label>Ngày khám</label>
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
           </div>
           <div>
-            <label>Khoa/Phong</label>
+            <label>Khoa/Phòng</label>
             <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)}>
-              <option value="">-- Tat ca --</option>
+              <option value="">-- Tất cả --</option>
               {departments.map((department) => (
                 <option key={department._id} value={department._id}>{department.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <label>Bac si</label>
+            <label>Bác sĩ</label>
             <select value={staffId} onChange={(event) => setStaffId(event.target.value)}>
-              <option value="">-- Tat ca --</option>
+              <option value="">-- Tất cả --</option>
               {doctors.map((doctor) => (
                 <option key={doctor._id} value={doctor._id}>{doctor.fullName}</option>
               ))}
@@ -118,7 +118,7 @@ export default function BookingPage() {
           </div>
           <div style={{ flex: "0 0 180px", alignSelf: "end" }}>
             <button className="btn primary" type="button" onClick={handleSearch} disabled={loading}>
-              {loading ? "Dang tim..." : "Tra cuu slot"}
+              {loading ? "Đang tìm..." : "Tra cứu slot"}
             </button>
           </div>
         </div>
@@ -127,23 +127,23 @@ export default function BookingPage() {
       {error ? <div className="error-box">{error}</div> : null}
 
       <Card
-        title={`Slot phu hop (${items.length})`}
+        title={`Slot phù hợp (${items.length})`}
         subtitle={
           rescheduleId
-            ? "Nhan Chon slot moi de xac nhan doi lich."
-            : "Nhan Dat cho de chuyen sang buoc thanh toan giu cho 100.000 VND."
+            ? "Nhấn Chọn slot mới để xác nhận đổi lịch."
+            : "Nhấn Đặt chỗ để chuyển sang bước thanh toán giữ chỗ 100.000 VND."
         }
       >
         {!items.length ? (
-          <div className="muted">Chua co slot phu hop voi dieu kien ban chon.</div>
+          <div className="muted">Chưa có slot phù hợp với điều kiện bạn chọn.</div>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Ngay</th>
+                  <th>Ngày</th>
                   <th>Khoa</th>
-                  <th>Bac si</th>
+                  <th>Bác sĩ</th>
                   <th>Slots</th>
                 </tr>
               </thead>
@@ -176,10 +176,10 @@ export default function BookingPage() {
                               <span className="muted">({remain}/{slot.capacity})</span>
                               {canBook ? (
                                 <Link className="btn primary slot-action-btn" to={`/booking/checkout?${query.toString()}`}>
-                                  {rescheduleId ? "Chon slot moi" : "Dat cho"}
+                                  {rescheduleId ? "Chọn slot mới" : "Đặt chỗ"}
                                 </Link>
                               ) : (
-                                <span className="muted">Het cho</span>
+                                <span className="muted">Hết chỗ</span>
                               )}
                             </div>
                           );
