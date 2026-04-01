@@ -13,14 +13,12 @@ export default function Header({ user, profile, onLogout }) {
           <div>
             <div className="brand-title">HIPS - Staff Portal</div>
             <div className="muted">
-              He thong nghiep vu cho tiep don, kham benh, can lam sang, cap phat thuoc va thanh toan.
+              Hệ thống nghiệp vụ cho tiếp đón, khám bệnh, cận lâm sàng, cấp phát thuốc và thanh toán.
             </div>
           </div>
           <div className="row auto-fit">
-            <div className="badge">
-              {user ? `${user.username} - ${caps.label}` : "Chua dang nhap"}
-            </div>
-            {user ? <button className="btn" onClick={onLogout}>Dang xuat</button> : null}
+            <div className="badge">{user ? `${user.username} - ${caps.label}` : "Chưa đăng nhập"}</div>
+            {user ? <button className="btn" onClick={onLogout}>Đăng xuất</button> : null}
           </div>
         </div>
 

@@ -21,9 +21,9 @@ export default function PaymentsPage({ items, profile, onCollect }) {
         stage: item.nextAction?.type === "PAY_DEPOSIT" ? "DEPOSIT" : "FINAL",
         method: "CASH",
       });
-      setMessage(`Da ghi nhan thanh toan cho hoa don ${item.invoiceNumber || item._id}.`);
+      setMessage(`Đã ghi nhận thanh toán cho hóa đơn ${item.invoiceNumber || item._id}.`);
     } catch (err) {
-      setError(err.message || "Thu tien that bai");
+      setError(err.message || "Thu tiền thất bại");
     } finally {
       setLoadingId("");
     }
@@ -31,30 +31,30 @@ export default function PaymentsPage({ items, profile, onCollect }) {
 
   if (!caps.canManagePayments) {
     return (
-      <Card title="Thu ngan">
-        <div className="error-box">Tai khoan hien tai khong co quyen xu ly thanh toan.</div>
+      <Card title="Thu ngân">
+        <div className="error-box">Tài khoản hiện tại không có quyền xử lý thanh toán.</div>
       </Card>
     );
   }
 
   return (
-    <Card title="Cong viec thu ngan" subtitle="Thu ngan xem cong no, thu tien dat coc va thu tien phan con lai">
+    <Card title="Công việc thu ngân" subtitle="Thu ngân xem công nợ, thu tiền đặt cọc và thu tiền phần còn lại">
       {message ? <div className="success-box">{message}</div> : null}
       {error ? <div className="error-box">{error}</div> : null}
       {!items?.length ? (
-        <div className="muted">Chua co hoa don nao can xu ly.</div>
+        <div className="muted">Chưa có hóa đơn nào cần xử lý.</div>
       ) : (
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Hoa don</th>
-                <th>Benh nhan</th>
-                <th>Lich hen</th>
-                <th>Trang thai</th>
-                <th>Can thu</th>
-                <th>Da thu</th>
-                <th>Thao tac</th>
+                <th>Hóa đơn</th>
+                <th>Bệnh nhân</th>
+                <th>Lịch hẹn</th>
+                <th>Trạng thái</th>
+                <th>Cần thu</th>
+                <th>Đã thu</th>
+                <th>Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -85,10 +85,10 @@ export default function PaymentsPage({ items, profile, onCollect }) {
                         disabled={loadingId === item._id}
                         onClick={() => handleCollect(item)}
                       >
-                        {loadingId === item._id ? "Dang thu..." : "Thu tien"}
+                        {loadingId === item._id ? "Đang thu..." : "Thu tiền"}
                       </button>
                     ) : (
-                      <span className="muted">Da tat toan</span>
+                      <span className="muted">Đã tất toán</span>
                     )}
                   </td>
                 </tr>

@@ -9,19 +9,19 @@ export default function ExportsPage({ data }) {
 
   return (
     <div className="stack-lg">
-      <Card title="Tom tat xuat du lieu" subtitle="Portal gov co the tai file CSV chuan hoa va doi chieu mapping voi HIS">
+      <Card title="Tóm tắt xuất dữ liệu" subtitle="Portal gov có thể tải file CSV chuẩn hóa và đối chiếu mapping với HIS">
         <div className="grid stats-grid four-grid">
-          <div className="stat-box"><div className="stat-label">Lich hen</div><div className="stat-value">{data?.totals?.appointments || 0}</div></div>
-          <div className="stat-box"><div className="stat-label">Lan kham</div><div className="stat-value">{data?.totals?.encounters || 0}</div></div>
-          <div className="stat-box"><div className="stat-label">KQ xet nghiem</div><div className="stat-value">{data?.totals?.labs || 0}</div></div>
-          <div className="stat-box"><div className="stat-label">Thanh toan</div><div className="stat-value">{data?.totals?.payments || 0}</div></div>
+          <div className="stat-box"><div className="stat-label">Lịch hẹn</div><div className="stat-value">{data?.totals?.appointments || 0}</div></div>
+          <div className="stat-box"><div className="stat-label">Lần khám</div><div className="stat-value">{data?.totals?.encounters || 0}</div></div>
+          <div className="stat-box"><div className="stat-label">KQ xét nghiệm</div><div className="stat-value">{data?.totals?.labs || 0}</div></div>
+          <div className="stat-box"><div className="stat-label">Thanh toán</div><div className="stat-value">{data?.totals?.payments || 0}</div></div>
         </div>
       </Card>
 
-      <Card title="Danh sach goi xuat du lieu">
+      <Card title="Danh sách gói xuất dữ liệu">
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Tep</th><th>Mo ta</th><th>So ban ghi</th><th>Trang thai</th><th>Tai ve</th></tr></thead>
+            <thead><tr><th>Tệp</th><th>Mô tả</th><th>Số bản ghi</th><th>Trạng thái</th><th>Tải về</th></tr></thead>
             <tbody>
               {exports.map((item) => (
                 <tr key={item.key}>
@@ -31,7 +31,7 @@ export default function ExportsPage({ data }) {
                   <td><StatusBadge value={item.status} /></td>
                   <td>
                     <a className="btn" href={govApi.getExportDownloadUrl(item.key)}>
-                      Tai CSV
+                      Tải CSV
                     </a>
                   </td>
                 </tr>
@@ -41,7 +41,7 @@ export default function ExportsPage({ data }) {
         </div>
       </Card>
 
-      <Card title="Anh xa ma voi HIS gan nhat">
+      <Card title="Ánh xạ mã với HIS gần nhất">
         {latestMappings.length ? (
           <div className="table-wrap">
             <table className="table">
@@ -58,7 +58,7 @@ export default function ExportsPage({ data }) {
               </tbody>
             </table>
           </div>
-        ) : <div className="muted">Chua co external mapping.</div>}
+        ) : <div className="muted">Chưa có external mapping.</div>}
       </Card>
     </div>
   );

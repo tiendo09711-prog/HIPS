@@ -40,7 +40,7 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
       const res = await patientApi.getSchedules({ date: selectedDate });
       setSchedules(res.items || []);
     } catch (err) {
-      setError(err.message || "Khong tai duoc lich kham");
+      setError(err.message || "Không tải được lịch khám");
     } finally {
       setScheduleLoading(false);
     }
@@ -53,9 +53,9 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
     setMessage("");
     try {
       await onCancel(id);
-      setMessage("Da huy lich hen.");
+      setMessage("Đã hủy lịch hẹn.");
     } catch (err) {
-      setError(err.message || "Khong the huy lich hen");
+      setError(err.message || "Không thể hủy lịch hẹn");
     } finally {
       setLoadingId("");
     }
@@ -63,14 +63,14 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
 
   async function handleSubmit() {
     if (!selectedSlotKey) {
-      setError("Vui long chon slot kham.");
+      setError("Vui lòng chọn slot khám.");
       return;
     }
 
     const [scheduleId, startTime, endTime] = selectedSlotKey.split(":");
     const schedule = schedules.find((item) => item._id === scheduleId);
     if (!schedule) {
-      setError("Khong tim thay lich kham da chon.");
+      setError("Không tìm thấy lịch khám đã chọn.");
       return;
     }
 
@@ -88,16 +88,16 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
     try {
       if (rescheduleTargetId) {
         await onReschedule(rescheduleTargetId, payload);
-        setMessage("Da doi lich thanh cong.");
+        setMessage("Đã đổi lịch thành công.");
         setRescheduleTargetId("");
       } else {
         await onCreate(payload);
-        setMessage("Da tao lich hen moi.");
+        setMessage("Đã tạo lịch hẹn mới.");
       }
       setReason("");
       setSelectedSlotKey("");
     } catch (err) {
-      setError(err.message || "Khong luu duoc lich hen");
+      setError(err.message || "Không lưu được lịch hẹn");
     } finally {
       setSaving(false);
     }
@@ -106,21 +106,21 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
   return (
     <div className="stack-lg">
       <Card
-        title={rescheduleTargetId ? "Doi lich kham" : "Dat lich moi"}
-        subtitle="Benh nhan da dang nhap co the tu dat lich, doi lich va theo doi trang thai cho kham ngay trong patient portal"
+        title={rescheduleTargetId ? "Đổi lịch khám" : "Đặt lịch mới"}
+        subtitle="Bệnh nhân đã đăng nhập có thể tự đặt lịch, đổi lịch và theo dõi trạng thái chờ khám ngay trong patient portal"
       >
         <div className="grid two-grid">
           <div>
-            <label>Ngay kham</label>
+            <label>Ngày khám</label>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div>
-            <label>Ly do kham</label>
-            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Mo ta ngan gon" />
+            <label>Lý do khám</label>
+            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Mô tả ngắn gọn" />
           </div>
         </div>
 
-        {scheduleLoading ? <div className="loading-box top-gap">Dang tai lich trong ngay...</div> : null}
+        {scheduleLoading ? <div className="loading-box top-gap">Đang tải lịch trong ngày...</div> : null}
 
         {!scheduleLoading ? (
           <div className="stack-md top-gap">
@@ -152,7 +152,7 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
                 </div>
               </div>
             ))}
-            {!schedules.length ? <div className="muted">Khong co lich phu hop trong ngay da chon.</div> : null}
+            {!schedules.length ? <div className="muted">Không có lịch phù hợp trong ngày đã chọn.</div> : null}
           </div>
         ) : null}
 
@@ -161,7 +161,7 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
 
         <div className="section-actions top-gap">
           <button className="btn primary" type="button" disabled={saving || !selectedSlotKey} onClick={handleSubmit}>
-            {saving ? "Dang luu..." : rescheduleTargetId ? "Xac nhan doi lich" : "Dat lich moi"}
+            {saving ? "Đang lưu..." : rescheduleTargetId ? "Xác nhận đổi lịch" : "Đặt lịch mới"}
           </button>
           {rescheduleTargetId ? (
             <button
@@ -172,28 +172,28 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
                 setMessage("");
               }}
             >
-              Huy doi lich
+              Hủy đổi lịch
             </button>
           ) : null}
         </div>
       </Card>
 
-      <Card title="Lich su kham benh" subtitle="Danh sach lich hen va lan kham cua chinh benh nhan">
+      <Card title="Lịch sử khám bệnh" subtitle="Danh sách lịch hẹn và lần khám của chính bệnh nhân">
         {!items?.length ? (
-          <div className="muted">Chua co lich su kham.</div>
+          <div className="muted">Chưa có lịch sử khám.</div>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Ngay</th>
-                  <th>Khoa/Phong</th>
-                  <th>Bac si</th>
-                  <th>Khung gio</th>
-                  <th>Trang thai</th>
-                  <th>Cho kham</th>
-                  <th>Ly do</th>
-                  <th>Thao tac</th>
+                  <th>Ngày</th>
+                  <th>Khoa/Phòng</th>
+                  <th>Bác sĩ</th>
+                  <th>Khung giờ</th>
+                  <th>Trạng thái</th>
+                  <th>Chờ khám</th>
+                  <th>Lý do</th>
+                  <th>Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -205,7 +205,7 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
                     <tr key={item._id}>
                       <td>{item.dateText || item.createdAtText || "-"}</td>
                       <td>{item.department?.name || "-"}</td>
-                      <td>{item.staff?.fullName || "Chua chi dinh"}</td>
+                      <td>{item.staff?.fullName || "Chưa chỉ định"}</td>
                       <td>{item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</td>
                       <td><StatusBadge value={item.status} /></td>
                       <td>
@@ -228,7 +228,7 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
                                 disabled={loadingId === item._id}
                                 onClick={() => handleCancel(item._id)}
                               >
-                                {loadingId === item._id ? "Dang huy..." : "Huy lich"}
+                                {loadingId === item._id ? "Đang hủy..." : "Hủy lịch"}
                               </button>
                               <button
                                 className="btn"
@@ -239,7 +239,7 @@ export default function AppointmentsPage({ items, waitStatuses, onCancel, onCrea
                                   setError("");
                                 }}
                               >
-                                Doi lich
+                                Đổi lịch
                               </button>
                             </>
                           ) : (

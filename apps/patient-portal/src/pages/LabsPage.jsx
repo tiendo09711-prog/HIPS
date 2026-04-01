@@ -7,14 +7,14 @@ function getLabTitle(lab) {
   if (lab?.testGroup) return lab.testGroup;
   if (typeof lab?.testCatalog === "object" && lab.testCatalog?.name) return lab.testCatalog.name;
   if (typeof lab?.testCatalog === "string" && lab.testCatalog) return lab.testCatalog;
-  return "Phieu xet nghiem";
+  return "Phiếu xét nghiệm";
 }
 
 export default function LabsPage({ items }) {
   return (
-    <Card title="Ket qua xet nghiem" subtitle="Chi hien thi cac phieu da FINAL hoac VERIFIED">
+    <Card title="Kết quả xét nghiệm" subtitle="Chỉ hiển thị các phiếu đã FINAL hoặc VERIFIED">
       {!items?.length ? (
-        <div className="muted">Chua co ket qua xet nghiem da phat hanh.</div>
+        <div className="muted">Chưa có kết quả xét nghiệm đã phát hành.</div>
       ) : (
         <div className="stack-md">
           {items.map((lab) => (
@@ -26,26 +26,26 @@ export default function LabsPage({ items }) {
                 </div>
                 <div className="row auto-fit">
                   <StatusBadge value={lab.status} />
-                  {lab.status === "VERIFIED" ? <span className="badge">Da xac nhan</span> : null}
+                  {lab.status === "VERIFIED" ? <span className="badge">Đã xác nhận</span> : null}
                   <span className="badge">{lab.verifiedAtText || lab.finalizedAtText || lab.resultAtText || "-"}</span>
                 </div>
               </div>
 
               <div className="list-rows top-gap">
-                <div><strong>Chi dinh:</strong> {lab.indication || "-"}</div>
-                <div><strong>Tom tat:</strong> {lab.summary || "-"}</div>
-                <div><strong>Bat thuong:</strong> {lab.isAbnormal ? "Co" : "Khong"}</div>
+                <div><strong>Chỉ định:</strong> {lab.indication || "-"}</div>
+                <div><strong>Tóm tắt:</strong> {lab.summary || "-"}</div>
+                <div><strong>Bất thường:</strong> {lab.isAbnormal ? "Có" : "Không"}</div>
               </div>
 
               <div className="table-wrap top-gap">
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Ma</th>
-                      <th>Ten xet nghiem</th>
-                      <th>Ket qua</th>
-                      <th>Don vi</th>
-                      <th>Khoang tham chieu</th>
+                      <th>Mã</th>
+                      <th>Tên xét nghiệm</th>
+                      <th>Kết quả</th>
+                      <th>Đơn vị</th>
+                      <th>Khoảng tham chiếu</th>
                       <th>Flag</th>
                     </tr>
                   </thead>
@@ -64,7 +64,7 @@ export default function LabsPage({ items }) {
                 </table>
               </div>
 
-              <div className="top-gap"><strong>Ghi chu:</strong> {lab.note || "-"}</div>
+              <div className="top-gap"><strong>Ghi chú:</strong> {lab.note || "-"}</div>
             </div>
           ))}
         </div>

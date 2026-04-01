@@ -1,5 +1,5 @@
-import React from 'react';
-import Card from '../components/Card.jsx';
+import React from "react";
+import Card from "../components/Card.jsx";
 
 export default function DashboardPage({ stats, settings }) {
   const totals = stats?.totals || {};
@@ -8,7 +8,7 @@ export default function DashboardPage({ stats, settings }) {
 
   return (
     <div className="stack-lg">
-      <Card title={settings?.name || 'Bệnh viện Demo'} subtitle="Trang tổng quan quản trị trung tâm của HIPS">
+      <Card title={settings?.name || "Bệnh viện Demo"} subtitle="Trang tổng quan quản trị trung tâm của HIPS">
         <div className="grid stats-grid six-grid">
           <div className="stat-box"><div className="stat-label">Users</div><div className="stat-value">{totals.users || 0}</div></div>
           <div className="stat-box"><div className="stat-label">Khoa/phòng</div><div className="stat-value">{totals.departments || 0}</div></div>
@@ -20,7 +20,7 @@ export default function DashboardPage({ stats, settings }) {
       </Card>
 
       <div className="grid two-grid">
-        <Card title="Phân bố vai trò user">
+        <Card title="Phân bổ vai trò user">
           <div className="list-rows">
             <div><strong>ADMIN:</strong> {itemsByRole.ADMIN || 0}</div>
             <div><strong>STAFF:</strong> {itemsByRole.STAFF || 0}</div>
@@ -31,10 +31,10 @@ export default function DashboardPage({ stats, settings }) {
 
         <Card title="Thông tin bệnh viện">
           <div className="list-rows">
-            <div><strong>Mã đơn vị:</strong> {settings?.code || '-'}</div>
-            <div><strong>Tên:</strong> {settings?.name || '-'}</div>
-            <div><strong>Địa chỉ:</strong> {settings?.address || '-'}</div>
-            <div><strong>Điện thoại:</strong> {settings?.phone || '-'}</div>
+            <div><strong>Mã đơn vị:</strong> {settings?.code || "-"}</div>
+            <div><strong>Tên:</strong> {settings?.name || "-"}</div>
+            <div><strong>Địa chỉ:</strong> {settings?.address || "-"}</div>
+            <div><strong>Điện thoại:</strong> {settings?.phone || "-"}</div>
           </div>
         </Card>
       </div>
@@ -47,10 +47,10 @@ export default function DashboardPage({ stats, settings }) {
               <tbody>
                 {recentAppointments.map((item) => (
                   <tr key={item._id}>
-                    <td>{item.patientId?.fullName || '-'}</td>
-                    <td>{item.departmentId?.name || '-'}</td>
-                    <td>{item.status || '-'}</td>
-                    <td>{item.reason || '-'}</td>
+                    <td>{item.patientId?.fullName || "-"}</td>
+                    <td>{item.departmentId?.name || "-"}</td>
+                    <td>{item.status || "-"}</td>
+                    <td>{item.reason || "-"}</td>
                   </tr>
                 ))}
               </tbody>
