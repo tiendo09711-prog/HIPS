@@ -1,6 +1,11 @@
 const mongoose = require("mongoose");
 const { asyncHandler } = require("../utils/asyncHandler");
 const { HttpError } = require("../utils/httpError");
+const { AuditLog } = require("../models/AuditLog");
+const { EpidemicSignal } = require("../models/EpidemicSignal");
+const { ExternalIdMap } = require("../models/ExternalIdMap");
+const { ReportSnapshot } = require("../models/ReportSnapshot");
+const { SyncLog } = require("../models/SyncLog");
 
 function toObjectId(value) {
   if (!value) return null;
@@ -52,6 +57,27 @@ function formatPeriod(period) {
   return `${from} -> ${to}`;
 }
 
+function setObjectIdOrStringFilter(query, key, value) {
+  const raw = String(value || "").trim();
+  if (!raw) return;
+
+  const objectId = toObjectId(raw);
+  query[key] = objectId || raw;
+}
+
+function escapeCsvValue(value) {
+  if (value === null || value === undefined) return "";
+  const text = String(value);
+  if (/[",\n]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+function toCsv(rows = []) {
+  return rows.map((row) => row.map(escapeCsvValue).join(",")).join("\n");
+}
+
 const getGovDashboard = asyncHandler(async (req, res) => {
   const db = mongoose.connection.db;
   if (!db) throw new HttpError(500, "Database connection is not ready");
@@ -77,10 +103,10 @@ const getGovDashboard = asyncHandler(async (req, res) => {
     db.collection("medicalRecords").countDocuments(tenantFilter),
     db.collection("labResults").countDocuments(tenantFilter),
     db.collection("prescriptions").countDocuments(tenantFilter),
-    db.collection("reportSnapshots").countDocuments(tenantFilter),
-    db.collection("reportSnapshots").find(tenantFilter).sort({ generatedAt: -1, _id: -1 }).limit(5).toArray(),
-    db.collection("epidemicSignals").find(tenantFilter).sort({ date: -1, _id: -1 }).limit(5).toArray(),
-    db.collection("syncLogs").find(tenantFilter).sort({ createdAt: -1, _id: -1 }).limit(5).toArray(),
+    ReportSnapshot.countDocuments(tenantFilter),
+    ReportSnapshot.find(tenantFilter).sort({ generatedAt: -1, _id: -1 }).limit(5).lean(),
+    EpidemicSignal.find(tenantFilter).sort({ date: -1, _id: -1 }).limit(5).lean(),
+    SyncLog.find(tenantFilter).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
   ]);
 
   res.json({
@@ -124,11 +150,7 @@ const getGovReports = asyncHandler(async (req, res) => {
     }
   }
 
-  const items = await db
-    .collection("reportSnapshots")
-    .find(query)
-    .sort({ generatedAt: -1, _id: -1 })
-    .toArray();
+  const items = await ReportSnapshot.find(query).sort({ generatedAt: -1, _id: -1 }).lean();
 
   const summary = items.reduce(
     (acc, item) => {
@@ -165,11 +187,7 @@ const getGovEpidemicSignals = asyncHandler(async (req, res) => {
     query.date = dateFilter;
   }
 
-  const items = await db
-    .collection("epidemicSignals")
-    .find(query)
-    .sort({ date: -1, _id: -1 })
-    .toArray();
+  const items = await EpidemicSignal.find(query).sort({ date: -1, _id: -1 }).lean();
 
   const grouped = {};
   let totalCases = 0;
@@ -206,7 +224,7 @@ const getGovExportSummary = asyncHandler(async (req, res) => {
     db.collection("encounters").countDocuments(tenantFilter),
     db.collection("labResults").countDocuments(tenantFilter),
     db.collection("payments").countDocuments(tenantFilter),
-    db.collection("externalIdMaps").find(tenantFilter).sort({ _id: -1 }).limit(10).toArray(),
+    ExternalIdMap.find(tenantFilter).sort({ _id: -1 }).limit(10).lean(),
   ]);
 
   res.json({
@@ -258,10 +276,23 @@ const getGovAuditLogs = asyncHandler(async (req, res) => {
 
   const tenantFilter = getTenantFilter(req);
   const limit = Math.max(1, Math.min(Number(req.query?.limit || 20), 100));
+  const auditQuery = { ...tenantFilter };
+
+  if (req.query?.entity) {
+    auditQuery.entity = String(req.query.entity).trim().toUpperCase();
+  }
+  if (req.query?.action) {
+    auditQuery.action = String(req.query.action).trim().toUpperCase();
+  }
+
+  setObjectIdOrStringFilter(auditQuery, "entityId", req.query?.entityId);
+  setObjectIdOrStringFilter(auditQuery, "patientId", req.query?.patientId);
+  setObjectIdOrStringFilter(auditQuery, "encounterId", req.query?.encounterId);
+  setObjectIdOrStringFilter(auditQuery, "appointmentId", req.query?.appointmentId);
 
   const [auditLogs, syncLogs] = await Promise.all([
-    db.collection("auditLogs").find(tenantFilter).sort({ createdAt: -1, _id: -1 }).limit(limit).toArray(),
-    db.collection("syncLogs").find(tenantFilter).sort({ createdAt: -1, _id: -1 }).limit(limit).toArray(),
+    AuditLog.find(auditQuery).sort({ createdAt: -1, _id: -1 }).limit(limit).lean(),
+    SyncLog.find(tenantFilter).sort({ createdAt: -1, _id: -1 }).limit(limit).lean(),
   ]);
 
   res.json({
@@ -272,10 +303,90 @@ const getGovAuditLogs = asyncHandler(async (req, res) => {
   });
 });
 
+const getGovExportDataset = asyncHandler(async (req, res) => {
+  const db = mongoose.connection.db;
+  if (!db) throw new HttpError(500, "Database connection is not ready");
+
+  const tenantFilter = getTenantFilter(req);
+  const dataset = String(req.params?.dataset || "").trim().toLowerCase();
+
+  let fileName = "";
+  let rows = [];
+
+  if (dataset === "appointments") {
+    const items = await db.collection("appointments").find(tenantFilter).sort({ createdAt: -1, _id: -1 }).toArray();
+    fileName = "gov_appointments.csv";
+    rows = [
+      ["bookingCode", "status", "patientId", "departmentId", "staffId", "scheduleId", "startTime", "endTime", "createdAt"],
+      ...items.map((item) => [
+        item.bookingCode || "",
+        item.status || "",
+        item.patientId || "",
+        item.departmentId || "",
+        item.staffId || "",
+        item.scheduleId || "",
+        item.slot?.startTime || "",
+        item.slot?.endTime || "",
+        item.createdAt || "",
+      ]),
+    ];
+  } else if (dataset === "encounters") {
+    const items = await db.collection("encounters").find(tenantFilter).sort({ encounterAt: -1, _id: -1 }).toArray();
+    fileName = "gov_encounters.csv";
+    rows = [
+      ["appointmentId", "patientId", "staffId", "departmentId", "status", "encounterAt"],
+      ...items.map((item) => [
+        item.appointmentId || "",
+        item.patientId || "",
+        item.staffId || "",
+        item.departmentId || "",
+        item.status || "",
+        item.encounterAt || "",
+      ]),
+    ];
+  } else if (dataset === "labs") {
+    const items = await db.collection("labResults").find(tenantFilter).sort({ orderedAt: -1, _id: -1 }).toArray();
+    fileName = "gov_labs.csv";
+    rows = [
+      ["appointmentId", "patientId", "orderName", "testGroup", "status", "resultAt"],
+      ...items.map((item) => [
+        item.appointmentId || "",
+        item.patientId || "",
+        item.orderName || "",
+        item.testGroup || "",
+        item.status || "",
+        item.resultAt || item.verifiedAt || item.finalizedAt || "",
+      ]),
+    ];
+  } else if (dataset === "payments") {
+    const items = await db.collection("payments").find(tenantFilter).sort({ updatedAt: -1, _id: -1 }).toArray();
+    fileName = "gov_payments.csv";
+    rows = [
+      ["invoiceNumber", "patientId", "appointmentId", "status", "amountPaid", "amountOutstanding", "updatedAt"],
+      ...items.map((item) => [
+        item.invoiceNumber || "",
+        item.patientId || "",
+        item.appointmentId || "",
+        item.status || "",
+        item.amountPaid || 0,
+        item.amountOutstanding || 0,
+        item.updatedAt || "",
+      ]),
+    ];
+  } else {
+    throw new HttpError(404, "Unsupported export dataset");
+  }
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+  res.send(toCsv(rows));
+});
+
 module.exports = {
   getGovDashboard,
   getGovReports,
   getGovEpidemicSignals,
   getGovExportSummary,
   getGovAuditLogs,
+  getGovExportDataset,
 };

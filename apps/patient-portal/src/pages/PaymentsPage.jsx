@@ -10,6 +10,24 @@ function currency(value, code = "VND") {
   }
 }
 
+function renderItemSummary(items = [], code = "VND") {
+  if (!items.length) return <span className="muted">Chua co billing item.</span>;
+
+  return (
+    <div className="invoice-item-list">
+      {items.map((item, index) => (
+        <div className="invoice-item-row" key={`${item.sourceKey || item.sourceId || item.title}-${index}`}>
+          <div>
+            <strong>{item.title || "Chi phi"}</strong>
+            <div className="muted">{item.description || item.itemType || "-"}</div>
+          </div>
+          <div className="invoice-item-amount">{currency(item.amount, code)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function PaymentsPage({ items, onPay }) {
   const [loadingId, setLoadingId] = useState("");
   const [error, setError] = useState("");
@@ -20,51 +38,88 @@ export default function PaymentsPage({ items, onPay }) {
     try {
       await onPay(id);
     } catch (err) {
-      setError(err.message || "Thanh toán thất bại");
+      setError(err.message || "Thanh toan that bai");
     } finally {
       setLoadingId("");
     }
   }
 
   return (
-    <Card title="Thanh toán trực tuyến (mô phỏng)" subtitle="Cho phép thanh toán mock cho các khoản chưa trả">
+    <Card
+      title="Thanh toan va hoa don"
+      subtitle="Invoice gom billing items, dat coc, so da thu, so can thu them va refund khi huy lich"
+    >
       {error ? <div className="error-box">{error}</div> : null}
       {!items?.length ? (
-        <div className="muted">Chưa có dữ liệu thanh toán.</div>
+        <div className="muted">Chua co du lieu thanh toan.</div>
       ) : (
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Ngày</th>
-                <th>Số tiền</th>
-                <th>Phương thức</th>
-                <th>Trạng thái</th>
-                <th>Mã giao dịch</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item._id}>
-                  <td>{item.paidAtText || item.createdAtText || "-"}</td>
-                  <td>{currency(item.amount, item.currency || "VND")}</td>
-                  <td>{item.method || "-"}</td>
-                  <td><StatusBadge value={item.status} /></td>
-                  <td>{item.providerRef || "-"}</td>
-                  <td>
-                    {item.status === "PAID" ? (
-                      <span className="muted">Đã thanh toán</span>
-                    ) : (
-                      <button className="btn primary" disabled={loadingId === item._id} onClick={() => handlePay(item._id)}>
-                        {loadingId === item._id ? "Đang xử lý..." : "Thanh toán"}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="stack-md">
+          {items.map((item) => {
+            const dueNow = Number(item.depositDue || 0) > 0 ? Number(item.depositDue || 0) : Number(item.balanceDue || 0);
+            const actionLabel = Number(item.depositDue || 0) > 0 ? "Thanh toan dat coc" : "Thanh toan phan con lai";
+
+            return (
+              <div className="record-box" key={item._id}>
+                <div className="row between">
+                  <div>
+                    <strong>{item.invoiceNumber || item._id}</strong>
+                    <div className="muted">
+                      Cap nhat: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
+                    </div>
+                  </div>
+                  <div className="row auto-fit">
+                    <StatusBadge value={item.status} />
+                    <StatusBadge value={item.settlementStatus} />
+                  </div>
+                </div>
+
+                <div className="invoice-summary-grid">
+                  <div className="stat-box">
+                    <div className="stat-label">Tong chi phi</div>
+                    <div className="stat-value">{currency(item.totalAmount, item.currency || "VND")}</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Dat coc den han</div>
+                    <div className="stat-value">{currency(item.depositDue, item.currency || "VND")}</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Da thu</div>
+                    <div className="stat-value">{currency(item.amountPaid, item.currency || "VND")}</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Da hoan</div>
+                    <div className="stat-value">{currency(item.amountRefunded, item.currency || "VND")}</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Con phai thu</div>
+                    <div className="stat-value">{currency(item.amountOutstanding, item.currency || "VND")}</div>
+                  </div>
+                </div>
+
+                <div>
+                  <strong>Billing items</strong>
+                  {renderItemSummary(item.billingItems, item.currency || "VND")}
+                </div>
+
+                <div className="row between">
+                  <div className="muted">
+                    Giao dich gan nhat: {item.lastPaymentAtText || item.refundedAtText || "-"}
+                  </div>
+                  {dueNow > 0 ? (
+                    <button
+                      className="btn primary"
+                      disabled={loadingId === item._id}
+                      onClick={() => handlePay(item._id)}
+                    >
+                      {loadingId === item._id ? "Dang xu ly..." : `${actionLabel} (${currency(dueNow, item.currency || "VND")})`}
+                    </button>
+                  ) : (
+                    <span className="muted">Khong con khoan den han</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </Card>

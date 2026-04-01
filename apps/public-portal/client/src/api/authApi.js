@@ -1,16 +1,13 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
 const TENANT_ID = import.meta.env.VITE_TENANT_ID || "";
 
-function buildUrl(path) {
+async function request(path, options = {}) {
   const url = new URL(`${API_BASE_URL}${path}`);
   if (TENANT_ID && !url.searchParams.get("tenantId")) {
     url.searchParams.set("tenantId", TENANT_ID);
   }
-  return url.toString();
-}
 
-async function request(path, options = {}) {
-  const response = await fetch(buildUrl(path), {
+  const response = await fetch(url.toString(), {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -37,6 +34,20 @@ export function login(emailOrUsername, password) {
 
 export function register(payload) {
   return request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestOtp(payload) {
+  return request("/auth/otp/request", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyOtp(payload) {
+  return request("/auth/otp/verify", {
     method: "POST",
     body: JSON.stringify(payload),
   });

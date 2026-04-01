@@ -1,11 +1,18 @@
 const { asyncHandler } = require("../utils/asyncHandler");
-const { validateLogin, validateRegister } = require("../validators/auth.validators");
-const { loginWithPassword, registerPatientAccount } = require("../services/auth.service");
+const {
+  validateLogin,
+  validateOtpRequest,
+  validateOtpVerification,
+  validateRegister,
+} = require("../validators/auth.validators");
+const {
+  loginWithPassword,
+  registerPatient,
+  requestPhoneOtp,
+  verifyPhoneOtp,
+} = require("../services/auth.service");
+const { HttpError } = require("../utils/httpError");
 const { getPortalUrlByRole } = require("../utils/portalMap");
-
-function resolveTenantId(req) {
-  return req.query.tenantId || req.headers["x-tenant-id"] || process.env.DEFAULT_TENANT_ID || "";
-}
 
 function getCookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
@@ -30,6 +37,60 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
+function resolveTenantId(req) {
+  return req.body?.tenantId || req.query?.tenantId || req.headers["x-tenant-id"] || process.env.DEFAULT_TENANT_ID || "";
+}
+
+const register = asyncHandler(async (req, res) => {
+  const tenantId = resolveTenantId(req);
+  if (!tenantId) {
+    throw new HttpError(400, "tenantId is required");
+  }
+
+  const payload = validateRegister(req.body || {});
+  const result = await registerPatient({
+    tenantId,
+    ...payload,
+  });
+
+  res.cookie("hips_access_token", result.accessToken, getCookieOptions());
+
+  res.status(201).json({
+    user: result.user,
+    targetPortal: getPortalUrlByRole(result.user.role),
+  });
+});
+
+const requestOtp = asyncHandler(async (req, res) => {
+  const tenantId = resolveTenantId(req);
+  if (!tenantId) {
+    throw new HttpError(400, "tenantId is required");
+  }
+
+  const payload = validateOtpRequest(req.body || {});
+  const result = await requestPhoneOtp({
+    tenantId,
+    ...payload,
+  });
+
+  res.status(201).json(result);
+});
+
+const verifyOtp = asyncHandler(async (req, res) => {
+  const tenantId = resolveTenantId(req);
+  if (!tenantId) {
+    throw new HttpError(400, "tenantId is required");
+  }
+
+  const payload = validateOtpVerification(req.body || {});
+  const result = await verifyPhoneOtp({
+    tenantId,
+    ...payload,
+  });
+
+  res.json(result);
+});
+
 const me = asyncHandler(async (req, res) => {
   res.json({
     user: req.user,
@@ -50,19 +111,11 @@ const logout = asyncHandler(async (req, res) => {
   res.json({ success: true });
 });
 
-const register = asyncHandler(async (req, res) => {
-  const tenantId = resolveTenantId(req);
-  const payload = validateRegister(req.body);
-  const result = await registerPatientAccount({
-    tenantId,
-    ...payload,
-  });
-
-  res.status(201).json({
-    success: true,
-    user: result.user,
-    targetPortal: getPortalUrlByRole("PATIENT"),
-  });
-});
-
-module.exports = { login, me, logout, register };
+module.exports = {
+  login,
+  logout,
+  me,
+  register,
+  requestOtp,
+  verifyOtp,
+};

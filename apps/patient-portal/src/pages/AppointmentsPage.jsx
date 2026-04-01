@@ -1,264 +1,260 @@
-import React, { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { patientApi } from "../api/patientApi.js";
 
-function parseDateOnly(value) {
-  if (!value) return null;
-  const [year, month, day] = String(value).split("-").map(Number);
-  if (!year || !month || !day) return null;
-  return new Date(year, month - 1, day);
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function sortByDate(items, direction = "asc") {
-  const factor = direction === "asc" ? 1 : -1;
-  return [...items].sort((left, right) => {
-    const leftDate = parseDateOnly(left.dateRaw)?.getTime() || 0;
-    const rightDate = parseDateOnly(right.dateRaw)?.getTime() || 0;
-    if (leftDate === rightDate) {
-      return factor * String(left.slot?.startTime || "").localeCompare(String(right.slot?.startTime || ""));
-    }
-    return factor * (leftDate - rightDate);
-  });
+function createSlotKey(scheduleId, slot) {
+  return `${scheduleId}:${slot.startTime}:${slot.endTime}`;
 }
 
-function toDateTimeText(value) {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleString("vi-VN");
-}
-
-function AppointmentTable({
-  title,
-  subtitle,
-  items,
-  emptyText,
-  loadingKey,
-  onCancel,
-  onConfirmNoShow,
-}) {
-  return (
-    <Card title={title} subtitle={subtitle}>
-      {!items.length ? (
-        <div className="muted">{emptyText}</div>
-      ) : (
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Ma hen</th>
-                <th>Ngay kham</th>
-                <th>Khoa/Phong</th>
-                <th>Bac si</th>
-                <th>Khung gio</th>
-                <th>Trang thai</th>
-                <th>Ly do</th>
-                <th>Thao tac</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => {
-                const management = item.management || {};
-                const canCancel = Boolean(management.canCancel);
-                const canReschedule = Boolean(management.canReschedule);
-                const canConfirmNoShow = Boolean(management.canConfirmNoShow);
-                const rescheduleQuery = new URLSearchParams({
-                  rescheduleId: item._id,
-                  date: item.dateRaw || "",
-                  departmentId: item.department?._id || item.departmentId || "",
-                  staffId: item.staff?._id || item.staffId || "",
-                });
-
-                return (
-                  <tr key={item._id}>
-                    <td>{item.bookingCode || "-"}</td>
-                    <td>{item.dateText || item.createdAtText || "-"}</td>
-                    <td>{item.department?.name || "-"}</td>
-                    <td>{item.staff?.fullName || "Chua chi dinh"}</td>
-                    <td>{item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</td>
-                    <td>
-                      <div className="list-rows">
-                        <StatusBadge value={item.status} />
-                        {management.cancelCutoffAt ? (
-                          <span className="muted text-sm">
-                            Cutoff huy/doi: {toDateTimeText(management.cancelCutoffAt)}
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td>{item.reason || "-"}</td>
-                    <td>
-                      <div className="list-rows">
-                        <div className="row auto-fit">
-                          {canReschedule ? (
-                            <Link className="btn" to={`/booking?${rescheduleQuery.toString()}`}>
-                              Doi lich
-                            </Link>
-                          ) : null}
-                          {canCancel ? (
-                            <button
-                              type="button"
-                              className="btn"
-                              disabled={loadingKey === `${item._id}:cancel`}
-                              onClick={() => onCancel(item)}
-                            >
-                              {loadingKey === `${item._id}:cancel` ? "Dang huy..." : "Huy lich"}
-                            </button>
-                          ) : null}
-                          {!canCancel && canConfirmNoShow ? (
-                            <button
-                              type="button"
-                              className="btn"
-                              disabled={loadingKey === `${item._id}:no-show`}
-                              onClick={() => onConfirmNoShow(item)}
-                            >
-                              {loadingKey === `${item._id}:no-show` ? "Dang cap nhat..." : "Bao khong den"}
-                            </button>
-                          ) : null}
-                        </div>
-
-                        {!canCancel && canConfirmNoShow ? (
-                          <span className="muted text-sm">
-                            Da qua cutoff huy lich, ban chi co the bao khong den.
-                          </span>
-                        ) : null}
-
-                        {!canCancel && !canConfirmNoShow && ["CONFIRMED", "PENDING"].includes(String(item.status || "").toUpperCase()) ? (
-                          <span className="muted text-sm">
-                            Lich nay khong con trong thoi gian cho phep huy hoac doi.
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Card>
-  );
-}
-
-export default function AppointmentsPage({ items, policy, onCancelAppointment, onConfirmNoShow }) {
-  const [searchParams] = useSearchParams();
-  const [loadingKey, setLoadingKey] = useState("");
-  const [message, setMessage] = useState("");
+export default function AppointmentsPage({ items, waitStatuses, onCancel, onCreate, onReschedule }) {
+  const [loadingId, setLoadingId] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [date, setDate] = useState(todayISO());
+  const [schedules, setSchedules] = useState([]);
+  const [selectedSlotKey, setSelectedSlotKey] = useState("");
+  const [reason, setReason] = useState("");
+  const [rescheduleTargetId, setRescheduleTargetId] = useState("");
 
-  const { upcoming, completed } = useMemo(() => {
-    const upcomingItems = [];
-    const completedItems = [];
+  const waitStatusMap = useMemo(
+    () => new Map((waitStatuses || []).map((item) => [item._id, item.waitStatus || null])),
+    [waitStatuses]
+  );
 
-    (items || []).forEach((item) => {
-      if (item.timelineGroup === "completed") {
-        completedItems.push(item);
-        return;
-      }
-      upcomingItems.push(item);
-    });
+  useEffect(() => {
+    loadSchedules(date).catch(() => null);
+  }, [date]);
 
-    return {
-      upcoming: sortByDate(upcomingItems, "asc"),
-      completed: sortByDate(completedItems, "desc"),
-    };
-  }, [items]);
-
-  async function handleCancel(item) {
-    const confirmed = window.confirm(`Huy lich ${item.bookingCode || ""}? Slot se duoc mo lai neu huy thanh cong.`);
-    if (!confirmed) return;
-
-    setLoadingKey(`${item._id}:cancel`);
+  async function loadSchedules(selectedDate) {
+    setScheduleLoading(true);
     setError("");
-    setMessage("");
-
+    setSelectedSlotKey("");
     try {
-      await onCancelAppointment(item._id, { reason: "PATIENT_CANCELLED" });
-      setMessage(`Da huy lich ${item.bookingCode || ""} va giai phong slot.`);
+      const res = await patientApi.getSchedules({ date: selectedDate });
+      setSchedules(res.items || []);
     } catch (err) {
-      setError(err.message || "Khong the huy lich");
+      setError(err.message || "Khong tai duoc lich kham");
     } finally {
-      setLoadingKey("");
+      setScheduleLoading(false);
     }
   }
 
-  async function handleConfirmNoShow(item) {
-    const confirmed = window.confirm(
-      `Xac nhan khong den cho lich ${item.bookingCode || ""}? Hanh dong nay khong giai phong lai slot.`
-    );
-    if (!confirmed) return;
-
-    setLoadingKey(`${item._id}:no-show`);
+  async function handleCancel(id) {
+    if (!onCancel) return;
+    setLoadingId(id);
     setError("");
     setMessage("");
-
     try {
-      await onConfirmNoShow(item._id);
-      setMessage(`Da ghi nhan lich ${item.bookingCode || ""} la khong den.`);
+      await onCancel(id);
+      setMessage("Da huy lich hen.");
     } catch (err) {
-      setError(err.message || "Khong the cap nhat trang thai khong den");
+      setError(err.message || "Khong the huy lich hen");
     } finally {
-      setLoadingKey("");
+      setLoadingId("");
+    }
+  }
+
+  async function handleSubmit() {
+    if (!selectedSlotKey) {
+      setError("Vui long chon slot kham.");
+      return;
+    }
+
+    const [scheduleId, startTime, endTime] = selectedSlotKey.split(":");
+    const schedule = schedules.find((item) => item._id === scheduleId);
+    if (!schedule) {
+      setError("Khong tim thay lich kham da chon.");
+      return;
+    }
+
+    const payload = {
+      scheduleId,
+      departmentId: schedule.department?._id || schedule.departmentId,
+      staffId: schedule.staff?._id || schedule.staffId,
+      slot: { startTime, endTime },
+      reason,
+    };
+
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      if (rescheduleTargetId) {
+        await onReschedule(rescheduleTargetId, payload);
+        setMessage("Da doi lich thanh cong.");
+        setRescheduleTargetId("");
+      } else {
+        await onCreate(payload);
+        setMessage("Da tao lich hen moi.");
+      }
+      setReason("");
+      setSelectedSlotKey("");
+    } catch (err) {
+      setError(err.message || "Khong luu duoc lich hen");
+    } finally {
+      setSaving(false);
     }
   }
 
   return (
     <div className="stack-lg">
       <Card
-        title="Lich kham"
-        subtitle="Theo doi lich sap toi, huy lich dung han, doi lich sang slot moi hoac bao khong den khi da qua cutoff."
-        actions={[<Link key="booking" className="btn primary" to="/booking">Dat lich moi</Link>]}
+        title={rescheduleTargetId ? "Doi lich kham" : "Dat lich moi"}
+        subtitle="Benh nhan da dang nhap co the tu dat lich, doi lich va theo doi trang thai cho kham ngay trong patient portal"
       >
-        {searchParams.get("created") ? (
-          <div className="success-box">
-            Dat lich giu cho thanh cong. Ma lich cua ban la <strong>{searchParams.get("created")}</strong>.
+        <div className="grid two-grid">
+          <div>
+            <label>Ngay kham</label>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
-        ) : null}
-        {searchParams.get("rescheduled") ? (
-          <div className="success-box">
-            Doi lich thanh cong cho ma hen <strong>{searchParams.get("rescheduled")}</strong>.
+          <div>
+            <label>Ly do kham</label>
+            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Mo ta ngan gon" />
           </div>
-        ) : null}
-        {message ? <div className="success-box">{message}</div> : null}
-        {error ? <div className="error-box">{error}</div> : null}
+        </div>
 
-        <div className="grid stats-grid three-grid">
-          <div className="stat-box">
-            <div className="stat-label">Lich sap toi</div>
-            <div className="stat-value">{upcoming.length}</div>
+        {scheduleLoading ? <div className="loading-box top-gap">Dang tai lich trong ngay...</div> : null}
+
+        {!scheduleLoading ? (
+          <div className="stack-md top-gap">
+            {(schedules || []).map((schedule) => (
+              <div className="record-box" key={schedule._id}>
+                <div className="row between">
+                  <div>
+                    <strong>{schedule.department?.name || "-"}</strong>
+                    <div className="muted">{schedule.staff?.fullName || "-"}</div>
+                  </div>
+                  <span className="badge">{schedule.date || "-"}</span>
+                </div>
+                <div className="row auto-fit top-gap">
+                  {(schedule.slots || []).map((slot, index) => {
+                    const remain = Number(slot.capacity || 0) - Number(slot.bookedCount || 0);
+                    const slotKey = createSlotKey(schedule._id, slot);
+                    return (
+                      <button
+                        key={`${schedule._id}-${index}`}
+                        type="button"
+                        className={`btn${selectedSlotKey === slotKey ? " primary" : ""}`}
+                        disabled={remain <= 0}
+                        onClick={() => setSelectedSlotKey(slotKey)}
+                      >
+                        {slot.startTime}-{slot.endTime} ({remain}/{slot.capacity || 0})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            {!schedules.length ? <div className="muted">Khong co lich phu hop trong ngay da chon.</div> : null}
           </div>
-          <div className="stat-box">
-            <div className="stat-label">Da dong</div>
-            <div className="stat-value">{completed.length}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Cutoff huy lich</div>
-            <div className="stat-value">{policy?.cancelCutoffHours ?? 24}h</div>
-          </div>
+        ) : null}
+
+        {message ? <div className="success-box top-gap">{message}</div> : null}
+        {error ? <div className="error-box top-gap">{error}</div> : null}
+
+        <div className="section-actions top-gap">
+          <button className="btn primary" type="button" disabled={saving || !selectedSlotKey} onClick={handleSubmit}>
+            {saving ? "Dang luu..." : rescheduleTargetId ? "Xac nhan doi lich" : "Dat lich moi"}
+          </button>
+          {rescheduleTargetId ? (
+            <button
+              className="btn"
+              type="button"
+              onClick={() => {
+                setRescheduleTargetId("");
+                setMessage("");
+              }}
+            >
+              Huy doi lich
+            </button>
+          ) : null}
         </div>
       </Card>
 
-      <AppointmentTable
-        title="Lich sap toi"
-        subtitle="Ban co the huy hoac doi lich truoc cutoff. Sau cutoff, he thong chi cho phep bao khong den."
-        items={upcoming}
-        emptyText="Ban chua co lich kham sap toi."
-        loadingKey={loadingKey}
-        onCancel={handleCancel}
-        onConfirmNoShow={handleConfirmNoShow}
-      />
+      <Card title="Lich su kham benh" subtitle="Danh sach lich hen va lan kham cua chinh benh nhan">
+        {!items?.length ? (
+          <div className="muted">Chua co lich su kham.</div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Ngay</th>
+                  <th>Khoa/Phong</th>
+                  <th>Bac si</th>
+                  <th>Khung gio</th>
+                  <th>Trang thai</th>
+                  <th>Cho kham</th>
+                  <th>Ly do</th>
+                  <th>Thao tac</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => {
+                  const canCancel = ["PENDING", "CONFIRMED"].includes(String(item.status || "").toUpperCase());
+                  const waitStatus = waitStatusMap.get(item._id);
 
-      <AppointmentTable
-        title="Lich da dong"
-        subtitle="Bao gom lich da kham, da huy va cac lich da bao khong den."
-        items={completed}
-        emptyText="Chua co lich nao trong lich su."
-        loadingKey={loadingKey}
-        onCancel={handleCancel}
-        onConfirmNoShow={handleConfirmNoShow}
-      />
+                  return (
+                    <tr key={item._id}>
+                      <td>{item.dateText || item.createdAtText || "-"}</td>
+                      <td>{item.department?.name || "-"}</td>
+                      <td>{item.staff?.fullName || "Chua chi dinh"}</td>
+                      <td>{item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</td>
+                      <td><StatusBadge value={item.status} /></td>
+                      <td>
+                        {waitStatus ? (
+                          <div className="stack-sm">
+                            <div>{waitStatus.stage}</div>
+                            <div className="muted">Ahead: {waitStatus.patientsAhead ?? 0}</div>
+                          </div>
+                        ) : (
+                          <span className="muted">-</span>
+                        )}
+                      </td>
+                      <td>{item.reason || "-"}</td>
+                      <td>
+                        <div className="row auto-fit compact-actions">
+                          {canCancel ? (
+                            <>
+                              <button
+                                className="btn"
+                                disabled={loadingId === item._id}
+                                onClick={() => handleCancel(item._id)}
+                              >
+                                {loadingId === item._id ? "Dang huy..." : "Huy lich"}
+                              </button>
+                              <button
+                                className="btn"
+                                type="button"
+                                onClick={() => {
+                                  setRescheduleTargetId(item._id);
+                                  setMessage("");
+                                  setError("");
+                                }}
+                              >
+                                Doi lich
+                              </button>
+                            </>
+                          ) : (
+                            <span className="muted">-</span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

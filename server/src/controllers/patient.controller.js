@@ -1,117 +1,86 @@
 const { asyncHandler } = require("../utils/asyncHandler");
 const { HttpError } = require("../utils/httpError");
 
-const { User } = require("../models/User");
-const { Tenant } = require("../models/Tenant");
 const { PatientProfile } = require("../models/PatientProfile");
 const { Appointment } = require("../models/Appointment");
+const { Schedule } = require("../models/Schedule");
 const { MedicalRecord } = require("../models/MedicalRecord");
 const { LabResult } = require("../models/LabResult");
 const { Prescription } = require("../models/Prescription");
 const { Payment } = require("../models/Payment");
-const { Schedule } = require("../models/Schedule");
-const { makeBookingCode } = require("../utils/bookingCode");
-const { normalizePhone, isValidPhone } = require("../utils/phone");
-const { makeSyntheticPatientEmail } = require("../services/auth.service");
+const { Notification } = require("../models/Notification");
+const { canPatientViewLab, decorateLabResult, getLabSortDate } = require("../utils/labWorkflow");
 const {
-  ensurePatientCodeForProfile,
-  listPatientProfilesByPhone,
-} = require("../services/patientProfile.service");
+  cancelAppointmentInvoice,
+  recordPayment,
+  serializeInvoice,
+  syncAppointmentBilling,
+} = require("../utils/billing");
+const {
+  adjustScheduleBookingCount,
+  bookAppointmentForPatient,
+  findScheduleForBooking,
+} = require("../services/public.service");
+const {
+  createAppointmentCancelledNotification,
+  createAppointmentScheduleChangedNotifications,
+  processDueNotifications,
+} = require("../services/notification.service");
+const PRESCRIPTION_POPULATE_OPTIONS = [
+  { path: "prescribedByStaffId", select: "fullName specialties" },
+  { path: "reviewedByStaffId", select: "fullName specialties" },
+  { path: "dispensedByStaffId", select: "fullName specialties" },
+  { path: "instructionConfirmedByStaffId", select: "fullName specialties" },
+];
 
-const DEFAULT_APPOINTMENT_CANCEL_CUTOFF_HOURS = 24;
-const MANAGEABLE_APPOINTMENT_STATUSES = new Set(["PENDING", "CONFIRMED"]);
-
-function isValidObjectId(id) {
-  return /^[a-f\d]{24}$/i.test(String(id || ""));
+function trimText(value) {
+  return String(value || "").trim();
 }
 
-function notDeletedFilter() {
-  return { isDeleted: { $ne: true } };
-}
+function normalizeOptionalDate(value, fieldName) {
+  if (value === undefined || value === null || value === "") return null;
 
-function normalizeAppointmentCutoffHours(value) {
-  const hours = Number(value);
-  if (!Number.isFinite(hours) || hours < 0) {
-    return DEFAULT_APPOINTMENT_CANCEL_CUTOFF_HOURS;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw new HttpError(400, `${fieldName} is invalid`);
   }
-  return Math.round(hours);
+
+  return date;
 }
 
-function parseDateOnly(value) {
-  const [year, month, day] = String(value || "").split("-").map(Number);
-  if (!year || !month || !day) return null;
+function normalizeProfileUpdate(body = {}) {
+  const fullName = trimText(body.fullName);
+  const phone = trimText(body.phone);
 
-  const date = new Date(year, month - 1, day);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
+  if (!fullName) {
+    throw new HttpError(400, "fullName is required");
+  }
 
-function buildDateTime(dateInput, timeInput) {
-  const baseDate = parseDateOnly(dateInput);
-  const [hours, minutes] = String(timeInput || "").split(":").map(Number);
-  if (!baseDate || !Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
-
-  const value = new Date(baseDate);
-  value.setHours(hours, minutes, 0, 0);
-  return Number.isNaN(value.getTime()) ? null : value;
-}
-
-function toIsoOrNull(value) {
-  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return null;
-  return value.toISOString();
-}
-
-function sameSlot(left, right) {
-  return (
-    String(left?.startTime || "") === String(right?.startTime || "") &&
-    String(left?.endTime || "") === String(right?.endTime || "")
-  );
-}
-
-function getAppointmentDate(item) {
-  return item?.scheduleId?.date || item?.date || "";
-}
-
-function buildAppointmentManagement(item, policy, now = new Date()) {
-  const status = String(item?.status || "").toUpperCase();
-  const startsAt = buildDateTime(getAppointmentDate(item), item?.slot?.startTime);
-  const cancelCutoffAt = startsAt
-    ? new Date(startsAt.getTime() - policy.cancelCutoffHours * 60 * 60 * 1000)
-    : null;
-  const isFuture = Boolean(startsAt && startsAt.getTime() > now.getTime());
-  const beforeCutoff = Boolean(cancelCutoffAt && now.getTime() < cancelCutoffAt.getTime());
-  const canManage = MANAGEABLE_APPOINTMENT_STATUSES.has(status) && isFuture;
+  if (!phone) {
+    throw new HttpError(400, "phone is required");
+  }
 
   return {
-    canCancel: canManage && beforeCutoff,
-    canReschedule: canManage && beforeCutoff,
-    canConfirmNoShow: canManage && !beforeCutoff,
-    startsAt: toIsoOrNull(startsAt),
-    cancelCutoffAt: toIsoOrNull(cancelCutoffAt),
-    cancelCutoffHours: policy.cancelCutoffHours,
-  };
-}
-
-function mapPatientAppointment(item, policy, now = new Date()) {
-  const management = buildAppointmentManagement(item, policy, now);
-
-  return {
-    ...item,
-    department: item.departmentId || null,
-    staff: item.staffId || null,
-    schedule: item.scheduleId || null,
-    departmentId: item.departmentId?._id || item.departmentId || null,
-    staffId: item.staffId?._id || item.staffId || null,
-    scheduleId: item.scheduleId?._id || item.scheduleId || null,
-    date: item.scheduleId?.date || item.date || "",
-    management,
-  };
-}
-
-async function getAppointmentPolicy(tenantId) {
-  const tenant = await Tenant.findById(tenantId).select("appointmentCancelCutoffHours").lean();
-
-  return {
-    cancelCutoffHours: normalizeAppointmentCutoffHours(tenant?.appointmentCancelCutoffHours),
+    fullName,
+    gender: trimText(body.gender).toUpperCase(),
+    dob: normalizeOptionalDate(body.dob, "dob"),
+    phone,
+    email: trimText(body.email),
+    address: trimText(body.address),
+    identityNo: trimText(body.identityNo),
+    identityDocument: trimText(body.identityDocument),
+    healthInsurance: {
+      insuranceObject: trimText(body.healthInsurance?.insuranceObject),
+      cardNumber: trimText(body.healthInsurance?.cardNumber),
+      initialRegistrationPlace: trimText(body.healthInsurance?.initialRegistrationPlace),
+      benefitLevel: trimText(body.healthInsurance?.benefitLevel),
+      referralPaper: trimText(body.healthInsurance?.referralPaper),
+    },
+    emergencyContact: {
+      name: trimText(body.emergencyContact?.name),
+      phone: trimText(body.emergencyContact?.phone),
+      relation: trimText(body.emergencyContact?.relation),
+    },
   };
 }
 
@@ -127,160 +96,106 @@ async function getPatientProfileByUser(req) {
     tenantId,
     userId,
     isDeleted: { $ne: true },
+  }).lean();
+
+  if (!profile) {
+    throw new HttpError(404, "Patient profile not found");
+  }
+
+  return profile;
+}
+
+async function buildAppointmentWaitStatus(tenantId, appointment) {
+  const scheduleId = appointment?.scheduleId?._id || appointment?.scheduleId || null;
+  if (!scheduleId) {
+    return {
+      appointmentId: appointment?._id || null,
+      queueNumber: null,
+      patientsAhead: 0,
+      checkedInAhead: 0,
+      totalActive: 0,
+      stage: "UNSCHEDULED",
+    };
+  }
+
+  const peers = await Appointment.find({
+    tenantId,
+    scheduleId,
+    status: { $in: ["PENDING", "CONFIRMED", "CHECKED_IN", "DONE"] },
+  })
+    .select("_id status slot createdAt")
+    .sort({ "slot.startTime": 1, createdAt: 1, _id: 1 })
+    .lean();
+
+  const currentIndex = peers.findIndex((item) => String(item._id) === String(appointment._id));
+  if (currentIndex < 0) {
+    return {
+      appointmentId: appointment._id,
+      queueNumber: null,
+      patientsAhead: 0,
+      checkedInAhead: 0,
+      totalActive: peers.length,
+      stage: "UNKNOWN",
+    };
+  }
+
+  const ahead = peers.slice(0, currentIndex);
+  const patientsAhead = ahead.filter((item) => item.status !== "DONE").length;
+  const checkedInAhead = ahead.filter((item) => item.status === "CHECKED_IN").length;
+  const activePeers = peers.filter((item) => item.status !== "DONE");
+  const normalizedStatus = String(appointment.status || "").toUpperCase();
+
+  let stage = "UPCOMING";
+  if (normalizedStatus === "CHECKED_IN") {
+    stage = checkedInAhead === 0 ? "NEXT" : "IN_QUEUE";
+  } else if (normalizedStatus === "DONE") {
+    stage = "COMPLETED";
+  } else if (normalizedStatus === "CANCELLED") {
+    stage = "CANCELLED";
+  }
+
+  return {
+    appointmentId: appointment._id,
+    queueNumber: currentIndex + 1,
+    patientsAhead,
+    checkedInAhead,
+    totalActive: activePeers.length,
+    stage,
+  };
+}
+
+const getMyProfile = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+  res.json({ item: profile });
+});
+
+const updateMyProfile = asyncHandler(async (req, res) => {
+  const tenantId = req.user?.tenantId;
+  const userId = req.user?.id;
+
+  if (!tenantId || !userId) {
+    throw new HttpError(401, "Unauthorized");
+  }
+
+  const payload = normalizeProfileUpdate(req.body || {});
+  const profile = await PatientProfile.findOne({
+    tenantId,
+    userId,
+    isDeleted: { $ne: true },
   });
 
   if (!profile) {
     throw new HttpError(404, "Patient profile not found");
   }
 
-  if (!profile.patientCode) {
-    await ensurePatientCodeForProfile(profile);
-  }
+  Object.assign(profile, payload);
+  await profile.save();
 
-  return profile;
-}
-
-async function mustMyAppointment(req, profile, appointmentId) {
-  if (!isValidObjectId(appointmentId)) {
-    throw new HttpError(400, "appointmentId invalid");
-  }
-
-  const appointment = await Appointment.findOne({
-    _id: appointmentId,
-    tenantId: req.user.tenantId,
-    patientId: profile._id,
-  })
-    .populate("departmentId", "name location phone")
-    .populate("staffId", "fullName specialties phone")
-    .populate("scheduleId", "date status slots")
-    .populate("patientId", "fullName phone email address identityNo emergencyContact")
-    .lean();
-
-  if (!appointment) {
-    throw new HttpError(404, "Appointment not found");
-  }
-
-  return appointment;
-}
-
-function assertCanCancelOrReschedule(appointment, policy) {
-  const management = buildAppointmentManagement(appointment, policy);
-  if (!management.canCancel) {
-    throw new HttpError(
-      409,
-      `Appointment can only be cancelled or rescheduled before ${policy.cancelCutoffHours} hour(s) of the visit`
-    );
-  }
-
-  return management;
-}
-
-function assertCanConfirmNoShow(appointment, policy) {
-  const management = buildAppointmentManagement(appointment, policy);
-  if (!management.canConfirmNoShow) {
-    throw new HttpError(409, "Appointment cannot be marked as no-show in the current state");
-  }
-
-  return management;
-}
-
-async function releaseScheduleSlot(tenantId, scheduleId, slot) {
-  if (!isValidObjectId(scheduleId) || !slot?.startTime || !slot?.endTime) return;
-
-  await Schedule.updateOne(
-    { _id: scheduleId, tenantId },
-    { $inc: { "slots.$[elem].bookedCount": -1 } },
-    {
-      arrayFilters: [
-        {
-          "elem.startTime": slot.startTime,
-          "elem.endTime": slot.endTime,
-          "elem.bookedCount": { $gt: 0 },
-        },
-      ],
-    }
-  );
-}
-
-async function reserveScheduleSlot(tenantId, scheduleId, slot) {
-  if (!scheduleId || !isValidObjectId(scheduleId)) {
-    throw new HttpError(400, "scheduleId invalid");
-  }
-
-  if (!slot?.startTime || !slot?.endTime) {
-    throw new HttpError(400, "slot.startTime & slot.endTime are required");
-  }
-
-  const schedule = await Schedule.findOne({
-    _id: scheduleId,
-    tenantId,
-    status: "OPEN",
-    ...notDeletedFilter(),
-  });
-
-  if (!schedule) {
-    throw new HttpError(404, "Schedule not found");
-  }
-
-  const selectedSlot = (schedule.slots || []).find(
-    (item) => item.startTime === slot.startTime && item.endTime === slot.endTime
-  );
-
-  if (!selectedSlot) {
-    throw new HttpError(400, "Slot not found");
-  }
-
-  const remain = (selectedSlot.capacity || 0) - (selectedSlot.bookedCount || 0);
-  if (remain <= 0) {
-    throw new HttpError(409, "Slot is full");
-  }
-
-  await Schedule.updateOne(
-    { _id: schedule._id, tenantId, status: "OPEN" },
-    { $inc: { "slots.$[elem].bookedCount": 1 } },
-    {
-      arrayFilters: [
-        {
-          "elem.startTime": slot.startTime,
-          "elem.endTime": slot.endTime,
-        },
-      ],
-    }
-  );
-
-  return schedule;
-}
-
-async function ensureNoDuplicateAppointment({
-  tenantId,
-  patientId,
-  scheduleId,
-  slot,
-  excludeAppointmentId = null,
-}) {
-  const existingAppointment = await Appointment.findOne({
-    tenantId,
-    patientId,
-    scheduleId,
-    "slot.startTime": slot.startTime,
-    "slot.endTime": slot.endTime,
-    ...(excludeAppointmentId ? { _id: { $ne: excludeAppointmentId } } : {}),
-    status: { $nin: ["CANCELLED"] },
-  }).lean();
-
-  if (existingAppointment) {
-    throw new HttpError(409, "You already booked this slot");
-  }
-}
-
-const getMyProfile = asyncHandler(async (req, res) => {
-  const profile = await getPatientProfileByUser(req);
   res.json({ item: profile.toObject() });
 });
 
 const getMyAppointments = asyncHandler(async (req, res) => {
   const profile = await getPatientProfileByUser(req);
-  const policy = await getAppointmentPolicy(req.user.tenantId);
 
   const items = await Appointment.find({
     tenantId: req.user.tenantId,
@@ -288,14 +203,209 @@ const getMyAppointments = asyncHandler(async (req, res) => {
   })
     .populate("departmentId", "name location phone")
     .populate("staffId", "fullName specialties phone")
-    .populate("scheduleId", "date")
+    .populate("scheduleId", "date status")
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
-  res.json({
-    items: items.map((item) => mapPatientAppointment(item, policy)),
-    policy,
+  res.json({ items });
+});
+
+const createMyAppointment = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
+
+  const { appointment, schedule, invoice } = await bookAppointmentForPatient({
+    tenantId: req.user.tenantId,
+    patientDoc: profile,
+    scheduleId,
+    departmentId,
+    staffId,
+    slot,
+    reason,
   });
+
+  res.status(201).json({
+    bookingCode: appointment.bookingCode,
+    item: {
+      ...appointment.toObject(),
+      date: schedule.date,
+      billing: serializeInvoice(invoice),
+    },
+  });
+});
+
+const rescheduleMyAppointment = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+  const { id } = req.params;
+  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
+
+  const appointment = await Appointment.findOne({
+    _id: id,
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+  })
+    .populate("patientId", "fullName phone email")
+    .populate("departmentId", "name location phone")
+    .populate("staffId", "fullName specialties phone")
+    .populate("scheduleId", "date status")
+    .lean();
+
+  if (!appointment) {
+    throw new HttpError(404, "Appointment not found");
+  }
+
+  if (!["PENDING", "CONFIRMED"].includes(String(appointment.status || "").toUpperCase())) {
+    throw new HttpError(409, "Only pending or confirmed appointments can be rescheduled");
+  }
+
+  const currentScheduleId = String(appointment.scheduleId?._id || appointment.scheduleId || "");
+  const currentSlotKey = `${appointment.slot?.startTime || ""}-${appointment.slot?.endTime || ""}`;
+  const nextSlotKey = `${slot?.startTime || ""}-${slot?.endTime || ""}`;
+  if (String(scheduleId || "") === currentScheduleId && currentSlotKey === nextSlotKey) {
+    throw new HttpError(409, "Appointment is already booked for this slot");
+  }
+
+  const { schedule: nextSchedule, slot: nextSlot } = await findScheduleForBooking({
+    tenantId: req.user.tenantId,
+    scheduleId,
+    slot,
+  });
+
+  await adjustScheduleBookingCount({
+    tenantId: req.user.tenantId,
+    scheduleId: appointment.scheduleId?._id || appointment.scheduleId,
+    slot: appointment.slot,
+    delta: -1,
+  });
+
+  await adjustScheduleBookingCount({
+    tenantId: req.user.tenantId,
+    scheduleId: nextSchedule._id,
+    slot: nextSlot,
+    delta: 1,
+  });
+
+  const updated = await Appointment.findOneAndUpdate(
+    {
+      _id: id,
+      tenantId: req.user.tenantId,
+      patientId: profile._id,
+    },
+    {
+      $set: {
+        departmentId: departmentId || nextSchedule.departmentId,
+        staffId: staffId || nextSchedule.staffId,
+        scheduleId: nextSchedule._id,
+        slot: nextSlot,
+        reason: reason !== undefined ? String(reason || "").trim() : appointment.reason || "",
+        status: "PENDING",
+      },
+    },
+    { new: true }
+  )
+    .populate("patientId", "fullName phone email")
+    .populate("departmentId", "name location phone")
+    .populate("staffId", "fullName specialties phone")
+    .populate("scheduleId", "date status")
+    .lean();
+
+  await syncAppointmentBilling({
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+    appointmentId: updated._id,
+    appointmentLabel: `${nextSchedule.date} ${nextSlot.startTime}-${nextSlot.endTime}`,
+  });
+
+  await createAppointmentScheduleChangedNotifications({
+    tenantId: req.user.tenantId,
+    appointments: [updated],
+    beforeSchedule: appointment.scheduleId || null,
+    afterSchedule: nextSchedule,
+  });
+
+  res.json({ item: updated });
+});
+
+const cancelMyAppointment = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+  const { id } = req.params;
+
+  const appointment = await Appointment.findOne({
+    _id: id,
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+  });
+
+  if (!appointment) {
+    throw new HttpError(404, "Appointment not found");
+  }
+
+  if (!["PENDING", "CONFIRMED"].includes(String(appointment.status || "").toUpperCase())) {
+    throw new HttpError(409, "Only pending or confirmed appointments can be cancelled");
+  }
+
+  appointment.status = "CANCELLED";
+  await appointment.save();
+
+  const schedule = appointment.scheduleId
+    ? await Schedule.findById(appointment.scheduleId).select("date status").lean()
+    : null;
+
+  if (appointment.scheduleId && appointment.slot?.startTime && appointment.slot?.endTime) {
+    await Schedule.updateOne(
+      { _id: appointment.scheduleId, tenantId: req.user.tenantId },
+      { $inc: { "slots.$[elem].bookedCount": -1 } },
+      {
+        arrayFilters: [
+          {
+            "elem.startTime": appointment.slot.startTime,
+            "elem.endTime": appointment.slot.endTime,
+            "elem.bookedCount": { $gt: 0 },
+          },
+        ],
+      }
+    );
+  }
+
+  await cancelAppointmentInvoice({
+    tenantId: req.user.tenantId,
+    appointmentId: appointment._id,
+    reason: "Patient cancelled appointment",
+  });
+
+  await createAppointmentCancelledNotification({
+    tenantId: req.user.tenantId,
+    patient: profile,
+    appointment,
+    schedule,
+    actorLabel: "Benh nhan",
+  });
+
+  res.json({ item: appointment });
+});
+
+const getMyWaitStatus = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+
+  const items = await Appointment.find({
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+    status: { $in: ["PENDING", "CONFIRMED", "CHECKED_IN", "DONE"] },
+  })
+    .populate("departmentId", "name location phone")
+    .populate("staffId", "fullName specialties phone")
+    .populate("scheduleId", "date status")
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+
+  const decorated = await Promise.all(
+    items.map(async (item) => ({
+      ...item,
+      waitStatus: await buildAppointmentWaitStatus(req.user.tenantId, item),
+    }))
+  );
+
+  res.json({ items: decorated });
 });
 
 const getMyMedicalRecords = asyncHandler(async (req, res) => {
@@ -319,10 +429,22 @@ const getMyLabResults = asyncHandler(async (req, res) => {
     patientId: profile._id,
   })
     .populate("orderedByStaffId", "fullName specialties")
-    .sort({ resultAt: -1, _id: -1 })
+    .populate("finalizedByStaffId", "fullName specialties")
+    .populate("verifiedByStaffId", "fullName specialties")
+    .populate("statusHistory.actorStaffId", "fullName specialties")
     .lean();
 
-  res.json({ items });
+  const visibleItems = items
+    .map((item) => decorateLabResult(item))
+    .filter((item) => canPatientViewLab(item))
+    .sort((left, right) => {
+      const leftTime = getLabSortDate(left) ? new Date(getLabSortDate(left)).getTime() : 0;
+      const rightTime = getLabSortDate(right) ? new Date(getLabSortDate(right)).getTime() : 0;
+      if (rightTime !== leftTime) return rightTime - leftTime;
+      return String(right._id || "").localeCompare(String(left._id || ""));
+    });
+
+  res.json({ items: visibleItems });
 });
 
 const getMyPrescriptions = asyncHandler(async (req, res) => {
@@ -332,7 +454,7 @@ const getMyPrescriptions = asyncHandler(async (req, res) => {
     tenantId: req.user.tenantId,
     patientId: profile._id,
   })
-    .populate("prescribedByStaffId", "fullName specialties")
+    .populate(PRESCRIPTION_POPULATE_OPTIONS)
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
@@ -346,350 +468,104 @@ const getMyPayments = asyncHandler(async (req, res) => {
     tenantId: req.user.tenantId,
     patientId: profile._id,
   })
-    .sort({ paidAt: -1, _id: -1 })
+    .sort({ updatedAt: -1, _id: -1 })
+    .lean();
+
+  res.json({ items: items.map(serializeInvoice) });
+});
+
+const payMyPayment = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+  const { id } = req.params;
+  const requestedAmount = Number(req.body?.amount || 0);
+
+  const invoice = await Payment.findOne({
+    _id: id,
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+  });
+
+  if (!invoice) {
+    throw new HttpError(404, "Invoice not found");
+  }
+
+  const invoiceView = serializeInvoice(invoice);
+  const stage = invoiceView.depositDue > 0 ? "DEPOSIT" : "FINAL";
+  const dueAmount = invoiceView.depositDue > 0 ? invoiceView.depositDue : invoiceView.balanceDue;
+
+  if (dueAmount <= 0) {
+    throw new HttpError(409, "Invoice has no outstanding amount");
+  }
+
+  const amount = requestedAmount > 0 ? Math.min(requestedAmount, dueAmount) : dueAmount;
+  await recordPayment(invoice, {
+    amount,
+    stage,
+    method: "MOCK",
+    note: stage === "DEPOSIT" ? "Patient portal deposit payment" : "Patient portal settlement payment",
+  });
+
+  res.json({ item: serializeInvoice(invoice) });
+});
+
+const getMyNotifications = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+
+  await processDueNotifications({
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+  });
+
+  const items = await Notification.find({
+    tenantId: req.user.tenantId,
+    patientId: profile._id,
+  })
+    .sort({ createdAt: -1, _id: -1 })
     .lean();
 
   res.json({ items });
 });
 
-const updateMyProfile = asyncHandler(async (req, res) => {
+const markMyNotificationRead = asyncHandler(async (req, res) => {
   const profile = await getPatientProfileByUser(req);
-  const payload = req.body || {};
-  const nextFullName = String(payload.fullName || "").trim();
-  const nextPhone = normalizePhone(payload.phone);
+  const { id } = req.params;
 
-  if (!nextFullName) {
-    throw new HttpError(400, "fullName is required");
-  }
-
-  if (!isValidPhone(nextPhone)) {
-    throw new HttpError(400, "phone is invalid");
-  }
-
-  const conflictProfiles = await listPatientProfilesByPhone({
-    tenantId: req.user.tenantId,
-    phone: nextPhone,
-  });
-  const hasConflictProfile = conflictProfiles.some(
-    (item) => String(item._id) !== String(profile._id)
-  );
-
-  if (hasConflictProfile) {
-    throw new HttpError(409, "Phone number is already used");
-  }
-
-  const user = await User.findById(req.user.id);
-  if (user && user.role === "PATIENT") {
-    const syntheticEmail = makeSyntheticPatientEmail(nextPhone);
-    const conflictUser = await User.findOne({
-      _id: { $ne: user._id },
-      $or: [{ username: nextPhone }, { email: syntheticEmail }],
-    }).lean();
-
-    if (conflictUser) {
-      throw new HttpError(409, "Phone number is already linked to another account");
-    }
-  }
-
-  profile.fullName = nextFullName;
-  profile.gender = String(payload.gender || "").trim();
-  profile.dob = payload.dob || null;
-  profile.phone = nextPhone;
-  profile.email = String(payload.email || "").trim();
-  profile.address = String(payload.address || "").trim();
-  profile.identityNo = String(payload.identityNo || "").trim();
-  profile.emergencyContact = {
-    name: String(payload.emergencyContact?.name || "").trim(),
-    phone: String(payload.emergencyContact?.phone || "").trim(),
-    relation: String(payload.emergencyContact?.relation || "").trim(),
-  };
-  if (!profile.patientCode) {
-    await ensurePatientCodeForProfile(profile);
-  }
-  await profile.save();
-
-  if (user && user.role === "PATIENT") {
-    const syntheticEmail = makeSyntheticPatientEmail(nextPhone);
-    user.username = nextPhone;
-    if (!user.email || /@patient\.hips\.local$/i.test(user.email)) {
-      user.email = syntheticEmail;
-    }
-    await user.save();
-  }
-
-  res.json({ item: profile.toObject() });
-});
-
-const createMyAppointment = asyncHandler(async (req, res) => {
-  const profile = await getPatientProfileByUser(req);
-  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
-
-  const schedule = await reserveScheduleSlot(req.user.tenantId, scheduleId, slot);
-
-  let bookingCode = makeBookingCode("BK");
-  for (let i = 0; i < 3; i += 1) {
-    const exists = await Appointment.findOne({ tenantId: req.user.tenantId, bookingCode }).lean();
-    if (!exists) break;
-    bookingCode = makeBookingCode("BK");
-  }
-
-  let appointment;
-  try {
-    await ensureNoDuplicateAppointment({
-      tenantId: req.user.tenantId,
-      patientId: profile._id,
-      scheduleId: schedule._id,
-      slot,
-    });
-
-    appointment = await Appointment.create({
-      tenantId: req.user.tenantId,
-      patientId: profile._id,
-      departmentId: departmentId || schedule.departmentId,
-      staffId: staffId || schedule.staffId,
-      scheduleId: schedule._id,
-      slot: {
-        startTime: slot.startTime,
-        endTime: slot.endTime,
-      },
-      reason: reason ? String(reason).trim() : "",
-      status: "CONFIRMED",
-      bookingCode,
-    });
-  } catch (error) {
-    await releaseScheduleSlot(req.user.tenantId, schedule._id, slot);
-    throw error;
-  }
-
-  const payment = await Payment.create({
-    tenantId: req.user.tenantId,
-    patientId: profile._id,
-    amount: 100000,
-    currency: "VND",
-    method: "QR_MOCK",
-    status: "PAID",
-    paidAt: new Date(),
-    providerRef: `${bookingCode}-DEPOSIT`,
-  });
-
-  res.status(201).json({
-    item: {
-      _id: appointment._id,
-      bookingCode: appointment.bookingCode,
-      status: appointment.status,
-      slot: appointment.slot,
-      date: schedule.date,
-      reason: appointment.reason,
-      departmentId: appointment.departmentId,
-      staffId: appointment.staffId,
-    },
-    payment: {
-      _id: payment._id,
-      amount: payment.amount,
-      currency: payment.currency,
-      status: payment.status,
-      paidAt: payment.paidAt,
-      providerRef: payment.providerRef,
-    },
-  });
-});
-
-const cancelMyAppointment = asyncHandler(async (req, res) => {
-  const profile = await getPatientProfileByUser(req);
-  const policy = await getAppointmentPolicy(req.user.tenantId);
-  const appointment = await mustMyAppointment(req, profile, req.params.id);
-
-  assertCanCancelOrReschedule(appointment, policy);
-
-  const cancelReason = String(req.body?.reason || "").trim();
-  const updated = await Appointment.findOneAndUpdate(
+  const item = await Notification.findOneAndUpdate(
     {
-      _id: appointment._id,
+      _id: id,
       tenantId: req.user.tenantId,
       patientId: profile._id,
-      status: { $in: [...MANAGEABLE_APPOINTMENT_STATUSES] },
     },
     {
       $set: {
-        status: "CANCELLED",
-        cancelReason,
-        cancelledAt: new Date(),
-        cancelledByRole: "PATIENT",
+        isRead: true,
+        readAt: new Date(),
+        updatedAt: new Date(),
       },
     },
     { new: true }
-  )
-    .populate("departmentId", "name location phone")
-    .populate("staffId", "fullName specialties phone")
-    .populate("scheduleId", "date")
-    .lean();
+  ).lean();
 
-  if (!updated) {
-    throw new HttpError(409, "Appointment is no longer cancellable");
+  if (!item) {
+    throw new HttpError(404, "Notification not found");
   }
 
-  await releaseScheduleSlot(req.user.tenantId, appointment.scheduleId?._id || appointment.scheduleId, appointment.slot);
-
-  res.json({
-    item: mapPatientAppointment(updated, policy),
-  });
-});
-
-const rescheduleMyAppointment = asyncHandler(async (req, res) => {
-  const profile = await getPatientProfileByUser(req);
-  const policy = await getAppointmentPolicy(req.user.tenantId);
-  const appointment = await mustMyAppointment(req, profile, req.params.id);
-  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
-
-  assertCanCancelOrReschedule(appointment, policy);
-
-  if (
-    String(appointment.scheduleId?._id || appointment.scheduleId || "") === String(scheduleId || "") &&
-    sameSlot(appointment.slot, slot)
-  ) {
-    throw new HttpError(400, "Please choose a different schedule or slot");
-  }
-
-  await ensureNoDuplicateAppointment({
-    tenantId: req.user.tenantId,
-    patientId: profile._id,
-    scheduleId,
-    slot,
-    excludeAppointmentId: appointment._id,
-  });
-
-  const nextSchedule = await reserveScheduleSlot(req.user.tenantId, scheduleId, slot);
-
-  let updated;
-  try {
-    updated = await Appointment.findOneAndUpdate(
-      {
-        _id: appointment._id,
-        tenantId: req.user.tenantId,
-        patientId: profile._id,
-        status: { $in: [...MANAGEABLE_APPOINTMENT_STATUSES] },
-      },
-      {
-        $set: {
-          departmentId: departmentId || nextSchedule.departmentId,
-          staffId: staffId || nextSchedule.staffId,
-          scheduleId: nextSchedule._id,
-          slot: {
-            startTime: slot.startTime,
-            endTime: slot.endTime,
-          },
-          reason: typeof reason === "string" ? reason.trim() : appointment.reason || "",
-          status: "CONFIRMED",
-          rescheduledAt: new Date(),
-          cancelReason: "",
-          cancelledAt: null,
-          cancelledByRole: "",
-          noShowReportedAt: null,
-          noShowReportedByRole: "",
-        },
-        $inc: { rescheduleCount: 1 },
-      },
-      { new: true }
-    )
-      .populate("departmentId", "name location phone")
-      .populate("staffId", "fullName specialties phone")
-      .populate("scheduleId", "date")
-      .lean();
-  } catch (error) {
-    await releaseScheduleSlot(req.user.tenantId, nextSchedule._id, slot);
-    throw error;
-  }
-
-  if (!updated) {
-    await releaseScheduleSlot(req.user.tenantId, nextSchedule._id, slot);
-    throw new HttpError(409, "Appointment is no longer reschedulable");
-  }
-
-  await releaseScheduleSlot(req.user.tenantId, appointment.scheduleId?._id || appointment.scheduleId, appointment.slot);
-
-  res.json({
-    item: mapPatientAppointment(updated, policy),
-  });
-});
-
-const confirmMyAppointmentNoShow = asyncHandler(async (req, res) => {
-  const profile = await getPatientProfileByUser(req);
-  const policy = await getAppointmentPolicy(req.user.tenantId);
-  const appointment = await mustMyAppointment(req, profile, req.params.id);
-
-  assertCanConfirmNoShow(appointment, policy);
-
-  const updated = await Appointment.findOneAndUpdate(
-    {
-      _id: appointment._id,
-      tenantId: req.user.tenantId,
-      patientId: profile._id,
-      status: { $in: [...MANAGEABLE_APPOINTMENT_STATUSES] },
-    },
-    {
-      $set: {
-        status: "NO_SHOW",
-        noShowReportedAt: new Date(),
-        noShowReportedByRole: "PATIENT",
-      },
-    },
-    { new: true }
-  )
-    .populate("departmentId", "name location phone")
-    .populate("staffId", "fullName specialties phone")
-    .populate("scheduleId", "date")
-    .lean();
-
-  if (!updated) {
-    throw new HttpError(409, "Appointment is no longer available for no-show confirmation");
-  }
-
-  res.json({
-    item: mapPatientAppointment(updated, policy),
-  });
-});
-
-const payMyPayment = asyncHandler(async (req, res) => {
-  const profile = await getPatientProfileByUser(req);
-  const { paymentId } = req.params;
-
-  if (!isValidObjectId(paymentId)) {
-    throw new HttpError(400, "paymentId invalid");
-  }
-
-  const payment = await Payment.findOne({
-    _id: paymentId,
-    tenantId: req.user.tenantId,
-    patientId: profile._id,
-  });
-
-  if (!payment) {
-    throw new HttpError(404, "Payment not found");
-  }
-
-  if (payment.status !== "PAID") {
-    payment.status = "PAID";
-    payment.paidAt = new Date();
-    if (!payment.providerRef) {
-      payment.providerRef = `PAY-${payment._id.toString().slice(-8).toUpperCase()}`;
-    }
-    await payment.save();
-  }
-
-  res.json({ item: payment.toObject() });
+  res.json({ item });
 });
 
 module.exports = {
+  createMyAppointment,
   getMyProfile,
+  updateMyProfile,
   getMyAppointments,
+  rescheduleMyAppointment,
+  cancelMyAppointment,
+  getMyWaitStatus,
   getMyMedicalRecords,
   getMyLabResults,
   getMyPrescriptions,
   getMyPayments,
-  updateMyProfile,
-  createMyAppointment,
-  cancelMyAppointment,
-  rescheduleMyAppointment,
-  confirmMyAppointmentNoShow,
   payMyPayment,
+  getMyNotifications,
+  markMyNotificationRead,
 };

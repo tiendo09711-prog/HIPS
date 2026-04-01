@@ -43,6 +43,10 @@ function getStats() {
   return request("/admin/stats");
 }
 
+function getAuditLogs(query = {}) {
+  return request("/admin/audit-logs", {}, query);
+}
+
 function getSettings() {
   return request("/admin/settings");
 }
@@ -182,6 +186,7 @@ export const adminApi = {
   me,
   logout,
   getStats,
+  getAuditLogs,
   getSettings,
   updateSettings,
   getUsers,

@@ -59,6 +59,10 @@ function getAuditLogs(params = {}) {
   return request("/gov/audit-logs", {}, params);
 }
 
+function getExportDownloadUrl(dataset) {
+  return buildUrl(`/gov/exports/${dataset}`);
+}
+
 export const govApi = {
   me,
   logout,
@@ -67,4 +71,5 @@ export const govApi = {
   getEpidemicSignals,
   getExportSummary,
   getAuditLogs,
+  getExportDownloadUrl,
 };

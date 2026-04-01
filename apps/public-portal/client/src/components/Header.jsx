@@ -3,15 +3,17 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971.129.58";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
-const HOSPITAL_SUBTITLE = import.meta.env.VITE_HOSPITAL_SUBTITLE || "Bệnh viện số vì sức khỏe cộng đồng";
-const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
+const HOSPITAL_SUBTITLE = import.meta.env.VITE_HOSPITAL_SUBTITLE || "Benh vien so vi suc khoe cong dong";
+const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
 
 const navItems = [
-  { to: "/", label: "Trang chủ" },
-  { to: "/about", label: "Giới thiệu" },
-  { to: "/departments", label: "Tra cứu khoa ngành" },
-  { to: "/doctors", label: "Đội ngũ bác sĩ" },
-  { to: "/news", label: "Tin tức" },
+  { to: "/", label: "Trang chu" },
+  { to: "/about", label: "Gioi thieu" },
+  { to: "/departments", label: "Tra cuu khoa nganh" },
+  { to: "/doctors", label: "Doi ngu bac si" },
+  { to: "/appointment", label: "Dat lich kham" },
+  { to: "/news", label: "Tin tuc" },
+  { to: "/schedule", label: "Tra cuu lich kham" },
 ];
 
 function SearchIcon() {
@@ -61,14 +63,15 @@ export default function Header() {
     <header className="public-header">
       <div className="public-topbar">
         <div className="container public-topbar-inner">
-          <div className="public-topbar-text">
-            <h2>Nhóm 02 - HIPS</h2>
-          </div>
+          <div className="public-topbar-text"><h2>Nhom 02 - HIPS</h2></div>
 
           <div className="public-topbar-actions">
             <a className="public-pill-btn" href={`tel:${String(HOTLINE_NUMBER).replace(/[^\d+]/g, "")}`}>
-              Gọi tổng đài {HOTLINE_NUMBER}
+              Goi tong dai {HOTLINE_NUMBER}
             </a>
+            <Link className="public-pill-btn public-pill-btn-solid" to="/appointment">
+              Dat lich kham
+            </Link>
           </div>
         </div>
       </div>
@@ -85,41 +88,43 @@ export default function Header() {
 
           <div className="public-motto">{HOSPITAL_MOTTO}</div>
 
-          <div className="public-auth-actions">
-            <Link className="public-auth-btn public-auth-btn-outline" to="/login">
-              Đăng nhập
-            </Link>
-            <Link className="public-auth-btn public-auth-btn-solid" to="/register">
-              Đăng ký
-            </Link>
-          </div>
+          <form className="public-search" onSubmit={handleSearchSubmit}>
+            <input
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="Tu khoa tim kiem ban tin..."
+              aria-label="Tim kiem ban tin"
+            />
+            <button type="submit" aria-label="Tim kiem ban tin">
+              <SearchIcon />
+            </button>
+          </form>
         </div>
       </div>
 
       <div className="public-nav-shell">
         <nav className="container public-nav">
-          <div className="public-nav-links">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-          <form className="public-search public-search-inline" onSubmit={handleSearchSubmit}>
-            <input
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Từ khóa tìm kiếm bản tin..."
-              aria-label="Tìm kiếm bản tin"
-            />
-            <button type="submit" aria-label="Tìm kiếm bản tin">
-              <SearchIcon />
-            </button>
-          </form>
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <NavLink
+            to="/register"
+            className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
+          >
+            Dang ky
+          </NavLink>
+          <NavLink
+            to="/login"
+            className={({ isActive }) => `public-nav-link public-nav-link-accent${isActive ? " active" : ""}`}
+          >
+            Dang nhap
+          </NavLink>
         </nav>
       </div>
     </header>

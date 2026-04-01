@@ -1,0 +1,510 @@
+const { Notification } = require("../models/Notification");
+
+const NOTIFICATION_CHANNEL = {
+  IN_APP: "IN_APP",
+  SMS: "SMS",
+  EMAIL: "EMAIL",
+};
+
+const NOTIFICATION_TYPE = {
+  APPOINTMENT_BOOKED: "APPOINTMENT_BOOKED",
+  APPOINTMENT_REMINDER: "APPOINTMENT_REMINDER",
+  APPOINTMENT_CANCELLED: "APPOINTMENT_CANCELLED",
+  APPOINTMENT_CHANGED: "APPOINTMENT_CHANGED",
+  LAB_RESULT_READY: "LAB_RESULT_READY",
+  PRESCRIPTION_READY: "PRESCRIPTION_READY",
+};
+
+function trimText(value) {
+  return String(value || "").trim();
+}
+
+function normalizePatientContact(patient = {}) {
+  return {
+    _id: patient?._id || patient?.id || patient,
+    fullName: trimText(patient?.fullName) || "Benh nhan",
+    phone: trimText(patient?.phone),
+    email: trimText(patient?.email).toLowerCase(),
+  };
+}
+
+function getScheduleDate(schedule, appointment = {}) {
+  return trimText(schedule?.date || appointment?.date);
+}
+
+function formatAppointmentWindow(schedule, appointment = {}) {
+  const dateText = getScheduleDate(schedule, appointment);
+  const startTime = trimText(appointment?.slot?.startTime);
+  const endTime = trimText(appointment?.slot?.endTime);
+  return [dateText, startTime && endTime ? `${startTime}-${endTime}` : ""].filter(Boolean).join(" ");
+}
+
+function formatAppointmentLocation({ appointment = {}, department = null, staff = null } = {}) {
+  const parts = [];
+  if (department?.name) parts.push(department.name);
+  if (staff?.fullName) parts.push(`BS ${staff.fullName}`);
+  if (appointment?.bookingCode) parts.push(`ma ${appointment.bookingCode}`);
+  return parts.join(" | ");
+}
+
+function buildReminderSchedule(dateOnly) {
+  if (!dateOnly) return null;
+  const reminderAt = new Date(`${dateOnly}T08:00:00`);
+  if (Number.isNaN(reminderAt.getTime())) return null;
+  reminderAt.setDate(reminderAt.getDate() - 1);
+  return reminderAt;
+}
+
+function getAppointmentReminderKey(appointment, schedule) {
+  const dateText = getScheduleDate(schedule, appointment);
+  return [
+    "appointment-reminder",
+    String(appointment?._id || ""),
+    dateText,
+    trimText(appointment?.slot?.startTime),
+    trimText(appointment?.slot?.endTime),
+  ].join(":");
+}
+
+function buildDeliveries(patient, channels) {
+  const contact = normalizePatientContact(patient);
+  return channels.map((channel) => {
+    if (channel === NOTIFICATION_CHANNEL.IN_APP) {
+      return {
+        channel,
+        target: "patient-portal",
+        status: "PENDING",
+      };
+    }
+
+    if (channel === NOTIFICATION_CHANNEL.SMS) {
+      return {
+        channel,
+        target: contact.phone,
+        status: "PENDING",
+      };
+    }
+
+    return {
+      channel,
+      target: contact.email,
+      status: "PENDING",
+    };
+  });
+}
+
+function recalculateNotificationStatus(notification, now = new Date()) {
+  const scheduledAt = notification.scheduledFor ? new Date(notification.scheduledFor) : now;
+
+  if (notification.status === "CANCELLED") {
+    notification.deliveredAt = null;
+    notification.updatedAt = now;
+    return notification;
+  }
+
+  let hasPending = false;
+  let sentCount = 0;
+  let skippedCount = 0;
+
+  notification.deliveries = (notification.deliveries || []).map((delivery) => {
+    if (delivery.status === "CANCELLED") return delivery;
+    if (delivery.status === "SENT") {
+      sentCount += 1;
+      return delivery;
+    }
+    if (delivery.status === "SKIPPED") {
+      skippedCount += 1;
+      return delivery;
+    }
+
+    if (scheduledAt.getTime() > now.getTime()) {
+      hasPending = true;
+      return delivery;
+    }
+
+    delivery.attemptedAt = now;
+    if (delivery.channel === NOTIFICATION_CHANNEL.IN_APP) {
+      delivery.status = "SENT";
+      delivery.deliveredAt = now;
+      delivery.note = "Visible in patient portal";
+      sentCount += 1;
+      return delivery;
+    }
+
+    if (!delivery.target) {
+      delivery.status = "SKIPPED";
+      delivery.deliveredAt = null;
+      delivery.note = delivery.channel === NOTIFICATION_CHANNEL.SMS ? "Missing phone number" : "Missing email";
+      skippedCount += 1;
+      return delivery;
+    }
+
+    delivery.status = "SENT";
+    delivery.deliveredAt = now;
+    delivery.note = "Mock delivery completed";
+    sentCount += 1;
+    return delivery;
+  });
+
+  notification.updatedAt = now;
+  if (hasPending) {
+    notification.status = "PENDING";
+    notification.deliveredAt = null;
+    return notification;
+  }
+
+  if (sentCount > 0 && skippedCount > 0) {
+    notification.status = "PARTIAL";
+    notification.deliveredAt = now;
+    return notification;
+  }
+
+  if (sentCount > 0) {
+    notification.status = "SENT";
+    notification.deliveredAt = now;
+    return notification;
+  }
+
+  notification.status = "SKIPPED";
+  notification.deliveredAt = null;
+  return notification;
+}
+
+async function createNotificationOnce({
+  tenantId,
+  patient,
+  type,
+  title,
+  message,
+  eventKey,
+  scheduledFor = new Date(),
+  appointmentId = null,
+  labResultId = null,
+  prescriptionId = null,
+  metadata = null,
+  channels = [NOTIFICATION_CHANNEL.IN_APP, NOTIFICATION_CHANNEL.SMS, NOTIFICATION_CHANNEL.EMAIL],
+}) {
+  const contact = normalizePatientContact(patient);
+  const existing = await Notification.findOne({ tenantId, eventKey });
+  if (existing) return existing;
+
+  const item = new Notification({
+    tenantId,
+    patientId: contact._id,
+    appointmentId,
+    labResultId,
+    prescriptionId,
+    type,
+    title,
+    message,
+    eventKey,
+    scheduledFor,
+    deliveries: buildDeliveries(contact, channels),
+    metadata,
+  });
+
+  recalculateNotificationStatus(item);
+
+  try {
+    await item.save();
+    return item;
+  } catch (error) {
+    if (error?.code === 11000) {
+      return Notification.findOne({ tenantId, eventKey });
+    }
+    throw error;
+  }
+}
+
+async function cancelPendingAppointmentReminders({ tenantId, appointmentId, note = "Appointment updated" }) {
+  const items = await Notification.find({
+    tenantId,
+    appointmentId,
+    type: NOTIFICATION_TYPE.APPOINTMENT_REMINDER,
+    status: "PENDING",
+  });
+
+  if (!items.length) return;
+
+  const now = new Date();
+  for (const item of items) {
+    item.status = "CANCELLED";
+    item.updatedAt = now;
+    item.deliveredAt = null;
+    item.deliveries = (item.deliveries || []).map((delivery) => ({
+      ...delivery,
+      status: delivery.status === "SENT" ? "SENT" : "CANCELLED",
+      deliveredAt: delivery.status === "SENT" ? delivery.deliveredAt : null,
+      attemptedAt: delivery.status === "SENT" ? delivery.attemptedAt : now,
+      note,
+    }));
+    await item.save();
+  }
+}
+
+async function ensureAppointmentReminder({ tenantId, patient, appointment, schedule, department, staff }) {
+  const scheduleDate = getScheduleDate(schedule, appointment);
+  const reminderAt = buildReminderSchedule(scheduleDate);
+  if (!reminderAt) return null;
+
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment._id,
+    type: NOTIFICATION_TYPE.APPOINTMENT_REMINDER,
+    title: "Nhac lich kham",
+    message: [
+      `Ban co lich hen vao ${formatAppointmentWindow(schedule, appointment)}.`,
+      formatAppointmentLocation({ appointment, department, staff }),
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: getAppointmentReminderKey(appointment, schedule),
+    scheduledFor: reminderAt,
+    metadata: {
+      bookingCode: appointment?.bookingCode || "",
+      scheduleDate,
+      slot: appointment?.slot || null,
+    },
+  });
+}
+
+async function createAppointmentBookedNotifications({
+  tenantId,
+  patient,
+  appointment,
+  schedule,
+  department = null,
+  staff = null,
+}) {
+  await createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment._id,
+    type: NOTIFICATION_TYPE.APPOINTMENT_BOOKED,
+    title: "Xac nhan dat lich",
+    message: [
+      `Lich hen da duoc tiep nhan cho ${formatAppointmentWindow(schedule, appointment)}.`,
+      formatAppointmentLocation({ appointment, department, staff }),
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `appointment-booked:${appointment._id}`,
+    metadata: {
+      bookingCode: appointment?.bookingCode || "",
+      scheduleDate: getScheduleDate(schedule, appointment),
+      slot: appointment?.slot || null,
+    },
+  });
+
+  await ensureAppointmentReminder({
+    tenantId,
+    patient,
+    appointment,
+    schedule,
+    department,
+    staff,
+  });
+}
+
+async function createAppointmentCancelledNotification({
+  tenantId,
+  patient,
+  appointment,
+  schedule,
+  department = null,
+  staff = null,
+  actorLabel = "He thong",
+}) {
+  await cancelPendingAppointmentReminders({
+    tenantId,
+    appointmentId: appointment._id,
+    note: "Appointment cancelled",
+  });
+
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment._id,
+    type: NOTIFICATION_TYPE.APPOINTMENT_CANCELLED,
+    title: "Lich hen da bi huy",
+    message: [
+      `Lich hen ${appointment?.bookingCode ? `ma ${appointment.bookingCode} ` : ""}da bi huy.`,
+      `Nguoi thuc hien: ${actorLabel}.`,
+      formatAppointmentWindow(schedule, appointment) ? `Khung hen: ${formatAppointmentWindow(schedule, appointment)}.` : "",
+      formatAppointmentLocation({ appointment, department, staff }),
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `appointment-cancelled:${appointment._id}`,
+    metadata: {
+      bookingCode: appointment?.bookingCode || "",
+      scheduleDate: getScheduleDate(schedule, appointment),
+      slot: appointment?.slot || null,
+      actorLabel,
+    },
+  });
+}
+
+async function createAppointmentScheduleChangedNotifications({
+  tenantId,
+  appointments = [],
+  beforeSchedule = null,
+  afterSchedule = null,
+}) {
+  const affectedAppointments = Array.isArray(appointments) ? appointments : [];
+  if (!affectedAppointments.length) return;
+
+  for (const appointment of affectedAppointments) {
+    const patient = appointment?.patientId;
+    if (!patient?._id) continue;
+
+    await cancelPendingAppointmentReminders({
+      tenantId,
+      appointmentId: appointment._id,
+      note: "Reminder replaced by updated appointment schedule",
+    });
+
+    const oldWindow = formatAppointmentWindow(beforeSchedule, appointment);
+    const newWindow = formatAppointmentWindow(afterSchedule, appointment);
+
+    await createNotificationOnce({
+      tenantId,
+      patient,
+      appointmentId: appointment._id,
+      type: NOTIFICATION_TYPE.APPOINTMENT_CHANGED,
+      title: "Lich hen da thay doi",
+      message: [
+        oldWindow ? `Lich cu: ${oldWindow}.` : "",
+        newWindow ? `Lich moi: ${newWindow}.` : "",
+        appointment?.bookingCode ? `Ma dat lich: ${appointment.bookingCode}.` : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      eventKey: [
+        "appointment-changed",
+        String(appointment._id || ""),
+        trimText(afterSchedule?.date),
+        trimText(appointment?.slot?.startTime),
+        trimText(appointment?.slot?.endTime),
+      ].join(":"),
+      metadata: {
+        bookingCode: appointment?.bookingCode || "",
+        previousDate: trimText(beforeSchedule?.date),
+        nextDate: trimText(afterSchedule?.date),
+        slot: appointment?.slot || null,
+      },
+    });
+
+    await ensureAppointmentReminder({
+      tenantId,
+      patient,
+      appointment,
+      schedule: afterSchedule,
+      department: appointment?.departmentId || null,
+      staff: appointment?.staffId || null,
+    });
+  }
+}
+
+async function createLabResultReadyNotification({
+  tenantId,
+  patient,
+  lab,
+  appointment = null,
+  schedule = null,
+}) {
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment?._id || lab?.appointmentId || null,
+    labResultId: lab?._id || null,
+    type: NOTIFICATION_TYPE.LAB_RESULT_READY,
+    title: "Ket qua xet nghiem da san sang",
+    message: [
+      lab?.orderName || lab?.testGroup ? `Phieu xet nghiem: ${lab.orderName || lab.testGroup}.` : "",
+      formatAppointmentWindow(schedule, appointment || lab) ? `Lich lien quan: ${formatAppointmentWindow(schedule, appointment || lab)}.` : "",
+      lab?.summary ? `Tom tat: ${lab.summary}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `lab-ready:${lab?._id}`,
+    metadata: {
+      appointmentId: appointment?._id || lab?.appointmentId || null,
+      resultAt: lab?.resultAt || lab?.verifiedAt || lab?.finalizedAt || null,
+      status: lab?.status || "",
+    },
+  });
+}
+
+async function createPrescriptionReadyNotification({
+  tenantId,
+  patient,
+  prescription,
+  appointment = null,
+  schedule = null,
+}) {
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment?._id || null,
+    prescriptionId: prescription?._id || null,
+    type: NOTIFICATION_TYPE.PRESCRIPTION_READY,
+    title: "Don thuoc da san sang",
+    message: [
+      `Don thuoc da duoc cap phat cho benh nhan ${normalizePatientContact(patient).fullName}.`,
+      formatAppointmentWindow(schedule, appointment || {}) ? `Lich lien quan: ${formatAppointmentWindow(schedule, appointment || {})}.` : "",
+      prescription?.instructionNote ? `Huong dan: ${prescription.instructionNote}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `prescription-ready:${prescription?._id}`,
+    metadata: {
+      appointmentId: appointment?._id || null,
+      dispensedAt: prescription?.dispensedAt || null,
+      dispensingStatus: prescription?.dispensingStatus || "",
+    },
+  });
+}
+
+async function processDueNotifications({ tenantId, patientId = null, limit = 100 } = {}) {
+  if (!tenantId) return [];
+
+  const now = new Date();
+  const filter = {
+    tenantId,
+    status: "PENDING",
+    scheduledFor: { $lte: now },
+  };
+
+  if (patientId) {
+    filter.patientId = patientId;
+  }
+
+  const items = await Notification.find(filter)
+    .sort({ scheduledFor: 1, createdAt: 1 })
+    .limit(Math.max(Number(limit) || 0, 1));
+
+  for (const item of items) {
+    recalculateNotificationStatus(item, now);
+    await item.save();
+  }
+
+  return items;
+}
+
+module.exports = {
+  NOTIFICATION_CHANNEL,
+  NOTIFICATION_TYPE,
+  Notification,
+  buildReminderSchedule,
+  cancelPendingAppointmentReminders,
+  createAppointmentBookedNotifications,
+  createAppointmentCancelledNotification,
+  createAppointmentScheduleChangedNotifications,
+  createLabResultReadyNotification,
+  createPrescriptionReadyNotification,
+  formatAppointmentWindow,
+  processDueNotifications,
+  recalculateNotificationStatus,
+};
