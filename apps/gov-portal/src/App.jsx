@@ -134,7 +134,7 @@ export default function App() {
         },
       });
     } catch (err) {
-      setError(err.message || "Khong tai duoc du lieu gov portal");
+      setError(err.message || "Không tải được dữ liệu gov portal");
     } finally {
       setLoading(false);
     }
@@ -166,14 +166,14 @@ export default function App() {
     }));
   }
 
-  if (booting) return <div className="loading-box">Dang kiem tra phien dang nhap SSO...</div>;
+  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
   if (!user) return null;
 
   return (
     <div className="app-shell">
       <Header user={user} onLogout={handleLogout} />
       <main className="container main-space">
-        {loading ? <div className="loading-box">Dang tai du lieu gov portal...</div> : null}
+        {loading ? <div className="loading-box">Đang tải dữ liệu gov portal...</div> : null}
         {!loading && error ? <div className="error-box">{error}</div> : null}
         {!loading && !error ? (
           <Routes>
