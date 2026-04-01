@@ -18,37 +18,37 @@ export default function ProfilePage({ profile, onSave }) {
     setError("");
     try {
       await onSave(form);
-      setMessage("Cap nhat ho so thanh cong.");
+      setMessage("Cập nhật hồ sơ thành công.");
     } catch (err) {
-      setError(err.message || "Cap nhat that bai");
+      setError(err.message || "Cập nhật thất bại");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Card title="Ho so ca nhan" subtitle="Benh nhan co the tu cap nhat thong tin lien he, BHYT va giay to hanh chinh">
+    <Card title="Hồ sơ cá nhân" subtitle="Bệnh nhân có thể tự cập nhật thông tin liên hệ, BHYT và giấy tờ hành chính">
       <form className="form" onSubmit={handleSubmit}>
         <div className="grid two-grid">
           <div>
-            <label>Ho va ten</label>
+            <label>Họ và tên</label>
             <input value={form.fullName || ""} onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))} />
           </div>
           <div>
-            <label>Gioi tinh</label>
+            <label>Giới tính</label>
             <select value={form.gender || ""} onChange={(e) => setForm((prev) => ({ ...prev, gender: e.target.value }))}>
-              <option value="">Chon gioi tinh</option>
+              <option value="">Chọn giới tính</option>
               <option value="MALE">Nam</option>
-              <option value="FEMALE">Nu</option>
-              <option value="OTHER">Khac</option>
+              <option value="FEMALE">Nữ</option>
+              <option value="OTHER">Khác</option>
             </select>
           </div>
           <div>
-            <label>Ngay sinh</label>
+            <label>Ngày sinh</label>
             <input type="date" value={form.dobInput || ""} onChange={(e) => setForm((prev) => ({ ...prev, dobInput: e.target.value }))} />
           </div>
           <div>
-            <label>So dien thoai</label>
+            <label>Số điện thoại</label>
             <input value={form.phone || ""} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
           </div>
           <div>
@@ -56,27 +56,27 @@ export default function ProfilePage({ profile, onSave }) {
             <input value={form.email || ""} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} />
           </div>
           <div>
-            <label>So CCCD / so giay to</label>
+            <label>Số CCCD / số giấy tờ</label>
             <input value={form.identityNo || ""} onChange={(e) => setForm((prev) => ({ ...prev, identityNo: e.target.value }))} />
           </div>
         </div>
 
         <div>
-          <label>Dia chi</label>
+          <label>Địa chỉ</label>
           <textarea rows="3" value={form.address || ""} onChange={(e) => setForm((prev) => ({ ...prev, address: e.target.value }))} />
         </div>
 
         <div className="grid two-grid">
           <div>
-            <label>Giay to xac minh</label>
+            <label>Giấy tờ xác minh</label>
             <input
               value={form.identityDocument || ""}
               onChange={(e) => setForm((prev) => ({ ...prev, identityDocument: e.target.value }))}
-              placeholder="VD: CCCD gan chip, ho chieu, giay khai sinh"
+              placeholder="VD: CCCD gắn chip, hộ chiếu, giấy khai sinh"
             />
           </div>
           <div>
-            <label>Doi tuong BHYT</label>
+            <label>Đối tượng BHYT</label>
             <input
               value={form.healthInsurance?.insuranceObject || ""}
               onChange={(e) =>
@@ -88,7 +88,7 @@ export default function ProfilePage({ profile, onSave }) {
             />
           </div>
           <div>
-            <label>So the BHYT</label>
+            <label>Số thẻ BHYT</label>
             <input
               value={form.healthInsurance?.cardNumber || ""}
               onChange={(e) =>
@@ -100,7 +100,7 @@ export default function ProfilePage({ profile, onSave }) {
             />
           </div>
           <div>
-            <label>Noi dang ky ban dau</label>
+            <label>Nơi đăng ký ban đầu</label>
             <input
               value={form.healthInsurance?.initialRegistrationPlace || ""}
               onChange={(e) =>
@@ -112,7 +112,7 @@ export default function ProfilePage({ profile, onSave }) {
             />
           </div>
           <div>
-            <label>Muc huong</label>
+            <label>Mức hưởng</label>
             <input
               value={form.healthInsurance?.benefitLevel || ""}
               onChange={(e) =>
@@ -124,7 +124,7 @@ export default function ProfilePage({ profile, onSave }) {
             />
           </div>
           <div>
-            <label>Giay chuyen tuyen</label>
+            <label>Giấy chuyển tuyến</label>
             <input
               value={form.healthInsurance?.referralPaper || ""}
               onChange={(e) =>
@@ -139,7 +139,7 @@ export default function ProfilePage({ profile, onSave }) {
 
         <div className="grid two-grid">
           <div>
-            <label>Nguoi lien he khan cap</label>
+            <label>Người liên hệ khẩn cấp</label>
             <input
               value={form.emergencyContact?.name || ""}
               onChange={(e) =>
@@ -151,7 +151,7 @@ export default function ProfilePage({ profile, onSave }) {
             />
           </div>
           <div>
-            <label>SDT khan cap</label>
+            <label>SĐT khẩn cấp</label>
             <input
               value={form.emergencyContact?.phone || ""}
               onChange={(e) =>
@@ -164,7 +164,7 @@ export default function ProfilePage({ profile, onSave }) {
           </div>
         </div>
         <div>
-          <label>Quan he</label>
+          <label>Quan hệ</label>
           <input
             value={form.emergencyContact?.relation || ""}
             onChange={(e) =>
@@ -179,7 +179,7 @@ export default function ProfilePage({ profile, onSave }) {
         {message ? <div className="success-box">{message}</div> : null}
         {error ? <div className="error-box">{error}</div> : null}
         <button className="btn primary" disabled={saving}>
-          {saving ? "Dang luu..." : "Luu ho so"}
+          {saving ? "Đang lưu..." : "Lưu hồ sơ"}
         </button>
       </form>
     </Card>

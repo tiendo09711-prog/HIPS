@@ -196,7 +196,7 @@ export default function App() {
         waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
       });
     } catch (err) {
-      setError(err.message || "Khong tai duoc du lieu patient portal");
+      setError(err.message || "Không tải được dữ liệu patient portal");
     } finally {
       setLoading(false);
     }
@@ -306,7 +306,7 @@ export default function App() {
     return (
       <>
         <ScrollToTop />
-        <div className="loading-box">Dang kiem tra phien dang nhap SSO...</div>
+        <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>
       </>
     );
   }
@@ -327,7 +327,7 @@ export default function App() {
       <div className="app-shell">
         <Header user={user} onLogout={handleLogout} unreadNotifications={unreadNotifications} />
         <main className="container main-space">
-          {loading ? <div className="loading-box">Dang tai du lieu patient portal...</div> : null}
+          {loading ? <div className="loading-box">Đang tải dữ liệu patient portal...</div> : null}
           {!loading && error ? <div className="error-box">{error}</div> : null}
           {!loading && !error ? (
             <Routes>

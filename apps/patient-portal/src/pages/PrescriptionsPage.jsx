@@ -5,11 +5,11 @@ import StatusBadge from "../components/StatusBadge.jsx";
 function fulfillmentLabel(value) {
   switch (String(value || "").toUpperCase()) {
     case "DISPENSED":
-      return "Da linh";
+      return "Đã lĩnh";
     case "PARTIALLY_DISPENSED":
-      return "Linh mot phan";
+      return "Lĩnh một phần";
     case "NOT_DISPENSED":
-      return "Chua linh";
+      return "Chưa lĩnh";
     default:
       return value || "-";
   }
@@ -18,17 +18,17 @@ function fulfillmentLabel(value) {
 export default function PrescriptionsPage({ items }) {
   return (
     <Card
-      title="Don thuoc"
-      subtitle="Theo doi trang thai duyet don, tinh trang linh thuoc va xac nhan huong dan su dung."
+      title="Đơn thuốc"
+      subtitle="Theo dõi trạng thái duyệt đơn, tình trạng lĩnh thuốc và xác nhận hướng dẫn sử dụng."
     >
       {!items?.length ? (
-        <div className="muted">Chua co don thuoc.</div>
+        <div className="muted">Chưa có đơn thuốc.</div>
       ) : (
         <div className="stack-md">
           {items.map((prescription) => (
             <div className="record-box" key={prescription._id}>
               <div className="row between">
-                <strong>Don thuoc</strong>
+                <strong>Đơn thuốc</strong>
                 <div className="row auto-fit">
                   <StatusBadge value={prescription.status} />
                   <StatusBadge value={prescription.dispensingStatus} />
@@ -38,37 +38,37 @@ export default function PrescriptionsPage({ items }) {
 
               <div className="grid two-grid">
                 <div>
-                  <strong>Tinh trang linh:</strong> {fulfillmentLabel(prescription.dispensingStatus)}
+                  <strong>Tình trạng lĩnh:</strong> {fulfillmentLabel(prescription.dispensingStatus)}
                 </div>
                 <div>
-                  <strong>Huong dan dung thuoc:</strong>{" "}
+                  <strong>Hướng dẫn dùng thuốc:</strong>{" "}
                   {prescription.instructionConfirmed
-                    ? `Da xac nhan ${prescription.instructionConfirmedAtText || ""}`.trim()
-                    : "Chua co xac nhan"}
+                    ? `Đã xác nhận ${prescription.instructionConfirmedAtText || ""}`.trim()
+                    : "Chưa có xác nhận"}
                 </div>
                 <div>
-                  <strong>Duyet don:</strong> {prescription.reviewedAtText || "Chua duyet"}
+                  <strong>Duyệt đơn:</strong> {prescription.reviewedAtText || "Chưa duyệt"}
                 </div>
                 <div>
-                  <strong>Cap phat:</strong> {prescription.dispensedAtText || "Chua cap phat"}
+                  <strong>Cấp phát:</strong> {prescription.dispensedAtText || "Chưa cấp phát"}
                 </div>
               </div>
 
               {prescription.instructionNote ? (
-                <div className="muted">Noi dung huong dan: {prescription.instructionNote}</div>
+                <div className="muted">Nội dung hướng dẫn: {prescription.instructionNote}</div>
               ) : null}
 
               <div className="table-wrap top-gap">
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Ten thuoc</th>
-                      <th>Lieu</th>
-                      <th>Tan suat</th>
-                      <th>So ngay</th>
-                      <th>SL ke</th>
-                      <th>SL da linh</th>
-                      <th>Ghi chu</th>
+                      <th>Tên thuốc</th>
+                      <th>Liều</th>
+                      <th>Tần suất</th>
+                      <th>Số ngày</th>
+                      <th>SL kê</th>
+                      <th>SL đã lĩnh</th>
+                      <th>Ghi chú</th>
                     </tr>
                   </thead>
                   <tbody>
