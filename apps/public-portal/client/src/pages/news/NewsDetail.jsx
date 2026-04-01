@@ -19,7 +19,7 @@ export default function NewsDetail() {
     })();
   }, [slug]);
 
-  if (err) return <Card title="Lỗi"><div style={{color:"#b00"}}>{err}</div><div style={{marginTop:10}}><Link className="btn" to="/news">Quay lại</Link></div></Card>;
+  if (err) return <Card title="Lỗi"><div style={{ color: "#b00" }}>{err}</div><div style={{ marginTop: 10 }}><Link className="btn" to="/news">Quay lại</Link></div></Card>;
   if (!post) return <Card title="Đang tải..."><div className="muted">Vui lòng đợi</div></Card>;
 
   return (
@@ -27,14 +27,14 @@ export default function NewsDetail() {
       title={post.title}
       subtitle={post.publishedAt ? new Date(post.publishedAt).toLocaleString() : ""}
       actions={[
-        <Link key="b" className="btn" to="/news">← Danh sách tin</Link>
+        <Link key="b" className="btn" to="/news">← Danh sách tin</Link>,
       ]}
     >
-      <div className="muted" style={{fontSize:13, marginBottom: 12}}>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
         {post.tags?.length ? `Tags: ${post.tags.join(", ")}` : "—"}
       </div>
       <div
-        style={{lineHeight: 1.7}}
+        style={{ lineHeight: 1.7 }}
         dangerouslySetInnerHTML={{ __html: post.contentHtml || "<p>(Không có nội dung)</p>" }}
       />
     </Card>

@@ -22,54 +22,54 @@ export default function AppointmentSuccess() {
         const res = await publicApi.getAppointmentByCode(bookingCode);
         setItem(res.item || res);
       } catch (e) {
-        setErr(e.message || "Khong lay duoc thong tin lich hen");
+        setErr(e.message || "Không lấy được thông tin lịch hẹn");
       }
     })();
   }, [bookingCode]);
 
   if (err) {
     return (
-      <Card title="Loi">
+      <Card title="Lỗi">
         <div style={{ color: "#b00" }}>{err}</div>
         <div style={{ marginTop: 10 }}>
-          <Link className="btn" to="/appointment">Quay lai</Link>
+          <Link className="btn" to="/appointment">Quay lại</Link>
         </div>
       </Card>
     );
   }
 
-  if (!item) return <Card title="Dang tai..."><div className="muted">Vui long doi</div></Card>;
+  if (!item) return <Card title="Đang tải..."><div className="muted">Vui lòng đợi</div></Card>;
 
   const billing = item.billing || null;
   const nextActionAmount = billing?.nextAction?.amount || 0;
 
   return (
     <Card
-      title="Dat lich thanh cong"
-      subtitle={`Ma dat lich: ${item.bookingCode || item._id}`}
+      title="Đặt lịch thành công"
+      subtitle={`Mã đặt lịch: ${item.bookingCode || item._id}`}
       actions={[
-        <Link key="a" className="btn primary" to="/schedule">Tra cuu lich khac</Link>,
-        <Link key="b" className="btn" to="/">Ve trang chu</Link>,
+        <Link key="a" className="btn primary" to="/schedule">Tra cứu lịch khác</Link>,
+        <Link key="b" className="btn" to="/">Về trang chủ</Link>,
       ]}
     >
       <div className="muted">
-        Vui long luu ma <b>{item.bookingCode || item._id}</b> de tra cuu sau.
+        Vui lòng lưu mã <b>{item.bookingCode || item._id}</b> để tra cứu sau.
       </div>
       <div style={{ marginTop: 10 }} className="muted">
-        Thong tin:
+        Thông tin:
         <ul>
-          <li>Ngay: {item.date || item.schedule?.date || "-"}</li>
+          <li>Ngày: {item.date || item.schedule?.date || "-"}</li>
           <li>Slot: {item.slot?.startTime}-{item.slot?.endTime}</li>
-          <li>Trang thai: {item.status}</li>
+          <li>Trạng thái: {item.status}</li>
         </ul>
       </div>
       {billing ? (
         <div style={{ marginTop: 12 }} className="muted">
           <div><b>Invoice:</b> {billing.invoiceNumber || "-"}</div>
-          <div><b>Tong chi phi tam tinh:</b> {currency(billing.totalAmount, billing.currency || "VND")}</div>
-          <div><b>Dat coc den han:</b> {currency(billing.depositDue, billing.currency || "VND")}</div>
-          <div><b>Con lai sau kham:</b> {currency(billing.balanceDue, billing.currency || "VND")}</div>
-          <div><b>Buoc tiep theo:</b> {nextActionAmount > 0 ? currency(nextActionAmount, billing.currency || "VND") : "Chua co khoan den han"}</div>
+          <div><b>Tổng chi phí tạm tính:</b> {currency(billing.totalAmount, billing.currency || "VND")}</div>
+          <div><b>Đặt cọc đến hạn:</b> {currency(billing.depositDue, billing.currency || "VND")}</div>
+          <div><b>Còn lại sau khám:</b> {currency(billing.balanceDue, billing.currency || "VND")}</div>
+          <div><b>Bước tiếp theo:</b> {nextActionAmount > 0 ? currency(nextActionAmount, billing.currency || "VND") : "Chưa có khoản đến hạn"}</div>
         </div>
       ) : null}
     </Card>
