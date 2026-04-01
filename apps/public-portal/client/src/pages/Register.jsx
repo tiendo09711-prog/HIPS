@@ -20,11 +20,11 @@ export default function Register() {
     setError("");
 
     if (!form.fullName.trim() || !form.phone.trim() || !form.email.trim() || !form.password) {
-      setError("Vui long nhap day du thong tin bat buoc.");
+      setError("Vui lòng nhập đầy đủ thông tin bắt buộc.");
       return;
     }
     if (form.password !== form.confirmPassword) {
-      setError("Xac nhan mat khau chua khop.");
+      setError("Xác nhận mật khẩu chưa khớp.");
       return;
     }
 
@@ -46,7 +46,7 @@ export default function Register() {
 
       window.location.href = result.targetPortal || "http://localhost:5174";
     } catch (err) {
-      setError(err.message || "Dang ky that bai");
+      setError(err.message || "Đăng ký thất bại");
     } finally {
       setLoading(false);
     }
@@ -54,19 +54,19 @@ export default function Register() {
 
   return (
     <section style={{ maxWidth: 560, margin: "32px auto" }}>
-      <h1>Dang ky tai khoan benh nhan</h1>
+      <h1>Đăng ký tài khoản bệnh nhân</h1>
       <p className="muted">
-        Sau khi tao tai khoan, he thong se chuyen thang sang Patient Portal de quan ly ho so va lich hen.
+        Sau khi tạo tài khoản, hệ thống sẽ chuyển thẳng sang Patient Portal để quản lý hồ sơ và lịch hẹn.
       </p>
 
       <form className="form" onSubmit={handleSubmit}>
         <div className="grid two-grid">
           <div>
-            <label>Ho ten</label>
+            <label>Họ tên</label>
             <input value={form.fullName} onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))} />
           </div>
           <div>
-            <label>So dien thoai</label>
+            <label>Số điện thoại</label>
             <input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
           </div>
           <div>
@@ -74,15 +74,15 @@ export default function Register() {
             <input value={form.email} onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))} />
           </div>
           <div>
-            <label>Username (tuy chon)</label>
+            <label>Username (tùy chọn)</label>
             <input value={form.username} onChange={(e) => setForm((prev) => ({ ...prev, username: e.target.value }))} />
           </div>
           <div>
-            <label>Mat khau</label>
+            <label>Mật khẩu</label>
             <input type="password" value={form.password} onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))} />
           </div>
           <div>
-            <label>Xac nhan mat khau</label>
+            <label>Xác nhận mật khẩu</label>
             <input
               type="password"
               value={form.confirmPassword}
@@ -95,10 +95,10 @@ export default function Register() {
 
         <div className="section-actions">
           <button className="btn primary" disabled={loading}>
-            {loading ? "Dang tao tai khoan..." : "Tao tai khoan"}
+            {loading ? "Đang tạo tài khoản..." : "Tạo tài khoản"}
           </button>
           <Link className="btn" to="/login">
-            Da co tai khoan
+            Đã có tài khoản
           </Link>
         </div>
       </form>
