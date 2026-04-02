@@ -13,6 +13,8 @@ import PaymentsPage from "./pages/PaymentsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
+import BookingPage from "./pages/BookingPage.jsx";
+import BookingCheckoutPage from "./pages/BookingCheckoutPage.jsx";
 
 function toDateText(input) {
   if (!input) return "";
@@ -46,6 +48,24 @@ function normalizeAppointments(items) {
     ...item,
     createdAtText: toDateText(item.createdAt),
     dateText: item.schedule?.date || item.scheduleId?.date || item.date || "",
+    department:
+      item?.department && typeof item.department === "object"
+        ? item.department
+        : item?.departmentId && typeof item.departmentId === "object"
+          ? item.departmentId
+          : null,
+    staff:
+      item?.staff && typeof item.staff === "object"
+        ? item.staff
+        : item?.staffId && typeof item.staffId === "object"
+          ? item.staffId
+          : null,
+    schedule:
+      item?.schedule && typeof item.schedule === "object"
+        ? item.schedule
+        : item?.scheduleId && typeof item.scheduleId === "object"
+          ? item.scheduleId
+          : null,
     billing: item.billing
       ? {
           ...item.billing,
@@ -263,25 +283,8 @@ export default function App() {
     setData((prev) => ({ ...prev, profile: normalizeProfile(result.item) }));
   }
 
-  async function handleCancelAppointment(appointmentId) {
-    await patientApi.cancelAppointment(appointmentId);
-    const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
-      patientApi.getAppointments(),
-      patientApi.getPayments(),
-      patientApi.getNotifications(),
-      patientApi.getWaitStatus(),
-    ]);
-    setData((prev) => ({
-      ...prev,
-      appointments: normalizeAppointments(appointmentsRes.items),
-      payments: normalizePayments(paymentsRes.items),
-      notifications: normalizeNotifications(notificationsRes.items),
-      waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
-    }));
-  }
-
   async function handleCreateAppointment(payload) {
-    await patientApi.createAppointment(payload);
+    const result = await patientApi.createAppointment(payload);
     const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
       patientApi.getAppointments(),
       patientApi.getPayments(),
@@ -295,10 +298,11 @@ export default function App() {
       notifications: normalizeNotifications(notificationsRes.items),
       waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
     }));
+    return result;
   }
 
   async function handleRescheduleAppointment(appointmentId, payload) {
-    await patientApi.rescheduleAppointment(appointmentId, payload);
+    const result = await patientApi.rescheduleAppointment(appointmentId, payload);
     const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
       patientApi.getAppointments(),
       patientApi.getPayments(),
@@ -312,6 +316,7 @@ export default function App() {
       notifications: normalizeNotifications(notificationsRes.items),
       waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
     }));
+    return result;
   }
 
   async function handleMarkNotificationRead(notificationId) {
@@ -372,9 +377,19 @@ export default function App() {
                   <AppointmentsPage
                     items={data.appointments}
                     waitStatuses={data.waitStatuses}
-                    onCancel={handleCancelAppointment}
-                    onCreate={handleCreateAppointment}
-                    onReschedule={handleRescheduleAppointment}
+                  />
+                }
+              />
+              <Route
+                path="/booking"
+                element={<BookingPage appointments={data.appointments} />}
+              />
+              <Route
+                path="/booking/checkout"
+                element={
+                  <BookingCheckoutPage
+                    onCreateAppointment={handleCreateAppointment}
+                    onRescheduleAppointment={handleRescheduleAppointment}
                   />
                 }
               />

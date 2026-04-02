@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -14,6 +14,7 @@ function getAppointmentTimestamp(item) {
 }
 
 export default function DashboardPage({ data }) {
+  const [referenceNow] = useState(() => Date.now());
   const { profile, appointments, records, labs, prescriptions, payments, notifications } = data;
   const cashierPending = (payments || []).filter(
     (item) =>
@@ -24,7 +25,6 @@ export default function DashboardPage({ data }) {
   const recentNotifications = (notifications || []).slice(0, 3);
 
   const upcomingAppointment = useMemo(() => {
-    const now = Date.now();
     const candidates = (appointments || [])
       .map((item) => ({
         item,
@@ -32,12 +32,12 @@ export default function DashboardPage({ data }) {
       }))
       .filter(({ item, timestamp }) => {
         const status = String(item?.status || "").toUpperCase();
-        return timestamp && timestamp >= now && !["CANCELLED", "DONE"].includes(status);
+        return timestamp && timestamp >= referenceNow && !["CANCELLED", "DONE"].includes(status);
       })
       .sort((left, right) => left.timestamp - right.timestamp);
 
     return candidates[0]?.item || null;
-  }, [appointments]);
+  }, [appointments, referenceNow]);
 
   const featuredAppointment = upcomingAppointment || appointments?.[0] || null;
 
@@ -48,7 +48,7 @@ export default function DashboardPage({ data }) {
         subtitle="Tong quan patient portal sau khi dang nhap"
         actions={[
           <Link key="profile" className="btn primary" to="/profile">Xem ho so</Link>,
-          <Link key="appointments" className="btn" to="/appointments">Dat / doi lich</Link>,
+          <Link key="appointments" className="btn" to="/booking">Dat / doi lich</Link>,
         ]}
       >
         <div className="grid stats-grid">

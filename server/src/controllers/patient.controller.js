@@ -370,7 +370,7 @@ const createMyAppointment = asyncHandler(async (req, res) => {
 const rescheduleMyAppointment = asyncHandler(async (req, res) => {
   const profile = await getPatientProfileByUser(req);
   const { id } = req.params;
-  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
+  const { scheduleId, departmentId, staffId, slot, reason, paymentConfirmed } = req.body || {};
 
   const appointment = await Appointment.findOne({
     _id: id,
@@ -391,18 +391,36 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     throw new HttpError(409, "Only pending or confirmed appointments can be rescheduled");
   }
 
+  if (!paymentConfirmed) {
+    throw new HttpError(400, "Payment confirmation is required for rescheduling");
+  }
+
   const currentScheduleId = String(appointment.scheduleId?._id || appointment.scheduleId || "");
+  const currentScheduleDate = String(appointment.scheduleId?.date || "");
+  const currentStaffId = String(appointment.staffId?._id || appointment.staffId || "");
   const currentSlotKey = `${appointment.slot?.startTime || ""}-${appointment.slot?.endTime || ""}`;
   const nextSlotKey = `${slot?.startTime || ""}-${slot?.endTime || ""}`;
-  if (String(scheduleId || "") === currentScheduleId && currentSlotKey === nextSlotKey) {
-    throw new HttpError(409, "Appointment is already booked for this slot");
-  }
 
   const { schedule: nextSchedule, slot: nextSlot } = await findScheduleForBooking({
     tenantId: req.user.tenantId,
     scheduleId,
     slot,
   });
+
+  const nextScheduleId = String(nextSchedule?._id || scheduleId || "");
+  const nextScheduleDate = String(nextSchedule?.date || "");
+  const nextStaffId = String(staffId || nextSchedule?.staffId || "");
+
+  const isSameDoctorAndSlot =
+    currentScheduleDate &&
+    currentScheduleDate === nextScheduleDate &&
+    currentStaffId &&
+    currentStaffId === nextStaffId &&
+    currentSlotKey === nextSlotKey;
+
+  if (isSameDoctorAndSlot || (!currentStaffId && nextScheduleId === currentScheduleId && currentSlotKey === nextSlotKey)) {
+    throw new HttpError(409, "Appointment is already booked for this doctor and slot");
+  }
 
   await adjustScheduleBookingCount({
     tenantId: req.user.tenantId,
@@ -432,6 +450,8 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
         slot: nextSlot,
         reason: reason !== undefined ? String(reason || "").trim() : appointment.reason || "",
         status: "PENDING",
+        rescheduledAt: new Date(),
+        rescheduleCount: Number(appointment.rescheduleCount || 0) + 1,
       },
     },
     { new: true }
@@ -442,12 +462,23 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     .populate("scheduleId", "date status")
     .lean();
 
-  await syncAppointmentBilling({
+  const invoice = await syncAppointmentBilling({
     tenantId: req.user.tenantId,
     patientId: profile._id,
     appointmentId: updated._id,
     appointmentLabel: `${nextSchedule.date} ${nextSlot.startTime}-${nextSlot.endTime}`,
+    rescheduleFeeCount: updated.rescheduleCount || 0,
   });
+
+  const invoiceView = serializeInvoice(invoice);
+  if (invoiceView.depositDue > 0) {
+    await recordPayment(invoice, {
+      amount: invoiceView.depositDue,
+      stage: "DEPOSIT",
+      method: "MOCK_QR",
+      note: "Patient portal reschedule payment",
+    });
+  }
 
   await createAppointmentScheduleChangedNotifications({
     tenantId: req.user.tenantId,
@@ -456,7 +487,14 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     afterSchedule: nextSchedule,
   });
 
-  res.json({ item: updated });
+  res.json({
+    bookingCode: updated.bookingCode,
+    paymentCompleted: true,
+    item: {
+      ...updated,
+      billing: serializeInvoice(invoice),
+    },
+  });
 });
 
 const cancelMyAppointment = asyncHandler(async (req, res) => {

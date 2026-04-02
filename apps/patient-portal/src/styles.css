@@ -538,6 +538,24 @@ label{
   color:#9a6500;
 }
 
+.badge-current-slot{
+  background:#eef9f2;
+  border-color:rgba(13,145,81,.24);
+  color:#147148;
+}
+
+.badge-booked-slot{
+  background:#fff8e8;
+  border-color:#f3d48e;
+  color:#9a6500;
+}
+
+.badge-keep-time{
+  background:#eef3ff;
+  border-color:rgba(59,130,246,.28);
+  color:#1d4ed8;
+}
+
 .badge-danger{
   background:#fff0f0;
   border-color:#efb9b9;
@@ -557,6 +575,7 @@ label{
 }
 
 .list-rows{display:grid;gap:10px}
+.booking-summary-grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .invoice-summary-grid{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .invoice-item-list{display:grid;gap:10px;margin-top:10px}
 .invoice-item-row{
@@ -574,10 +593,64 @@ label{
   color:var(--brand-green);
 }
 
+.slot-list{
+  display:grid;
+  gap:10px;
+}
+
+.slot-pill{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:12px 14px;
+  border:1px solid rgba(16,35,61,.08);
+  border-radius:18px;
+  background:#fffdf9;
+}
+
+.slot-pill-current{
+  border-color:rgba(13,145,81,.28);
+  background:linear-gradient(135deg, rgba(13,145,81,.1) 0%, rgba(238,248,242,.92) 100%);
+}
+
+.slot-pill-booked{
+  border-color:rgba(247,190,47,.36);
+  background:linear-gradient(135deg, rgba(247,190,47,.12) 0%, rgba(255,248,229,.95) 100%);
+}
+
+.slot-action-btn{
+  min-height:40px;
+}
+
+.slot-reference-card{
+  border-color:rgba(13,145,81,.22);
+  background:
+    radial-gradient(circle at top right, rgba(13,145,81,.08), transparent 30%),
+    linear-gradient(180deg, rgba(238,248,242,.98) 0%, rgba(255,255,255,.96) 100%);
+}
+
 .section-actions{
   display:flex;
   gap:10px;
   flex-wrap:wrap;
+}
+
+.payment-kicker{
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--brand-green);
+}
+
+.payment-amount{
+  margin-top:8px;
+  font-size:34px;
+  line-height:1;
+  font-weight:800;
+  color:var(--brand-ink);
 }
 
 .payment-qr-shell{
@@ -653,6 +726,7 @@ label{
   .two-grid,
   .stats-grid,
   .vitals-grid,
+  .booking-summary-grid,
   .invoice-summary-grid,
   .payment-qr-shell{
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -708,6 +782,7 @@ label{
   .two-grid,
   .stats-grid,
   .vitals-grid,
+  .booking-summary-grid,
   .invoice-summary-grid,
   .payment-qr-shell{
     grid-template-columns:1fr;

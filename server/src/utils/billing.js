@@ -4,6 +4,7 @@ const BILLING_DEFAULTS = {
   currency: "VND",
   consultationFee: 200000,
   bookingDeposit: 50000,
+  rescheduleFee: 25000,
   labTest: 120000,
   medicationUnit: 15000,
 };
@@ -302,6 +303,7 @@ async function syncAppointmentBilling({
   appointmentId,
   encounterId = null,
   appointmentLabel = "Phi kham",
+  rescheduleFeeCount = 0,
 }) {
   const invoice = await ensureInvoiceForAppointment({ tenantId, patientId, appointmentId, encounterId });
   upsertBillingItem(invoice, {
@@ -328,6 +330,26 @@ async function syncAppointmentBilling({
     sourceId: String(appointmentId || ""),
     sourceKey: `appointment:${appointmentId}:consultation`,
   });
+
+  for (let index = 1; index <= Number(rescheduleFeeCount || 0); index += 1) {
+    upsertBillingItem(invoice, {
+      itemType: "DEPOSIT",
+      title: `Phi doi lich lan ${index}`,
+      description: `Phi doi lich cho ${appointmentLabel}`.trim(),
+      quantity: 1,
+      unitPrice: BILLING_DEFAULTS.rescheduleFee,
+      amount: BILLING_DEFAULTS.rescheduleFee,
+      settlementStage: "DEPOSIT",
+      sourceModel: "Appointment",
+      sourceId: String(appointmentId || ""),
+      sourceKey: `appointment:${appointmentId}:reschedule-fee:${index}`,
+      metadata: {
+        feeType: "RESCHEDULE",
+        occurrence: index,
+      },
+    });
+  }
+
   return saveInvoice(invoice);
 }
 

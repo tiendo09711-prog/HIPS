@@ -50,6 +50,7 @@ export default function Header({ user, onLogout, unreadNotifications = 0 }) {
           <NavLink to="/" end>Tong quan</NavLink>
           <NavLink to="/notifications">{notificationLabel}</NavLink>
           <NavLink to="/profile">Ho so</NavLink>
+          <NavLink to="/booking">Dat lich/Doi lich</NavLink>
           <NavLink to="/appointments">Lich su kham</NavLink>
           <NavLink to="/records">Benh an</NavLink>
           <NavLink to="/labs">Xet nghiem</NavLink>
