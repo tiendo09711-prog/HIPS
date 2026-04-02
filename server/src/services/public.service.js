@@ -9,7 +9,7 @@ const { Appointment } = require("../models/Appointment");
 const { PatientProfile } = require("../models/PatientProfile");
 const { Payment } = require("../models/Payment");
 const { makeBookingCode } = require("../utils/bookingCode");
-const { serializeInvoice, syncAppointmentBilling } = require("../utils/billing");
+const { recordPayment, serializeInvoice, syncAppointmentBilling } = require("../utils/billing");
 const { ensurePatientCode } = require("../utils/patientCode");
 const { createAppointmentBookedNotifications } = require("./notification.service");
 const { consumeVerifiedPhoneOtp } = require("./auth.service");
@@ -451,6 +451,7 @@ async function createPublicAppointment(req) {
     slot,
     reason,
     otpVerificationId,
+    paymentConfirmed,
   } = req.body || {};
 
   if (!patient?.fullName || !patient?.phone) {
@@ -479,8 +480,23 @@ async function createPublicAppointment(req) {
     reason,
   });
 
+  if (paymentConfirmed) {
+    const invoiceView = serializeInvoice(invoice);
+    const amount = invoiceView.depositDue > 0 ? invoiceView.depositDue : invoiceView.balanceDue;
+
+    if (amount > 0) {
+      await recordPayment(invoice, {
+        amount,
+        stage: invoiceView.depositDue > 0 ? "DEPOSIT" : "FINAL",
+        method: "MOCK_QR",
+        note: "Public portal mock payment",
+      });
+    }
+  }
+
   return {
     bookingCode: appointment.bookingCode,
+    paymentCompleted: Boolean(paymentConfirmed),
     item: {
       _id: appointment._id,
       bookingCode: appointment.bookingCode,

@@ -4,6 +4,7 @@ const { HttpError } = require("../utils/httpError");
 const { PatientProfile } = require("../models/PatientProfile");
 const { Appointment } = require("../models/Appointment");
 const { Schedule } = require("../models/Schedule");
+const { Encounter } = require("../models/Encounter");
 const { MedicalRecord } = require("../models/MedicalRecord");
 const { LabResult } = require("../models/LabResult");
 const { Prescription } = require("../models/Prescription");
@@ -103,6 +104,121 @@ async function getPatientProfileByUser(req) {
   }
 
   return profile;
+}
+
+function pushGroupedItem(map, key, value) {
+  if (!key) return;
+  if (!map.has(key)) {
+    map.set(key, []);
+  }
+  map.get(key).push(value);
+}
+
+async function decorateAppointmentsWithVisitHistory(tenantId, patientId, appointments = []) {
+  if (!appointments.length) return [];
+
+  const appointmentIds = appointments.map((item) => item._id);
+  const encounters = await Encounter.find({
+    tenantId,
+    patientId,
+    appointmentId: { $in: appointmentIds },
+  })
+    .sort({ encounterAt: -1, _id: -1 })
+    .lean();
+
+  const encounterByAppointment = new Map(encounters.map((item) => [String(item.appointmentId), item]));
+  const encounterIds = encounters.map((item) => item._id);
+
+  const [medicalRecords, labs, prescriptions, payments] = await Promise.all([
+    encounterIds.length
+      ? MedicalRecord.find({
+          tenantId,
+          patientId,
+          encounterId: { $in: encounterIds },
+        })
+          .sort({ updatedAt: -1, _id: -1 })
+          .lean()
+      : [],
+    encounterIds.length
+      ? LabResult.find({
+          tenantId,
+          patientId,
+          encounterId: { $in: encounterIds },
+        })
+          .populate("orderedByStaffId", "fullName specialties")
+          .populate("finalizedByStaffId", "fullName specialties")
+          .populate("verifiedByStaffId", "fullName specialties")
+          .populate("statusHistory.actorStaffId", "fullName specialties")
+          .sort({ updatedAt: -1, _id: -1 })
+          .lean()
+      : [],
+    encounterIds.length
+      ? Prescription.find({
+          tenantId,
+          patientId,
+          encounterId: { $in: encounterIds },
+        })
+          .populate(PRESCRIPTION_POPULATE_OPTIONS)
+          .sort({ createdAt: -1, _id: -1 })
+          .lean()
+      : [],
+    Payment.find({
+      tenantId,
+      patientId,
+      appointmentId: { $in: appointmentIds },
+    }).lean(),
+  ]);
+
+  const medicalRecordByEncounter = new Map();
+  medicalRecords.forEach((item) => {
+    const key = String(item.encounterId || "");
+    if (key && !medicalRecordByEncounter.has(key)) {
+      medicalRecordByEncounter.set(key, item);
+    }
+  });
+
+  const labsByEncounter = new Map();
+  labs
+    .map((item) => decorateLabResult(item))
+    .filter((item) => canPatientViewLab(item))
+    .forEach((item) => {
+      pushGroupedItem(labsByEncounter, String(item.encounterId || ""), item);
+    });
+
+  const prescriptionsByEncounter = new Map();
+  prescriptions.forEach((item) => {
+    pushGroupedItem(prescriptionsByEncounter, String(item.encounterId || ""), item);
+  });
+
+  const paymentByAppointment = new Map(payments.map((item) => [String(item.appointmentId || ""), item]));
+
+  return appointments.map((appointment) => {
+    const encounter = encounterByAppointment.get(String(appointment._id)) || null;
+    const encounterKey = String(encounter?._id || "");
+    const medicalRecord = medicalRecordByEncounter.get(encounterKey) || null;
+    const invoice = paymentByAppointment.get(String(appointment._id)) || null;
+    const billing = invoice
+      ? serializeInvoice(invoice, {
+          includeDepositAction: false,
+          includeBalanceAction: false,
+        })
+      : null;
+
+    return {
+      ...appointment,
+      billing,
+      visitHistory: {
+        encounter,
+        medicalRecord,
+        labs: labsByEncounter.get(encounterKey) || [],
+        prescriptions: prescriptionsByEncounter.get(encounterKey) || [],
+        paymentStatus: billing?.settlementStatus || "UNBILLED",
+        paymentSummary: billing?.paymentSummary || null,
+        chargeSummary: billing?.chargeSummary || null,
+        hasVisitData: Boolean(encounter || medicalRecord || billing),
+      },
+    };
+  });
 }
 
 async function buildAppointmentWaitStatus(tenantId, appointment) {
@@ -207,12 +323,14 @@ const getMyAppointments = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
-  res.json({ items });
+  res.json({
+    items: await decorateAppointmentsWithVisitHistory(req.user.tenantId, profile._id, items),
+  });
 });
 
 const createMyAppointment = asyncHandler(async (req, res) => {
   const profile = await getPatientProfileByUser(req);
-  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
+  const { scheduleId, departmentId, staffId, slot, reason, paymentConfirmed } = req.body || {};
 
   const { appointment, schedule, invoice } = await bookAppointmentForPatient({
     tenantId: req.user.tenantId,
@@ -224,8 +342,23 @@ const createMyAppointment = asyncHandler(async (req, res) => {
     reason,
   });
 
+  if (paymentConfirmed) {
+    const invoiceView = serializeInvoice(invoice);
+    const amount = invoiceView.depositDue > 0 ? invoiceView.depositDue : invoiceView.balanceDue;
+
+    if (amount > 0) {
+      await recordPayment(invoice, {
+        amount,
+        stage: invoiceView.depositDue > 0 ? "DEPOSIT" : "FINAL",
+        method: "MOCK_QR",
+        note: "Patient portal mock payment",
+      });
+    }
+  }
+
   res.status(201).json({
     bookingCode: appointment.bookingCode,
+    paymentCompleted: Boolean(paymentConfirmed),
     item: {
       ...appointment.toObject(),
       date: schedule.date,
@@ -237,7 +370,7 @@ const createMyAppointment = asyncHandler(async (req, res) => {
 const rescheduleMyAppointment = asyncHandler(async (req, res) => {
   const profile = await getPatientProfileByUser(req);
   const { id } = req.params;
-  const { scheduleId, departmentId, staffId, slot, reason } = req.body || {};
+  const { scheduleId, departmentId, staffId, slot, reason, paymentConfirmed } = req.body || {};
 
   const appointment = await Appointment.findOne({
     _id: id,
@@ -258,18 +391,36 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     throw new HttpError(409, "Only pending or confirmed appointments can be rescheduled");
   }
 
+  if (!paymentConfirmed) {
+    throw new HttpError(400, "Payment confirmation is required for rescheduling");
+  }
+
   const currentScheduleId = String(appointment.scheduleId?._id || appointment.scheduleId || "");
+  const currentScheduleDate = String(appointment.scheduleId?.date || "");
+  const currentStaffId = String(appointment.staffId?._id || appointment.staffId || "");
   const currentSlotKey = `${appointment.slot?.startTime || ""}-${appointment.slot?.endTime || ""}`;
   const nextSlotKey = `${slot?.startTime || ""}-${slot?.endTime || ""}`;
-  if (String(scheduleId || "") === currentScheduleId && currentSlotKey === nextSlotKey) {
-    throw new HttpError(409, "Appointment is already booked for this slot");
-  }
 
   const { schedule: nextSchedule, slot: nextSlot } = await findScheduleForBooking({
     tenantId: req.user.tenantId,
     scheduleId,
     slot,
   });
+
+  const nextScheduleId = String(nextSchedule?._id || scheduleId || "");
+  const nextScheduleDate = String(nextSchedule?.date || "");
+  const nextStaffId = String(staffId || nextSchedule?.staffId || "");
+
+  const isSameDoctorAndSlot =
+    currentScheduleDate &&
+    currentScheduleDate === nextScheduleDate &&
+    currentStaffId &&
+    currentStaffId === nextStaffId &&
+    currentSlotKey === nextSlotKey;
+
+  if (isSameDoctorAndSlot || (!currentStaffId && nextScheduleId === currentScheduleId && currentSlotKey === nextSlotKey)) {
+    throw new HttpError(409, "Appointment is already booked for this doctor and slot");
+  }
 
   await adjustScheduleBookingCount({
     tenantId: req.user.tenantId,
@@ -299,6 +450,8 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
         slot: nextSlot,
         reason: reason !== undefined ? String(reason || "").trim() : appointment.reason || "",
         status: "PENDING",
+        rescheduledAt: new Date(),
+        rescheduleCount: Number(appointment.rescheduleCount || 0) + 1,
       },
     },
     { new: true }
@@ -309,12 +462,23 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     .populate("scheduleId", "date status")
     .lean();
 
-  await syncAppointmentBilling({
+  const invoice = await syncAppointmentBilling({
     tenantId: req.user.tenantId,
     patientId: profile._id,
     appointmentId: updated._id,
     appointmentLabel: `${nextSchedule.date} ${nextSlot.startTime}-${nextSlot.endTime}`,
+    rescheduleFeeCount: updated.rescheduleCount || 0,
   });
+
+  const invoiceView = serializeInvoice(invoice);
+  if (invoiceView.depositDue > 0) {
+    await recordPayment(invoice, {
+      amount: invoiceView.depositDue,
+      stage: "DEPOSIT",
+      method: "MOCK_QR",
+      note: "Patient portal reschedule payment",
+    });
+  }
 
   await createAppointmentScheduleChangedNotifications({
     tenantId: req.user.tenantId,
@@ -323,7 +487,14 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     afterSchedule: nextSchedule,
   });
 
-  res.json({ item: updated });
+  res.json({
+    bookingCode: updated.bookingCode,
+    paymentCompleted: true,
+    item: {
+      ...updated,
+      billing: serializeInvoice(invoice),
+    },
+  });
 });
 
 const cancelMyAppointment = asyncHandler(async (req, res) => {
@@ -471,7 +642,14 @@ const getMyPayments = asyncHandler(async (req, res) => {
     .sort({ updatedAt: -1, _id: -1 })
     .lean();
 
-  res.json({ items: items.map(serializeInvoice) });
+  res.json({
+    items: items.map((item) =>
+      serializeInvoice(item, {
+        includeDepositAction: false,
+        includeBalanceAction: false,
+      })
+    ),
+  });
 });
 
 const payMyPayment = asyncHandler(async (req, res) => {
@@ -490,11 +668,11 @@ const payMyPayment = asyncHandler(async (req, res) => {
   }
 
   const invoiceView = serializeInvoice(invoice);
-  const stage = invoiceView.depositDue > 0 ? "DEPOSIT" : "FINAL";
-  const dueAmount = invoiceView.depositDue > 0 ? invoiceView.depositDue : invoiceView.balanceDue;
+  const stage = "DEPOSIT";
+  const dueAmount = invoiceView.depositDue;
 
   if (dueAmount <= 0) {
-    throw new HttpError(409, "Invoice has no outstanding amount");
+    throw new HttpError(409, "Khoan thanh toan con lai sau kham do thu ngan xu ly tren staff portal");
   }
 
   const amount = requestedAmount > 0 ? Math.min(requestedAmount, dueAmount) : dueAmount;
@@ -502,7 +680,7 @@ const payMyPayment = asyncHandler(async (req, res) => {
     amount,
     stage,
     method: "MOCK",
-    note: stage === "DEPOSIT" ? "Patient portal deposit payment" : "Patient portal settlement payment",
+    note: "Patient portal deposit payment",
   });
 
   res.json({ item: serializeInvoice(invoice) });

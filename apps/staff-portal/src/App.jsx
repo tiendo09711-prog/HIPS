@@ -118,6 +118,7 @@ export default function App() {
     paymentWorklist: [],
   });
   const [contexts, setContexts] = useState({});
+  const profileCaps = getStaffCapabilities(data.profile);
 
   useEffect(() => {
     let active = true;
@@ -195,6 +196,7 @@ export default function App() {
 
   async function ensureContext(appointmentId, force = false) {
     if (!appointmentId) return null;
+    if (!profileCaps.canViewAssignedAppointments) return null;
     if (!force && contexts[appointmentId]) return contexts[appointmentId];
     const result = await staffApi.getAppointmentContext(appointmentId);
     const normalized = normalizeContext(result);

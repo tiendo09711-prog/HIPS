@@ -30,6 +30,7 @@ const LabResultSchema = new mongoose.Schema(
     tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, index: true },
     encounterId: { type: mongoose.Schema.Types.ObjectId, ref: "Encounter", default: null, index: true },
     appointmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Appointment", default: null, index: true },
+    departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Department", default: null, index: true },
     patientId: { type: mongoose.Schema.Types.ObjectId, ref: "PatientProfile", required: true, index: true },
 
     orderedByStaffId: { type: mongoose.Schema.Types.ObjectId, ref: "StaffProfile", default: null },
@@ -73,6 +74,7 @@ const LabResultSchema = new mongoose.Schema(
 LabResultSchema.index({ tenantId: 1, patientId: 1, resultAt: -1, _id: -1 });
 LabResultSchema.index({ tenantId: 1, encounterId: 1, orderedAt: -1, _id: -1 });
 LabResultSchema.index({ tenantId: 1, appointmentId: 1, orderedAt: -1, _id: -1 });
+LabResultSchema.index({ tenantId: 1, departmentId: 1, status: 1, orderedAt: -1, _id: -1 });
 
 const LabResult = mongoose.model("LabResult", LabResultSchema);
 

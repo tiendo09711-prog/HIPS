@@ -13,6 +13,8 @@ import PaymentsPage from "./pages/PaymentsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
+import BookingPage from "./pages/BookingPage.jsx";
+import BookingCheckoutPage from "./pages/BookingCheckoutPage.jsx";
 
 function toDateText(input) {
   if (!input) return "";
@@ -46,6 +48,59 @@ function normalizeAppointments(items) {
     ...item,
     createdAtText: toDateText(item.createdAt),
     dateText: item.schedule?.date || item.scheduleId?.date || item.date || "",
+    department:
+      item?.department && typeof item.department === "object"
+        ? item.department
+        : item?.departmentId && typeof item.departmentId === "object"
+          ? item.departmentId
+          : null,
+    staff:
+      item?.staff && typeof item.staff === "object"
+        ? item.staff
+        : item?.staffId && typeof item.staffId === "object"
+          ? item.staffId
+          : null,
+    schedule:
+      item?.schedule && typeof item.schedule === "object"
+        ? item.schedule
+        : item?.scheduleId && typeof item.scheduleId === "object"
+          ? item.scheduleId
+          : null,
+    billing: item.billing
+      ? {
+          ...item.billing,
+          paidAtText: toDateText(item.billing.paidAt),
+          createdAtText: toDateText(item.billing.createdAt),
+          updatedAtText: toDateText(item.billing.updatedAt),
+          lastPaymentAtText: toDateText(item.billing.lastPaymentAt),
+          refundedAtText: toDateText(item.billing.refundedAt),
+        }
+      : null,
+    visitHistory: item.visitHistory
+      ? {
+          ...item.visitHistory,
+          medicalRecord: item.visitHistory.medicalRecord
+            ? {
+                ...item.visitHistory.medicalRecord,
+                updatedAtText: toDateText(item.visitHistory.medicalRecord.updatedAt),
+              }
+            : null,
+          labs: (item.visitHistory.labs || []).map((lab) => ({
+            ...lab,
+            orderedAtText: toDateText(lab.orderedAt),
+            finalizedAtText: toDateText(lab.finalizedAt),
+            verifiedAtText: toDateText(lab.verifiedAt),
+            resultAtText: toDateText(lab.resultAt),
+          })),
+          prescriptions: (item.visitHistory.prescriptions || []).map((prescription) => ({
+            ...prescription,
+            createdAtText: toDateText(prescription.createdAt),
+            reviewedAtText: toDateText(prescription.reviewedAt),
+            dispensedAtText: toDateText(prescription.dispensedAt),
+            instructionConfirmedAtText: toDateText(prescription.instructionConfirmedAt),
+          })),
+        }
+      : null,
   }));
 }
 
@@ -228,31 +283,8 @@ export default function App() {
     setData((prev) => ({ ...prev, profile: normalizeProfile(result.item) }));
   }
 
-  async function handlePay(paymentId) {
-    await patientApi.payPayment(paymentId);
-    const paymentsRes = await patientApi.getPayments();
-    setData((prev) => ({ ...prev, payments: normalizePayments(paymentsRes.items) }));
-  }
-
-  async function handleCancelAppointment(appointmentId) {
-    await patientApi.cancelAppointment(appointmentId);
-    const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
-      patientApi.getAppointments(),
-      patientApi.getPayments(),
-      patientApi.getNotifications(),
-      patientApi.getWaitStatus(),
-    ]);
-    setData((prev) => ({
-      ...prev,
-      appointments: normalizeAppointments(appointmentsRes.items),
-      payments: normalizePayments(paymentsRes.items),
-      notifications: normalizeNotifications(notificationsRes.items),
-      waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
-    }));
-  }
-
   async function handleCreateAppointment(payload) {
-    await patientApi.createAppointment(payload);
+    const result = await patientApi.createAppointment(payload);
     const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
       patientApi.getAppointments(),
       patientApi.getPayments(),
@@ -266,10 +298,11 @@ export default function App() {
       notifications: normalizeNotifications(notificationsRes.items),
       waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
     }));
+    return result;
   }
 
   async function handleRescheduleAppointment(appointmentId, payload) {
-    await patientApi.rescheduleAppointment(appointmentId, payload);
+    const result = await patientApi.rescheduleAppointment(appointmentId, payload);
     const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
       patientApi.getAppointments(),
       patientApi.getPayments(),
@@ -283,6 +316,7 @@ export default function App() {
       notifications: normalizeNotifications(notificationsRes.items),
       waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
     }));
+    return result;
   }
 
   async function handleMarkNotificationRead(notificationId) {
@@ -343,16 +377,26 @@ export default function App() {
                   <AppointmentsPage
                     items={data.appointments}
                     waitStatuses={data.waitStatuses}
-                    onCancel={handleCancelAppointment}
-                    onCreate={handleCreateAppointment}
-                    onReschedule={handleRescheduleAppointment}
+                  />
+                }
+              />
+              <Route
+                path="/booking"
+                element={<BookingPage appointments={data.appointments} />}
+              />
+              <Route
+                path="/booking/checkout"
+                element={
+                  <BookingCheckoutPage
+                    onCreateAppointment={handleCreateAppointment}
+                    onRescheduleAppointment={handleRescheduleAppointment}
                   />
                 }
               />
               <Route path="/records" element={<RecordsPage items={data.records} />} />
               <Route path="/labs" element={<LabsPage items={data.labs} />} />
               <Route path="/prescriptions" element={<PrescriptionsPage items={data.prescriptions} />} />
-              <Route path="/payments" element={<PaymentsPage items={data.payments} onPay={handlePay} />} />
+              <Route path="/payments" element={<PaymentsPage items={data.payments} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           ) : null}
