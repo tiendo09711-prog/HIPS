@@ -99,6 +99,60 @@ async function getCurrentStaffContext(req) {
   };
 }
 
+function getVisibleDepartmentId(staffProfile = {}) {
+  return staffProfile?.departmentId?._id || staffProfile?.departmentId || null;
+}
+
+function buildAssignedScheduleFilter(ctx, tenantId) {
+  if (ctx.staffType === "NURSE") {
+    return {
+      tenantId,
+      departmentId: getVisibleDepartmentId(ctx.staffProfile),
+      isDeleted: { $ne: true },
+    };
+  }
+
+  return {
+    tenantId,
+    staffId: ctx.staffProfile._id,
+    isDeleted: { $ne: true },
+  };
+}
+
+function buildAssignedAppointmentFilter(ctx, tenantId) {
+  if (ctx.staffType === "NURSE") {
+    return {
+      tenantId,
+      departmentId: getVisibleDepartmentId(ctx.staffProfile),
+    };
+  }
+
+  return {
+    tenantId,
+    staffId: ctx.staffProfile._id,
+  };
+}
+
+function canTransitionAppointmentStatus(staffType, currentStatus, nextStatus) {
+  const role = normalizeStaffType(staffType);
+  const current = String(currentStatus || "").trim().toUpperCase();
+  const next = String(nextStatus || "").trim().toUpperCase();
+
+  if (role === "NURSE") {
+    if (next === "CONFIRMED") return ["PENDING"].includes(current);
+    if (next === "CHECKED_IN") return ["PENDING", "CONFIRMED"].includes(current);
+    if (next === "CANCELLED") return ["PENDING", "CONFIRMED"].includes(current);
+    return false;
+  }
+
+  if (role === "DOCTOR") {
+    if (next === "DONE") return ["CHECKED_IN"].includes(current);
+    return false;
+  }
+
+  return false;
+}
+
 function assertCapability(ctx, allowed, message) {
   if (!allowed) throw new HttpError(403, message || "Ban khong co quyen thuc hien thao tac nay.");
   return ctx;
@@ -113,8 +167,7 @@ async function mustAppointmentOfCurrentStaff(req, appointmentId) {
   }
   const appointment = await Appointment.findOne({
     _id: appointmentId,
-    tenantId: req.user.tenantId,
-    staffId: ctx.staffProfile._id,
+    ...buildAssignedAppointmentFilter(ctx, req.user.tenantId),
   })
     .populate("patientId", PATIENT_SUMMARY_POPULATE)
     .populate("departmentId", "name location phone")
@@ -740,11 +793,7 @@ const getMySchedules = asyncHandler(async (req, res) => {
     res.json({ items: [] });
     return;
   }
-  const items = await Schedule.find({
-    tenantId: req.user.tenantId,
-    staffId: ctx.staffProfile._id,
-    isDeleted: { $ne: true },
-  })
+  const items = await Schedule.find(buildAssignedScheduleFilter(ctx, req.user.tenantId))
     .populate("departmentId", "name location phone")
     .sort({ date: -1, _id: -1 })
     .lean();
@@ -771,10 +820,7 @@ const getMyAppointments = asyncHandler(async (req, res) => {
     res.json({ items: [] });
     return;
   }
-  const items = await Appointment.find({
-    tenantId: req.user.tenantId,
-    staffId: ctx.staffProfile._id,
-  })
+  const items = await Appointment.find(buildAssignedAppointmentFilter(ctx, req.user.tenantId))
     .populate("patientId", PATIENT_SUMMARY_POPULATE)
     .populate("departmentId", "name location phone")
     .populate("scheduleId", "date slots status")
@@ -913,18 +959,16 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
 });
 
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
-  const { staffProfile, canFinalizeVisit, appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
-  const allowed = canFinalizeVisit
-    ? ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED", "DONE"]
-    : ["PENDING", "CONFIRMED", "CHECKED_IN", "CANCELLED"];
+  const { staffProfile, appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
+  const staffType = normalizeStaffType(staffProfile.staffType);
 
   const status = String(req.body?.status || "").trim().toUpperCase();
-  if (!allowed.includes(status)) {
+  if (!canTransitionAppointmentStatus(staffType, appointment.status, status)) {
     throw new HttpError(403, "Invalid appointment status");
   }
 
   const updated = await Appointment.findOneAndUpdate(
-    { _id: req.params.id, tenantId: req.user.tenantId, staffId: staffProfile._id },
+    { _id: req.params.id, ...buildAssignedAppointmentFilter({ staffProfile, staffType: normalizeStaffType(staffProfile.staffType) }, req.user.tenantId) },
     { $set: { status } },
     { new: true }
   )

@@ -2,12 +2,14 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import { getStaffCapabilities } from "../utils/staffAccess.js";
 
-export default function AppointmentsPage({ items, onUpdateStatus }) {
+export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
   const [loadingKey, setLoadingKey] = useState("");
   const [error, setError] = useState("");
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const caps = getStaffCapabilities(profile);
 
   const stats = useMemo(
     () => ({
@@ -46,65 +48,77 @@ export default function AppointmentsPage({ items, onUpdateStatus }) {
     try {
       await onUpdateStatus(id, status);
     } catch (err) {
-      setError(err.message || "Cập nhật trạng thái thất bại");
+      setError(err.message || "Cap nhat trang thai that bai");
     } finally {
       setLoadingKey("");
     }
   }
 
   function canCheckIn(status) {
-    return ["PENDING", "CONFIRMED"].includes(status);
+    return caps.canTakeIntake && ["PENDING", "CONFIRMED"].includes(status);
+  }
+
+  function canConfirm(status) {
+    return caps.isNurse && ["PENDING"].includes(status);
+  }
+
+  function canCancel(status) {
+    return caps.isNurse && ["PENDING", "CONFIRMED"].includes(status);
   }
 
   function canComplete(status) {
-    return ["CONFIRMED", "CHECKED_IN"].includes(status);
+    return caps.canFinalizeVisit && ["CONFIRMED", "CHECKED_IN"].includes(status);
   }
 
   return (
     <div className="stack-lg">
       <Card
-        title="Khám và theo dõi bệnh nhân"
-        subtitle="Bác sĩ xem ca đã phân công, lọc nhanh theo trạng thái và chuyển thẳng sang bệnh án, xét nghiệm hoặc đơn thuốc"
+        title={caps.isNurse ? "Tiep don va theo doi benh nhan" : "Kham va theo doi benh nhan"}
+        subtitle={
+          caps.isNurse
+            ? "Dieu duong tiep don xem danh sach benh nhan trong khoa, thuc hien check-in va mo nhanh phieu tien kham."
+            : "Bac si xem ca da phan cong, loc nhanh theo trang thai va chuyen thang sang benh an, xet nghiem hoac don thuoc."
+        }
       >
         <div className="grid stats-grid four-grid">
           <div className="stat-box">
-            <div className="stat-label">Tổng lịch hẹn</div>
+            <div className="stat-label">Tong lich hen</div>
             <div className="stat-value">{stats.total}</div>
           </div>
           <div className="stat-box">
-            <div className="stat-label">Chờ xử lý</div>
+            <div className="stat-label">Cho xu ly</div>
             <div className="stat-value">{stats.pending}</div>
           </div>
           <div className="stat-box">
-            <div className="stat-label">Đang khám</div>
+            <div className="stat-label">Dang kham</div>
             <div className="stat-value">{stats.checkedIn}</div>
           </div>
           <div className="stat-box">
-            <div className="stat-label">Đã hoàn tất</div>
+            <div className="stat-label">Da hoan tat</div>
             <div className="stat-value">{stats.done}</div>
           </div>
         </div>
       </Card>
 
-      <Card title="Danh sách lịch hẹn">
+      <Card title="Danh sach lich hen">
         {error ? <div className="error-box">{error}</div> : null}
         {!items?.length ? (
-          <div className="muted">Chưa có lịch hẹn nào.</div>
+          <div className="muted">Chua co lich hen nao.</div>
         ) : (
           <>
             <div className="grid two-grid section-space">
               <div>
-                <label>Tìm nhanh</label>
+                <label>Tim nhanh</label>
                 <input
-                  placeholder="Tên bệnh nhân, SĐT, khoa, lý do khám..."
+                  placeholder="Ten benh nhan, SDT, khoa, ly do kham..."
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                 />
               </div>
               <div>
-                <label>Trạng thái</label>
+                <label>Trang thai</label>
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="ALL">Tất cả</option>
+                  <option value="ALL">Tat ca</option>
                   <option value="PENDING">PENDING</option>
                   <option value="CONFIRMED">CONFIRMED</option>
                   <option value="CHECKED_IN">CHECKED_IN</option>
@@ -116,20 +130,20 @@ export default function AppointmentsPage({ items, onUpdateStatus }) {
             </div>
 
             {!filteredItems.length ? (
-              <div className="muted">Không có lịch hẹn phù hợp bộ lọc hiện tại.</div>
+              <div className="muted">Khong co lich hen phu hop bo loc hien tai.</div>
             ) : (
               <div className="table-wrap">
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Bệnh nhân</th>
-                      <th>Liên hệ</th>
-                      <th>Ngày</th>
-                      <th>Khung giờ</th>
+                      <th>Benh nhan</th>
+                      <th>Lien he</th>
+                      <th>Ngay</th>
+                      <th>Khung gio</th>
                       <th>Khoa</th>
-                      <th>Trạng thái</th>
-                      <th>Lý do</th>
-                      <th>Thao tác</th>
+                      <th>Trang thai</th>
+                      <th>Ly do</th>
+                      <th>Thao tac</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -149,23 +163,51 @@ export default function AppointmentsPage({ items, onUpdateStatus }) {
                         <td>{item.reason || "-"}</td>
                         <td>
                           <div className="row auto-fit compact-actions">
-                            <button
-                              className="btn"
-                              disabled={!canCheckIn(item.status) || loadingKey === `${item._id}:CHECKED_IN`}
-                              onClick={() => changeStatus(item._id, "CHECKED_IN")}
-                            >
-                              Check-in
-                            </button>
-                            <button
-                              className="btn primary"
-                              disabled={!canComplete(item.status) || loadingKey === `${item._id}:DONE`}
-                              onClick={() => changeStatus(item._id, "DONE")}
-                            >
-                              Hoàn tất khám
-                            </button>
-                            <Link className="btn" to={`/records?appointmentId=${item._id}`}>Bệnh án</Link>
-                            <Link className="btn" to={`/labs?appointmentId=${item._id}`}>Xét nghiệm</Link>
-                            <Link className="btn" to={`/prescriptions?appointmentId=${item._id}`}>Đơn thuốc</Link>
+                            {caps.isNurse ? (
+                              <button
+                                className="btn"
+                                disabled={!canConfirm(item.status) || loadingKey === `${item._id}:CONFIRMED`}
+                                onClick={() => changeStatus(item._id, "CONFIRMED")}
+                              >
+                                Xac nhan
+                              </button>
+                            ) : null}
+                            {caps.isNurse ? (
+                              <button
+                                className="btn"
+                                disabled={!canCheckIn(item.status) || loadingKey === `${item._id}:CHECKED_IN`}
+                                onClick={() => changeStatus(item._id, "CHECKED_IN")}
+                              >
+                                Check-in
+                              </button>
+                            ) : null}
+                            {caps.isNurse ? (
+                              <button
+                                className="btn"
+                                disabled={!canCancel(item.status) || loadingKey === `${item._id}:CANCELLED`}
+                                onClick={() => changeStatus(item._id, "CANCELLED")}
+                              >
+                                Huy lich
+                              </button>
+                            ) : null}
+                            {caps.isDoctor ? (
+                              <button
+                                className="btn primary"
+                                disabled={!canComplete(item.status) || loadingKey === `${item._id}:DONE`}
+                                onClick={() => changeStatus(item._id, "DONE")}
+                              >
+                                Hoan tat kham
+                              </button>
+                            ) : null}
+                            <Link className="btn" to={`/records?appointmentId=${item._id}`}>
+                              {caps.isNurse ? "Tien kham" : "Benh an"}
+                            </Link>
+                            {caps.canManageLabs ? (
+                              <Link className="btn" to={`/labs?appointmentId=${item._id}`}>Xet nghiem</Link>
+                            ) : null}
+                            {caps.canAccessPrescriptions ? (
+                              <Link className="btn" to={`/prescriptions?appointmentId=${item._id}`}>Don thuoc</Link>
+                            ) : null}
                           </div>
                         </td>
                       </tr>
