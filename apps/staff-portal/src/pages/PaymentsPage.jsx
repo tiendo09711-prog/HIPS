@@ -42,6 +42,24 @@ function getLabTitle(lab) {
   return "Xet nghiem";
 }
 
+function getMedicationTitle(medication) {
+  return medication?.drugName || medication?.drugCode || "Thuoc";
+}
+
+function getPrescriptionTitle(prescription, index = 0) {
+  const medications = Array.isArray(prescription?.medications) ? prescription.medications : [];
+  const names = medications.map(getMedicationTitle).filter(Boolean);
+  if (names.length) return `Don ${index + 1}: ${names.join(", ")}`;
+  return `Don ${index + 1}`;
+}
+
+function getDispensedMedicationSummary(prescriptions = []) {
+  return prescriptions
+    .flatMap((prescription) => prescription?.medications || [])
+    .filter((medication) => Number(medication?.dispensedQty || 0) > 0)
+    .map((medication) => `${getMedicationTitle(medication)} x ${Number(medication.dispensedQty || 0)}`);
+}
+
 function buildAdjustmentPayload(rows = []) {
   return rows
     .map((row) => ({
@@ -279,6 +297,14 @@ export default function PaymentsPage({ items, profile, onCollect }) {
               <strong>Danh sach xet nghiem:</strong>{" "}
               {(item.labs || []).map((lab) => getLabTitle(lab)).join(", ") || "-"}
             </div>
+            <div>
+              <strong>Danh sach don thuoc:</strong>{" "}
+              {(item.prescriptions || []).map((prescription, index) => getPrescriptionTitle(prescription, index)).join(" | ") || "-"}
+            </div>
+            <div>
+              <strong>Thuoc da cap:</strong>{" "}
+              {getDispensedMedicationSummary(item.prescriptions || []).join(", ") || "-"}
+            </div>
           </div>
         </div>
 
@@ -286,7 +312,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
           <div className="muted">
             {item.readyForCashier
               ? "Cashier co the cap nhat chi phi phat sinh va thu phan con lai ngay tai day."
-              : "Hoa don nay da duoc tat toan hoac khong con khoan can thu."}
+              : item.cashierBlockedReason || "Hoa don nay da duoc tat toan hoac khong con khoan can thu."}
           </div>
           {item.readyForCashier ? (
             <button
@@ -325,10 +351,10 @@ export default function PaymentsPage({ items, profile, onCollect }) {
 
       <Card
         title="Hoa don da xu ly"
-        subtitle="Lich su cac invoice cua ca da hoan tat de cashier doi chieu khi can."
+        subtitle="Bao gom hoa don da xu ly va cac ca cung khoa chua du dieu kien thu ngan de doi chieu khi can."
       >
         {!settledItems.length ? (
-          <div className="muted">Chua co hoa don da xu ly.</div>
+          <div className="muted">Chua co hoa don nao da xu ly hoac cho doi dieu kien thu ngan.</div>
         ) : (
           <div className="stack-md">
             {settledItems.map(renderPaymentCard)}

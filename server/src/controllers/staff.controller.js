@@ -103,6 +103,45 @@ function getVisibleDepartmentId(staffProfile = {}) {
   return staffProfile?.departmentId?._id || staffProfile?.departmentId || null;
 }
 
+function isSameObjectId(left, right) {
+  if (!left || !right) return false;
+  return String(left) === String(right);
+}
+
+function ensureSameDepartment(ctx, departmentId, message = "Du lieu khong thuoc khoa hien tai.") {
+  const visibleDepartmentId = getVisibleDepartmentId(ctx.staffProfile);
+  if (!visibleDepartmentId || !departmentId || isSameObjectId(visibleDepartmentId, departmentId)) {
+    return;
+  }
+  throw new HttpError(404, message);
+}
+
+async function getDepartmentAppointmentIds(tenantId, departmentId) {
+  if (!departmentId) return [];
+
+  const items = await Appointment.find({
+    tenantId,
+    departmentId,
+  })
+    .select("_id")
+    .lean();
+
+  return items.map((item) => item._id);
+}
+
+async function getDepartmentEncounterIds(tenantId, departmentId) {
+  if (!departmentId) return [];
+
+  const items = await Encounter.find({
+    tenantId,
+    departmentId,
+  })
+    .select("_id")
+    .lean();
+
+  return items.map((item) => item._id);
+}
+
 function buildAssignedScheduleFilter(ctx, tenantId) {
   if (ctx.staffType === "NURSE") {
     return {
@@ -426,6 +465,38 @@ async function mustPrescriptionByTenant(req, prescriptionId) {
   return item;
 }
 
+async function mustPrescriptionOfCurrentStaff(req, prescriptionId) {
+  const ctx = await getCurrentStaffContext(req);
+  const item = await mustPrescriptionByTenant(req, prescriptionId);
+  const encounter = item.encounterId
+    ? await Encounter.findOne({
+        _id: item.encounterId,
+        tenantId: req.user.tenantId,
+      }).lean()
+    : null;
+
+  if (!encounter) {
+    throw new HttpError(404, "Prescription not found for current staff");
+  }
+
+  if (ctx.canViewAssignedAppointments) {
+    const appointment = encounter.appointmentId
+      ? await Appointment.findOne({
+          _id: encounter.appointmentId,
+          ...buildAssignedAppointmentFilter(ctx, req.user.tenantId),
+        }).lean()
+      : null;
+
+    if (!appointment) {
+      throw new HttpError(404, "Prescription not found for current staff");
+    }
+  } else {
+    ensureSameDepartment(ctx, encounter.departmentId, "Prescription not found for current staff");
+  }
+
+  return { ...ctx, item, encounter };
+}
+
 async function savePrescriptionAndRespond(req, res, item, statusCode = 200, billingContext = null, afterSave = null) {
   await item.save();
   if (billingContext?.appointmentId) {
@@ -479,8 +550,15 @@ async function getLabWorklistQuery(ctx, tenantId) {
     };
   }
 
+  const departmentId = getVisibleDepartmentId(ctx.staffProfile);
+  const appointmentIds = await getDepartmentAppointmentIds(tenantId, departmentId);
+
   return {
     tenantId,
+    $or: [
+      { departmentId },
+      { appointmentId: { $in: appointmentIds } },
+    ],
     status: { $in: [LAB_STATUS.ORDERED, LAB_STATUS.COLLECTED, LAB_STATUS.PROCESSING, LAB_STATUS.RESULT_ENTERED, LAB_STATUS.FINAL] },
   };
 }
@@ -654,6 +732,14 @@ async function mustLabOfCurrentStaff(req, labId) {
 
   if (!appointment) {
     throw new HttpError(404, "Lab result not found for current staff");
+  }
+
+  if (!ctx.canViewAssignedAppointments) {
+    ensureSameDepartment(
+      ctx,
+      appointment.departmentId?._id || appointment.departmentId || lab.departmentId || encounter?.departmentId || null,
+      "Lab result not found for current staff"
+    );
   }
 
   if (!encounter) {
@@ -859,6 +945,9 @@ const getPrescriptionWorklist = asyncHandler(async (req, res) => {
       .select("_id")
       .lean();
     prescriptionQuery.encounterId = { $in: encounters.map((item) => item._id) };
+  } else {
+    const encounterIds = await getDepartmentEncounterIds(req.user.tenantId, getVisibleDepartmentId(ctx.staffProfile));
+    prescriptionQuery.encounterId = { $in: encounterIds };
   }
 
   const items = await Prescription.find(prescriptionQuery)
@@ -876,8 +965,11 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
   assertCapability(ctx, ctx.canManagePayments, "Tai khoan hien tai khong co quyen xem cong viec thu ngan.");
 
+  const appointmentIds = await getDepartmentAppointmentIds(req.user.tenantId, getVisibleDepartmentId(ctx.staffProfile));
+
   const rawItems = await Payment.find({
     tenantId: req.user.tenantId,
+    appointmentId: { $in: appointmentIds },
     status: { $ne: "VOID" },
   })
     .populate("patientId", PATIENT_SUMMARY_POPULATE)
@@ -885,19 +977,27 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
     .sort({ updatedAt: -1, _id: -1 })
     .lean();
 
-  const items = rawItems.filter((item) => String(item.appointmentId?.status || "").toUpperCase() === "DONE");
-  const paymentContext = await buildPaymentVisitContext(req.user.tenantId, items);
+  const paymentContext = await buildPaymentVisitContext(req.user.tenantId, rawItems);
 
-  const decorated = items
+  const decorated = rawItems
     .map((item) => {
       const invoice = serializeInvoice(item);
       const appointmentId = String(item.appointmentId?._id || item.appointmentId || "");
       const encounter = paymentContext.encounterByAppointment.get(appointmentId) || null;
       const encounterKey = String(encounter?._id || "");
+      const appointmentStatus = String(item.appointmentId?.status || "").toUpperCase();
       const readyForCashier =
-        String(item.appointmentId?.status || "").toUpperCase() === "DONE" &&
+        appointmentStatus === "DONE" &&
         Number(invoice.balanceDue || 0) > 0 &&
         Number(invoice.depositDue || 0) === 0;
+      const cashierBlockedReason =
+        appointmentStatus !== "DONE"
+          ? "Ca kham chua hoan tat, thu ngan chua the thu tien."
+          : Number(invoice.depositDue || 0) > 0
+            ? "Khoan dat coc chua duoc thanh toan."
+            : Number(invoice.balanceDue || 0) <= 0
+              ? "Khong con khoan can thu."
+              : "";
 
       return {
         ...invoice,
@@ -908,6 +1008,7 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
         labs: paymentContext.labsByEncounter.get(encounterKey) || [],
         prescriptions: paymentContext.prescriptionsByEncounter.get(encounterKey) || [],
         readyForCashier,
+        cashierBlockedReason,
       };
     })
     .sort((left, right) => {
@@ -1083,17 +1184,22 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     };
   }
 
+  const setOnInsertData = {
+    createdBy: req.user.id,
+  };
+
+  if (!ctx.canEditDiagnosis) {
+    setOnInsertData.diagnosis = {
+      code: "",
+      name: "",
+    };
+  }
+
   const item = await MedicalRecord.findOneAndUpdate(
     { tenantId: req.user.tenantId, encounterId: encounter._id },
     {
       $set: updateData,
-      $setOnInsert: {
-        createdBy: req.user.id,
-        diagnosis: {
-          code: ctx.canEditDiagnosis ? diagnosis?.code || "" : "",
-          name: ctx.canEditDiagnosis ? diagnosis?.name || "" : "",
-        },
-      },
+      $setOnInsert: setOnInsertData,
     },
     { upsert: true, new: true }
   ).lean();
@@ -1185,6 +1291,7 @@ const createLabOrder = asyncHandler(async (req, res) => {
     tenantId: req.user.tenantId,
     encounterId: encounter._id,
     appointmentId: ctx.appointment._id,
+    departmentId: ctx.appointment.departmentId?._id || ctx.appointment.departmentId || null,
     patientId: payload.patientId,
     orderName: payload.orderName,
     testGroup: payload.testGroup,
@@ -1314,7 +1421,7 @@ const updatePrescription = asyncHandler(async (req, res) => {
   );
 
   const payload = normalizePrescriptionPayload(req.body || {});
-  const item = await mustPrescriptionByTenant(req, req.params.id);
+  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
 
   if (!EDITABLE_PRESCRIPTION_STATUSES.includes(String(item.status || "").toUpperCase())) {
     throw new HttpError(409, "Prescription already entered dispensing workflow and can no longer be edited.");
@@ -1322,9 +1429,6 @@ const updatePrescription = asyncHandler(async (req, res) => {
 
   item.medications = payload.medications;
   item.status = payload.status;
-  const encounter = item.encounterId
-    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
-    : null;
 
   await savePrescriptionAndRespond(req, res, item, 200, {
     appointmentId: encounter?.appointmentId || payload.appointmentId,
@@ -1339,7 +1443,7 @@ const approvePrescription = asyncHandler(async (req, res) => {
     "Tai khoan hien tai khong co quyen duyet don thuoc."
   );
 
-  const item = await mustPrescriptionByTenant(req, req.params.id);
+  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
   const currentStatus = String(item.status || "").toUpperCase();
 
   if (!["DRAFT", "ISSUED"].includes(currentStatus)) {
@@ -1354,10 +1458,6 @@ const approvePrescription = asyncHandler(async (req, res) => {
   item.reviewedAt = new Date();
   item.reviewedByStaffId = ctx.staffProfile._id;
 
-  const encounter = item.encounterId
-    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
-    : null;
-
   await savePrescriptionAndRespond(req, res, item, 200, {
     appointmentId: encounter?.appointmentId,
   });
@@ -1371,7 +1471,7 @@ const dispensePrescription = asyncHandler(async (req, res) => {
     "Tai khoan hien tai khong co quyen cap phat don thuoc."
   );
   const payload = normalizeDispensePayload(req.body || {});
-  const item = await mustPrescriptionByTenant(req, req.params.id);
+  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
   const previousDispensingStatus = String(item.dispensingStatus || "").toUpperCase();
 
   if (String(item.status || "").toUpperCase() !== "APPROVED") {
@@ -1446,9 +1546,6 @@ const dispensePrescription = asyncHandler(async (req, res) => {
   item.instructionConfirmedAt = payload.instructionConfirmed ? now : null;
   item.instructionConfirmedByStaffId = payload.instructionConfirmed ? ctx.staffProfile._id : null;
 
-  const encounter = item.encounterId
-    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
-    : null;
   const appointment = encounter?.appointmentId
     ? await Appointment.findOne({ _id: encounter.appointmentId, tenantId: req.user.tenantId })
         .populate("patientId", PATIENT_SUMMARY_POPULATE)
@@ -1494,7 +1591,7 @@ const collectPayment = asyncHandler(async (req, res) => {
         _id: payment.appointmentId,
         tenantId: req.user.tenantId,
       })
-        .select("_id status")
+        .select("_id status departmentId")
         .lean()
     : null;
   const encounter = payment.appointmentId
@@ -1507,6 +1604,8 @@ const collectPayment = asyncHandler(async (req, res) => {
   if (!appointment || String(appointment.status || "").toUpperCase() !== "DONE") {
     throw new HttpError(409, "Thu ngan chi duoc thu tien con lai sau khi ca kham da hoan tat");
   }
+
+  ensureSameDepartment(ctx, appointment.departmentId, "Invoice not found for current staff");
 
   if (Array.isArray(req.body?.adjustments)) {
     await syncCashierAdjustmentBilling({
