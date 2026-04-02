@@ -17,6 +17,7 @@ const {
   cancelAppointmentInvoice,
   recordPayment,
   serializeInvoice,
+  syncCashierAdjustmentBilling,
   syncAppointmentBilling,
   syncLabBilling,
   syncPrescriptionBilling,
@@ -147,6 +148,14 @@ async function ensureEncounterForAppointment(req, appointment, staffProfile) {
   return encounter;
 }
 
+function pushGroupedItem(map, key, value) {
+  if (!key) return;
+  if (!map.has(key)) {
+    map.set(key, []);
+  }
+  map.get(key).push(value);
+}
+
 const LAB_POPULATE_OPTIONS = [
   { path: "orderedByStaffId", select: "fullName specialties" },
   { path: "collectedByStaffId", select: "fullName specialties" },
@@ -183,6 +192,36 @@ function normalizeOptionalNumber(value, fieldName, { min = 0, defaultValue = nul
   }
 
   return normalized;
+}
+
+function normalizeCashierAdjustmentPayload(items = []) {
+  if (!Array.isArray(items)) {
+    throw new HttpError(400, "adjustments must be an array");
+  }
+
+  return items
+    .map((item = {}, index) => {
+      const amount = normalizeOptionalNumber(item.amount, `adjustments[${index}].amount`, {
+        min: 0,
+        defaultValue: 0,
+      });
+      if (!amount) return null;
+
+      const title = String(item.title || "").trim();
+      if (!title) {
+        throw new HttpError(400, `adjustments[${index}].title is required`);
+      }
+
+      return {
+        sourceKey: String(item.sourceKey || "").trim(),
+        title,
+        description: String(item.description || "").trim(),
+        amount,
+        category: String(item.category || "OTHER").trim().toUpperCase() || "OTHER",
+        note: String(item.note || "").trim(),
+      };
+    })
+    .filter(Boolean);
 }
 
 function normalizePrescriptionStatus(value, allowed = DRAFT_PRESCRIPTION_STATUSES) {
@@ -429,6 +468,86 @@ async function attachPrescriptionWorklistContext(tenantId, prescriptions = []) {
       appointment,
     };
   });
+}
+
+async function buildPaymentVisitContext(tenantId, payments = []) {
+  const appointmentIds = payments
+    .map((item) => item.appointmentId?._id || item.appointmentId || null)
+    .filter(Boolean);
+
+  if (!appointmentIds.length) {
+    return {
+      encounterByAppointment: new Map(),
+      medicalRecordByEncounter: new Map(),
+      labsByEncounter: new Map(),
+      prescriptionsByEncounter: new Map(),
+    };
+  }
+
+  const encounters = await Encounter.find({
+    tenantId,
+    appointmentId: { $in: appointmentIds },
+  })
+    .sort({ encounterAt: -1, _id: -1 })
+    .lean();
+
+  const encounterByAppointment = new Map(encounters.map((item) => [String(item.appointmentId), item]));
+  const encounterIds = encounters.map((item) => item._id);
+
+  const [medicalRecords, labs, prescriptions] = await Promise.all([
+    encounterIds.length
+      ? MedicalRecord.find({
+          tenantId,
+          encounterId: { $in: encounterIds },
+        })
+          .sort({ updatedAt: -1, _id: -1 })
+          .lean()
+      : [],
+    encounterIds.length
+      ? LabResult.find({
+          tenantId,
+          encounterId: { $in: encounterIds },
+        })
+          .sort({ updatedAt: -1, _id: -1 })
+          .lean()
+      : [],
+    encounterIds.length
+      ? Prescription.find({
+          tenantId,
+          encounterId: { $in: encounterIds },
+        })
+          .populate(PRESCRIPTION_POPULATE_OPTIONS)
+          .sort({ createdAt: -1, _id: -1 })
+          .lean()
+      : [],
+  ]);
+
+  const medicalRecordByEncounter = new Map();
+  medicalRecords.forEach((item) => {
+    const key = String(item.encounterId || "");
+    if (key && !medicalRecordByEncounter.has(key)) {
+      medicalRecordByEncounter.set(key, item);
+    }
+  });
+
+  const labsByEncounter = new Map();
+  labs
+    .map((item) => decorateLabResult(item))
+    .forEach((item) => {
+      pushGroupedItem(labsByEncounter, String(item.encounterId || ""), item);
+    });
+
+  const prescriptionsByEncounter = new Map();
+  prescriptions.forEach((item) => {
+    pushGroupedItem(prescriptionsByEncounter, String(item.encounterId || ""), item);
+  });
+
+  return {
+    encounterByAppointment,
+    medicalRecordByEncounter,
+    labsByEncounter,
+    prescriptionsByEncounter,
+  };
 }
 
 async function mustLabOfCurrentStaff(req, labId) {
@@ -711,7 +830,7 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
   assertCapability(ctx, ctx.canManagePayments, "Tai khoan hien tai khong co quyen xem cong viec thu ngan.");
 
-  const items = await Payment.find({
+  const rawItems = await Payment.find({
     tenantId: req.user.tenantId,
     status: { $ne: "VOID" },
   })
@@ -720,12 +839,43 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
     .sort({ updatedAt: -1, _id: -1 })
     .lean();
 
+  const items = rawItems.filter((item) => String(item.appointmentId?.status || "").toUpperCase() === "DONE");
+  const paymentContext = await buildPaymentVisitContext(req.user.tenantId, items);
+
+  const decorated = items
+    .map((item) => {
+      const invoice = serializeInvoice(item);
+      const appointmentId = String(item.appointmentId?._id || item.appointmentId || "");
+      const encounter = paymentContext.encounterByAppointment.get(appointmentId) || null;
+      const encounterKey = String(encounter?._id || "");
+      const readyForCashier =
+        String(item.appointmentId?.status || "").toUpperCase() === "DONE" &&
+        Number(invoice.balanceDue || 0) > 0 &&
+        Number(invoice.depositDue || 0) === 0;
+
+      return {
+        ...invoice,
+        patient: item.patientId || null,
+        appointment: item.appointmentId || null,
+        encounter,
+        medicalRecord: paymentContext.medicalRecordByEncounter.get(encounterKey) || null,
+        labs: paymentContext.labsByEncounter.get(encounterKey) || [],
+        prescriptions: paymentContext.prescriptionsByEncounter.get(encounterKey) || [],
+        readyForCashier,
+      };
+    })
+    .sort((left, right) => {
+      if (Number(right.readyForCashier) !== Number(left.readyForCashier)) {
+        return Number(right.readyForCashier) - Number(left.readyForCashier);
+      }
+
+      const leftTime = new Date(left.updatedAt || left.createdAt || 0).getTime();
+      const rightTime = new Date(right.updatedAt || right.createdAt || 0).getTime();
+      return rightTime - leftTime;
+    });
+
   res.json({
-    items: items.map((item) => ({
-      ...serializeInvoice(item),
-      patient: item.patientId || null,
-      appointment: item.appointmentId || null,
-    })),
+    items: decorated,
   });
 });
 
@@ -1295,27 +1445,69 @@ const collectPayment = asyncHandler(async (req, res) => {
     throw new HttpError(404, "Invoice not found");
   }
 
-  const invoiceView = serializeInvoice(payment);
-  const defaultStage = invoiceView.depositDue > 0 ? "DEPOSIT" : "FINAL";
-  const dueAmount = invoiceView.depositDue > 0 ? invoiceView.depositDue : invoiceView.balanceDue;
+  const appointment = payment.appointmentId
+    ? await Appointment.findOne({
+        _id: payment.appointmentId,
+        tenantId: req.user.tenantId,
+      })
+        .select("_id status")
+        .lean()
+    : null;
+  const encounter = payment.appointmentId
+    ? await Encounter.findOne({
+        tenantId: req.user.tenantId,
+        appointmentId: payment.appointmentId,
+      }).lean()
+    : null;
+
+  if (!appointment || String(appointment.status || "").toUpperCase() !== "DONE") {
+    throw new HttpError(409, "Thu ngan chi duoc thu tien con lai sau khi ca kham da hoan tat");
+  }
+
+  if (Array.isArray(req.body?.adjustments)) {
+    await syncCashierAdjustmentBilling({
+      tenantId: req.user.tenantId,
+      patientId: payment.patientId,
+      appointmentId: payment.appointmentId,
+      encounterId: payment.encounterId || encounter?._id || null,
+      adjustments: normalizeCashierAdjustmentPayload(req.body.adjustments),
+    });
+  } else if (!payment.encounterId && encounter?._id) {
+    payment.encounterId = encounter._id;
+    await payment.save();
+  }
+
+  const refreshedPayment = await Payment.findOne({
+    _id: payment._id,
+    tenantId: req.user.tenantId,
+  });
+
+  if (!refreshedPayment) {
+    throw new HttpError(404, "Invoice not found");
+  }
+
+  const invoiceView = serializeInvoice(refreshedPayment);
+  const dueAmount = invoiceView.balanceDue;
+  if (invoiceView.depositDue > 0) {
+    throw new HttpError(409, "Khoan dat coc phai duoc thanh toan trong luong booking online");
+  }
   if (dueAmount <= 0) {
     throw new HttpError(409, "Invoice has no outstanding amount");
   }
 
   const requestedAmount = Number(req.body?.amount || 0);
   const amount = requestedAmount > 0 ? Math.min(requestedAmount, dueAmount) : dueAmount;
-  const stage = String(req.body?.stage || defaultStage).trim().toUpperCase();
   const method = String(req.body?.method || "CASH").trim().toUpperCase();
 
-  await recordPayment(payment, {
+  await recordPayment(refreshedPayment, {
     amount,
-    stage,
+    stage: "FINAL",
     method,
     note: String(req.body?.note || `Collected by ${ctx.staffProfile.fullName || "cashier"}`),
   });
 
   res.json({
-    item: serializeInvoice(payment),
+    item: serializeInvoice(refreshedPayment),
   });
 });
 

@@ -31,6 +31,12 @@ function getCompletedTransactions(invoice, kind) {
   return (invoice.transactions || []).filter((item) => item.kind === kind && item.status === "COMPLETED");
 }
 
+function getTransactionStageTotal(invoice, kind, stage) {
+  return getCompletedTransactions(invoice, kind)
+    .filter((item) => !stage || item.stage === stage)
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+}
+
 function hydrateLegacyInvoiceDocument(invoice) {
   if (!invoice) return invoice;
 
@@ -153,6 +159,53 @@ function recalculateInvoice(invoice) {
   invoice.lastPaymentAt = lastPayment?.paidAt || null;
   invoice.refundedAt = lastRefund?.paidAt || null;
   return invoice;
+}
+
+function buildInvoiceSummary(invoice) {
+  const activeItems = getActiveBillingItems(invoice);
+  const examAmount = activeItems
+    .filter((item) => item.itemType === "EXAM")
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+  const labAmount = activeItems
+    .filter((item) => item.itemType === "LAB")
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+  const medicationAmount = activeItems
+    .filter((item) => item.itemType === "MEDICATION")
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+  const otherAmount = activeItems
+    .filter((item) => item.itemType === "ADJUSTMENT" && item.settlementStage === "FINAL")
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+  const depositAmount = activeItems
+    .filter((item) => item.settlementStage === "DEPOSIT")
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+  const depositPaid = getTransactionStageTotal(invoice, "PAYMENT", "DEPOSIT");
+  const finalPaid = getTransactionStageTotal(invoice, "PAYMENT", "FINAL");
+  const refunded = getCompletedTransactions(invoice, "REFUND")
+    .reduce((sum, item) => sum + roundMoney(item.amount), 0);
+  const cashierAdjustments = activeItems.filter((item) => item.sourceModel === "CashierAdjustment");
+
+  return {
+    chargeSummary: {
+      examAmount,
+      labAmount,
+      medicationAmount,
+      otherAmount,
+      depositAmount,
+      finalChargeAmount: Math.max(roundMoney(invoice.totalAmount) - depositAmount, 0),
+      totalAmount: roundMoney(invoice.totalAmount),
+    },
+    paymentSummary: {
+      depositPaid,
+      finalPaid,
+      totalPaid: roundMoney(invoice.amountPaid),
+      refunded,
+      depositDue: roundMoney(invoice.depositDue),
+      balanceDue: roundMoney(invoice.balanceDue),
+      amountOutstanding: roundMoney(invoice.amountOutstanding),
+      isSettled: roundMoney(invoice.amountOutstanding) === 0,
+    },
+    cashierAdjustments,
+  };
 }
 
 async function saveInvoice(invoice) {
@@ -369,6 +422,57 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
   return saveInvoice(invoice);
 }
 
+async function syncCashierAdjustmentBilling({
+  tenantId,
+  patientId,
+  appointmentId,
+  encounterId = null,
+  adjustments = [],
+}) {
+  if (!appointmentId) return null;
+
+  const invoice = await ensureInvoiceForAppointment({ tenantId, patientId, appointmentId, encounterId });
+  const normalizedKeys = [];
+
+  adjustments.forEach((adjustment, index) => {
+    const amount = roundMoney(adjustment.amount);
+    if (amount <= 0) return;
+
+    const title = String(adjustment.title || "").trim() || `Chi phi phat sinh ${index + 1}`;
+    const description = String(adjustment.description || "").trim();
+    const sourceKey =
+      String(adjustment.sourceKey || "").trim() ||
+      `cashier:${appointmentId}:adjustment:${index}`;
+
+    normalizedKeys.push(sourceKey);
+    upsertBillingItem(invoice, {
+      itemType: "ADJUSTMENT",
+      title,
+      description,
+      quantity: 1,
+      unitPrice: amount,
+      amount,
+      settlementStage: "FINAL",
+      sourceModel: "CashierAdjustment",
+      sourceId: String(appointmentId),
+      sourceKey,
+      note: String(adjustment.note || "").trim(),
+      metadata: {
+        category: String(adjustment.category || "OTHER").trim().toUpperCase() || "OTHER",
+        managedBy: "CASHIER",
+      },
+    });
+  });
+
+  voidBillingItems(
+    invoice,
+    (item) => item.sourceModel === "CashierAdjustment" && !normalizedKeys.includes(item.sourceKey),
+    "Cashier adjustment updated"
+  );
+
+  return saveInvoice(invoice);
+}
+
 async function recordPayment(invoice, { amount, stage = "FINAL", method = "MOCK", note = "" }) {
   const roundedAmount = roundMoney(amount);
   if (roundedAmount <= 0) return invoice;
@@ -501,28 +605,34 @@ function normalizeLegacyInvoice(invoice = {}) {
   };
 }
 
-function serializeInvoice(invoiceDoc) {
+function serializeInvoice(invoiceDoc, options = {}) {
   const invoice = normalizeLegacyInvoice(
     typeof invoiceDoc?.toObject === "function" ? invoiceDoc.toObject() : invoiceDoc || {}
   );
   const decorated = recalculateInvoice(invoice);
+  const summary = buildInvoiceSummary(decorated);
+  const includeDepositAction = options.includeDepositAction ?? true;
+  const includeBalanceAction = options.includeBalanceAction ?? true;
+
+  let nextAction = null;
+  if (decorated.depositDue > 0 && includeDepositAction) {
+    nextAction = {
+      type: "PAY_DEPOSIT",
+      amount: decorated.depositDue,
+    };
+  } else if (decorated.balanceDue > 0 && includeBalanceAction) {
+    nextAction = {
+      type: "PAY_BALANCE",
+      amount: decorated.balanceDue,
+    };
+  }
 
   return {
     ...decorated,
+    ...summary,
     billingItems: (decorated.billingItems || []).filter((item) => item.status !== "VOID"),
     transactions: decorated.transactions || [],
-    nextAction:
-      decorated.depositDue > 0
-        ? {
-            type: "PAY_DEPOSIT",
-            amount: decorated.depositDue,
-          }
-        : decorated.balanceDue > 0
-          ? {
-              type: "PAY_BALANCE",
-              amount: decorated.balanceDue,
-            }
-          : null,
+    nextAction,
   };
 }
 
@@ -534,6 +644,7 @@ module.exports = {
   recordRefund,
   recalculateInvoice,
   serializeInvoice,
+  syncCashierAdjustmentBilling,
   syncAppointmentBilling,
   syncLabBilling,
   syncPrescriptionBilling,

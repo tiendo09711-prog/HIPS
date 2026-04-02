@@ -18,6 +18,21 @@ function normalizePhone(value) {
   return String(value || "").trim().replace(/\s+/g, "");
 }
 
+function buildPatientUsernameFromPhone(phone) {
+  return normalizePhone(phone);
+}
+
+async function findPatientUserByPhone({ tenantId, phone }) {
+  const username = buildPatientUsernameFromPhone(phone);
+  if (!tenantId || !username) return null;
+
+  return User.findOne({
+    tenantId,
+    username,
+    role: "PATIENT",
+  }).lean();
+}
+
 function serializeUser(user) {
   return {
     id: String(user._id),
@@ -53,11 +68,17 @@ async function createLoginResult(user) {
 async function loginWithPassword(emailOrUsername, password) {
   const rawInput = String(emailOrUsername || "").trim();
   const normalizedInput = rawInput.toLowerCase();
+  const normalizedPhone = normalizePhone(rawInput);
 
   const query = rawInput.includes("@")
     ? { email: normalizedInput }
     : {
-        $or: [{ username: rawInput }, { username: normalizedInput }, { email: normalizedInput }],
+        $or: [
+          { username: rawInput },
+          { username: normalizedInput },
+          { username: normalizedPhone },
+          { email: normalizedInput },
+        ],
       };
 
   const user = await User.findOne(query);
@@ -74,30 +95,6 @@ async function loginWithPassword(emailOrUsername, password) {
   if (user.status !== "ACTIVE") throw new HttpError(403, "User is not active");
 
   return createLoginResult(user);
-}
-
-async function buildUniquePatientUsername({ preferredUsername = "", phone = "" }) {
-  const preferred = String(preferredUsername || "").trim();
-  if (preferred) {
-    const exists = await User.findOne({ username: preferred }).lean();
-    if (exists) {
-      throw new HttpError(409, "Username already exists");
-    }
-    return preferred;
-  }
-
-  const digits = normalizePhone(phone).replace(/\D/g, "");
-  const base = digits ? `patient${digits.slice(-8)}` : "patient";
-  let candidate = base;
-  let suffix = 1;
-
-  // Keep usernames deterministic and readable for demo data.
-  while (await User.findOne({ username: candidate }).lean()) {
-    suffix += 1;
-    candidate = `${base}${suffix}`;
-  }
-
-  return candidate;
 }
 
 async function registerPatient({
@@ -121,16 +118,15 @@ async function registerPatient({
     throw new HttpError(400, "password must contain at least 6 characters");
   }
 
+  const patientUsername = buildPatientUsernameFromPhone(normalizedPhone);
+  if (!patientUsername) {
+    throw new HttpError(400, "phone is required");
+  }
+
   const emailExists = await User.findOne({ email: normalizedEmail }).lean();
   if (emailExists) {
     throw new HttpError(409, "Email already exists");
   }
-
-  const finalUsername = await buildUniquePatientUsername({
-    preferredUsername: username,
-    phone: normalizedPhone,
-  });
-  const passwordHash = await bcrypt.hash(normalizedPassword, 10);
 
   const existingProfile = await PatientProfile.findOne({
     tenantId,
@@ -138,14 +134,32 @@ async function registerPatient({
     isDeleted: { $ne: true },
   });
 
-  if (existingProfile?.userId) {
-    throw new HttpError(409, "This phone number is already linked to a patient account");
+  const linkedPatientUser = existingProfile?.userId
+    ? await User.findOne({
+        _id: existingProfile.userId,
+        tenantId,
+        role: "PATIENT",
+      }).lean()
+    : null;
+
+  if (linkedPatientUser) {
+    throw new HttpError(409, "So dien thoai nay da co tai khoan");
   }
+
+  const usernameExists = await findPatientUserByPhone({
+    tenantId,
+    phone: normalizedPhone,
+  });
+  if (usernameExists) {
+    throw new HttpError(409, "So dien thoai nay da co tai khoan");
+  }
+
+  const passwordHash = await bcrypt.hash(normalizedPassword, 10);
 
   const user = await User.create({
     tenantId,
     email: normalizedEmail,
-    username: finalUsername,
+    username: patientUsername,
     passwordHash,
     role: "PATIENT",
     status: "ACTIVE",

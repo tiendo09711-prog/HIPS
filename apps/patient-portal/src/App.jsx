@@ -46,6 +46,41 @@ function normalizeAppointments(items) {
     ...item,
     createdAtText: toDateText(item.createdAt),
     dateText: item.schedule?.date || item.scheduleId?.date || item.date || "",
+    billing: item.billing
+      ? {
+          ...item.billing,
+          paidAtText: toDateText(item.billing.paidAt),
+          createdAtText: toDateText(item.billing.createdAt),
+          updatedAtText: toDateText(item.billing.updatedAt),
+          lastPaymentAtText: toDateText(item.billing.lastPaymentAt),
+          refundedAtText: toDateText(item.billing.refundedAt),
+        }
+      : null,
+    visitHistory: item.visitHistory
+      ? {
+          ...item.visitHistory,
+          medicalRecord: item.visitHistory.medicalRecord
+            ? {
+                ...item.visitHistory.medicalRecord,
+                updatedAtText: toDateText(item.visitHistory.medicalRecord.updatedAt),
+              }
+            : null,
+          labs: (item.visitHistory.labs || []).map((lab) => ({
+            ...lab,
+            orderedAtText: toDateText(lab.orderedAt),
+            finalizedAtText: toDateText(lab.finalizedAt),
+            verifiedAtText: toDateText(lab.verifiedAt),
+            resultAtText: toDateText(lab.resultAt),
+          })),
+          prescriptions: (item.visitHistory.prescriptions || []).map((prescription) => ({
+            ...prescription,
+            createdAtText: toDateText(prescription.createdAt),
+            reviewedAtText: toDateText(prescription.reviewedAt),
+            dispensedAtText: toDateText(prescription.dispensedAt),
+            instructionConfirmedAtText: toDateText(prescription.instructionConfirmedAt),
+          })),
+        }
+      : null,
   }));
 }
 
@@ -228,12 +263,6 @@ export default function App() {
     setData((prev) => ({ ...prev, profile: normalizeProfile(result.item) }));
   }
 
-  async function handlePay(paymentId) {
-    await patientApi.payPayment(paymentId);
-    const paymentsRes = await patientApi.getPayments();
-    setData((prev) => ({ ...prev, payments: normalizePayments(paymentsRes.items) }));
-  }
-
   async function handleCancelAppointment(appointmentId) {
     await patientApi.cancelAppointment(appointmentId);
     const [appointmentsRes, paymentsRes, notificationsRes, waitStatusRes] = await Promise.all([
@@ -352,7 +381,7 @@ export default function App() {
               <Route path="/records" element={<RecordsPage items={data.records} />} />
               <Route path="/labs" element={<LabsPage items={data.labs} />} />
               <Route path="/prescriptions" element={<PrescriptionsPage items={data.prescriptions} />} />
-              <Route path="/payments" element={<PaymentsPage items={data.payments} onPay={handlePay} />} />
+              <Route path="/payments" element={<PaymentsPage items={data.payments} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           ) : null}
