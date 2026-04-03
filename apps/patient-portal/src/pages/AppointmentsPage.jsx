@@ -24,7 +24,7 @@ function getLabTitle(lab) {
   if (lab?.testGroup) return lab.testGroup;
   if (typeof lab?.testCatalog === "string" && lab.testCatalog) return lab.testCatalog;
   if (typeof lab?.testCatalog === "object" && lab?.testCatalog?.name) return lab.testCatalog.name;
-  return "Xet nghiem";
+  return "Xét nghiệm";
 }
 
 function getPaymentLabel(item) {
@@ -32,12 +32,12 @@ function getPaymentLabel(item) {
   const billing = item?.billing;
   const paymentSummary = billing?.paymentSummary;
 
-  if (appointmentStatus === "CANCELLED") return "Da huy";
-  if (!billing) return "Chua phat sinh hoa don";
-  if (paymentSummary?.isSettled) return "Da tat toan";
-  if (appointmentStatus === "DONE") return "Cho thu ngan quyet toan";
-  if (Number(paymentSummary?.depositPaid || 0) > 0) return "Da thanh toan tam ung";
-  return "Cho thanh toan";
+  if (appointmentStatus === "CANCELLED") return "Đã hủy";
+  if (!billing) return "Chưa phát sinh hóa đơn";
+  if (paymentSummary?.isSettled) return "Đã tất toán";
+  if (appointmentStatus === "DONE") return "Chờ thu ngân quyết toán";
+  if (Number(paymentSummary?.depositPaid || 0) > 0) return "Đã thanh toán tạm ứng";
+  return "Chờ thanh toán";
 }
 
 function getAppointmentDate(item) {
@@ -58,7 +58,7 @@ function isRescheduleDeadlinePassed(item, referenceDate) {
 
 function BillingItems({ billing }) {
   if (!billing?.billingItems?.length) {
-    return <div className="muted">Chua co chi phi chi tiet.</div>;
+    return <div className="muted">Chưa có chi phí chi tiết.</div>;
   }
 
   return (
@@ -66,7 +66,7 @@ function BillingItems({ billing }) {
       {billing.billingItems.map((charge, index) => (
         <div className="invoice-item-row" key={`${charge.sourceKey || charge.sourceId || charge.title}-${index}`}>
           <div>
-            <strong>{charge.title || "Chi phi"}</strong>
+            <strong>{charge.title || "Chi phí"}</strong>
             <div className="muted">{charge.description || charge.itemType || "-"}</div>
           </div>
           <div className="invoice-item-amount">{currency(charge.amount, billing.currency || "VND")}</div>
@@ -78,7 +78,7 @@ function BillingItems({ billing }) {
 
 function PrescriptionsTable({ prescriptions }) {
   if (!prescriptions?.length) {
-    return <div className="muted">Khong co don thuoc.</div>;
+    return <div className="muted">Không có đơn thuốc.</div>;
   }
 
   return (
@@ -87,7 +87,7 @@ function PrescriptionsTable({ prescriptions }) {
         <div className="record-box" key={prescription._id}>
           <div className="row between">
             <div>
-              <strong>Don thuoc</strong>
+              <strong>Đơn thuốc</strong>
               <div className="muted">{prescription.createdAtText || "-"}</div>
             </div>
             <div className="row auto-fit">
@@ -99,12 +99,12 @@ function PrescriptionsTable({ prescriptions }) {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Thuoc</th>
-                  <th>Lieu dung</th>
-                  <th>Tan suat</th>
-                  <th>SL ke</th>
-                  <th>SL da linh</th>
-                  <th>Ghi chu</th>
+                  <th>Thuốc</th>
+                  <th>Liều dùng</th>
+                  <th>Tần suất</th>
+                  <th>SL kê</th>
+                  <th>SL đã lĩnh</th>
+                  <th>Ghi chú</th>
                 </tr>
               </thead>
               <tbody>
@@ -131,7 +131,7 @@ function PrescriptionsTable({ prescriptions }) {
 
 function LabsList({ labs }) {
   if (!labs?.length) {
-    return <div className="muted">Khong co xet nghiem hien thi trong lan kham nay.</div>;
+    return <div className="muted">Không có xét nghiệm hiển thị trong lần khám này.</div>;
   }
 
   return (
@@ -149,9 +149,9 @@ function LabsList({ labs }) {
             </div>
           </div>
           <div className="list-rows top-gap">
-            <div><strong>Chi dinh:</strong> {lab.indication || "-"}</div>
-            <div><strong>Tom tat:</strong> {lab.summary || "-"}</div>
-            <div><strong>Bat thuong:</strong> {lab.isAbnormal ? "Co" : "Khong"}</div>
+            <div><strong>Chỉ định:</strong> {lab.indication || "-"}</div>
+            <div><strong>Tóm tắt:</strong> {lab.summary || "-"}</div>
+            <div><strong>Bất thường:</strong> {lab.isAbnormal ? "Có" : "Không"}</div>
           </div>
         </div>
       ))}
@@ -174,7 +174,7 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
         <div>
           <strong>{item.dateText || item.createdAtText || "-"}</strong>
           <div className="muted">
-            {item.department?.name || "-"} | {item.staff?.fullName || "Chua chi dinh"}
+            {item.department?.name || "-"} | {item.staff?.fullName || "Chưa chỉ định"}
           </div>
         </div>
         <div className="row auto-fit">
@@ -185,41 +185,41 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
 
       <div className="grid two-grid top-gap">
         <div>
-          <strong>Khung gio:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}
+          <strong>Khung giờ:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}
         </div>
         <div>
-          <strong>Ly do kham:</strong> {item.reason || "-"}
+          <strong>Lý do khám:</strong> {item.reason || "-"}
         </div>
         <div>
-          <strong>Cho kham:</strong>{" "}
+          <strong>Chờ khám:</strong>{" "}
           {waitStatus ? `${waitStatus.stage} | Ahead ${waitStatus.patientsAhead ?? 0}` : "-"}
         </div>
         <div>
-          <strong>Trang thai thanh toan:</strong> {billing?.settlementStatus || "-"}
+          <strong>Trạng thái thanh toán:</strong> {billing?.settlementStatus || "-"}
         </div>
       </div>
 
       {medicalRecord ? (
         <div className="top-gap">
-          <strong>Thong tin lan kham</strong>
+          <strong>Thông tin lần khám</strong>
           <div className="list-rows top-gap">
-            <div><strong>Chan doan:</strong> {medicalRecord.diagnosis?.name || "Chua co chan doan"}</div>
-            <div><strong>Ma ICD:</strong> {medicalRecord.diagnosis?.code || "-"}</div>
-            <div><strong>Trieu chung:</strong> {medicalRecord.chiefComplaint || "-"}</div>
-            <div><strong>Ghi chu lam sang:</strong> {medicalRecord.clinicalNotes || "-"}</div>
+            <div><strong>Chẩn đoán:</strong> {medicalRecord.diagnosis?.name || "Chưa có chẩn đoán"}</div>
+            <div><strong>Mã ICD:</strong> {medicalRecord.diagnosis?.code || "-"}</div>
+            <div><strong>Triệu chứng:</strong> {medicalRecord.chiefComplaint || "-"}</div>
+            <div><strong>Ghi chú lâm sàng:</strong> {medicalRecord.clinicalNotes || "-"}</div>
           </div>
         </div>
       ) : null}
 
       <div className="top-gap">
-        <strong>Don thuoc</strong>
+        <strong>Đơn thuốc</strong>
         <div className="top-gap">
           <PrescriptionsTable prescriptions={visitHistory.prescriptions || []} />
         </div>
       </div>
 
       <div className="top-gap">
-        <strong>Xet nghiem</strong>
+        <strong>Xét nghiệm</strong>
         <div className="top-gap">
           <LabsList labs={visitHistory.labs || []} />
         </div>
@@ -227,45 +227,45 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
 
       {billing ? (
         <div className="top-gap">
-          <strong>Chi phi va thanh toan</strong>
+          <strong>Chi phí và thanh toán</strong>
           <div className="invoice-summary-grid top-gap">
             <div className="stat-box">
-              <div className="stat-label">Tien kham</div>
+              <div className="stat-label">Tiền khám</div>
               <div className="stat-value">{currency(chargeSummary?.examAmount, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Thuoc</div>
+              <div className="stat-label">Thuốc</div>
               <div className="stat-value">{currency(chargeSummary?.medicationAmount, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Xet nghiem</div>
+              <div className="stat-label">Xét nghiệm</div>
               <div className="stat-value">{currency(chargeSummary?.labAmount, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Chi phi khac</div>
+              <div className="stat-label">Chi phí khác</div>
               <div className="stat-value">{currency(chargeSummary?.otherAmount, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Tam ung da thu</div>
+              <div className="stat-label">Tạm ứng đã thu</div>
               <div className="stat-value">{currency(paymentSummary?.depositPaid, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Thu ngan da thu</div>
+              <div className="stat-label">Thu ngân đã thu</div>
               <div className="stat-value">{currency(paymentSummary?.finalPaid, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Tong tien</div>
+              <div className="stat-label">Tổng tiền</div>
               <div className="stat-value">{currency(chargeSummary?.totalAmount, billing.currency || "VND")}</div>
             </div>
             <div className="stat-box">
-              <div className="stat-label">Con lai</div>
+              <div className="stat-label">Còn lại</div>
               <div className="stat-value">{currency(paymentSummary?.amountOutstanding, billing.currency || "VND")}</div>
             </div>
           </div>
 
           {Number(billing.amountRefunded || 0) > 0 ? (
             <div className="muted top-gap">
-              Da hoan tien: {currency(billing.amountRefunded, billing.currency || "VND")}
+              Đã hoàn tiền: {currency(billing.amountRefunded, billing.currency || "VND")}
             </div>
           ) : null}
 
@@ -278,19 +278,19 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
       <div className="row between top-gap">
         <div className="muted">
           {paymentSummary?.isSettled
-            ? "Lan kham nay da duoc tat toan."
+            ? "Lần khám này đã được tất toán."
             : String(item.status || "").toUpperCase() === "DONE"
-              ? "Phan con lai do thu ngan xu ly tren staff portal."
-              : "Trang nay chi de xem lich su va tra cuu thong tin lich kham."}
+              ? "Phần còn lại do thu ngân xử lý trên staff portal."
+              : "Trang này chỉ để xem lịch sử và tra cứu thông tin lịch khám."}
         </div>
         {canReschedule ? (
           <Link className="btn" to={`/booking?rescheduleId=${item._id}`}>
-            Doi lich
+            Đổi lịch
           </Link>
         ) : deadlinePassed ? (
-          <span className="muted">Da qua thoi gian dat lich hen.</span>
+          <span className="muted">Đã quá thời gian đổi lịch hẹn.</span>
         ) : (
-          <span className="muted">Khong co thao tac online khac tren man nay.</span>
+          <span className="muted">Không có thao tác online khác trên màn này.</span>
         )}
       </div>
     </div>
@@ -307,12 +307,12 @@ export default function AppointmentsPage({ items, waitStatuses }) {
   return (
     <div className="stack-lg">
       <Card
-        title="Lich su kham"
-        subtitle="Trang nay chi hien thi lich kham va hoat dong lich su. Neu can doi lich, ban se duoc chuyen sang man hinh Dat lich/Doi lich."
-        actions={[<Link key="booking" className="btn primary" to="/booking">Dat lich/Doi lich</Link>]}
+        title="Lịch sử khám"
+        subtitle="Trang này chỉ hiển thị lịch khám và hoạt động lịch sử. Nếu cần đổi lịch, bạn sẽ được chuyển sang màn hình Đặt lịch/Đổi lịch."
+        actions={[<Link key="booking" className="btn primary" to="/booking">Đặt lịch/Đổi lịch</Link>]}
       >
         {!items?.length ? (
-          <div className="muted">Chua co lich su kham.</div>
+          <div className="muted">Chưa có lịch sử khám.</div>
         ) : (
           <div className="stack-md">
             {items.map((item) => (

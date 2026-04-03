@@ -1,8 +1,8 @@
 import React from "react";
 
-export default function Card({ title, subtitle, children, actions }) {
+export default function Card({ title, subtitle, children, actions, className = "" }) {
   return (
-    <section className="card">
+    <section className={`card${className ? ` ${className}` : ""}`}>
       {title || subtitle || actions ? (
         <div className="card-header">
           <div className="card-header-copy">

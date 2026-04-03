@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import Reveal from "../components/Reveal.jsx";
 import { publicApi } from "../api/publicApi.js";
 import { buildPatientLoginUrl } from "../auth/navigation.js";
 
@@ -127,6 +128,11 @@ export default function Home() {
   }, [activeTag, news]);
 
   const displayedNews = filteredNews.slice(0, 3);
+  const heroStats = [
+    { label: "Chuyên khoa", value: `${departments.length || 0}+`, note: "Danh mục đang mở rộng liên tục" },
+    { label: "Bản tin", value: `${news.length || 0}+`, note: "Cập nhật sức khỏe và thông báo mới" },
+    { label: "Hỗ trợ", value: "24/7", note: "Tổng đài sẵn sàng tiếp nhận" },
+  ];
 
   const quickLinks = [
     {
@@ -144,13 +150,13 @@ export default function Home() {
     },
     {
       title: "Theo dõi tin tức",
-      description: "Theo dõi tin tức sức khỏe và thông báo chuyên môn mới nhất",
+      description: "Theo dõi thông báo chuyên môn và bản tin sức khỏe mới nhất",
       to: "/news",
       icon: <UserHeartIcon />,
     },
     {
       title: "Kết quả xét nghiệm",
-      description: "Tra cứu nhanh thông tin kết quả và lịch sử đặt khám",
+      description: "Tra cứu nhanh kết quả và lịch sử đặt khám đã đồng bộ",
       to: "/results",
       icon: <LabIcon />,
     },
@@ -160,15 +166,17 @@ export default function Home() {
     <div className="home-page">
       <section className="home-hero page-bleed">
         <div className="home-hero-backdrop">
+          <div className="home-hero-orb home-hero-orb-one" aria-hidden="true" />
+          <div className="home-hero-orb home-hero-orb-two" aria-hidden="true" />
           <div className="container home-hero-inner">
-            <div className="home-hero-copy">
+            <Reveal className="home-hero-copy" delay={40}>
               <div className="section-kicker light">Cổng thông tin bệnh viện</div>
               <h1 className="home-hero-title">
                 Trí đức, chuyên tâm, chăm sóc sức khỏe toàn diện cho mọi gia đình.
               </h1>
               <p className="home-hero-description">
-                Kết nối nhanh với bệnh viện, theo dõi bản tin y khoa, tìm chuyên khoa phù hợp và
-                chuyển sang patient portal để đặt lịch khám trực tuyến an toàn, riêng tư.
+                Kết nối nhanh với bệnh viện, theo dõi bản tin y khoa, tìm chuyên khoa phù hợp và chuyển
+                sang patient portal để đặt lịch khám trực tuyến an toàn, riêng tư.
               </p>
 
               <div className="home-hero-actions">
@@ -179,16 +187,26 @@ export default function Home() {
                   Xem bản tin mới
                 </Link>
               </div>
-            </div>
 
-            <div className="home-hero-panel">
+              <div className="home-hero-stats">
+                {heroStats.map((item) => (
+                  <div className="home-hero-stat" key={item.label}>
+                    <div className="home-hero-stat-label">{item.label}</div>
+                    <div className="home-hero-stat-value">{item.value}</div>
+                    <div className="home-hero-stat-note">{item.note}</div>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal className="home-hero-panel" delay={120}>
               <div className="hero-panel-badge">THÔNG BÁO</div>
               <div className="hero-panel-card">
                 <div className="hero-panel-title">
-                  {heroPost?.title || "Bệnh viện triển khai khung giờ hỗ trợ người bệnh trong tuần."}
+                  {heroPost?.title || "Bệnh viện đang mở rộng khung giờ hỗ trợ người bệnh trong tuần này."}
                 </div>
                 <div className="hero-panel-meta">
-                  {heroPost?.publishedAt ? `Cập nhật ${formatDate(heroPost.publishedAt)}` : "Luôn mở cổng hỗ trợ trực tuyến"}
+                  {heroPost?.publishedAt ? `Cập nhật ${formatDate(heroPost.publishedAt)}` : "Kênh hỗ trợ trực tuyến luôn sẵn sàng"}
                 </div>
                 <div className="hero-panel-actions">
                   <Link className="btn home-panel-link" to={heroPost ? `/news/${heroPost.slug}` : "/news"}>
@@ -196,12 +214,12 @@ export default function Home() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <section className="home-quick-links page-bleed">
+      <Reveal as="section" className="home-quick-links page-bleed" delay={80}>
         <div className="container">
           <div className="quick-links-shell">
             {quickLinks.map((item) =>
@@ -225,11 +243,11 @@ export default function Home() {
             )}
           </div>
         </div>
-      </section>
+      </Reveal>
 
       {err ? <div className="home-error-banner">{err}</div> : null}
 
-      <section className="home-intro">
+      <Reveal as="section" className="home-intro" delay={120}>
         <div>
           <div className="section-kicker">Giới thiệu</div>
           <h2 className="section-heading">
@@ -241,20 +259,20 @@ export default function Home() {
 
         <div className="home-intro-content">
           <p>
-            HIPS Public Portal được thiết kế để người bệnh tiếp cận thông tin nhanh, theo dõi các
-            bản tin mới nhất và kết nối với bệnh viện theo cách dễ hiểu, trực quan và thân thiện.
+            HIPS Public Portal được thiết kế để người bệnh tiếp cận thông tin nhanh, theo dõi các bản tin
+            mới nhất và kết nối với bệnh viện theo cách dễ hiểu, trực quan và thân thiện.
           </p>
           <p>
-            Từ tin tức, chuyên khoa, bác sĩ cho tới lịch khám, mọi luồng chính đều được đặt ở vị
-            trí dễ thấy để giảm thời gian thao tác và tăng độ tin cậy cho trải nghiệm số của bệnh viện.
+            Từ tin tức, chuyên khoa, bác sĩ cho tới lịch khám, mọi luồng chính đều được đặt ở vị trí dễ
+            thấy để giảm thời gian thao tác và tăng độ tin cậy cho trải nghiệm số của bệnh viện.
           </p>
           <Link className="intro-link" to="/about">
             Xem thêm <ArrowIcon />
           </Link>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="home-departments">
+      <Reveal as="section" className="home-departments" delay={160}>
         <div className="home-section-header">
           <div>
             <div className="section-kicker">Đơn vị</div>
@@ -273,7 +291,7 @@ export default function Home() {
                 <div>
                   <div className="department-row-title">{department.name}</div>
                   <div className="department-row-subtitle">
-                    {department.location || "Đang cập nhật thông tin khoa/phòng"}
+                    {department.location || "Đang cập nhật thông tin khoa phòng"}
                   </div>
                 </div>
                 <ArrowIcon />
@@ -296,12 +314,12 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="home-news">
+      <Reveal as="section" className="home-news" delay={200}>
         <div className="home-section-header home-section-header-news">
           <div>
-            <div className="section-kicker">Tin tức & sự kiện</div>
+            <div className="section-kicker">Tin tức và sự kiện</div>
             <h2 className="section-heading">Tin tức</h2>
           </div>
 
@@ -340,7 +358,7 @@ export default function Home() {
             </Link>
           ))}
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }
