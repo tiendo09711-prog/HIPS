@@ -45,7 +45,6 @@ export function getVisibleNavItems(profile) {
   const caps = getStaffCapabilities(profile);
   const items = [
     { to: "/", label: "Tổng quan" },
-    { to: "/profile", label: "Hồ sơ staff" },
   ];
 
   if (caps.canViewAssignedAppointments) {

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import Card from "../components/Card.jsx";
+import PageHero from "../components/PageHero.jsx";
+import Reveal from "../components/Reveal.jsx";
 
 const emptyPasswordForm = {
   currentPassword: "",
@@ -8,18 +10,10 @@ const emptyPasswordForm = {
 };
 
 function validatePasswordForm(form) {
-  if (!form.currentPassword) {
-    return "Vui lòng nhập mật khẩu hiện tại.";
-  }
-  if (form.newPassword.length < 7) {
-    return "Mật khẩu mới phải dài hơn 6 ký tự.";
-  }
-  if (!/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword)) {
-    return "Mật khẩu mới phải có cả chữ và số.";
-  }
-  if (form.newPassword !== form.confirmPassword) {
-    return "Xác nhận mật khẩu mới chưa khớp.";
-  }
+  if (!form.currentPassword) return "Vui lòng nhập mật khẩu hiện tại.";
+  if (form.newPassword.length < 7) return "Mật khẩu mới phải dài hơn 6 ký tự.";
+  if (!/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword)) return "Mật khẩu mới phải có cả chữ và số.";
+  if (form.newPassword !== form.confirmPassword) return "Xác nhận mật khẩu mới chưa khớp.";
   return "";
 }
 
@@ -56,71 +50,81 @@ export default function ProfilePage({ profile, onChangePassword }) {
 
   return (
     <div className="stack-lg">
-      <Card title="Hồ sơ bác sĩ" subtitle="Thông tin nhân sự được liên kết với tài khoản STAFF hiện tại">
-        {!profile ? (
-          <div className="muted">Không tìm thấy hồ sơ bác sĩ.</div>
-        ) : (
-          <div className="grid two-grid">
-            <div className="list-rows">
-              <div><strong>Họ tên:</strong> {profile.fullName || "-"}</div>
-              <div><strong>Vai trò xử lý chính:</strong> Bác sĩ</div>
-              <div><strong>Giới tính:</strong> {profile.gender || "-"}</div>
-              <div><strong>Ngày sinh:</strong> {profile.dobText || "-"}</div>
-              <div><strong>Tài khoản đăng nhập:</strong> {profile.linkedAccount?.username || "-"}</div>
-            </div>
-            <div className="list-rows">
-              <div><strong>Khoa/phòng:</strong> {profile.department?.name || "-"}</div>
-              <div><strong>Giấy phép:</strong> {profile.licenseNo || "-"}</div>
-              <div><strong>Số điện thoại:</strong> {profile.phone || "-"}</div>
-              <div><strong>Chuyên môn:</strong> {(profile.specialties || []).join(", ") || "-"}</div>
-              <div><strong>Email tài khoản:</strong> {profile.linkedAccount?.email || "-"}</div>
-            </div>
-          </div>
-        )}
-      </Card>
+      <PageHero title="Hồ sơ staff" />
 
-      <Card title="Đổi mật khẩu" subtitle="Mật khẩu mới phải dài hơn 6 ký tự và có cả chữ lẫn số.">
-        <form className="form" onSubmit={handleSubmit}>
-          <div className="grid two-grid">
-            <div>
-              <label>Mật khẩu hiện tại</label>
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={passwordForm.currentPassword}
-                onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label>Mật khẩu mới</label>
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={passwordForm.newPassword}
-                onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label>Xác nhận mật khẩu mới</label>
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={passwordForm.confirmPassword}
-                onChange={(e) => setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
-              />
-            </div>
-          </div>
+      <div className="grid two-grid">
+        <Reveal delay={80}>
+          <Card title="Thông tin cá nhân">
+            {!profile ? (
+              <div className="staff-empty-state">Không tìm thấy hồ sơ staff.</div>
+            ) : (
+              <div className="staff-info-list">
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Họ tên</div>
+                  <div className="staff-info-value">{profile.fullName || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Giới tính / ngày sinh</div>
+                  <div className="staff-info-value">{profile.gender || "-"} | {profile.dobText || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Khoa phòng / chuyên môn</div>
+                  <div className="staff-info-value">{profile.department?.name || "-"} | {(profile.specialties || []).join(", ") || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Tài khoản / email</div>
+                  <div className="staff-info-value">{profile.linkedAccount?.username || "-"} | {profile.linkedAccount?.email || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Điện thoại / license</div>
+                  <div className="staff-info-value">{profile.phone || "-"} | {profile.licenseNo || "-"}</div>
+                </div>
+              </div>
+            )}
+          </Card>
+        </Reveal>
 
-          {message ? <div className="success-box">{message}</div> : null}
-          {error ? <div className="error-box">{error}</div> : null}
-
-          <div className="section-actions">
-            <button className="btn primary" disabled={saving}>
-              {saving ? "Đang lưu..." : "Đổi mật khẩu"}
-            </button>
-          </div>
-        </form>
-      </Card>
+        <Reveal delay={140}>
+          <Card title="Đổi mật khẩu">
+            <form className="form" onSubmit={handleSubmit}>
+              <div>
+                <label>Mật khẩu hiện tại</label>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={passwordForm.currentPassword}
+                  onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label>Mật khẩu mới</label>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={passwordForm.newPassword}
+                  onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label>Xác nhận mật khẩu mới</label>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) => setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
+                />
+              </div>
+              {message ? <div className="success-box">{message}</div> : null}
+              {error ? <div className="error-box">{error}</div> : null}
+              <div className="section-actions">
+                <button className="btn primary" disabled={saving}>
+                  {saving ? "Đang lưu..." : "Đổi mật khẩu"}
+                </button>
+              </div>
+            </form>
+          </Card>
+        </Reveal>
+      </div>
     </div>
   );
 }
