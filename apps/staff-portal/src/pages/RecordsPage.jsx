@@ -4,6 +4,10 @@ import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
+function getDefaultAppointmentId(appointments = []) {
+  return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
+}
+
 function makeEmptyForm() {
   return {
     chiefComplaint: "",
@@ -19,7 +23,7 @@ function makeEmptyForm() {
 }
 
 export default function RecordsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
-  const defaultId = appointments?.[0]?._id || "";
+  const defaultId = getDefaultAppointmentId(appointments);
   const [appointmentId, setAppointmentId] = useState(defaultId);
   const [form, setForm] = useState(makeEmptyForm());
   const [loading, setLoading] = useState(false);
@@ -40,7 +44,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
       return;
     }
     const stillExists = appointments.some((item) => item._id === appointmentId);
-    if (!appointmentId || !stillExists) setAppointmentId(appointments[0]._id);
+    if (!appointmentId || !stillExists) setAppointmentId(getDefaultAppointmentId(appointments));
   }, [appointments, appointmentId]);
 
   useEffect(() => {

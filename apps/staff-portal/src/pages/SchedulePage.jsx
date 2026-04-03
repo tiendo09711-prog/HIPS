@@ -1,13 +1,12 @@
 import React from "react";
 import Card from "../components/Card.jsx";
-import PageHero from "../components/PageHero.jsx";
+
 import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 export default function SchedulePage({ items }) {
   return (
     <div className="stack-lg">
-      <PageHero title="Lịch làm việc" />
 
       <Reveal delay={80}>
         <Card title="Danh sách lịch">

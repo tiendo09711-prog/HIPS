@@ -5,6 +5,10 @@ import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
+function getDefaultAppointmentId(appointments = []) {
+  return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
+}
+
 function blankMedication() {
   return { drugCode: "", drugName: "", dose: "", unit: "", frequency: "", days: "", quantity: "", note: "" };
 }
@@ -52,7 +56,7 @@ function fulfillmentLabel(value) {
 
 export default function PrescriptionsPage({ appointments, contexts, worklist, profile, onOpenContext, onSave, onApprove, onDispense }) {
   const caps = getStaffCapabilities(profile);
-  const [appointmentId, setAppointmentId] = useState(appointments?.[0]?._id || "");
+  const [appointmentId, setAppointmentId] = useState(getDefaultAppointmentId(appointments));
   const [selectedId, setSelectedId] = useState("");
   const [form, setForm] = useState(emptyForm());
   const [dispenseTargetId, setDispenseTargetId] = useState("");
@@ -72,7 +76,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
 
   useEffect(() => {
     if (!caps.canViewAssignedAppointments || !appointments?.length) return;
-    if (!appointmentId || !appointments.some((item) => item._id === appointmentId)) setAppointmentId(appointments[0]._id);
+    if (!appointmentId || !appointments.some((item) => item._id === appointmentId)) setAppointmentId(getDefaultAppointmentId(appointments));
   }, [appointments, appointmentId, caps.canViewAssignedAppointments]);
 
   useEffect(() => {
