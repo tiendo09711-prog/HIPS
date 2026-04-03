@@ -12,20 +12,20 @@ function currency(value, code = "VND") {
 
 function stageLabel(stage) {
   const normalized = String(stage || "").toUpperCase();
-  if (normalized === "DEPOSIT") return "Dat coc";
-  if (normalized === "FINAL") return "Thu ngan thu";
-  if (normalized === "REFUND") return "Hoan tien";
+  if (normalized === "DEPOSIT") return "Đặt cọc";
+  if (normalized === "FINAL") return "Thu ngân thu";
+  if (normalized === "REFUND") return "Hoàn tiền";
   return stage || "-";
 }
 
 export default function PaymentsPage({ items }) {
   return (
     <Card
-      title="Hoa don va lich su thanh toan"
-      subtitle="Trang nay chi de xem invoice, dat coc, cac lan thu tien va refund. Benh nhan khong tu thanh toan phan con lai tai day."
+      title="Hóa đơn và lịch sử thanh toán"
+      subtitle="Trang này chỉ để xem invoice, đặt cọc, các lần thu tiền và refund. Bệnh nhân không tự thanh toán phần còn lại tại đây."
     >
       {!items?.length ? (
-        <div className="muted">Chua co du lieu thanh toan.</div>
+        <div className="muted">Chưa có dữ liệu thanh toán.</div>
       ) : (
         <div className="stack-md">
           {items.map((item) => (
@@ -34,7 +34,7 @@ export default function PaymentsPage({ items }) {
                 <div>
                   <strong>{item.invoiceNumber || item._id}</strong>
                   <div className="muted">
-                    Cap nhat: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
+                    Cập nhật: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
                   </div>
                 </div>
                 <div className="row auto-fit">
@@ -45,33 +45,33 @@ export default function PaymentsPage({ items }) {
 
               <div className="invoice-summary-grid top-gap">
                 <div className="stat-box">
-                  <div className="stat-label">Tong chi phi</div>
+                  <div className="stat-label">Tổng chi phí</div>
                   <div className="stat-value">{currency(item.chargeSummary?.totalAmount, item.currency || "VND")}</div>
                 </div>
                 <div className="stat-box">
-                  <div className="stat-label">Dat coc da tra</div>
+                  <div className="stat-label">Đặt cọc đã trả</div>
                   <div className="stat-value">{currency(item.paymentSummary?.depositPaid, item.currency || "VND")}</div>
                 </div>
                 <div className="stat-box">
-                  <div className="stat-label">Thu ngan da thu</div>
+                  <div className="stat-label">Thu ngân đã thu</div>
                   <div className="stat-value">{currency(item.paymentSummary?.finalPaid, item.currency || "VND")}</div>
                 </div>
                 <div className="stat-box">
-                  <div className="stat-label">Con lai</div>
+                  <div className="stat-label">Còn lại</div>
                   <div className="stat-value">{currency(item.paymentSummary?.amountOutstanding, item.currency || "VND")}</div>
                 </div>
               </div>
 
               <div className="top-gap">
-                <strong>Chi phi chi tiet</strong>
+                <strong>Chi phí chi tiết</strong>
                 {!item.billingItems?.length ? (
-                  <div className="muted top-gap">Chua co muc thanh toan.</div>
+                  <div className="muted top-gap">Chưa có mục thanh toán.</div>
                 ) : (
                   <div className="invoice-item-list top-gap">
                     {item.billingItems.map((charge, index) => (
                       <div className="invoice-item-row" key={`${charge.sourceKey || charge.sourceId || charge.title}-${index}`}>
                         <div>
-                          <strong>{charge.title || "Chi phi"}</strong>
+                          <strong>{charge.title || "Chi phí"}</strong>
                           <div className="muted">{charge.description || charge.itemType || "-"}</div>
                         </div>
                         <div className="invoice-item-amount">{currency(charge.amount, item.currency || "VND")}</div>
@@ -82,9 +82,9 @@ export default function PaymentsPage({ items }) {
               </div>
 
               <div className="top-gap">
-                <strong>Lich su giao dich</strong>
+                <strong>Lịch sử giao dịch</strong>
                 {!item.transactions?.length ? (
-                  <div className="muted top-gap">Chua co giao dich nao.</div>
+                  <div className="muted top-gap">Chưa có giao dịch nào.</div>
                 ) : (
                   <div className="stack-sm top-gap">
                     {item.transactions.map((transaction, index) => (
@@ -106,7 +106,7 @@ export default function PaymentsPage({ items }) {
               </div>
 
               <div className="muted top-gap">
-                Neu lan kham da hoan tat nhung van con so du, thu ngan se thu tren staff portal va cap nhat vao lich su kham cua ban.
+                Nếu lần khám đã hoàn tất nhưng vẫn còn số dư, thu ngân sẽ thu trên staff portal và cập nhật vào lịch sử khám của bạn.
               </div>
             </div>
           ))}

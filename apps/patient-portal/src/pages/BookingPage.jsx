@@ -145,7 +145,7 @@ export default function BookingPage({ appointments = [] }) {
       });
       setItems(response.items || []);
     } catch (err) {
-      setError(err.message || "Khong tai duoc lich kham");
+      setError(err.message || "Không tải được lịch khám");
     } finally {
       setLoading(false);
     }
@@ -161,7 +161,7 @@ export default function BookingPage({ appointments = [] }) {
           staffId: params.get("staffId") || "",
         });
       } catch (err) {
-        setError(err.message || "Khong tai duoc du lieu dat lich");
+        setError(err.message || "Không tải được dữ liệu đặt lịch");
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,50 +200,50 @@ export default function BookingPage({ appointments = [] }) {
   return (
     <div className="stack-lg">
       <Card
-        title={rescheduleId ? "Dat lich/Doi lich" : "Dat lich/Doi lich"}
+        title="Đặt lịch/Đổi lịch"
         subtitle={
           effectiveRescheduleId
-            ? "Ban dang o che do doi lich. Chon lich hen sap toi o ben duoi hoac giu nguyen ma hen hien tai de tim slot moi."
-            : "Tra cuu slot con trong va quan ly doi lich ngay tren cung mot man hinh."
+            ? "Bạn đang ở chế độ đổi lịch. Chọn lịch hẹn sắp tới ở bên dưới hoặc giữ nguyên mã hẹn hiện tại để tìm slot mới."
+            : "Tra cứu slot còn trống và quản lý đổi lịch ngay trên cùng một màn hình."
         }
-        actions={[<Link key="history" className="btn" to="/appointments">Xem lich su kham</Link>]}
+        actions={[<Link key="history" className="btn" to="/appointments">Xem lịch sử khám</Link>]}
       >
         {rescheduleId ? (
           rescheduleTarget ? (
             <div className="success-box">
-              Dang doi lich cho ma hen {rescheduleTarget.bookingCode || rescheduleTarget._id}.
-              {" "}Khung hien tai: {rescheduleTarget.dateText || "-"} | {rescheduleTarget.slot?.startTime || "-"} - {rescheduleTarget.slot?.endTime || "-"}.
-              {" "}He thong se thu them phi doi lich 25.000d o buoc thanh toan.
+              Đang đổi lịch cho mã hẹn {rescheduleTarget.bookingCode || rescheduleTarget._id}.
+              {" "}Khung hiện tại: {rescheduleTarget.dateText || "-"} | {rescheduleTarget.slot?.startTime || "-"} - {rescheduleTarget.slot?.endTime || "-"}.
+              {" "}Hệ thống sẽ thu thêm phí đổi lịch 25.000đ ở bước thanh toán.
             </div>
           ) : expiredRescheduleTarget ? (
             <div className="error-box">
-              Da qua thoi gian dat lich hen. Lich nay chi duoc doi den het ngay {expiredRescheduleTarget.dateText || expiredRescheduleTarget.schedule?.date || "-"}.
+              Đã quá thời gian đổi lịch hẹn. Lịch này chỉ được đổi đến hết ngày {expiredRescheduleTarget.dateText || expiredRescheduleTarget.schedule?.date || "-"}.
             </div>
           ) : (
             <div className="error-box">
-              Lich hen duoc chon khong con hop le de doi lich. Vui long chon mot lich sap toi khac trong bang ben duoi.
+              Lịch hẹn được chọn không còn hợp lệ để đổi lịch. Vui lòng chọn một lịch sắp tới khác trong bảng bên dưới.
             </div>
           )
         ) : null}
 
         <div className="row">
           <div>
-            <label>Ngay kham</label>
+            <label>Ngày khám</label>
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
           </div>
           <div>
-            <label>Khoa/Phong</label>
+            <label>Khoa/Phòng</label>
             <select value={departmentId} onChange={(event) => setDepartmentId(event.target.value)}>
-              <option value="">-- Tat ca --</option>
+              <option value="">-- Tất cả --</option>
               {departments.map((department) => (
                 <option key={department._id} value={department._id}>{department.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <label>Bac si</label>
+            <label>Bác sĩ</label>
             <select value={staffId} onChange={(event) => setStaffId(event.target.value)}>
-              <option value="">-- Tat ca --</option>
+              <option value="">-- Tất cả --</option>
               {doctors.map((doctor) => (
                 <option key={doctor._id} value={doctor._id}>{doctor.fullName}</option>
               ))}
@@ -251,21 +251,21 @@ export default function BookingPage({ appointments = [] }) {
           </div>
           <div style={{ flex: "0 0 180px", alignSelf: "end" }}>
             <button className="btn primary" type="button" onClick={handleSearch} disabled={loading}>
-              {loading ? "Dang tim..." : "Tra cuu slot"}
+              {loading ? "Đang tìm..." : "Tra cứu slot"}
             </button>
           </div>
         </div>
       </Card>
 
       <Card
-        title="Lich kham sap toi co the doi lich"
-        subtitle="Chi hien thi cac lich hen sap toi dang o trang thai cho phep doi lich. Nhan Doi lich de dua trang nay vao che do doi lich."
+        title="Lịch khám sắp tới có thể đổi lịch"
+        subtitle="Chỉ hiển thị các lịch hẹn sắp tới đang ở trạng thái cho phép đổi lịch. Nhấn Đổi lịch để đưa trang này vào chế độ đổi lịch."
       >
         {!reschedulableAppointments.length ? (
           <div className="stack-sm">
-            <div className="muted">Chua co lich kham sap toi co the doi lich.</div>
+            <div className="muted">Chưa có lịch khám sắp tới có thể đổi lịch.</div>
             {expiredRescheduleAppointments.length ? (
-              <div className="muted">Da qua thoi gian dat lich hen doi voi cac lich da sang ngay hom sau.</div>
+              <div className="muted">Đã quá thời gian đổi lịch hẹn đối với các lịch đã sang ngày hôm sau.</div>
             ) : null}
           </div>
         ) : (
@@ -273,13 +273,13 @@ export default function BookingPage({ appointments = [] }) {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Ma hen</th>
-                  <th>Ngay</th>
-                  <th>Khung gio</th>
+                  <th>Mã hẹn</th>
+                  <th>Ngày</th>
+                  <th>Khung giờ</th>
                   <th>Khoa</th>
-                  <th>Bac si</th>
-                  <th>Trang thai</th>
-                  <th>Thao tac</th>
+                  <th>Bác sĩ</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -300,7 +300,7 @@ export default function BookingPage({ appointments = [] }) {
                       <td><StatusBadge value={item.status} /></td>
                       <td>
                         <Link className="btn" to={`/booking?${nextQuery.toString()}`}>
-                          Doi lich
+                          Đổi lịch
                         </Link>
                       </td>
                     </tr>
@@ -315,44 +315,44 @@ export default function BookingPage({ appointments = [] }) {
       {error ? <div className="error-box">{error}</div> : null}
 
       <Card
-        title={`Slot phu hop (${items.length})`}
+        title={`Slot phù hợp (${items.length})`}
         subtitle={
           effectiveRescheduleId
-            ? "Nhan Chon slot moi de sang buoc thanh toan phi doi lich 25.000d va xac nhan doi lich."
-            : "Nhan Dat cho de sang buoc thanh toan giu cho 50.000d."
+            ? "Nhấn Chọn slot mới để sang bước thanh toán phí đổi lịch 25.000đ và xác nhận đổi lịch."
+            : "Nhấn Đặt chỗ để sang bước thanh toán giữ chỗ 50.000đ."
         }
       >
         {rescheduleTarget ? (
           <div className="record-box slot-reference-card">
             <div className="row between">
               <div>
-                <strong>Lich hien tai truoc khi doi</strong>
-                <div className="muted">Ma hen {rescheduleTarget.bookingCode || rescheduleTarget._id}</div>
+                <strong>Lịch hiện tại trước khi đổi</strong>
+                <div className="muted">Mã hẹn {rescheduleTarget.bookingCode || rescheduleTarget._id}</div>
               </div>
-              <span className="badge badge-current-slot">Dang doi</span>
+              <span className="badge badge-current-slot">Đang đổi</span>
             </div>
             <div className="grid two-grid top-gap">
-              <div><strong>Ngay:</strong> {rescheduleTarget.dateText || "-"}</div>
-              <div><strong>Khung gio:</strong> {rescheduleTarget.slot?.startTime || "-"} - {rescheduleTarget.slot?.endTime || "-"}</div>
+              <div><strong>Ngày:</strong> {rescheduleTarget.dateText || "-"}</div>
+              <div><strong>Khung giờ:</strong> {rescheduleTarget.slot?.startTime || "-"} - {rescheduleTarget.slot?.endTime || "-"}</div>
               <div><strong>Khoa:</strong> {rescheduleTarget.department?.name || "-"}</div>
-              <div><strong>Bac si:</strong> {rescheduleTarget.staff?.fullName || "-"}</div>
+              <div><strong>Bác sĩ:</strong> {rescheduleTarget.staff?.fullName || "-"}</div>
             </div>
             <div className="muted top-gap">
-              Slot hien tai va cac slot da thuoc lich hen khac cua ban se duoc to mau khac va khoa de tranh chon nham.
+              Slot hiện tại và các slot đã thuộc lịch hẹn khác của bạn sẽ được tô màu khác và khóa để tránh chọn nhầm.
             </div>
           </div>
         ) : null}
 
         {!items.length ? (
-          <div className="muted">Chua co slot phu hop voi dieu kien ban chon.</div>
+          <div className="muted">Chưa có slot phù hợp với điều kiện bạn chọn.</div>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Ngay</th>
+                  <th>Ngày</th>
                   <th>Khoa</th>
-                  <th>Bac si</th>
+                  <th>Bác sĩ</th>
                   <th>Slots</th>
                 </tr>
               </thead>
@@ -385,22 +385,22 @@ export default function BookingPage({ appointments = [] }) {
                               <span>{slot.startTime}-{slot.endTime}</span>
                               <span className="muted">({remain}/{slot.capacity})</span>
                               {isCurrentTargetSlot ? (
-                                <span className="badge badge-current-slot">Lich hien tai</span>
+                                <span className="badge badge-current-slot">Lịch hiện tại</span>
                               ) : isOtherBookedSlot ? (
-                                <span className="badge badge-booked-slot">Da dat lich khac</span>
+                                <span className="badge badge-booked-slot">Đã đặt lịch khác</span>
                               ) : isKeepTimeDoctorChange ? (
                                 <>
-                                  <span className="badge badge-keep-time">Giu gio, doi bac si</span>
+                                  <span className="badge badge-keep-time">Giữ giờ, đổi bác sĩ</span>
                                   <Link className="btn primary slot-action-btn" to={`/booking/checkout?${createSlotQuery(schedule, slot).toString()}`}>
-                                    Chon slot moi
+                                    Chọn slot mới
                                   </Link>
                                 </>
                               ) : canBook ? (
                                 <Link className="btn primary slot-action-btn" to={`/booking/checkout?${createSlotQuery(schedule, slot).toString()}`}>
-                                  {effectiveRescheduleId ? "Chon slot moi" : "Dat cho"}
+                                  {effectiveRescheduleId ? "Chọn slot mới" : "Đặt chỗ"}
                                 </Link>
                               ) : (
-                                <span className="muted">Het cho</span>
+                                <span className="muted">Hết chỗ</span>
                               )}
                             </div>
                           );

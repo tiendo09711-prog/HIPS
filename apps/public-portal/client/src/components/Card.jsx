@@ -1,12 +1,19 @@
 import React from "react";
 
-export default function Card({ title, subtitle, children, actions }) {
+export default function Card({ title, subtitle, children, actions, className = "" }) {
   return (
-    <div className="card">
-      {title ? <h3>{title}</h3> : null}
-      {subtitle ? <div className="muted" style={{marginBottom: 10}}>{subtitle}</div> : null}
-      {children}
-      {actions ? <div style={{marginTop: 12, display:"flex", gap:10, flexWrap:"wrap"}}>{actions}</div> : null}
-    </div>
+    <section className={`card${className ? ` ${className}` : ""}`}>
+      {title || subtitle || actions ? (
+        <div className="card-head">
+          <div className="card-copy">
+            {title ? <h3>{title}</h3> : null}
+            {subtitle ? <div className="muted section-space">{subtitle}</div> : null}
+          </div>
+          {actions ? <div className="section-actions card-actions">{actions}</div> : null}
+        </div>
+      ) : null}
+
+      <div className="card-body">{children}</div>
+    </section>
   );
 }
