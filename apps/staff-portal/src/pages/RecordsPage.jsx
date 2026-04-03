@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
+import PageHero from "../components/PageHero.jsx";
+import Reveal from "../components/Reveal.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 function makeEmptyForm() {
@@ -37,20 +39,16 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
       if (appointmentId) setAppointmentId("");
       return;
     }
-
     const stillExists = appointments.some((item) => item._id === appointmentId);
-    if (!appointmentId || !stillExists) {
-      setAppointmentId(appointments[0]._id);
-    }
+    if (!appointmentId || !stillExists) setAppointmentId(appointments[0]._id);
   }, [appointments, appointmentId]);
 
   useEffect(() => {
-    if (!appointmentId) return;
-    if (contexts[appointmentId]) return;
+    if (!appointmentId || contexts[appointmentId]) return;
     setLoading(true);
     setError("");
     onOpenContext(appointmentId)
-      .catch((err) => setError(err.message || "Không tải được ngữ cảnh hồ sơ"))
+      .catch((err) => setError(err.message || "Không tải được hồ sơ"))
       .finally(() => setLoading(false));
   }, [appointmentId, contexts, onOpenContext]);
 
@@ -97,9 +95,9 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
           weight: form.weight === "" ? null : Number(form.weight),
         },
       });
-      setMessage(caps.canEditDiagnosis ? "Lưu bệnh án thành công." : "Lưu phiếu tiền khám thành công.");
+      setMessage(caps.canEditDiagnosis ? "Lưu bệnh án thành công." : "Lưu phiếu tiếp nhận thành công.");
     } catch (err) {
-      setError(err.message || "Lưu bệnh án thất bại");
+      setError(err.message || "Lưu thất bại");
     } finally {
       setSaving(false);
     }
@@ -107,127 +105,145 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
 
   return (
     <div className="stack-lg">
-      <Card
-        title={caps.canEditDiagnosis ? "Quản lý và cập nhật bệnh án" : "Tiếp nhận và ghi nhận ban đầu"}
-        subtitle={
-          caps.canEditDiagnosis
-            ? "Bác sĩ cập nhật bệnh án điện tử và chẩn đoán"
-            : "Điều dưỡng ghi nhận dấu hiệu sinh tồn, lý do khám và ghi chú tiền khám"
+      <PageHero
+        title={caps.canEditDiagnosis ? "Bệnh án" : "Tiếp nhận ban đầu"}
+        aside={
+          selectedAppointment ? (
+            <div className="staff-highlight-card">
+              <h2 className="staff-highlight-title">{selectedAppointment.patient?.fullName || "-"}</h2>
+              <div className="staff-highlight-copy">{selectedAppointment.dateText} | {selectedAppointment.department?.name || "-"}</div>
+            </div>
+          ) : null
         }
-      >
-        {!appointments?.length ? (
-          <div className="muted">Chưa có lịch hẹn để thao tác hồ sơ.</div>
-        ) : (
-          <div className="form-inline">
-            <div className="grow">
-              <label>Chọn lịch hẹn</label>
-              <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
-                {appointments.map((item) => (
-                  <option key={item._id} value={item._id}>
-                    {item.patient?.fullName || "Bệnh nhân"} - {item.dateText} - {item.slot?.startTime || "-"}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-      </Card>
+      />
 
-      {selectedAppointment ? (
-        <Card title="Thông tin bệnh nhân / lịch hẹn">
-          <div className="grid two-grid">
-            <div className="list-rows">
-              <div><strong>Bệnh nhân:</strong> {selectedAppointment.patient?.fullName || "-"}</div>
-              <div><strong>SĐT:</strong> {selectedAppointment.patient?.phone || "-"}</div>
-              <div><strong>Email:</strong> {selectedAppointment.patient?.email || "-"}</div>
-              <div><strong>Số CCCD / giấy tờ:</strong> {selectedAppointment.patient?.identityNo || "-"}</div>
-              <div><strong>Giấy tờ xác minh:</strong> {selectedAppointment.patient?.identityDocument || "-"}</div>
-              <div><strong>Đối tượng BHYT:</strong> {selectedAppointment.patient?.healthInsurance?.insuranceObject || "-"}</div>
-              <div><strong>Số thẻ BHYT:</strong> {selectedAppointment.patient?.healthInsurance?.cardNumber || "-"}</div>
-            </div>
-            <div className="list-rows">
-              <div><strong>Khoa:</strong> {selectedAppointment.department?.name || "-"}</div>
-              <div><strong>Ngày:</strong> {selectedAppointment.dateText}</div>
-              <div><strong>Lý do khám:</strong> {selectedAppointment.reason || "-"}</div>
-              <div><strong>Nơi ĐK ban đầu:</strong> {selectedAppointment.patient?.healthInsurance?.initialRegistrationPlace || "-"}</div>
-              <div><strong>Mức hưởng:</strong> {selectedAppointment.patient?.healthInsurance?.benefitLevel || "-"}</div>
-              <div><strong>Giấy chuyển tuyến:</strong> {selectedAppointment.patient?.healthInsurance?.referralPaper || "-"}</div>
-            </div>
-          </div>
-        </Card>
-      ) : null}
-
-      <Card title={caps.canEditDiagnosis ? "Form bệnh án" : "Form tiền khám / điều dưỡng"}>
-        {loading ? <div className="loading-box">Đang tải hồ sơ liên quan...</div> : null}
-        {context?.medicalRecord ? (
-          <div className="muted section-space">Hồ sơ hiện tại cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}</div>
-        ) : null}
-        {!caps.canEditDiagnosis ? (
-          <div className="muted section-space">
-            Điều dưỡng chỉ được cập nhật dấu hiệu sinh tồn, lý do khám và ghi chú ban đầu. Chẩn đoán thuộc thẩm quyền bác sĩ.
-          </div>
-        ) : null}
-        <form className="form" onSubmit={handleSubmit}>
-          <div>
-            <label>Lý do khám</label>
-            <input value={form.chiefComplaint} onChange={(e) => setForm((prev) => ({ ...prev, chiefComplaint: e.target.value }))} />
-          </div>
-          {caps.canEditDiagnosis ? (
-            <div className="grid two-grid">
-              <div>
-                <label>Mã chẩn đoán</label>
-                <input value={form.diagnosisCode} onChange={(e) => setForm((prev) => ({ ...prev, diagnosisCode: e.target.value }))} />
-              </div>
-              <div>
-                <label>Tên chẩn đoán</label>
-                <input value={form.diagnosisName} onChange={(e) => setForm((prev) => ({ ...prev, diagnosisName: e.target.value }))} />
-              </div>
-            </div>
+      <Reveal delay={80}>
+        <Card title="Chọn lịch hẹn">
+          {!appointments?.length ? (
+            <div className="staff-empty-state">Chưa có lịch hẹn.</div>
           ) : (
-            <div className="grid two-grid">
-              <div>
-                <label>Mã chẩn đoán</label>
-                <input value={form.diagnosisCode} disabled placeholder="Chỉ bác sĩ được nhập" />
-              </div>
-              <div>
-                <label>Tên chẩn đoán</label>
-                <input value={form.diagnosisName} disabled placeholder="Chỉ bác sĩ được nhập" />
+            <div className="form-inline">
+              <div className="grow">
+                <label>Lịch hẹn</label>
+                <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
+                  {appointments.map((item) => (
+                    <option key={item._id} value={item._id}>
+                      {item.patient?.fullName || "Bệnh nhân"} - {item.dateText} - {item.slot?.startTime || "-"}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
           )}
-          <div>
-            <label>{caps.canEditDiagnosis ? "Ghi chú lâm sàng" : "Ghi chú điều dưỡng"}</label>
-            <textarea rows="4" value={form.clinicalNotes} onChange={(e) => setForm((prev) => ({ ...prev, clinicalNotes: e.target.value }))} />
-          </div>
-          <div className="grid vitals-grid">
-            <div>
-              <label>Huyết áp</label>
-              <input value={form.bp} onChange={(e) => setForm((prev) => ({ ...prev, bp: e.target.value }))} />
+        </Card>
+      </Reveal>
+
+      {selectedAppointment ? (
+        <Reveal delay={120}>
+          <Card title="Thông tin bệnh nhân">
+            <div className="grid two-grid">
+              <div className="staff-info-list">
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Bệnh nhân</div>
+                  <div className="staff-info-value">{selectedAppointment.patient?.fullName || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Liên hệ</div>
+                  <div className="staff-info-value">{selectedAppointment.patient?.phone || "-"} | {selectedAppointment.patient?.email || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Giấy tờ</div>
+                  <div className="staff-info-value">{selectedAppointment.patient?.identityNo || "-"} | {selectedAppointment.patient?.identityDocument || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">BHYT</div>
+                  <div className="staff-info-value">{selectedAppointment.patient?.healthInsurance?.insuranceObject || "-"} | {selectedAppointment.patient?.healthInsurance?.cardNumber || "-"}</div>
+                </div>
+              </div>
+
+              <div className="staff-info-list">
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Khoa / ngày khám</div>
+                  <div className="staff-info-value">{selectedAppointment.department?.name || "-"} | {selectedAppointment.dateText}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Lý do khám</div>
+                  <div className="staff-info-value">{selectedAppointment.reason || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Nơi đăng ký ban đầu</div>
+                  <div className="staff-info-value">{selectedAppointment.patient?.healthInsurance?.initialRegistrationPlace || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Mức hưởng / giấy chuyển tuyến</div>
+                  <div className="staff-info-value">{selectedAppointment.patient?.healthInsurance?.benefitLevel || "-"} | {selectedAppointment.patient?.healthInsurance?.referralPaper || "-"}</div>
+                </div>
+              </div>
             </div>
+          </Card>
+        </Reveal>
+      ) : null}
+
+      <Reveal delay={160}>
+        <Card title={caps.canEditDiagnosis ? "Bệnh án" : "Phiếu tiếp nhận"}>
+          {loading ? <div className="loading-box">Đang tải hồ sơ...</div> : null}
+          {context?.medicalRecord ? <div className="staff-empty-state">Cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}</div> : null}
+          {!caps.canEditDiagnosis ? <div className="staff-empty-state">Chỉ cập nhật phần tiếp nhận ban đầu.</div> : null}
+
+          <form className="form" onSubmit={handleSubmit}>
             <div>
-              <label>Mạch</label>
-              <input type="number" value={form.pulse} onChange={(e) => setForm((prev) => ({ ...prev, pulse: e.target.value }))} />
+              <label>Lý do khám</label>
+              <input value={form.chiefComplaint} onChange={(e) => setForm((prev) => ({ ...prev, chiefComplaint: e.target.value }))} />
             </div>
+
+            <div className="grid two-grid">
+              <div>
+                <label>Mã chẩn đoán</label>
+                <input value={form.diagnosisCode} disabled={!caps.canEditDiagnosis} onChange={(e) => setForm((prev) => ({ ...prev, diagnosisCode: e.target.value }))} />
+              </div>
+              <div>
+                <label>Tên chẩn đoán</label>
+                <input value={form.diagnosisName} disabled={!caps.canEditDiagnosis} onChange={(e) => setForm((prev) => ({ ...prev, diagnosisName: e.target.value }))} />
+              </div>
+            </div>
+
             <div>
-              <label>Nhiệt độ</label>
-              <input type="number" step="0.1" value={form.temp} onChange={(e) => setForm((prev) => ({ ...prev, temp: e.target.value }))} />
+              <label>{caps.canEditDiagnosis ? "Ghi chú lâm sàng" : "Ghi chú điều dưỡng"}</label>
+              <textarea rows="4" value={form.clinicalNotes} onChange={(e) => setForm((prev) => ({ ...prev, clinicalNotes: e.target.value }))} />
             </div>
-            <div>
-              <label>SpO2</label>
-              <input type="number" value={form.spo2} onChange={(e) => setForm((prev) => ({ ...prev, spo2: e.target.value }))} />
+
+            <div className="grid vitals-grid">
+              <div>
+                <label>Huyết áp</label>
+                <input value={form.bp} onChange={(e) => setForm((prev) => ({ ...prev, bp: e.target.value }))} />
+              </div>
+              <div>
+                <label>Mạch</label>
+                <input type="number" value={form.pulse} onChange={(e) => setForm((prev) => ({ ...prev, pulse: e.target.value }))} />
+              </div>
+              <div>
+                <label>Nhiệt độ</label>
+                <input type="number" step="0.1" value={form.temp} onChange={(e) => setForm((prev) => ({ ...prev, temp: e.target.value }))} />
+              </div>
+              <div>
+                <label>SpO2</label>
+                <input type="number" value={form.spo2} onChange={(e) => setForm((prev) => ({ ...prev, spo2: e.target.value }))} />
+              </div>
+              <div>
+                <label>Cân nặng</label>
+                <input type="number" step="0.1" value={form.weight} onChange={(e) => setForm((prev) => ({ ...prev, weight: e.target.value }))} />
+              </div>
             </div>
-            <div>
-              <label>Cân nặng</label>
-              <input type="number" step="0.1" value={form.weight} onChange={(e) => setForm((prev) => ({ ...prev, weight: e.target.value }))} />
-            </div>
-          </div>
-          {message ? <div className="success-box">{message}</div> : null}
-          {error ? <div className="error-box">{error}</div> : null}
-          <button className="btn primary" disabled={saving || !appointmentId}>
-            {saving ? "Đang lưu..." : caps.canEditDiagnosis ? "Lưu bệnh án" : "Lưu phiếu tiền khám"}
-          </button>
-        </form>
-      </Card>
+
+            {message ? <div className="success-box">{message}</div> : null}
+            {error ? <div className="error-box">{error}</div> : null}
+
+            <button className="btn primary" disabled={saving || !appointmentId}>
+              {saving ? "Đang lưu..." : caps.canEditDiagnosis ? "Lưu bệnh án" : "Lưu phiếu tiếp nhận"}
+            </button>
+          </form>
+        </Card>
+      </Reveal>
     </div>
   );
 }

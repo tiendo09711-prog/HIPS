@@ -2,9 +2,29 @@ import React from "react";
 
 export default function Footer() {
   return (
-    <footer className="container footer">
-      <div>© {new Date().getFullYear()} HIPS - Staff Portal</div>
-      <div className="muted">Khung đơn giản để ghép với backend Node/Express dùng chung</div>
+    <footer className="footer-shell">
+      <div className="container footer">
+        <div className="footer-grid">
+          <div>
+            <div className="footer-brand">HIPS Staff Portal</div>
+            <div className="footer-copy">Hệ thống nghiệp vụ nội bộ</div>
+          </div>
+
+          <div>
+            <div className="footer-title">Nghiệp vụ</div>
+            <div className="footer-links">
+              <span>Tiếp đón và lịch hẹn</span>
+              <span>Bệnh án và cận lâm sàng</span>
+              <span>Nhà thuốc và thu ngân</span>
+            </div>
+          </div>
+
+          <div>
+            <div className="footer-title">Bản quyền</div>
+            <div className="footer-contact-item">(c) {new Date().getFullYear()} HIPS</div>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }

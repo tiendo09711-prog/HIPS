@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
+import PageHero from "../components/PageHero.jsx";
+import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
@@ -65,6 +67,8 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
   const prescriptions = useMemo(() => (caps.canViewAssignedAppointments ? context?.prescriptions || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
   const selectedPrescription = useMemo(() => prescriptions.find((item) => item._id === selectedId) || null, [prescriptions, selectedId]);
   const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
+  const waitingApprove = prescriptions.filter((item) => canApprovePrescription(item, caps)).length;
+  const waitingDispense = prescriptions.filter((item) => canDispensePrescription(item, caps)).length;
 
   useEffect(() => {
     if (!caps.canViewAssignedAppointments || !appointments?.length) return;
@@ -121,7 +125,12 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
         patientId: selectedAppointment.patient._id,
         medications: form.medications
           .filter((item) => item.drugCode || item.drugName)
-          .map((item) => ({ ...item, dose: item.dose === "" ? null : Number(item.dose), days: item.days === "" ? null : Number(item.days), quantity: item.quantity === "" ? null : Number(item.quantity) })),
+          .map((item) => ({
+            ...item,
+            dose: item.dose === "" ? null : Number(item.dose),
+            days: item.days === "" ? null : Number(item.days),
+            quantity: item.quantity === "" ? null : Number(item.quantity),
+          })),
       });
       setMessage(form.id ? "Cập nhật đơn thuốc thành công." : "Tạo đơn thuốc thành công.");
       if (!form.id) setForm(emptyForm());
@@ -176,127 +185,205 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
 
   return (
     <div className="stack-lg">
-      {caps.canPrescribe ? (
-        <Card title="Kê đơn thuốc" subtitle="Bác sĩ tạo và chỉnh sửa toa thuốc từ appointment đã được phân công">
-          {!appointments?.length ? <div className="muted">Chưa có appointment để tạo đơn.</div> : (
-            <div className="grid two-grid">
-              <div>
-                <label>Appointment</label>
-                <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
-                  {appointments.map((item) => <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} - {item.dateText}</option>)}
-                </select>
-              </div>
-              <div>
-                <label>Đơn hiện có</label>
-                <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-                  <option value="">Tạo đơn mới</option>
-                  {prescriptions.map((item) => <option key={item._id} value={item._id}>{item.createdAtText || item._id} - {item.status}</option>)}
-                </select>
+      <PageHero
+        title={caps.isPharmacist ? "Cấp phát thuốc" : "Đơn thuốc"}
+        stats={[
+          { label: "Tổng đơn", value: prescriptions.length },
+          { label: "Chờ duyệt", value: waitingApprove },
+          { label: "Chờ cấp phát", value: waitingDispense },
+          { label: "Loại", value: caps.isPharmacist ? "Nhà thuốc" : "Kê đơn" },
+        ]}
+        aside={
+          selectedPrescription ? (
+            <div className="staff-highlight-card">
+              <h2 className="staff-highlight-title">{selectedPrescription.patientId?.fullName || "Đơn thuốc"}</h2>
+              <div className="row auto-fit">
+                <StatusBadge value={selectedPrescription.status} />
+                <StatusBadge value={selectedPrescription.dispensingStatus} />
               </div>
             </div>
-          )}
-        </Card>
+          ) : null
+        }
+      />
+
+      {caps.canPrescribe ? (
+        <Reveal delay={80}>
+          <Card title="Kê đơn thuốc">
+            {!appointments?.length ? (
+              <div className="staff-empty-state">Chưa có lịch hẹn.</div>
+            ) : (
+              <div className="grid two-grid">
+                <div>
+                  <label>Lịch hẹn</label>
+                  <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
+                    {appointments.map((item) => (
+                      <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} - {item.dateText}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label>Đơn hiện có</label>
+                  <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
+                    <option value="">Tạo đơn mới</option>
+                    {prescriptions.map((item) => (
+                      <option key={item._id} value={item._id}>{item.createdAtText || item._id} - {item.status}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+          </Card>
+        </Reveal>
       ) : null}
 
       {loading ? <div className="loading-box">Đang tải dữ liệu đơn thuốc...</div> : null}
       {message ? <div className="success-box">{message}</div> : null}
       {error ? <div className="error-box">{error}</div> : null}
 
-      <Card title={caps.isPharmacist ? "Worklist cấp phát thuốc" : "Danh sách đơn thuốc"}>
-        {!prescriptions.length ? <div className="muted">Chưa có đơn thuốc.</div> : (
-          <div className="stack-md">
-            {prescriptions.map((prescription) => (
-              <div className="record-box" key={prescription._id}>
-                <div className="row between">
-                  <div>
-                    <strong>{prescription.patientId?.fullName || "-"}</strong>
-                    <div className="muted">{prescription.appointment?.scheduleId?.date || "-"}</div>
-                  </div>
-                  <div className="row auto-fit"><StatusBadge value={prescription.status} /><StatusBadge value={prescription.dispensingStatus} /></div>
-                </div>
-
-                <div className="table-wrap top-gap">
-                  <table className="table">
-                    <thead><tr><th>Thuốc</th><th>Liều</th><th>Tần suất</th><th>SL kê</th><th>SL cấp</th><th>Tồn</th></tr></thead>
-                    <tbody>
-                      {(prescription.medications || []).map((item, index) => (
-                        <tr key={`${prescription._id}-${index}`}><td>{item.drugName || item.drugCode || "-"}</td><td>{item.dose ?? "-"} {item.unit || ""}</td><td>{item.frequency || "-"}</td><td>{item.quantity ?? "-"}</td><td>{item.dispensedQty ?? 0}</td><td>{item.stockAfterDispense ?? item.currentStock ?? "-"}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="section-actions">
-                  {caps.canPrescribe ? <button className="btn" type="button" onClick={() => setSelectedId(prescription._id)}>Nạp vào form</button> : null}
-                  {canApprovePrescription(prescription, caps) ? <button className="btn" type="button" disabled={workflowLoadingId === prescription._id} onClick={() => handleApproveClick(prescription)}>{workflowLoadingId === prescription._id ? "Đang duyệt..." : "Duyệt đơn"}</button> : null}
-                  {canDispensePrescription(prescription, caps) ? <button className="btn primary" type="button" onClick={() => startDispensing(prescription)}>Cấp phát</button> : null}
-                  {!caps.canPrescribe && !canDispensePrescription(prescription, caps) ? <span className="muted">{fulfillmentLabel(prescription.dispensingStatus)}</span> : null}
-                </div>
-
-                {dispenseTargetId === prescription._id ? (
-                  <form className="form" onSubmit={handleDispenseSubmit}>
-                    <div className="table-wrap top-gap">
-                      <table className="table">
-                        <thead><tr><th>Thuốc</th><th>SL kê</th><th>Tồn hiện tại</th><th>SL cấp</th><th>Ghi chú cấp phát</th></tr></thead>
-                        <tbody>
-                          {dispenseForm.medications.map((item, index) => (
-                            <tr key={`${dispenseTargetId}-dispense-${index}`}>
-                              <td>{item.drugName || item.drugCode || "-"}</td>
-                              <td>{item.quantity === "" ? "-" : item.quantity}</td>
-                              <td>{item.currentStock ?? "-"}</td>
-                              <td><input type="number" min="0" value={item.dispensedQty} onChange={(e) => updateDispenseMedication(index, "dispensedQty", e.target.value)} /></td>
-                              <td><input value={item.dispenseNote} onChange={(e) => updateDispenseMedication(index, "dispenseNote", e.target.value)} /></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <div><label>Hướng dẫn dùng thuốc</label><textarea rows="3" value={dispenseForm.instructionNote} onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionNote: e.target.value }))} /></div>
-                    <label><input type="checkbox" checked={dispenseForm.instructionConfirmed} onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionConfirmed: e.target.checked }))} /> Đã hướng dẫn và có xác nhận</label>
-                    <div className="section-actions"><button className="btn primary" disabled={workflowLoadingId === prescription._id}>{workflowLoadingId === prescription._id ? "Đang cấp phát..." : "Lưu cấp phát"}</button></div>
-                  </form>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {caps.canPrescribe ? (
-        <Card title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn mới"}>
-          <form className="form" onSubmit={handleSubmit}>
-            <div>
-              <label>Trạng thái đơn</label>
-              <select value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}>
-                <option value="DRAFT">DRAFT</option>
-                <option value="ISSUED">ISSUED</option>
-                <option value="CANCELLED">CANCELLED</option>
-              </select>
-            </div>
+      <Reveal delay={120}>
+        <Card title={caps.isPharmacist ? "Danh sách worklist" : "Danh sách đơn thuốc"}>
+          {!prescriptions.length ? (
+            <div className="staff-empty-state">Chưa có đơn thuốc.</div>
+          ) : (
             <div className="stack-md">
-              {form.medications.map((item, index) => (
-                <div className="record-box" key={index}>
-                  <div className="grid four-grid">
-                    <input placeholder="Mã thuốc" value={item.drugCode} onChange={(e) => updateMedication(index, "drugCode", e.target.value)} />
-                    <input placeholder="Tên thuốc" value={item.drugName} onChange={(e) => updateMedication(index, "drugName", e.target.value)} />
-                    <input placeholder="Liều" type="number" value={item.dose} onChange={(e) => updateMedication(index, "dose", e.target.value)} />
-                    <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateMedication(index, "unit", e.target.value)} />
+              {prescriptions.map((prescription) => (
+                <div className="record-box" key={prescription._id}>
+                  <div className="row between">
+                    <div>
+                      <strong>{prescription.patientId?.fullName || "-"}</strong>
+                      <div className="muted">{prescription.appointment?.scheduleId?.date || "-"}</div>
+                    </div>
+                    <div className="row auto-fit">
+                      <StatusBadge value={prescription.status} />
+                      <StatusBadge value={prescription.dispensingStatus} />
+                    </div>
                   </div>
-                  <div className="grid four-grid">
-                    <input placeholder="Tần suất" value={item.frequency} onChange={(e) => updateMedication(index, "frequency", e.target.value)} />
-                    <input placeholder="Số ngày" type="number" value={item.days} onChange={(e) => updateMedication(index, "days", e.target.value)} />
-                    <input placeholder="Số lượng kê" type="number" value={item.quantity} onChange={(e) => updateMedication(index, "quantity", e.target.value)} />
-                    <input placeholder="Ghi chú" value={item.note} onChange={(e) => updateMedication(index, "note", e.target.value)} />
+
+                  <div className="table-wrap top-gap">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Thuốc</th>
+                          <th>Liều</th>
+                          <th>Tần suất</th>
+                          <th>SL kê</th>
+                          <th>SL cấp</th>
+                          <th>Tồn</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(prescription.medications || []).map((item, index) => (
+                          <tr key={`${prescription._id}-${index}`}>
+                            <td>{item.drugName || item.drugCode || "-"}</td>
+                            <td>{item.dose ?? "-"} {item.unit || ""}</td>
+                            <td>{item.frequency || "-"}</td>
+                            <td>{item.quantity ?? "-"}</td>
+                            <td>{item.dispensedQty ?? 0}</td>
+                            <td>{item.stockAfterDispense ?? item.currentStock ?? "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
+
+                  <div className="section-actions">
+                    {caps.canPrescribe ? <button className="btn" type="button" onClick={() => setSelectedId(prescription._id)}>Nạp vào form</button> : null}
+                    {canApprovePrescription(prescription, caps) ? (
+                      <button className="btn" type="button" disabled={workflowLoadingId === prescription._id} onClick={() => handleApproveClick(prescription)}>
+                        {workflowLoadingId === prescription._id ? "Đang duyệt..." : "Duyệt đơn"}
+                      </button>
+                    ) : null}
+                    {canDispensePrescription(prescription, caps) ? <button className="btn primary" type="button" onClick={() => startDispensing(prescription)}>Cấp phát</button> : null}
+                    {!caps.canPrescribe && !canDispensePrescription(prescription, caps) ? <span className="muted">{fulfillmentLabel(prescription.dispensingStatus)}</span> : null}
+                  </div>
+
+                  {dispenseTargetId === prescription._id ? (
+                    <form className="form" onSubmit={handleDispenseSubmit}>
+                      <div className="table-wrap top-gap">
+                        <table className="table">
+                          <thead>
+                            <tr>
+                              <th>Thuốc</th>
+                              <th>SL kê</th>
+                              <th>Tồn hiện tại</th>
+                              <th>SL cấp</th>
+                              <th>Ghi chú cấp phát</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {dispenseForm.medications.map((item, index) => (
+                              <tr key={`${dispenseTargetId}-dispense-${index}`}>
+                                <td>{item.drugName || item.drugCode || "-"}</td>
+                                <td>{item.quantity === "" ? "-" : item.quantity}</td>
+                                <td>{item.currentStock ?? "-"}</td>
+                                <td><input type="number" min="0" value={item.dispensedQty} onChange={(e) => updateDispenseMedication(index, "dispensedQty", e.target.value)} /></td>
+                                <td><input value={item.dispenseNote} onChange={(e) => updateDispenseMedication(index, "dispenseNote", e.target.value)} /></td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div>
+                        <label>Hướng dẫn dùng thuốc</label>
+                        <textarea rows="3" value={dispenseForm.instructionNote} onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionNote: e.target.value }))} />
+                      </div>
+                      <label className="staff-inline-check">
+                        <input type="checkbox" checked={dispenseForm.instructionConfirmed} onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionConfirmed: e.target.checked }))} />
+                        Đã hướng dẫn và xác nhận
+                      </label>
+                      <div className="section-actions">
+                        <button className="btn primary" disabled={workflowLoadingId === prescription._id}>
+                          {workflowLoadingId === prescription._id ? "Đang cấp phát..." : "Lưu cấp phát"}
+                        </button>
+                      </div>
+                    </form>
+                  ) : null}
                 </div>
               ))}
             </div>
-            <div className="section-actions">
-              <button type="button" className="btn" onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}>Thêm dòng thuốc</button>
-              <button className="btn primary" disabled={saving || !appointmentId}>{saving ? "Đang lưu..." : form.id ? "Cập nhật đơn" : "Tạo đơn"}</button>
-            </div>
-          </form>
+          )}
         </Card>
+      </Reveal>
+
+      {caps.canPrescribe ? (
+        <Reveal delay={160}>
+          <Card title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn mới"}>
+            <form className="form" onSubmit={handleSubmit}>
+              <div>
+                <label>Trạng thái đơn</label>
+                <select value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}>
+                  <option value="DRAFT">DRAFT</option>
+                  <option value="ISSUED">ISSUED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                </select>
+              </div>
+
+              <div className="stack-md">
+                {form.medications.map((item, index) => (
+                  <div className="record-box" key={index}>
+                    <div className="grid four-grid">
+                      <input placeholder="Mã thuốc" value={item.drugCode} onChange={(e) => updateMedication(index, "drugCode", e.target.value)} />
+                      <input placeholder="Tên thuốc" value={item.drugName} onChange={(e) => updateMedication(index, "drugName", e.target.value)} />
+                      <input placeholder="Liều" type="number" value={item.dose} onChange={(e) => updateMedication(index, "dose", e.target.value)} />
+                      <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateMedication(index, "unit", e.target.value)} />
+                    </div>
+                    <div className="grid four-grid">
+                      <input placeholder="Tần suất" value={item.frequency} onChange={(e) => updateMedication(index, "frequency", e.target.value)} />
+                      <input placeholder="Số ngày" type="number" value={item.days} onChange={(e) => updateMedication(index, "days", e.target.value)} />
+                      <input placeholder="Số lượng kê" type="number" value={item.quantity} onChange={(e) => updateMedication(index, "quantity", e.target.value)} />
+                      <input placeholder="Ghi chú" value={item.note} onChange={(e) => updateMedication(index, "note", e.target.value)} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="section-actions">
+                <button type="button" className="btn" onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}>Thêm dòng thuốc</button>
+                <button className="btn primary" disabled={saving || !appointmentId}>{saving ? "Đang lưu..." : form.id ? "Cập nhật đơn" : "Tạo đơn"}</button>
+              </div>
+            </form>
+          </Card>
+        </Reveal>
       ) : null}
     </div>
   );

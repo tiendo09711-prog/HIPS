@@ -1,23 +1,17 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
+import PageHero from "../components/PageHero.jsx";
+import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 function buildPrimaryActions(caps) {
   const actions = [];
-  if (caps.canViewAssignedAppointments) {
-    actions.push(<Link key="appointments" className="btn primary" to="/appointments">Mở lịch hẹn</Link>);
-  }
-  if (caps.canManageLabs) {
-    actions.push(<Link key="labs" className="btn" to="/labs">Xem worklist lab</Link>);
-  }
-  if (caps.canAccessPrescriptions) {
-    actions.push(<Link key="rx" className="btn" to="/prescriptions">Xem đơn thuốc</Link>);
-  }
-  if (caps.canManagePayments) {
-    actions.push(<Link key="payments" className="btn" to="/payments">Xử lý thanh toán</Link>);
-  }
+  if (caps.canViewAssignedAppointments) actions.push(<Link key="appointments" className="btn primary" to="/appointments">Mở lịch hẹn</Link>);
+  if (caps.canManageLabs) actions.push(<Link key="labs" className="btn" to="/labs">Xét nghiệm</Link>);
+  if (caps.canAccessPrescriptions) actions.push(<Link key="rx" className="btn" to="/prescriptions">Đơn thuốc</Link>);
+  if (caps.canManagePayments) actions.push(<Link key="payments" className="btn" to="/payments">Thu ngân</Link>);
   return actions;
 }
 
@@ -30,74 +24,101 @@ export default function DashboardPage({ data }) {
   const pendingPrescriptions = prescriptionWorklist.filter((item) => item.dispensingStatus !== "DISPENSED");
   const outstandingPayments = paymentWorklist.filter((item) => item.nextAction);
 
+  const priorityBlock = openAppointments[0]
+    ? {
+        title: openAppointments[0].patient?.fullName || "Bệnh nhân",
+        detail: `${openAppointments[0].dateText} | ${openAppointments[0].slot?.startTime || "-"} - ${openAppointments[0].slot?.endTime || "-"}`,
+        status: openAppointments[0].status,
+      }
+    : activeLabs[0]
+      ? {
+          title: activeLabs[0].orderName || activeLabs[0].testGroup || "Phiếu xét nghiệm",
+          detail: activeLabs[0].patientId?.fullName || "-",
+          status: activeLabs[0].status,
+        }
+      : pendingPrescriptions[0]
+        ? {
+            title: pendingPrescriptions[0].patientId?.fullName || "Đơn thuốc",
+            detail: pendingPrescriptions[0].createdAtText || pendingPrescriptions[0]._id,
+            status: pendingPrescriptions[0].dispensingStatus,
+          }
+        : outstandingPayments[0]
+          ? {
+              title: outstandingPayments[0].invoiceNumber || outstandingPayments[0]._id,
+              detail: outstandingPayments[0].patient?.fullName || "-",
+              status: outstandingPayments[0].settlementStatus || outstandingPayments[0].status,
+            }
+          : null;
+
   return (
     <div className="stack-lg">
-      <Card
+      <PageHero
         title={`Xin chào, ${profile?.fullName || "staff"}`}
-        subtitle={`Không gian làm việc dành cho ${caps.label.toLowerCase()}`}
+        description={caps.label}
         actions={primaryActions}
-      >
-        <div className="grid stats-grid four-grid">
-          <div className="stat-box">
-            <div className="stat-label">Lịch làm việc</div>
-            <div className="stat-value">{schedules.length}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Lịch hẹn phụ trách</div>
-            <div className="stat-value">{openAppointments.length}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Lab cần xử lý</div>
-            <div className="stat-value">{activeLabs.length}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Công việc thuốc / thu ngân</div>
-            <div className="stat-value">{pendingPrescriptions.length + outstandingPayments.length}</div>
-          </div>
-        </div>
-      </Card>
+        stats={[
+          { label: "Lịch làm việc", value: schedules.length },
+          { label: "Lịch hẹn mở", value: openAppointments.length },
+          { label: "Lab đang chạy", value: activeLabs.length },
+          { label: "Tác vụ hỗ trợ", value: pendingPrescriptions.length + outstandingPayments.length },
+        ]}
+        aside={
+          priorityBlock ? (
+            <div className="staff-highlight-card">
+              <h2 className="staff-highlight-title">{priorityBlock.title}</h2>
+              <div className="staff-highlight-copy">{priorityBlock.detail}</div>
+              <StatusBadge value={priorityBlock.status} />
+            </div>
+          ) : null
+        }
+      />
 
       <div className="grid two-grid">
-        <Card title="Thông tin staff">
-          <div className="list-rows">
-            <div><strong>Họ tên:</strong> {profile?.fullName || "-"}</div>
-            <div><strong>Vai trò:</strong> {caps.label}</div>
-            <div><strong>Khoa:</strong> {profile?.department?.name || "-"}</div>
-            <div><strong>Chuyên môn:</strong> {(profile?.specialties || []).join(", ") || "-"}</div>
-            <div><strong>Số điện thoại:</strong> {profile?.phone || "-"}</div>
-          </div>
-        </Card>
+        <Reveal delay={80}>
+          <Card title="Thông tin staff">
+            <div className="staff-info-list">
+              <div className="staff-info-item">
+                <div className="staff-info-label">Vai trò</div>
+                <div className="staff-info-value">{caps.label}</div>
+              </div>
+              <div className="staff-info-item">
+                <div className="staff-info-label">Phòng ban</div>
+                <div className="staff-info-value">{profile?.department?.name || "-"}</div>
+              </div>
+              <div className="staff-info-item">
+                <div className="staff-info-label">Chuyên môn</div>
+                <div className="staff-info-value">{(profile?.specialties || []).join(", ") || "-"}</div>
+              </div>
+              <div className="staff-info-item">
+                <div className="staff-info-label">Liên hệ</div>
+                <div className="staff-info-value">{profile?.phone || "-"}</div>
+              </div>
+            </div>
+          </Card>
+        </Reveal>
 
-        <Card title="Mức ưu tiên hiện tại">
-          {openAppointments[0] ? (
-            <div className="list-rows">
-              <div><strong>Bệnh nhân:</strong> {openAppointments[0].patient?.fullName || "-"}</div>
-              <div><strong>Ngày khám:</strong> {openAppointments[0].dateText}</div>
-              <div><strong>Khung giờ:</strong> {openAppointments[0].slot?.startTime || "-"} - {openAppointments[0].slot?.endTime || "-"}</div>
-              <div><strong>Trạng thái:</strong> <StatusBadge value={openAppointments[0].status} /></div>
-            </div>
-          ) : activeLabs[0] ? (
-            <div className="list-rows">
-              <div><strong>Lab:</strong> {activeLabs[0].orderName || activeLabs[0].testGroup || "-"}</div>
-              <div><strong>Bệnh nhân:</strong> {activeLabs[0].patientId?.fullName || "-"}</div>
-              <div><strong>Trạng thái:</strong> <StatusBadge value={activeLabs[0].status} /></div>
-            </div>
-          ) : pendingPrescriptions[0] ? (
-            <div className="list-rows">
-              <div><strong>Bệnh nhân:</strong> {pendingPrescriptions[0].patientId?.fullName || "-"}</div>
-              <div><strong>Đơn thuốc:</strong> {pendingPrescriptions[0].createdAtText || pendingPrescriptions[0]._id}</div>
-              <div><strong>Tình trạng:</strong> <StatusBadge value={pendingPrescriptions[0].dispensingStatus} /></div>
-            </div>
-          ) : outstandingPayments[0] ? (
-            <div className="list-rows">
-              <div><strong>Bệnh nhân:</strong> {outstandingPayments[0].patient?.fullName || "-"}</div>
-              <div><strong>Hóa đơn:</strong> {outstandingPayments[0].invoiceNumber || outstandingPayments[0]._id}</div>
-              <div><strong>Cần thu:</strong> {outstandingPayments[0].nextAction?.amount || 0}</div>
-            </div>
-          ) : (
-            <div className="muted">Chưa có công việc cần xử lý.</div>
-          )}
-        </Card>
+        <Reveal delay={140}>
+          <Card title="Ưu tiên hiện tại">
+            {priorityBlock ? (
+              <div className="staff-info-list">
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Đối tượng</div>
+                  <div className="staff-info-value">{priorityBlock.title}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Chi tiết</div>
+                  <div className="staff-info-value">{priorityBlock.detail}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Trạng thái</div>
+                  <div className="staff-info-value"><StatusBadge value={priorityBlock.status} /></div>
+                </div>
+              </div>
+            ) : (
+              <div className="staff-empty-state">Không có công việc cần xử lý.</div>
+            )}
+          </Card>
+        </Reveal>
       </div>
     </div>
   );
