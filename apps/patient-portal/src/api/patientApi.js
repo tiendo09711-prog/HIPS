@@ -80,6 +80,14 @@ function getSchedules(query = {}) {
   return request("/public/schedules", {}, query);
 }
 
+function getDepartments(query = {}) {
+  return request("/public/departments", {}, query);
+}
+
+function getDoctors(query = {}) {
+  return request("/public/doctors", {}, query);
+}
+
 function getRecords() {
   return request("/patient/records");
 }
@@ -123,6 +131,8 @@ export const patientApi = {
   cancelAppointment,
   getWaitStatus,
   getSchedules,
+  getDepartments,
+  getDoctors,
   getRecords,
   getLabs,
   getPrescriptions,

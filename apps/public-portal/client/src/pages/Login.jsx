@@ -12,8 +12,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setLoading(true);
     setError("");
 
@@ -39,11 +39,11 @@ export default function Login() {
 
       <form className="form" onSubmit={handleSubmit}>
         <div>
-          <label>Email hoặc username</label>
+          <label>Số điện thoại, email hoặc username</label>
           <input
             value={form.emailOrUsername}
-            onChange={(e) => setForm((prev) => ({ ...prev, emailOrUsername: e.target.value }))}
-            placeholder="Bệnh nhân / nhân viên / quản trị"
+            onChange={(event) => setForm((prev) => ({ ...prev, emailOrUsername: event.target.value }))}
+            placeholder="Nhập SĐT đã đăng ký hoặc email"
           />
         </div>
 
@@ -54,7 +54,7 @@ export default function Login() {
               className="password-field-input"
               type={showPassword ? "text" : "password"}
               value={form.password}
-              onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
+              onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
               placeholder="Nhập mật khẩu"
               autoComplete="current-password"
             />

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Card from "../../components/Card.jsx";
 import { publicApi } from "../../api/publicApi.js";
+import { buildPatientPortalUrl } from "../../auth/navigation.js";
 
 function currency(value, code = "VND") {
   try {
@@ -21,8 +22,8 @@ export default function AppointmentSuccess() {
       try {
         const res = await publicApi.getAppointmentByCode(bookingCode);
         setItem(res.item || res);
-      } catch (e) {
-        setErr(e.message || "Không lấy được thông tin lịch hẹn");
+      } catch (error) {
+        setErr(error.message || "Không lấy được thông tin lịch hẹn");
       }
     })();
   }, [bookingCode]);
@@ -38,38 +39,40 @@ export default function AppointmentSuccess() {
     );
   }
 
-  if (!item) return <Card title="Đang tải..."><div className="muted">Vui lòng đợi</div></Card>;
+  if (!item) {
+    return <Card title="Đang tải..."><div className="muted">Vui lòng đợi</div></Card>;
+  }
 
   const billing = item.billing || null;
   const nextActionAmount = billing?.nextAction?.amount || 0;
 
   return (
     <Card
-      title="Đặt lịch thành công"
+      title="Đăng ký tài khoản và đặt lịch thành công"
       subtitle={`Mã đặt lịch: ${item.bookingCode || item._id}`}
       actions={[
-        <Link key="a" className="btn primary" to="/schedule">Tra cứu lịch khác</Link>,
-        <Link key="b" className="btn" to="/">Về trang chủ</Link>,
+        <a key="patient" className="btn primary" href={buildPatientPortalUrl("/")}>Vào Patient Portal</a>,
+        <Link key="home" className="btn" to="/">Về trang chủ</Link>,
       ]}
     >
-      <div className="muted">
-        Vui lòng lưu mã <b>{item.bookingCode || item._id}</b> để tra cứu sau.
+      <div className="success-box">
+        Tài khoản bệnh nhân đã được tạo bằng số điện thoại đăng ký, đồng thời lịch hẹn đã được xác nhận sau bước thanh toán mô phỏng.
       </div>
-      <div style={{ marginTop: 10 }} className="muted">
-        Thông tin:
-        <ul>
-          <li>Ngày: {item.date || item.schedule?.date || "-"}</li>
-          <li>Slot: {item.slot?.startTime}-{item.slot?.endTime}</li>
-          <li>Trạng thái: {item.status}</li>
-        </ul>
+
+      <div className="list-rows top-gap">
+        <div><strong>Mã đặt lịch:</strong> {item.bookingCode || item._id}</div>
+        <div><strong>Ngày khám:</strong> {item.date || item.schedule?.date || "-"}</div>
+        <div><strong>Khung giờ:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</div>
+        <div><strong>Trạng thái:</strong> {item.status || "-"}</div>
       </div>
+
       {billing ? (
-        <div style={{ marginTop: 12 }} className="muted">
-          <div><b>Invoice:</b> {billing.invoiceNumber || "-"}</div>
-          <div><b>Tổng chi phí tạm tính:</b> {currency(billing.totalAmount, billing.currency || "VND")}</div>
-          <div><b>Đặt cọc đến hạn:</b> {currency(billing.depositDue, billing.currency || "VND")}</div>
-          <div><b>Còn lại sau khám:</b> {currency(billing.balanceDue, billing.currency || "VND")}</div>
-          <div><b>Bước tiếp theo:</b> {nextActionAmount > 0 ? currency(nextActionAmount, billing.currency || "VND") : "Chưa có khoản đến hạn"}</div>
+        <div className="record-box top-gap">
+          <div><strong>Invoice:</strong> {billing.invoiceNumber || "-"}</div>
+          <div><strong>Tổng chi phí tạm tính:</strong> {currency(billing.totalAmount, billing.currency || "VND")}</div>
+          <div><strong>Đặt cọc đã ghi nhận:</strong> {currency(billing.depositPaid, billing.currency || "VND")}</div>
+          <div><strong>Còn lại sau khám:</strong> {currency(billing.balanceDue, billing.currency || "VND")}</div>
+          <div><strong>Bước tiếp theo:</strong> {nextActionAmount > 0 ? currency(nextActionAmount, billing.currency || "VND") : "Không còn khoản đến hạn"}</div>
         </div>
       ) : null}
     </Card>

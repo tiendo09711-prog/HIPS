@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
@@ -10,116 +10,106 @@ function currency(value, code = "VND") {
   }
 }
 
-function renderItemSummary(items = [], code = "VND") {
-  if (!items.length) return <span className="muted">Chưa có mục thanh toán.</span>;
-
-  return (
-    <div className="invoice-item-list">
-      {items.map((item, index) => (
-        <div className="invoice-item-row" key={`${item.sourceKey || item.sourceId || item.title}-${index}`}>
-          <div>
-            <strong>{item.title || "Chi phí"}</strong>
-            <div className="muted">{item.description || item.itemType || "-"}</div>
-          </div>
-          <div className="invoice-item-amount">{currency(item.amount, code)}</div>
-        </div>
-      ))}
-    </div>
-  );
+function stageLabel(stage) {
+  const normalized = String(stage || "").toUpperCase();
+  if (normalized === "DEPOSIT") return "Dat coc";
+  if (normalized === "FINAL") return "Thu ngan thu";
+  if (normalized === "REFUND") return "Hoan tien";
+  return stage || "-";
 }
 
-export default function PaymentsPage({ items, onPay }) {
-  const [loadingId, setLoadingId] = useState("");
-  const [error, setError] = useState("");
-
-  async function handlePay(id) {
-    setLoadingId(id);
-    setError("");
-    try {
-      await onPay(id);
-    } catch (err) {
-      setError(err.message || "Thanh toán thất bại");
-    } finally {
-      setLoadingId("");
-    }
-  }
-
+export default function PaymentsPage({ items }) {
   return (
     <Card
-      title="Thanh toán và hóa đơn"
-      subtitle="Invoice gồm billing items, đặt cọc, số đã thu, số cần thu thêm và refund khi hủy lịch"
+      title="Hoa don va lich su thanh toan"
+      subtitle="Trang nay chi de xem invoice, dat coc, cac lan thu tien va refund. Benh nhan khong tu thanh toan phan con lai tai day."
     >
-      {error ? <div className="error-box">{error}</div> : null}
       {!items?.length ? (
-        <div className="muted">Chưa có dữ liệu thanh toán.</div>
+        <div className="muted">Chua co du lieu thanh toan.</div>
       ) : (
         <div className="stack-md">
-          {items.map((item) => {
-            const dueNow = Number(item.depositDue || 0) > 0 ? Number(item.depositDue || 0) : Number(item.balanceDue || 0);
-            const actionLabel = Number(item.depositDue || 0) > 0 ? "Thanh toán đặt cọc" : "Thanh toán phần còn lại";
-
-            return (
-              <div className="record-box" key={item._id}>
-                <div className="row between">
-                  <div>
-                    <strong>{item.invoiceNumber || item._id}</strong>
-                    <div className="muted">
-                      Cập nhật: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
-                    </div>
-                  </div>
-                  <div className="row auto-fit">
-                    <StatusBadge value={item.status} />
-                    <StatusBadge value={item.settlementStatus} />
-                  </div>
-                </div>
-
-                <div className="invoice-summary-grid">
-                  <div className="stat-box">
-                    <div className="stat-label">Tổng chi phí</div>
-                    <div className="stat-value">{currency(item.totalAmount, item.currency || "VND")}</div>
-                  </div>
-                  <div className="stat-box">
-                    <div className="stat-label">Đặt cọc đến hạn</div>
-                    <div className="stat-value">{currency(item.depositDue, item.currency || "VND")}</div>
-                  </div>
-                  <div className="stat-box">
-                    <div className="stat-label">Đã thu</div>
-                    <div className="stat-value">{currency(item.amountPaid, item.currency || "VND")}</div>
-                  </div>
-                  <div className="stat-box">
-                    <div className="stat-label">Đã hoàn</div>
-                    <div className="stat-value">{currency(item.amountRefunded, item.currency || "VND")}</div>
-                  </div>
-                  <div className="stat-box">
-                    <div className="stat-label">Còn phải thu</div>
-                    <div className="stat-value">{currency(item.amountOutstanding, item.currency || "VND")}</div>
-                  </div>
-                </div>
-
+          {items.map((item) => (
+            <div className="record-box" key={item._id}>
+              <div className="row between">
                 <div>
-                  <strong>Billing items</strong>
-                  {renderItemSummary(item.billingItems, item.currency || "VND")}
-                </div>
-
-                <div className="row between">
+                  <strong>{item.invoiceNumber || item._id}</strong>
                   <div className="muted">
-                    Giao dịch gần nhất: {item.lastPaymentAtText || item.refundedAtText || "-"}
+                    Cap nhat: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
                   </div>
-                  {dueNow > 0 ? (
-                    <button
-                      className="btn primary"
-                      disabled={loadingId === item._id}
-                      onClick={() => handlePay(item._id)}
-                    >
-                      {loadingId === item._id ? "Đang xử lý..." : `${actionLabel} (${currency(dueNow, item.currency || "VND")})`}
-                    </button>
-                  ) : (
-                    <span className="muted">Không còn khoản đến hạn</span>
-                  )}
+                </div>
+                <div className="row auto-fit">
+                  <StatusBadge value={item.status} />
+                  <StatusBadge value={item.settlementStatus} />
                 </div>
               </div>
-            );
-          })}
+
+              <div className="invoice-summary-grid top-gap">
+                <div className="stat-box">
+                  <div className="stat-label">Tong chi phi</div>
+                  <div className="stat-value">{currency(item.chargeSummary?.totalAmount, item.currency || "VND")}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Dat coc da tra</div>
+                  <div className="stat-value">{currency(item.paymentSummary?.depositPaid, item.currency || "VND")}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Thu ngan da thu</div>
+                  <div className="stat-value">{currency(item.paymentSummary?.finalPaid, item.currency || "VND")}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Con lai</div>
+                  <div className="stat-value">{currency(item.paymentSummary?.amountOutstanding, item.currency || "VND")}</div>
+                </div>
+              </div>
+
+              <div className="top-gap">
+                <strong>Chi phi chi tiet</strong>
+                {!item.billingItems?.length ? (
+                  <div className="muted top-gap">Chua co muc thanh toan.</div>
+                ) : (
+                  <div className="invoice-item-list top-gap">
+                    {item.billingItems.map((charge, index) => (
+                      <div className="invoice-item-row" key={`${charge.sourceKey || charge.sourceId || charge.title}-${index}`}>
+                        <div>
+                          <strong>{charge.title || "Chi phi"}</strong>
+                          <div className="muted">{charge.description || charge.itemType || "-"}</div>
+                        </div>
+                        <div className="invoice-item-amount">{currency(charge.amount, item.currency || "VND")}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="top-gap">
+                <strong>Lich su giao dich</strong>
+                {!item.transactions?.length ? (
+                  <div className="muted top-gap">Chua co giao dich nao.</div>
+                ) : (
+                  <div className="stack-sm top-gap">
+                    {item.transactions.map((transaction, index) => (
+                      <div className="record-box" key={`${item._id}-txn-${index}`}>
+                        <div className="row between">
+                          <div>
+                            <strong>{transaction.kind === "REFUND" ? "Refund" : stageLabel(transaction.stage)}</strong>
+                            <div className="muted">{transaction.note || transaction.method || "-"}</div>
+                          </div>
+                          <div className="row auto-fit">
+                            <StatusBadge value={transaction.status} />
+                            <span className="badge">{currency(transaction.amount, item.currency || "VND")}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="muted top-gap">
+                Neu lan kham da hoan tat nhung van con so du, thu ngan se thu tren staff portal va cap nhat vao lich su kham cua ban.
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </Card>
