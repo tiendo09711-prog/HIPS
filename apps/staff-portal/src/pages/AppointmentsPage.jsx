@@ -6,6 +6,18 @@ import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
+const NO_SHOW_GRACE_MS = 15 * 60 * 1000;
+
+function getAppointmentEndAt(item) {
+  const date = item?.schedule?.date;
+  const endTime = item?.slot?.endTime;
+  if (!date || !endTime) return null;
+
+  const parsed = new Date(`${date}T${endTime}:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed;
+}
+
 export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
   const [loadingKey, setLoadingKey] = useState("");
   const [error, setError] = useState("");
@@ -66,6 +78,13 @@ export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
 
   function canCancel(status) {
     return caps.isNurse && ["PENDING", "CONFIRMED"].includes(status);
+  }
+
+  function canNoShow(item) {
+    if (!caps.isNurse || !["PENDING", "CONFIRMED"].includes(item?.status)) return false;
+    const endAt = getAppointmentEndAt(item);
+    if (!endAt) return false;
+    return Date.now() >= endAt.getTime() + NO_SHOW_GRACE_MS;
   }
 
   function canComplete(status) {
@@ -184,6 +203,15 @@ export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
                                   onClick={() => changeStatus(item._id, "CANCELLED")}
                                 >
                                   Hủy lịch
+                                </button>
+                              ) : null}
+                              {caps.isNurse ? (
+                                <button
+                                  className="btn"
+                                  disabled={!canNoShow(item) || loadingKey === `${item._id}:NO_SHOW`}
+                                  onClick={() => changeStatus(item._id, "NO_SHOW")}
+                                >
+                                  Vắng mặt
                                 </button>
                               ) : null}
                               {caps.isDoctor ? (

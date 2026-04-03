@@ -6,6 +6,13 @@ import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
+const CLOSED_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"];
+
+function hasActiveAppointmentLink(item) {
+  const appointmentStatus = String(item?.appointment?.status || item?.appointmentId?.status || "").toUpperCase();
+  return !CLOSED_APPOINTMENT_STATUSES.includes(appointmentStatus);
+}
+
 function buildPrimaryActions(caps) {
   const actions = [];
   if (caps.canViewAssignedAppointments) actions.push(<Link key="appointments" className="btn primary" to="/appointments">Mở lịch hẹn</Link>);
@@ -20,9 +27,9 @@ export default function DashboardPage({ data }) {
   const caps = getStaffCapabilities(profile);
   const primaryActions = buildPrimaryActions(caps);
   const openAppointments = appointments.filter((item) => ["PENDING", "CONFIRMED", "CHECKED_IN"].includes(item.status));
-  const activeLabs = labWorklist.filter((item) => item.status !== "VERIFIED" && item.status !== "CANCELLED");
-  const pendingPrescriptions = prescriptionWorklist.filter((item) => item.dispensingStatus !== "DISPENSED");
-  const outstandingPayments = paymentWorklist.filter((item) => item.nextAction);
+  const activeLabs = labWorklist.filter((item) => item.status !== "VERIFIED" && item.status !== "CANCELLED" && hasActiveAppointmentLink(item));
+  const pendingPrescriptions = prescriptionWorklist.filter((item) => item.dispensingStatus !== "DISPENSED" && hasActiveAppointmentLink(item));
+  const outstandingPayments = paymentWorklist.filter((item) => item.nextAction && hasActiveAppointmentLink(item));
 
   const priorityBlock = openAppointments[0]
     ? {

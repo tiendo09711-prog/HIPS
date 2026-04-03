@@ -11,6 +11,12 @@ const { Payment } = require("../models/Payment");
 const { makeBookingCode } = require("../utils/bookingCode");
 const { recordPayment, serializeInvoice, syncAppointmentBilling } = require("../utils/billing");
 const { ensurePatientCode } = require("../utils/patientCode");
+const {
+  decorateScheduleWithRuntime,
+  getScheduleFutureSlots,
+  isScheduleEffectiveOpen,
+  isScheduleFromPreviousMonth,
+} = require("../utils/scheduleRuntime");
 const { createAppointmentBookedNotifications } = require("./notification.service");
 const { consumeVerifiedPhoneOtp } = require("./auth.service");
 
@@ -68,13 +74,24 @@ async function findScheduleForBooking({ tenantId, scheduleId, slot }) {
 
   if (!schedule) throw new HttpError(404, "Schedule not found");
 
-  const slotIndex = (schedule.slots || []).findIndex(
+  if (!isScheduleEffectiveOpen(schedule)) {
+    throw new HttpError(409, "Selected schedule is no longer available");
+  }
+
+  const allSlots = Array.isArray(schedule.slots) ? schedule.slots : [];
+  const activeSlots = getScheduleFutureSlots(schedule);
+  const hasRequestedSlot = allSlots.some(
     (item) => item.startTime === slot.startTime && item.endTime === slot.endTime
   );
 
-  if (slotIndex < 0) throw new HttpError(400, "Slot not found");
+  const slotIndex = activeSlots.findIndex(
+    (item) => item.startTime === slot.startTime && item.endTime === slot.endTime
+  );
 
-  const selectedSlot = schedule.slots[slotIndex];
+  if (!hasRequestedSlot) throw new HttpError(400, "Slot not found");
+  if (slotIndex < 0) throw new HttpError(409, "Selected slot is no longer available");
+
+  const selectedSlot = activeSlots[slotIndex];
   const remain = Number(selectedSlot.capacity || 0) - Number(selectedSlot.bookedCount || 0);
   if (remain <= 0) {
     throw new HttpError(409, "Slot is full");
@@ -419,9 +436,15 @@ async function getScheduleList(req) {
     .populate("staffId", "fullName")
     .sort({ date: 1, createdAt: 1 })
     .lean();
+  const now = new Date();
+
+  const visibleItems = items
+    .filter((item) => !isScheduleFromPreviousMonth(item, now))
+    .map((item) => decorateScheduleWithRuntime(item, now, { futureSlotsOnly: true }))
+    .filter((item) => item.status === "OPEN" && item.slots.length > 0);
 
   return {
-    items: items.map((item) => ({
+    items: visibleItems.map((item) => ({
       ...item,
       department: item.departmentId
         ? {
