@@ -22,6 +22,25 @@ function makeEmptyForm() {
   };
 }
 
+function getMissingDiagnosisFields(values) {
+  const missing = [];
+
+  if (!String(values?.diagnosisCode || "").trim()) {
+    missing.push("Mã ICD");
+  }
+  if (!String(values?.diagnosisName || "").trim()) {
+    missing.push("Tên chẩn đoán");
+  }
+
+  return missing;
+}
+
+function formatMissingDiagnosisFields(fields = []) {
+  if (!fields.length) return "";
+  if (fields.length === 1) return fields[0];
+  return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
+}
+
 export default function RecordsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
   const defaultId = getDefaultAppointmentId(appointments);
   const [appointmentId, setAppointmentId] = useState(defaultId);
@@ -37,6 +56,10 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
     [appointments, appointmentId]
   );
   const context = contexts[appointmentId] || null;
+  const missingDiagnosisFields = useMemo(
+    () => (caps.canEditDiagnosis ? getMissingDiagnosisFields(form) : []),
+    [caps.canEditDiagnosis, form]
+  );
 
   useEffect(() => {
     if (!appointments?.length) {
@@ -193,6 +216,11 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
           {loading ? <div className="loading-box">Đang tải hồ sơ...</div> : null}
           {context?.medicalRecord ? <div className="staff-empty-state">Cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}</div> : null}
           {!caps.canEditDiagnosis ? <div className="staff-empty-state">Chỉ cập nhật phần tiếp nhận ban đầu.</div> : null}
+          {caps.canEditDiagnosis && missingDiagnosisFields.length ? (
+            <div className="warning-box">
+              Chưa thể hoàn tất khám. Cần cập nhật {formatMissingDiagnosisFields(missingDiagnosisFields)} trước khi bác sĩ bấm Hoàn tất khám.
+            </div>
+          ) : null}
 
           <form className="form" onSubmit={handleSubmit}>
             <div>
@@ -202,7 +230,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
 
             <div className="grid two-grid">
               <div>
-                <label>Mã chẩn đoán</label>
+                <label>Mã ICD (Mã chẩn đoán)</label>
                 <input value={form.diagnosisCode} disabled={!caps.canEditDiagnosis} onChange={(e) => setForm((prev) => ({ ...prev, diagnosisCode: e.target.value }))} />
               </div>
               <div>
