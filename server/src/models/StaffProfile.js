@@ -5,6 +5,7 @@ const StaffProfileSchema = new mongoose.Schema(
     tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, index: true },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
 
+    staffCode: { type: String, default: "", trim: true, index: true },
     fullName: { type: String, required: true, trim: true, index: true },
     gender: { type: String, default: "" },
     dob: { type: Date, default: null },
@@ -31,6 +32,10 @@ const StaffProfileSchema = new mongoose.Schema(
 );
 
 StaffProfileSchema.index({ tenantId: 1, staffType: 1, departmentId: 1 });
+StaffProfileSchema.index(
+  { tenantId: 1, staffCode: 1 },
+  { unique: true, partialFilterExpression: { staffCode: { $type: "string", $ne: "" } } }
+);
 
 const StaffProfile = mongoose.model("StaffProfile", StaffProfileSchema);
 

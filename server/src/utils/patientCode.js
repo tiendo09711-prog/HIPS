@@ -1,25 +1,21 @@
 const { PatientProfile } = require("../models/PatientProfile");
+const { findNextCodeSequence, formatCodeDate, padNumber } = require("./entityCodes");
 
 function normalizePatientCode(value) {
   return String(value || "").trim().toUpperCase();
 }
 
-async function generatePatientCode(tenantId) {
-  const prefix = "PT";
-  const existing = await PatientProfile.find({
+async function generatePatientCode(tenantId, currentDate = new Date()) {
+  const prefix = `PT${formatCodeDate(currentDate)}`;
+  const nextSequence = await findNextCodeSequence({
+    Model: PatientProfile,
     tenantId,
-    patientCode: { $regex: `^${prefix}\\d+$`, $options: "i" },
-  })
-    .select("patientCode")
-    .lean();
+    fieldName: "patientCode",
+    prefix,
+    padLength: 3,
+  });
 
-  const maxNumber = existing.reduce((currentMax, item) => {
-    const normalized = normalizePatientCode(item?.patientCode);
-    const matched = normalized.match(/^PT(\d+)$/);
-    return Math.max(currentMax, Number(matched?.[1] || 0));
-  }, 0);
-
-  return `${prefix}${String(maxNumber + 1).padStart(6, "0")}`;
+  return `${prefix}${padNumber(nextSequence, 3)}`;
 }
 
 async function ensurePatientCode(profile) {

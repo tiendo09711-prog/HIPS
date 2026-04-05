@@ -1,9 +1,7 @@
 const { HttpError } = require("../utils/httpError");
 const { normalizePhone, isValidPhone } = require("../utils/phone");
 const { PatientProfile } = require("../models/PatientProfile");
-
-const PATIENT_CODE_PREFIX = "PT";
-const PATIENT_CODE_PAD = 6;
+const { generatePatientCode } = require("../utils/patientCode");
 
 function notDeletedFilter() {
   return { isDeleted: { $ne: true } };
@@ -41,19 +39,6 @@ async function listPatientProfilesByPhone({ tenantId, phone }) {
 function pickCanonicalPatientProfile(items) {
   if (!Array.isArray(items) || !items.length) return null;
   return [...items].sort(compareProfiles)[0] || null;
-}
-
-async function generatePatientCode(tenantId) {
-  let nextNumber = await PatientProfile.countDocuments({ tenantId });
-
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    nextNumber += 1;
-    const patientCode = `${PATIENT_CODE_PREFIX}${String(nextNumber).padStart(PATIENT_CODE_PAD, "0")}`;
-    const exists = await PatientProfile.findOne({ tenantId, patientCode }).select("_id").lean();
-    if (!exists) return patientCode;
-  }
-
-  throw new HttpError(500, "Unable to generate patientCode");
 }
 
 async function ensurePatientCodeForProfile(profile) {

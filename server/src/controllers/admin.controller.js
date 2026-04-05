@@ -62,6 +62,10 @@ function getStaffSeedEmail(username) {
   return `${username}@staff.hips.local`;
 }
 
+function normalizeOptionalCode(value) {
+  return String(value || "").trim();
+}
+
 function stripSensitiveUserFields(item) {
   if (!item) return item;
   const { passwordHash, ...safeItem } = item;
@@ -163,10 +167,18 @@ const adminListDepartments = asyncHandler(async (req, res) => {
 
 const adminCreateDepartment = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const { name, description = '', location = '', phone = '', isActive = true } = req.body || {};
+  const { departmentCode = '', name, description = '', location = '', phone = '', isActive = true } = req.body || {};
   if (!name) throw new HttpError(400, 'name is required');
 
-  const item = await Department.create({ tenantId, name: String(name).trim(), description, location, phone, isActive });
+  const item = await Department.create({
+    tenantId,
+    departmentCode: normalizeOptionalCode(departmentCode),
+    name: String(name).trim(),
+    description,
+    location,
+    phone,
+    isActive,
+  });
   res.status(201).json({ item });
 });
 
@@ -175,6 +187,9 @@ const adminUpdateDepartment = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const update = { ...req.body };
   delete update.tenantId;
+  if (Object.prototype.hasOwnProperty.call(update, 'departmentCode')) {
+    update.departmentCode = normalizeOptionalCode(update.departmentCode);
+  }
 
   const item = await Department.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Department not found');
@@ -211,6 +226,7 @@ const adminListDoctors = asyncHandler(async (req, res) => {
 const adminCreateDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const {
+    staffCode = '',
     fullName,
     departmentId,
     specialties = [],
@@ -242,6 +258,7 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
     item = await StaffProfile.create({
       tenantId,
       userId: user._id,
+      staffCode: normalizeOptionalCode(staffCode),
       staffType,
       fullName: String(fullName).trim(),
       departmentId,
@@ -274,6 +291,9 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
   const update = { ...req.body };
   delete update.tenantId;
   if (update.dob) update.dob = new Date(update.dob);
+  if (Object.prototype.hasOwnProperty.call(update, 'staffCode')) {
+    update.staffCode = normalizeOptionalCode(update.staffCode);
+  }
   if (Object.prototype.hasOwnProperty.call(update, 'staffType')) {
     update.staffType = normalizeStaffTypeOrThrow(update.staffType);
   }

@@ -14,6 +14,7 @@ export default function RecordsPage({ items }) {
                 <strong>{item.diagnosis?.name || "Chưa có chẩn đoán"}</strong>
                 <span className="badge">{item.updatedAtText || "-"}</span>
               </div>
+              <div><strong>Mã hồ sơ:</strong> {item.medicalRecordCode || "-"}</div>
               <div><strong>Mã ICD:</strong> {item.diagnosis?.code || "-"}</div>
               <div><strong>Lý do khám:</strong> {item.chiefComplaint || "-"}</div>
               <div><strong>Ghi chú lâm sàng:</strong> {item.clinicalNotes || "-"}</div>

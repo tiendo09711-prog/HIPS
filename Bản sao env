@@ -1,7 +1,7 @@
 PORT=4000
 NODE_ENV=development
 
-MONGO_URI=mongodb://root:123456@localhost:27017/hips?authSource=admin
+MONGO_URI=mongodb+srv://tiendodev:Tien290105@cluster0-tiendodev.gz2riy5.mongodb.net/hips?retryWrites=true&w=majority&appName=Cluster0-TiendoDEV
 
 JWT_SECRET=change_me_to_a_long_random_string
 JWT_EXPIRES_IN=7d
