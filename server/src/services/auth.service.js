@@ -171,19 +171,54 @@ async function registerPatient({
       existingProfile.fullName = normalizedFullName || existingProfile.fullName;
       existingProfile.email = normalizedEmail || existingProfile.email;
       existingProfile.isActive = true;
-      await ensurePatientCode(existingProfile);
-      await existingProfile.save();
+      let savedProfile = false;
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        await ensurePatientCode(existingProfile);
+
+        try {
+          await existingProfile.save();
+          savedProfile = true;
+          break;
+        } catch (error) {
+          if (error?.code !== 11000 || !String(error.message || "").includes("patientCode")) {
+            throw error;
+          }
+          existingProfile.patientCode = "";
+        }
+      }
+
+      if (!savedProfile) {
+        throw new HttpError(500, "Unable to persist patientCode");
+      }
     } else {
-      const profile = new PatientProfile({
-        tenantId,
-        userId: user._id,
-        fullName: normalizedFullName,
-        phone: normalizedPhone,
-        email: normalizedEmail,
-        isActive: true,
-      });
-      await ensurePatientCode(profile);
-      await profile.save();
+      let profile = null;
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        profile = new PatientProfile({
+          tenantId,
+          userId: user._id,
+          fullName: normalizedFullName,
+          phone: normalizedPhone,
+          email: normalizedEmail,
+          isActive: true,
+        });
+        await ensurePatientCode(profile);
+
+        try {
+          await profile.save();
+          break;
+        } catch (error) {
+          if (error?.code !== 11000 || !String(error.message || "").includes("patientCode")) {
+            throw error;
+          }
+          profile = null;
+        }
+      }
+
+      if (!profile) {
+        throw new HttpError(500, "Unable to persist patientCode");
+      }
     }
   } catch (error) {
     await User.deleteOne({ _id: user._id });

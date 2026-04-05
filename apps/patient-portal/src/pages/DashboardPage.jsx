@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
+import PageHero from "../components/PageHero.jsx";
+import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 function getAppointmentTimestamp(item) {
@@ -40,94 +42,153 @@ export default function DashboardPage({ data }) {
   }, [appointments, referenceNow]);
 
   const featuredAppointment = upcomingAppointment || appointments?.[0] || null;
+  const patientCode = profile?.patientCode || profile?._id || "-";
 
   return (
     <div className="stack-lg">
-      <Card
-        title={`Xin chao, ${profile?.fullName || "benh nhan"}`}
-        subtitle="Tong quan patient portal sau khi dang nhap"
+      <PageHero
+        kicker="Patient Portal"
+        title={`Xin chào, ${profile?.fullName || "bệnh nhân"}`}
+        description="Theo dõi lịch khám, bệnh án, kết quả cận lâm sàng và các khoản thanh toán trong một không gian riêng tư, dễ đọc hơn và rõ ưu tiên hơn."
         actions={[
-          <Link key="profile" className="btn primary" to="/profile">Xem ho so</Link>,
-          <Link key="appointments" className="btn" to="/booking">Dat / doi lich</Link>,
+          <Link key="profile" className="btn primary" to="/profile">Xem hồ sơ</Link>,
+          <Link key="booking" className="btn" to="/booking">Đặt / đổi lịch</Link>,
+          <Link key="notifications" className="btn" to="/notifications">Thông báo</Link>,
         ]}
-      >
-        <div className="grid stats-grid">
-          <div className="stat-box">
-            <div className="stat-label">Lich su kham</div>
-            <div className="stat-value">{appointments?.length || 0}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Benh an</div>
-            <div className="stat-value">{records?.length || 0}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Ket qua xet nghiem</div>
-            <div className="stat-value">{labs?.length || 0}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Don thuoc</div>
-            <div className="stat-value">{prescriptions?.length || 0}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Cho thu ngan quyet toan</div>
-            <div className="stat-value">{cashierPending.length}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Thong bao chua doc</div>
-            <div className="stat-value">{unreadNotifications.length}</div>
-          </div>
-        </div>
-      </Card>
-
-      <div className="grid two-grid">
-        <Card title="Thong tin nhanh">
-          <div className="list-rows">
-            <div><strong>Ma benh nhan:</strong> {profile?._id || "-"}</div>
-            <div><strong>So dien thoai:</strong> {profile?.phone || "-"}</div>
-            <div><strong>Email:</strong> {profile?.email || "-"}</div>
-            <div><strong>Dia chi:</strong> {profile?.address || "-"}</div>
-            <div><strong>So CCCD / giay to:</strong> {profile?.identityNo || "-"}</div>
-            <div><strong>So the BHYT:</strong> {profile?.healthInsurance?.cardNumber || "-"}</div>
-            <div><strong>Noi DK ban dau:</strong> {profile?.healthInsurance?.initialRegistrationPlace || "-"}</div>
-          </div>
-        </Card>
-
-        <Card title={upcomingAppointment ? "Lich sap toi" : "Lan kham gan nhat"}>
-          {featuredAppointment ? (
-            <div className="list-rows">
-              <div><strong>Ngay:</strong> {featuredAppointment.dateText || featuredAppointment.createdAtText || "-"}</div>
-              <div><strong>Khoa:</strong> {featuredAppointment.department?.name || "-"}</div>
-              <div><strong>Bac si:</strong> {featuredAppointment.staff?.fullName || "Chua chon"}</div>
-              <div><strong>Khung gio:</strong> {featuredAppointment.slot?.startTime || "-"} - {featuredAppointment.slot?.endTime || "-"}</div>
-              <div><strong>Trang thai:</strong> <StatusBadge value={featuredAppointment.status} /></div>
-              <div><strong>Ly do kham:</strong> {featuredAppointment.reason || "-"}</div>
+        stats={[
+          { label: "Lịch khám", value: appointments?.length || 0, note: upcomingAppointment ? "Đã có lịch sắp tới" : "Chưa có lịch mới" },
+          { label: "Bệnh án", value: records?.length || 0, note: `${labs?.length || 0} kết quả xét nghiệm` },
+          { label: "Cần thanh toán", value: cashierPending.length, note: `${payments?.length || 0} hóa đơn đã đồng bộ` },
+          { label: "Thông báo mới", value: unreadNotifications.length, note: `${prescriptions?.length || 0} đơn thuốc lưu trữ` },
+        ]}
+        aside={
+          <div className="patient-highlight-card">
+            <div className="patient-kicker-badge">
+              {upcomingAppointment ? "Lịch cần lưu ý" : "Hồ sơ đang hoạt động"}
             </div>
-          ) : (
-            <div className="muted">Chua co lich su kham.</div>
-          )}
-        </Card>
+            <h2 className="patient-highlight-title">
+              {upcomingAppointment ? (upcomingAppointment.department?.name || "Lịch sắp tới") : patientCode}
+            </h2>
+            <div className="patient-highlight-copy">
+              {upcomingAppointment
+                ? `${upcomingAppointment.dateText || "-"} | ${upcomingAppointment.slot?.startTime || "-"} - ${upcomingAppointment.slot?.endTime || "-"}`
+                : "Theo dõi thông báo, lịch hẹn và tiến trình chăm sóc ngay trên dashboard."}
+            </div>
+            <div className="patient-highlight-meta">
+              {upcomingAppointment ? (
+                <>
+                  <span>{upcomingAppointment.staff?.fullName || "Chưa phân công bác sĩ"}</span>
+                  <StatusBadge value={upcomingAppointment.status} />
+                </>
+              ) : (
+                <>
+                  <span>Mã bệnh nhân</span>
+                  <span className="patient-highlight-inline-value">{patientCode}</span>
+                </>
+              )}
+            </div>
+          </div>
+        }
+      />
+
+      <div className="grid two-grid patient-page-overview-grid">
+        <Reveal delay={90}>
+          <Card title="Thông tin nhanh" subtitle="Thông tin hành chính và BHYT được ưu tiên hiển thị">
+            <div className="patient-info-list">
+              <div className="patient-info-item">
+                <div className="patient-info-label">Mã bệnh nhân</div>
+                <div className="patient-info-value">{patientCode}</div>
+              </div>
+              <div className="patient-info-item">
+                <div className="patient-info-label">Số điện thoại</div>
+                <div className="patient-info-value">{profile?.phone || "-"}</div>
+              </div>
+              <div className="patient-info-item">
+                <div className="patient-info-label">Email</div>
+                <div className="patient-info-value">{profile?.email || "-"}</div>
+              </div>
+              <div className="patient-info-item">
+                <div className="patient-info-label">Địa chỉ</div>
+                <div className="patient-info-value">{profile?.address || "-"}</div>
+              </div>
+              <div className="patient-info-item">
+                <div className="patient-info-label">Giấy tờ</div>
+                <div className="patient-info-value">{profile?.identityNo || "-"}</div>
+              </div>
+              <div className="patient-info-item">
+                <div className="patient-info-label">Thẻ BHYT</div>
+                <div className="patient-info-value">{profile?.healthInsurance?.cardNumber || "-"}</div>
+              </div>
+              <div className="patient-info-item">
+                <div className="patient-info-label">Nơi đăng ký ban đầu</div>
+                <div className="patient-info-value">{profile?.healthInsurance?.initialRegistrationPlace || "-"}</div>
+              </div>
+            </div>
+          </Card>
+        </Reveal>
+
+        <Reveal delay={150}>
+          <Card title={upcomingAppointment ? "Lịch sắp tới" : "Lần khám gần nhất"} subtitle="Ưu tiên nhìn thấy lịch hẹn quan trọng nhất">
+            {featuredAppointment ? (
+              <div className="patient-info-list">
+                <div className="patient-info-item">
+                  <div className="patient-info-label">Ngày</div>
+                  <div className="patient-info-value">{featuredAppointment.dateText || featuredAppointment.createdAtText || "-"}</div>
+                </div>
+                <div className="patient-info-item">
+                  <div className="patient-info-label">Khoa</div>
+                  <div className="patient-info-value">{featuredAppointment.department?.name || "-"}</div>
+                </div>
+                <div className="patient-info-item">
+                  <div className="patient-info-label">Bác sĩ</div>
+                  <div className="patient-info-value">{featuredAppointment.staff?.fullName || "Chưa chọn"}</div>
+                </div>
+                <div className="patient-info-item">
+                  <div className="patient-info-label">Khung giờ</div>
+                  <div className="patient-info-value">{featuredAppointment.slot?.startTime || "-"} - {featuredAppointment.slot?.endTime || "-"}</div>
+                </div>
+                <div className="patient-info-item">
+                  <div className="patient-info-label">Trạng thái</div>
+                  <div className="patient-info-value"><StatusBadge value={featuredAppointment.status} /></div>
+                </div>
+                <div className="patient-info-item">
+                  <div className="patient-info-label">Lý do khám</div>
+                  <div className="patient-info-value">{featuredAppointment.reason || "-"}</div>
+                </div>
+              </div>
+            ) : (
+              <div className="patient-empty-state">Chưa có lịch sử khám.</div>
+            )}
+          </Card>
+        </Reveal>
       </div>
 
-      <Card title="Thong bao gan day">
-        {!recentNotifications.length ? (
-          <div className="muted">Chua co thong bao moi.</div>
-        ) : (
-          <div className="stack-md">
-            {recentNotifications.map((item) => (
-              <div className="record-box" key={item._id}>
-                <div className="row">
-                  <span className="badge">{item.type || "NOTICE"}</span>
-                  <StatusBadge value={item.status} />
-                  {!item.isRead ? <span className="badge badge-warn">UNREAD</span> : null}
+      <Reveal delay={210}>
+        <Card
+          title="Thông báo gần đây"
+          subtitle="Nhắc lịch, kết quả và cập nhật hồ sơ được nhóm lại để dễ theo dõi"
+          actions={<Link className="btn" to="/notifications">Mở tất cả</Link>}
+        >
+          {!recentNotifications.length ? (
+            <div className="patient-empty-state">Chưa có thông báo mới.</div>
+          ) : (
+            <div className="stack-md">
+              {recentNotifications.map((item) => (
+                <div className="record-box" key={item._id}>
+                  <div className="row">
+                    <span className="badge">{item.type || "NOTICE"}</span>
+                    <StatusBadge value={item.status} />
+                    {!item.isRead ? <span className="badge badge-warn">UNREAD</span> : null}
+                  </div>
+                  <strong>{item.title || "Thông báo"}</strong>
+                  <div>{item.message || "-"}</div>
+                  <div className="muted">{item.createdAtText || "-"}</div>
                 </div>
-                <strong>{item.title || "Thong bao"}</strong>
-                <div>{item.message || "-"}</div>
-                <div className="muted">{item.createdAtText || "-"}</div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+              ))}
+            </div>
+          )}
+        </Card>
+      </Reveal>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971.129.58";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
-const HOSPITAL_SUBTITLE = import.meta.env.VITE_HOSPITAL_SUBTITLE || "Bệnh viện số vì sức khỏe cộng đồng";
+const HOSPITAL_SUBTITLE = import.meta.env.VITE_HOSPITAL_SUBTITLE || "Bệnh viện vì sức khỏe cộng đồng";
 const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 
 const navItems = [
@@ -104,27 +104,32 @@ export default function Header() {
 
       <div className="public-nav-shell">
         <nav className="container public-nav">
-          {navItems.map((item) => (
+          <div className="public-nav-links">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="public-nav-links public-nav-cta-links">
             <NavLink
-              key={item.to}
-              to={item.to}
+              to="/register"
               className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
             >
-              {item.label}
+              Đăng ký
             </NavLink>
-          ))}
-          <NavLink
-            to="/register"
-            className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
-          >
-            Đăng ký
-          </NavLink>
-          <NavLink
-            to="/login"
-            className={({ isActive }) => `public-nav-link public-nav-link-accent${isActive ? " active" : ""}`}
-          >
-            Đăng nhập
-          </NavLink>
+            <NavLink
+              to="/login"
+              className={({ isActive }) => `public-nav-link public-nav-link-accent${isActive ? " active" : ""}`}
+            >
+              Đăng nhập
+            </NavLink>
+          </div>
         </nav>
       </div>
     </header>

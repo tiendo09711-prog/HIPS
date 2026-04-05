@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
+import PageHero from "../components/PageHero.jsx";
+import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
+
+function getDefaultAppointmentId(appointments = []) {
+  return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
+}
 
 function blankItem() {
   return { testCode: "", testName: "", value: "", unit: "", refRange: "", flag: "" };
@@ -47,13 +53,13 @@ function getActionLabel(action) {
   if (action === "enter-results") return "Nhập kết quả";
   if (action === "finalize") return "Chốt kết quả";
   if (action === "verify") return "Phát hành";
-  if (action === "cancel") return "Hủy phiếu";
+  if (action === "cancel") return "Huỷ phiếu";
   return action;
 }
 
 export default function LabsPage({ appointments, contexts, worklist, profile, onOpenContext, onAction }) {
   const caps = getStaffCapabilities(profile);
-  const [appointmentId, setAppointmentId] = useState(appointments?.[0]?._id || "");
+  const [appointmentId, setAppointmentId] = useState(getDefaultAppointmentId(appointments));
   const [selectedLabId, setSelectedLabId] = useState("");
   const [orderForm, setOrderForm] = useState(emptyOrderForm());
   const [resultForm, setResultForm] = useState(emptyResultForm());
@@ -66,10 +72,11 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   const labs = useMemo(() => (caps.canViewAssignedAppointments ? context?.labs || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
   const selectedLab = useMemo(() => labs.find((item) => item._id === selectedLabId) || null, [labs, selectedLabId]);
   const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
+  const activeCount = labs.filter((item) => item.status !== "VERIFIED" && item.status !== "CANCELLED").length;
 
   useEffect(() => {
     if (!caps.canViewAssignedAppointments || !appointments?.length) return;
-    if (!appointmentId || !appointments.some((item) => item._id === appointmentId)) setAppointmentId(appointments[0]._id);
+    if (!appointmentId || !appointments.some((item) => item._id === appointmentId)) setAppointmentId(getDefaultAppointmentId(appointments));
   }, [appointments, appointmentId, caps.canViewAssignedAppointments]);
 
   useEffect(() => {
@@ -147,119 +154,213 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
 
   return (
     <div className="stack-lg">
+      <PageHero
+        title={caps.isTechnician ? "Cận lâm sàng" : "Phiếu xét nghiệm"}
+        stats={[
+          { label: "Phiếu", value: labs.length },
+          { label: "Đang xử lý", value: activeCount },
+          { label: "Lịch hẹn", value: appointments?.length || 0 },
+          { label: "Loại", value: caps.isTechnician ? "Lab" : "Chỉ định" },
+        ]}
+        aside={
+          selectedLab ? (
+            <div className="staff-highlight-card">
+              <h2 className="staff-highlight-title">{getLabTitle(selectedLab)}</h2>
+              <StatusBadge value={selectedLab.status} />
+            </div>
+          ) : null
+        }
+      />
+
       {caps.canOrderLabs ? (
-        <Card title="Chỉ định xét nghiệm" subtitle="Bác sĩ tạo phiếu xét nghiệm từ appointment đã được phân công">
-          {!appointments?.length ? <div className="muted">Chưa có lịch hẹn để tạo chỉ định.</div> : (
-            <form className="form" onSubmit={handleOrderSubmit}>
-              <div>
-                <label>Appointment</label>
-                <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
-                  {appointments.map((item) => <option key={item._id} value={item._id}>{item.patient?.fullName || "Bệnh nhân"} - {item.dateText}</option>)}
-                </select>
-              </div>
-              <div className="grid two-grid">
-                <div><label>Tên phiếu</label><input value={orderForm.orderName} onChange={(e) => setOrderForm((prev) => ({ ...prev, orderName: e.target.value }))} /></div>
-                <div><label>Nhóm xét nghiệm</label><input value={orderForm.testGroup} onChange={(e) => setOrderForm((prev) => ({ ...prev, testGroup: e.target.value }))} /></div>
-              </div>
-              <div><label>Chỉ định / indication</label><textarea rows="2" value={orderForm.indication} onChange={(e) => setOrderForm((prev) => ({ ...prev, indication: e.target.value }))} /></div>
-              <div><label>Ghi chú lâm sàng</label><textarea rows="2" value={orderForm.clinicalNote} onChange={(e) => setOrderForm((prev) => ({ ...prev, clinicalNote: e.target.value }))} /></div>
-              <button className="btn primary" disabled={saving === "order"}>{saving === "order" ? "Đang tạo..." : "Tạo phiếu"}</button>
-            </form>
-          )}
-        </Card>
+        <Reveal delay={80}>
+          <Card title="Chỉ định xét nghiệm">
+            {!appointments?.length ? (
+              <div className="staff-empty-state">Chưa có lịch hẹn.</div>
+            ) : (
+              <form className="form" onSubmit={handleOrderSubmit}>
+                <div>
+                  <label>Lịch hẹn</label>
+                  <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
+                    {appointments.map((item) => (
+                      <option key={item._id} value={item._id}>
+                        {item.patient?.fullName || "Bệnh nhân"} - {item.dateText}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid two-grid">
+                  <div>
+                    <label>Tên phiếu</label>
+                    <input value={orderForm.orderName} onChange={(e) => setOrderForm((prev) => ({ ...prev, orderName: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label>Nhóm xét nghiệm</label>
+                    <input value={orderForm.testGroup} onChange={(e) => setOrderForm((prev) => ({ ...prev, testGroup: e.target.value }))} />
+                  </div>
+                </div>
+                <div>
+                  <label>Chỉ định</label>
+                  <textarea rows="2" value={orderForm.indication} onChange={(e) => setOrderForm((prev) => ({ ...prev, indication: e.target.value }))} />
+                </div>
+                <div>
+                  <label>Ghi chú lâm sàng</label>
+                  <textarea rows="2" value={orderForm.clinicalNote} onChange={(e) => setOrderForm((prev) => ({ ...prev, clinicalNote: e.target.value }))} />
+                </div>
+                <button className="btn primary" disabled={saving === "order"}>{saving === "order" ? "Đang tạo..." : "Tạo phiếu"}</button>
+              </form>
+            )}
+          </Card>
+        </Reveal>
       ) : null}
 
-      <Card title={caps.isTechnician ? "Worklist cận lâm sàng" : "Danh sách phiếu xét nghiệm"}>
-        {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
-        {message ? <div className="success-box">{message}</div> : null}
-        {error ? <div className="error-box">{error}</div> : null}
-        {!labs.length ? <div className="muted">Chưa có phiếu xét nghiệm.</div> : (
-          <div className="stack-md">
-            {labs.map((lab) => (
-              <div className="record-box" key={lab._id}>
-                <div className="row between">
-                  <div>
-                    <strong>{getLabTitle(lab)}</strong>
-                    <div className="muted">{lab.patientId?.fullName || lab.appointmentId?.patientId?.fullName || "-"}</div>
+      <Reveal delay={120}>
+        <Card title={caps.isTechnician ? "Danh sách worklist" : "Danh sách phiếu xét nghiệm"}>
+          {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
+          {message ? <div className="success-box">{message}</div> : null}
+          {error ? <div className="error-box">{error}</div> : null}
+          {!labs.length ? (
+            <div className="staff-empty-state">Chưa có phiếu xét nghiệm.</div>
+          ) : (
+            <div className="stack-md">
+              {labs.map((lab) => (
+                <div className="record-box" key={lab._id}>
+                  <div className="row between">
+                    <div>
+                      <strong>{getLabTitle(lab)}</strong>
+                      <div className="muted">{lab.patientId?.fullName || lab.appointmentId?.patientId?.fullName || "-"}</div>
+                    </div>
+                    <div className="row auto-fit">
+                      <StatusBadge value={lab.status} />
+                      <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>Chi tiết</button>
+                    </div>
                   </div>
-                  <div className="row auto-fit">
-                    <StatusBadge value={lab.status} />
-                    <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>Chi tiết</button>
-                  </div>
+                  <div className="muted top-gap">{lab.appointmentId?.scheduleId?.date || "-"} | {lab.appointmentId?.departmentId?.name || "-"}</div>
                 </div>
-                <div className="muted top-gap">{lab.appointmentId?.scheduleId?.date || "-"} - {lab.appointmentId?.departmentId?.name || "-"}</div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+              ))}
+            </div>
+          )}
+        </Card>
+      </Reveal>
 
       {selectedLab ? (
-        <Card title={`Chi tiết phiếu: ${getLabTitle(selectedLab)}`}>
-          <div className="stack-lg">
-            <div className="list-rows">
-              <div><strong>Bệnh nhân:</strong> {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</div>
-              <div><strong>Trạng thái:</strong> <StatusBadge value={selectedLab.status} /></div>
-              <div><strong>Nhóm:</strong> {selectedLab.testGroup || "-"}</div>
-              <div><strong>Tóm tắt:</strong> {selectedLab.summary || "-"}</div>
-            </div>
-            <div className="section-actions">
-              {["collect", "start-processing", "finalize", "verify", "cancel"].map((action) => canRunAction(selectedLab, action, caps) ? (
-                <button key={action} type="button" className={action === "verify" ? "btn primary" : "btn"} disabled={saving === action} onClick={() => runAction(action, { id: selectedLab._id }, `${getActionLabel(action)} thành công.`)}>
-                  {saving === action ? "Đang xử lý..." : getActionLabel(action)}
-                </button>
-              ) : null)}
-            </div>
-            <div className="record-box">
-              <strong>Timeline</strong>
-              <div className="stack-md top-gap">
-                {(selectedLab.timeline || []).map((step) => (
-                  <div key={step.key} className="row between">
-                    <div><StatusBadge value={step.status} /> <strong>{step.label}</strong></div>
-                    <div className="muted">{step.atText || "Chưa thực hiện"}</div>
+        <Reveal delay={160}>
+          <Card title={`Chi tiết phiếu: ${getLabTitle(selectedLab)}`}>
+            <div className="stack-lg">
+              <div className="grid two-grid">
+                <div className="staff-info-list">
+                  <div className="staff-info-item">
+                    <div className="staff-info-label">Bệnh nhân</div>
+                    <div className="staff-info-value">{selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</div>
                   </div>
-                ))}
-              </div>
-            </div>
-            <div className="record-box">
-              <strong>Kết quả hiện có</strong>
-              {!selectedLab.items?.length ? <div className="muted top-gap">Chưa có kết quả.</div> : (
-                <div className="table-wrap top-gap">
-                  <table className="table">
-                    <thead><tr><th>Mã</th><th>Tên xét nghiệm</th><th>Kết quả</th><th>Đơn vị</th><th>Khoảng tham chiếu</th><th>Flag</th></tr></thead>
-                    <tbody>
-                      {selectedLab.items.map((item, index) => (
-                        <tr key={`${selectedLab._id}-${index}`}><td>{item.testCode || "-"}</td><td>{item.testName || "-"}</td><td>{item.value ?? "-"}</td><td>{item.unit || "-"}</td><td>{item.refRange || "-"}</td><td>{item.flag || "-"}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <div className="staff-info-item">
+                    <div className="staff-info-label">Trạng thái</div>
+                    <div className="staff-info-value"><StatusBadge value={selectedLab.status} /></div>
+                  </div>
                 </div>
-              )}
-            </div>
-            {canRunAction(selectedLab, "enter-results", caps) ? (
-              <form className="form" onSubmit={handleSaveResults}>
-                <div><label>Ghi chú kết quả</label><textarea rows="2" value={resultForm.note} onChange={(e) => setResultForm((prev) => ({ ...prev, note: e.target.value }))} /></div>
-                <div><label>Tóm tắt</label><textarea rows="2" value={resultForm.summary} onChange={(e) => setResultForm((prev) => ({ ...prev, summary: e.target.value }))} /></div>
-                <div className="stack-md">
-                  {resultForm.items.map((item, index) => (
-                    <div className="grid seven-grid" key={`${selectedLab._id}-edit-${index}`}>
-                      <input placeholder="Mã" value={item.testCode} onChange={(e) => updateResultItem(index, "testCode", e.target.value)} />
-                      <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateResultItem(index, "testName", e.target.value)} />
-                      <input placeholder="Kết quả" value={item.value} onChange={(e) => updateResultItem(index, "value", e.target.value)} />
-                      <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateResultItem(index, "unit", e.target.value)} />
-                      <input placeholder="Khoảng tham chiếu" value={item.refRange} onChange={(e) => updateResultItem(index, "refRange", e.target.value)} />
-                      <input placeholder="Flag" value={item.flag} onChange={(e) => updateResultItem(index, "flag", e.target.value)} />
+                <div className="staff-info-list">
+                  <div className="staff-info-item">
+                    <div className="staff-info-label">Nhóm xét nghiệm</div>
+                    <div className="staff-info-value">{selectedLab.testGroup || "-"}</div>
+                  </div>
+                  <div className="staff-info-item">
+                    <div className="staff-info-label">Tóm tắt</div>
+                    <div className="staff-info-value">{selectedLab.summary || "-"}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="section-actions">
+                {["collect", "start-processing", "finalize", "verify", "cancel"].map((action) => canRunAction(selectedLab, action, caps) ? (
+                  <button
+                    key={action}
+                    type="button"
+                    className={action === "verify" ? "btn primary" : "btn"}
+                    disabled={saving === action}
+                    onClick={() => runAction(action, { id: selectedLab._id }, `${getActionLabel(action)} thành công.`)}
+                  >
+                    {saving === action ? "Đang xử lý..." : getActionLabel(action)}
+                  </button>
+                ) : null)}
+              </div>
+
+              <div className="record-box">
+                <strong>Timeline</strong>
+                <div className="stack-md top-gap">
+                  {(selectedLab.timeline || []).map((step) => (
+                    <div key={step.key} className="row between">
+                      <div><StatusBadge value={step.status} /> <strong>{step.label}</strong></div>
+                      <div className="muted">{step.atText || "Chưa thực hiện"}</div>
                     </div>
                   ))}
                 </div>
-                <div className="section-actions">
-                  <button type="button" className="btn" onClick={() => setResultForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}>Thêm dòng</button>
-                  <button className="btn primary" disabled={saving === "enter-results"}>{saving === "enter-results" ? "Đang lưu..." : "Lưu kết quả"}</button>
-                </div>
-              </form>
-            ) : null}
-          </div>
-        </Card>
+              </div>
+
+              <div className="record-box">
+                <strong>Kết quả</strong>
+                {!selectedLab.items?.length ? (
+                  <div className="staff-empty-state top-gap">Chưa có kết quả.</div>
+                ) : (
+                  <div className="table-wrap top-gap">
+                    <table className="table">
+                      <thead>
+                        <tr>
+                          <th>Mã</th>
+                          <th>Tên xét nghiệm</th>
+                          <th>Kết quả</th>
+                          <th>Đơn vị</th>
+                          <th>Khoảng tham chiếu</th>
+                          <th>Flag</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedLab.items.map((item, index) => (
+                          <tr key={`${selectedLab._id}-${index}`}>
+                            <td>{item.testCode || "-"}</td>
+                            <td>{item.testName || "-"}</td>
+                            <td>{item.value ?? "-"}</td>
+                            <td>{item.unit || "-"}</td>
+                            <td>{item.refRange || "-"}</td>
+                            <td>{item.flag || "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {canRunAction(selectedLab, "enter-results", caps) ? (
+                <form className="form" onSubmit={handleSaveResults}>
+                  <div>
+                    <label>Ghi chú kết quả</label>
+                    <textarea rows="2" value={resultForm.note} onChange={(e) => setResultForm((prev) => ({ ...prev, note: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label>Tóm tắt</label>
+                    <textarea rows="2" value={resultForm.summary} onChange={(e) => setResultForm((prev) => ({ ...prev, summary: e.target.value }))} />
+                  </div>
+                  <div className="stack-md">
+                    {resultForm.items.map((item, index) => (
+                      <div className="grid seven-grid" key={`${selectedLab._id}-edit-${index}`}>
+                        <input placeholder="Mã" value={item.testCode} onChange={(e) => updateResultItem(index, "testCode", e.target.value)} />
+                        <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateResultItem(index, "testName", e.target.value)} />
+                        <input placeholder="Kết quả" value={item.value} onChange={(e) => updateResultItem(index, "value", e.target.value)} />
+                        <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateResultItem(index, "unit", e.target.value)} />
+                        <input placeholder="Khoảng tham chiếu" value={item.refRange} onChange={(e) => updateResultItem(index, "refRange", e.target.value)} />
+                        <input placeholder="Flag" value={item.flag} onChange={(e) => updateResultItem(index, "flag", e.target.value)} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="section-actions">
+                    <button type="button" className="btn" onClick={() => setResultForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}>Thêm dòng</button>
+                    <button className="btn primary" disabled={saving === "enter-results"}>{saving === "enter-results" ? "Đang lưu..." : "Lưu kết quả"}</button>
+                  </div>
+                </form>
+              ) : null}
+            </div>
+          </Card>
+        </Reveal>
       ) : null}
     </div>
   );

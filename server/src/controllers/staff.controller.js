@@ -32,17 +32,70 @@ const {
   transitionLabStatus,
 } = require("../utils/labWorkflow");
 const {
+  decorateScheduleWithRuntime,
+  isScheduleFromPreviousMonth,
+} = require("../utils/scheduleRuntime");
+const {
   createAppointmentCancelledNotification,
   createLabResultReadyNotification,
   createPrescriptionReadyNotification,
 } = require("../services/notification.service");
 const { createMedicalRecordAuditLog } = require("../services/audit.service");
+const { generateMedicalRecordCode } = require("../utils/medicalRecordCode");
 const { getStaffCapabilities, normalizeStaffType } = require("../utils/staffCapabilities");
 
-const PATIENT_SUMMARY_POPULATE = "fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
+const PATIENT_SUMMARY_POPULATE = "patientCode fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
+const CLOSED_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"];
+const APPOINTMENT_NO_SHOW_GRACE_MINUTES = 15;
 
 function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
+}
+
+function normalizeAppointmentStatus(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+function isClosedAppointmentStatus(value) {
+  return CLOSED_APPOINTMENT_STATUSES.includes(normalizeAppointmentStatus(value));
+}
+
+function shouldIncludeAppointmentLinkedItem(appointment) {
+  if (!appointment) return true;
+  return !isClosedAppointmentStatus(appointment.status);
+}
+
+function buildAppointmentSlotDateTime(dateValue, timeValue) {
+  const date = String(dateValue || "").trim();
+  const time = String(timeValue || "").trim();
+  if (!date || !time) return null;
+
+  const parsed = new Date(`${date}T${time}:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed;
+}
+
+function canMarkAppointmentNoShow(appointment) {
+  if (!appointment) return false;
+  if (!["PENDING", "CONFIRMED"].includes(normalizeAppointmentStatus(appointment.status))) {
+    return false;
+  }
+
+  const slotEndAt = buildAppointmentSlotDateTime(
+    appointment.scheduleId?.date || appointment.schedule?.date || appointment.date,
+    appointment.slot?.endTime
+  );
+
+  if (!slotEndAt) return false;
+
+  return Date.now() >= slotEndAt.getTime() + (APPOINTMENT_NO_SHOW_GRACE_MINUTES * 60 * 1000);
+}
+
+function assertAppointmentOperational(appointment, message = "Appointment is no longer active.") {
+  if (isClosedAppointmentStatus(appointment?.status)) {
+    throw new HttpError(409, message);
+  }
+  return appointment;
 }
 
 function looksLikeBcryptHash(value) {
@@ -172,7 +225,7 @@ function buildAssignedAppointmentFilter(ctx, tenantId) {
   };
 }
 
-function canTransitionAppointmentStatus(staffType, currentStatus, nextStatus) {
+function canTransitionAppointmentStatus(staffType, currentStatus, nextStatus, appointment = null) {
   const role = normalizeStaffType(staffType);
   const current = String(currentStatus || "").trim().toUpperCase();
   const next = String(nextStatus || "").trim().toUpperCase();
@@ -181,6 +234,7 @@ function canTransitionAppointmentStatus(staffType, currentStatus, nextStatus) {
     if (next === "CONFIRMED") return ["PENDING"].includes(current);
     if (next === "CHECKED_IN") return ["PENDING", "CONFIRMED"].includes(current);
     if (next === "CANCELLED") return ["PENDING", "CONFIRMED"].includes(current);
+    if (next === "NO_SHOW") return canMarkAppointmentNoShow(appointment);
     return false;
   }
 
@@ -514,6 +568,59 @@ async function savePrescriptionAndRespond(req, res, item, statusCode = 200, bill
   const populated = await Prescription.findById(item._id).populate(PRESCRIPTION_POPULATE_OPTIONS).lean();
   const [decorated] = await attachCurrentStockToPrescriptions(req.user.tenantId, populated ? [populated] : []);
   res.status(statusCode).json({ item: decorated || populated || item });
+}
+
+async function closeAppointmentWorkflows({ tenantId, appointment, staffProfile, reason }) {
+  if (!appointment?._id) return;
+
+  const encounter = await Encounter.findOne({
+    tenantId,
+    appointmentId: appointment._id,
+  }).lean();
+
+  if (!encounter?._id) return;
+
+  const [labs, prescriptions] = await Promise.all([
+    LabResult.find({ tenantId, encounterId: encounter._id }),
+    Prescription.find({ tenantId, encounterId: encounter._id }),
+  ]);
+
+  for (const lab of labs) {
+    const currentStatus = normalizeLabStatus(lab.status, lab);
+    if ([LAB_STATUS.FINAL, LAB_STATUS.VERIFIED, LAB_STATUS.CANCELLED].includes(currentStatus)) {
+      continue;
+    }
+
+    transitionLabStatus(lab, LAB_ACTION.CANCEL, staffProfile, { note: reason });
+    await lab.save();
+    await syncLabBilling({
+      tenantId,
+      patientId: lab.patientId,
+      appointmentId: appointment._id,
+      encounterId: encounter._id,
+      lab,
+    });
+  }
+
+  for (const prescription of prescriptions) {
+    const prescriptionStatus = String(prescription.status || "").toUpperCase();
+    const dispensingStatus = String(prescription.dispensingStatus || "").toUpperCase();
+
+    if (prescriptionStatus === "CANCELLED" || ["DISPENSED", "PARTIALLY_DISPENSED"].includes(dispensingStatus)) {
+      continue;
+    }
+
+    prescription.status = "CANCELLED";
+    prescription.dispensingStatus = "CANCELLED";
+    await prescription.save();
+    await syncPrescriptionBilling({
+      tenantId,
+      patientId: prescription.patientId,
+      appointmentId: appointment._id,
+      encounterId: encounter._id,
+      prescription,
+    });
+  }
 }
 
 function sortLabsByWorkflowDate(items = []) {
@@ -883,9 +990,14 @@ const getMySchedules = asyncHandler(async (req, res) => {
     .populate("departmentId", "name location phone")
     .sort({ date: -1, _id: -1 })
     .lean();
+  const now = new Date();
+
+  const visibleItems = items
+    .filter((item) => !isScheduleFromPreviousMonth(item, now))
+    .map((item) => decorateScheduleWithRuntime(item, now));
 
   res.json({
-    items: items.map((item) => ({
+    items: visibleItems.map((item) => ({
       ...item,
       department: item.departmentId
         ? {
@@ -928,7 +1040,11 @@ const getLabWorklist = asyncHandler(async (req, res) => {
     .lean();
 
   res.json({
-    items: sortLabsByWorkflowDate(items.map((item) => decorateLabResult(item))),
+    items: sortLabsByWorkflowDate(
+      items
+        .filter((item) => shouldIncludeAppointmentLinkedItem(item.appointmentId))
+        .map((item) => decorateLabResult(item))
+    ),
   });
 });
 
@@ -956,8 +1072,10 @@ const getPrescriptionWorklist = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
+  const decoratedItems = await attachPrescriptionWorklistContext(req.user.tenantId, items);
+
   res.json({
-    items: await attachPrescriptionWorklistContext(req.user.tenantId, items),
+    items: decoratedItems.filter((item) => shouldIncludeAppointmentLinkedItem(item.appointment)),
   });
 });
 
@@ -977,9 +1095,10 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
     .sort({ updatedAt: -1, _id: -1 })
     .lean();
 
-  const paymentContext = await buildPaymentVisitContext(req.user.tenantId, rawItems);
+  const visibleItems = rawItems.filter((item) => shouldIncludeAppointmentLinkedItem(item.appointmentId));
+  const paymentContext = await buildPaymentVisitContext(req.user.tenantId, visibleItems);
 
-  const decorated = rawItems
+  const decorated = visibleItems
     .map((item) => {
       const invoice = serializeInvoice(item);
       const appointmentId = String(item.appointmentId?._id || item.appointmentId || "");
@@ -1064,7 +1183,7 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
   const staffType = normalizeStaffType(staffProfile.staffType);
 
   const status = String(req.body?.status || "").trim().toUpperCase();
-  if (!canTransitionAppointmentStatus(staffType, appointment.status, status)) {
+  if (!canTransitionAppointmentStatus(staffType, appointment.status, status, appointment)) {
     throw new HttpError(403, "Invalid appointment status");
   }
 
@@ -1094,8 +1213,8 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     });
   }
 
-  if (status === "CANCELLED" && String(appointment.status || "").toUpperCase() !== "CANCELLED") {
-    if (updated.scheduleId?._id && updated.slot?.startTime && updated.slot?.endTime) {
+  if (["CANCELLED", "NO_SHOW"].includes(status) && normalizeAppointmentStatus(appointment.status) !== status) {
+    if (status === "CANCELLED" && updated.scheduleId?._id && updated.slot?.startTime && updated.slot?.endTime) {
       await Schedule.updateOne(
         { _id: updated.scheduleId._id, tenantId: req.user.tenantId },
         { $inc: { "slots.$[elem].bookedCount": -1 } },
@@ -1111,21 +1230,30 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
       );
     }
 
+    await closeAppointmentWorkflows({
+      tenantId: req.user.tenantId,
+      appointment: updated,
+      staffProfile,
+      reason: status === "NO_SHOW" ? "Appointment marked as no-show" : "Appointment cancelled by staff",
+    });
+
     await cancelAppointmentInvoice({
       tenantId: req.user.tenantId,
       appointmentId: updated._id,
-      reason: "Staff cancelled appointment",
+      reason: status === "NO_SHOW" ? "Appointment marked as no-show" : "Staff cancelled appointment",
     });
 
-    await createAppointmentCancelledNotification({
-      tenantId: req.user.tenantId,
-      patient: updated.patientId,
-      appointment: updated,
-      schedule: updated.scheduleId,
-      department: updated.departmentId,
-      staff: { _id: staffProfile._id, fullName: staffProfile.fullName },
-      actorLabel: staffProfile.fullName || "Nhan vien y te",
-    });
+    if (status === "CANCELLED") {
+      await createAppointmentCancelledNotification({
+        tenantId: req.user.tenantId,
+        patient: updated.patientId,
+        appointment: updated,
+        schedule: updated.scheduleId,
+        department: updated.departmentId,
+        staff: { _id: staffProfile._id, fullName: staffProfile.fullName },
+        actorLabel: staffProfile.fullName || "Nhan vien y te",
+      });
+    }
   }
 
   res.json({ item: mapAppointment(updated) });
@@ -1147,6 +1275,7 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     true,
     "Ban khong co quyen cap nhat benh an."
   );
+  assertAppointmentOperational(ctx.appointment, "Cannot update medical record for cancelled or no-show appointment.");
 
   if (String(ctx.appointment.patientId._id) !== String(patientId)) {
     throw new HttpError(400, "patientId does not match appointment");
@@ -1195,14 +1324,40 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     };
   }
 
-  const item = await MedicalRecord.findOneAndUpdate(
-    { tenantId: req.user.tenantId, encounterId: encounter._id },
-    {
-      $set: updateData,
-      $setOnInsert: setOnInsertData,
-    },
-    { upsert: true, new: true }
-  ).lean();
+  let item = null;
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const medicalRecordCode =
+      existingRecord?.medicalRecordCode ||
+      (await generateMedicalRecordCode({
+        tenantId: req.user.tenantId,
+        patientId,
+        patientCode: ctx.appointment.patientId?.patientCode,
+      }));
+
+    try {
+      item = await MedicalRecord.findOneAndUpdate(
+        { tenantId: req.user.tenantId, encounterId: encounter._id },
+        {
+          $set: {
+            ...updateData,
+            medicalRecordCode,
+          },
+          $setOnInsert: setOnInsertData,
+        },
+        { upsert: true, new: true }
+      ).lean();
+      break;
+    } catch (error) {
+      if (existingRecord || error?.code !== 11000 || !String(error.message || "").includes("medicalRecordCode")) {
+        throw error;
+      }
+    }
+  }
+
+  if (!item) {
+    throw new HttpError(500, "Unable to generate medicalRecordCode");
+  }
 
   await createMedicalRecordAuditLog({
     req,
@@ -1277,6 +1432,7 @@ const createLabOrder = asyncHandler(async (req, res) => {
 
   const appointmentCtx = await mustAppointmentOfCurrentStaff(req, payload.appointmentId);
   const ctx = assertCapability(appointmentCtx, appointmentCtx.canOrderLabs, "Ban khong co quyen tao chi dinh xet nghiem.");
+  assertAppointmentOperational(ctx.appointment, "Cannot order labs for cancelled or no-show appointment.");
 
   if (String(ctx.appointment.patientId._id) !== payload.patientId) {
     throw new HttpError(400, "patientId does not match appointment");
@@ -1389,6 +1545,7 @@ const createPrescription = asyncHandler(async (req, res) => {
     appointmentCtx.canPrescribe,
     "Chi doctor moi duoc ke don thuoc."
   );
+  assertAppointmentOperational(ctx.appointment, "Cannot create prescription for cancelled or no-show appointment.");
 
   if (String(ctx.appointment.patientId._id) !== String(payload.patientId)) {
     throw new HttpError(400, "patientId does not match appointment");

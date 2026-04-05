@@ -38,7 +38,10 @@ const AppointmentSchema = new mongoose.Schema(
 );
 
 AppointmentSchema.index({ tenantId: 1, patientId: 1, createdAt: -1 });
-AppointmentSchema.index({ tenantId: 1, bookingCode: 1 });
+AppointmentSchema.index(
+  { tenantId: 1, bookingCode: 1 },
+  { unique: true, partialFilterExpression: { bookingCode: { $type: "string", $ne: "" } } }
+);
 
 const Appointment = mongoose.model("Appointment", AppointmentSchema);
 
