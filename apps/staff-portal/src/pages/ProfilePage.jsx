@@ -12,7 +12,9 @@ const emptyPasswordForm = {
 function validatePasswordForm(form) {
   if (!form.currentPassword) return "Vui lòng nhập mật khẩu hiện tại.";
   if (form.newPassword.length < 7) return "Mật khẩu mới phải dài hơn 6 ký tự.";
-  if (!/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword)) return "Mật khẩu mới phải có cả chữ và số.";
+  if (!/[A-Za-z]/.test(form.newPassword) || !/\d/.test(form.newPassword)) {
+    return "Mật khẩu mới phải có cả chữ và số.";
+  }
   if (form.newPassword !== form.confirmPassword) return "Xác nhận mật khẩu mới chưa khớp.";
   return "";
 }
@@ -50,11 +52,15 @@ export default function ProfilePage({ profile, onChangePassword }) {
 
   return (
     <div className="stack-lg">
-      <PageHero title="Hồ sơ staff" />
+      <PageHero
+        kicker="Hồ sơ staff"
+        title="Hồ sơ staff"
+        description="Thông tin nhận diện, chuyên môn và bảo mật tài khoản được gom thành một không gian ngắn gọn, dễ kiểm tra định kỳ."
+      />
 
       <div className="grid two-grid">
         <Reveal delay={80}>
-          <Card title="Thông tin cá nhân">
+          <Card title="Thông tin cá nhân" subtitle="Tổng hợp các trường đang được dùng xuyên suốt trong Staff Portal">
             {!profile ? (
               <div className="staff-empty-state">Không tìm thấy hồ sơ staff.</div>
             ) : (
@@ -65,19 +71,27 @@ export default function ProfilePage({ profile, onChangePassword }) {
                 </div>
                 <div className="staff-info-item">
                   <div className="staff-info-label">Giới tính / ngày sinh</div>
-                  <div className="staff-info-value">{profile.gender || "-"} | {profile.dobText || "-"}</div>
+                  <div className="staff-info-value">
+                    {profile.gender || "-"} | {profile.dobText || "-"}
+                  </div>
                 </div>
                 <div className="staff-info-item">
                   <div className="staff-info-label">Khoa phòng / chuyên môn</div>
-                  <div className="staff-info-value">{profile.department?.name || "-"} | {(profile.specialties || []).join(", ") || "-"}</div>
+                  <div className="staff-info-value">
+                    {profile.department?.name || "-"} | {(profile.specialties || []).join(", ") || "-"}
+                  </div>
                 </div>
                 <div className="staff-info-item">
                   <div className="staff-info-label">Tài khoản / email</div>
-                  <div className="staff-info-value">{profile.linkedAccount?.username || "-"} | {profile.linkedAccount?.email || "-"}</div>
+                  <div className="staff-info-value">
+                    {profile.linkedAccount?.username || "-"} | {profile.linkedAccount?.email || "-"}
+                  </div>
                 </div>
                 <div className="staff-info-item">
                   <div className="staff-info-label">Điện thoại / license</div>
-                  <div className="staff-info-value">{profile.phone || "-"} | {profile.licenseNo || "-"}</div>
+                  <div className="staff-info-value">
+                    {profile.phone || "-"} | {profile.licenseNo || "-"}
+                  </div>
                 </div>
               </div>
             )}
@@ -85,7 +99,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
         </Reveal>
 
         <Reveal delay={140}>
-          <Card title="Đổi mật khẩu">
+          <Card title="Đổi mật khẩu" subtitle="Giữ nguyên rule kiểm tra mật khẩu, chỉ trình bày lại để thao tác thoải mái hơn">
             <form className="form" onSubmit={handleSubmit}>
               <div>
                 <label>Mật khẩu hiện tại</label>
