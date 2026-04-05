@@ -1,5 +1,6 @@
 import React from "react";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 function fulfillmentLabel(value) {
@@ -26,25 +27,27 @@ export default function PrescriptionsPage({ items }) {
       ) : (
         <div className="stack-md">
           {items.map((prescription) => (
-            <div className="record-box" key={prescription._id}>
-              <div className="row between">
-                <strong>Đơn thuốc</strong>
-                <div className="row auto-fit">
+            <CollapsibleRecord
+              key={prescription._id}
+              title="Đơn thuốc"
+              subtitle={prescription.createdAtText || "-"}
+              meta={
+                <span className="muted">
+                  {prescription.instructionConfirmed
+                    ? `Đã xác nhận hướng dẫn ${prescription.instructionConfirmedAtText || ""}`.trim()
+                    : "Chưa xác nhận hướng dẫn"}
+                </span>
+              }
+              badges={
+                <>
                   <StatusBadge value={prescription.status} />
                   <StatusBadge value={prescription.dispensingStatus} />
-                  <span className="badge">{prescription.createdAtText || "-"}</span>
-                </div>
-              </div>
-
+                </>
+              }
+            >
               <div className="grid two-grid">
                 <div>
                   <strong>Tình trạng lĩnh:</strong> {fulfillmentLabel(prescription.dispensingStatus)}
-                </div>
-                <div>
-                  <strong>Hướng dẫn dùng thuốc:</strong>{" "}
-                  {prescription.instructionConfirmed
-                    ? `Đã xác nhận ${prescription.instructionConfirmedAtText || ""}`.trim()
-                    : "Chưa có xác nhận"}
                 </div>
                 <div>
                   <strong>Duyệt đơn:</strong> {prescription.reviewedAtText || "Chưa duyệt"}
@@ -52,11 +55,10 @@ export default function PrescriptionsPage({ items }) {
                 <div>
                   <strong>Cấp phát:</strong> {prescription.dispensedAtText || "Chưa cấp phát"}
                 </div>
+                <div>
+                  <strong>Hướng dẫn:</strong> {prescription.instructionNote || "Chưa có ghi chú"}
+                </div>
               </div>
-
-              {prescription.instructionNote ? (
-                <div className="muted">Nội dung hướng dẫn: {prescription.instructionNote}</div>
-              ) : null}
 
               <div className="table-wrap top-gap">
                 <table className="table">
@@ -88,7 +90,7 @@ export default function PrescriptionsPage({ items }) {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </CollapsibleRecord>
           ))}
         </div>
       )}

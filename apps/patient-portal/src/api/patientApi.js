@@ -120,6 +120,12 @@ function markNotificationRead(notificationId) {
   });
 }
 
+function markAllNotificationsRead() {
+  return request("/patient/notifications/read-all", {
+    method: "PATCH",
+  });
+}
+
 export const patientApi = {
   me,
   logout,
@@ -140,4 +146,5 @@ export const patientApi = {
   payPayment,
   getNotifications,
   markNotificationRead,
+  markAllNotificationsRead,
 };

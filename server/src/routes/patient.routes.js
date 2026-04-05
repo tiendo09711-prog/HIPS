@@ -16,6 +16,7 @@ const {
   payMyPayment,
   getMyNotifications,
   markMyNotificationRead,
+  markAllMyNotificationsRead,
 } = require("../controllers/patient.controller");
 
 const router = express.Router();
@@ -36,6 +37,7 @@ router.get("/prescriptions", getMyPrescriptions);
 router.get("/payments", getMyPayments);
 router.post("/payments/:id/pay", payMyPayment);
 router.get("/notifications", getMyNotifications);
+router.patch("/notifications/read-all", markAllMyNotificationsRead);
 router.patch("/notifications/:id/read", markMyNotificationRead);
 
 module.exports = router;

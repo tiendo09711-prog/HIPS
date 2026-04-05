@@ -10,10 +10,10 @@ export default function Footer() {
       <div className="container footer">
         <div className="footer-grid">
           <div className="footer-brand-block">
-            <div className="footer-brand">HIPS Patient Portal</div>
+            <div className="footer-brand">HIPS Care</div>
             <div className="footer-copy">
-              Cổng thông tin dành riêng cho bệnh nhân, hỗ trợ đặt lịch khám, theo dõi lịch hẹn,
-              quản lý hồ sơ cá nhân, kết quả xét nghiệm và các khoản thanh toán trong cùng một không gian bảo mật.
+              Không gian trực tuyến dành cho bệnh nhân theo dõi lịch khám, hồ sơ cá nhân,
+              kết quả xét nghiệm, đơn thuốc và thông tin thanh toán trong cùng một nơi an toàn, thuận tiện.
             </div>
           </div>
 
@@ -21,7 +21,7 @@ export default function Footer() {
             <div className="footer-title">Truy cập nhanh</div>
             <div className="footer-links">
               <Link to="/booking">Đặt lịch khám</Link>
-              <Link to="/appointments">Lịch khám</Link>
+              <Link to="/appointments">Lịch sử khám</Link>
               <Link to="/profile">Hồ sơ cá nhân</Link>
             </div>
           </div>
@@ -35,7 +35,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <div>Báo cáo Dự án Nhóm 2</div>
+          <div>HIPS Hospital</div>
         </div>
       </div>
     </footer>

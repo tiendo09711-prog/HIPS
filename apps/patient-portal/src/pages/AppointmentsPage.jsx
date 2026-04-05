@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 function todayISO() {
@@ -169,21 +170,22 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
   const deadlinePassed = isRescheduleDeadlinePassed(item, referenceDate);
 
   return (
-    <div className="record-box">
-      <div className="row between">
-        <div>
-          <strong>{item.dateText || item.createdAtText || "-"}</strong>
-          <div className="muted">
-            {item.department?.name || "-"} | {item.staff?.fullName || "Chưa chỉ định"}
-          </div>
-        </div>
-        <div className="row auto-fit">
+    <CollapsibleRecord
+      title={item.dateText || item.createdAtText || "-"}
+      subtitle={`${item.department?.name || "-"} | ${item.staff?.fullName || "Chưa chỉ định"}`}
+      meta={
+        <span className="muted">
+          {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"} • {getPaymentLabel(item)}
+        </span>
+      }
+      badges={
+        <>
           <StatusBadge value={item.status} />
           <span className="badge">{getPaymentLabel(item)}</span>
-        </div>
-      </div>
-
-      <div className="grid two-grid top-gap">
+        </>
+      }
+    >
+      <div className="grid two-grid">
         <div>
           <strong>Khung giờ:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}
         </div>
@@ -191,8 +193,7 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
           <strong>Lý do khám:</strong> {item.reason || "-"}
         </div>
         <div>
-          <strong>Chờ khám:</strong>{" "}
-          {waitStatus ? `${waitStatus.stage} | Ahead ${waitStatus.patientsAhead ?? 0}` : "-"}
+          <strong>Chờ khám:</strong> {waitStatus ? `${waitStatus.stage} | Ahead ${waitStatus.patientsAhead ?? 0}` : "-"}
         </div>
         <div>
           <strong>Trạng thái thanh toán:</strong> {billing?.settlementStatus || "-"}
@@ -280,20 +281,20 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
           {paymentSummary?.isSettled
             ? "Lần khám này đã được tất toán."
             : String(item.status || "").toUpperCase() === "DONE"
-              ? "Phần còn lại do thu ngân xử lý trên staff portal."
-              : "Trang này chỉ để xem lịch sử và tra cứu thông tin lịch khám."}
+              ? "Các cập nhật thanh toán bổ sung sẽ được bệnh viện ghi nhận sau khi hoàn tất đối soát."
+              : "Bạn có thể xem lại toàn bộ thông tin liên quan đến lần khám tại đây."}
         </div>
         {canReschedule ? (
-          <Link className="btn" to={`/booking?rescheduleId=${item._id}`}>
+          <Link className="btn" to={`/reschedule?rescheduleId=${item._id}`}>
             Đổi lịch
           </Link>
         ) : deadlinePassed ? (
           <span className="muted">Đã quá thời gian đổi lịch hẹn.</span>
         ) : (
-          <span className="muted">Không có thao tác online khác trên màn này.</span>
+          <span className="muted">Hiện chưa có thao tác bổ sung cho lịch khám này.</span>
         )}
       </div>
-    </div>
+    </CollapsibleRecord>
   );
 }
 
@@ -308,8 +309,11 @@ export default function AppointmentsPage({ items, waitStatuses }) {
     <div className="stack-lg">
       <Card
         title="Lịch sử khám"
-        subtitle="Trang này chỉ hiển thị lịch khám và hoạt động lịch sử. Nếu cần đổi lịch, bạn sẽ được chuyển sang màn hình Đặt lịch/Đổi lịch."
-        actions={[<Link key="booking" className="btn primary" to="/booking">Đặt lịch/Đổi lịch</Link>]}
+        subtitle="Trang này chỉ hiển thị lịch khám và hoạt động lịch sử. Nếu cần đổi lịch, bạn sẽ được chuyển sang màn hình riêng để thao tác."
+        actions={[
+          <Link key="booking" className="btn primary" to="/booking">Đặt lịch</Link>,
+          <Link key="reschedule" className="btn" to="/reschedule">Đổi lịch</Link>,
+        ]}
       >
         {!items?.length ? (
           <div className="muted">Chưa có lịch sử khám.</div>

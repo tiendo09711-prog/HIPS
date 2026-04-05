@@ -106,7 +106,7 @@ export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleA
       }
       navigate(`/appointments${query.toString() ? `?${query.toString()}` : ""}`);
     } catch (err) {
-      setError(err.message || (isReschedule ? "Không thể đổi lịch" : "Không thể xác nhận giữ chỗ"));
+      setError(err.message || (isReschedule ? "Không thể đổi lịch" : "Không thể xác nhận lịch khám"));
     } finally {
       setLoadingMode("");
     }
@@ -114,8 +114,8 @@ export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleA
 
   if (!hasSlot) {
     return (
-      <Card title="Thiếu thông tin đặt chỗ" subtitle="Bạn cần chọn một slot trước khi sang bước xác nhận.">
-        <Link className="btn primary" to={isReschedule ? `/booking?rescheduleId=${booking.rescheduleId}` : "/booking"}>
+      <Card title="Thiếu thông tin lịch khám" subtitle="Bạn cần chọn một slot trước khi sang bước xác nhận.">
+        <Link className="btn primary" to={isReschedule ? `/reschedule?rescheduleId=${booking.rescheduleId}` : "/booking"}>
           Quay lại đặt lịch
         </Link>
       </Card>
@@ -125,17 +125,17 @@ export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleA
   return (
     <div className="stack-lg">
       <Card
-        title={isReschedule ? "Xác nhận đổi lịch" : "Thanh toán giữ chỗ"}
+        title={isReschedule ? "Xác nhận đổi lịch" : "Xác nhận lịch khám"}
         subtitle={
           isReschedule
             ? "Xác nhận slot mới cho lịch hẹn hiện tại và thanh toán phí đổi lịch 25.000đ."
-            : "Giữ chỗ 50.000đ trước khi xác nhận lịch khám trong Patient Portal."
+            : "Hoàn tất bước thanh toán 50.000đ để xác nhận lịch khám của bạn."
         }
         actions={[
           <Link
             key="back"
             className="btn"
-            to={isReschedule ? `/booking?rescheduleId=${booking.rescheduleId}` : "/booking"}
+            to={isReschedule ? `/reschedule?rescheduleId=${booking.rescheduleId}` : "/booking"}
           >
             Quay lại chọn slot
           </Link>,
@@ -156,23 +156,23 @@ export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleA
           </div>
 
           <div className="record-box">
-            <div className="payment-kicker">{isReschedule ? "Phí đổi lịch" : "Phí giữ chỗ mặc định"}</div>
+            <div className="payment-kicker">{isReschedule ? "Phí đổi lịch" : "Phí xác nhận lịch khám"}</div>
             <div className="payment-amount">{currency(amountToPay)}</div>
             <div className="muted">
               {isReschedule
                 ? "Hệ thống chỉ đổi lịch sau khi xác nhận thanh toán và slot mới hợp lệ."
-                : "Sau khi mô phỏng thanh toán thành công, lịch hẹn sẽ được ghi nhận ngay."}
+                : "Sau khi hoàn tất thanh toán, lịch khám sẽ được ghi nhận ngay."}
             </div>
           </div>
         </div>
       </Card>
 
       <Card
-        title={isReschedule ? "Xác nhận lý do đổi lịch" : "Mã QR thanh toán"}
+        title={isReschedule ? "Xác nhận lý do đổi lịch" : "Thông tin thanh toán"}
         subtitle={
           isReschedule
             ? "Nếu cần, bạn có thể cập nhật lại lý do khám khi đổi lịch."
-            : "Mã QR giả lập để minh họa bước thanh toán trước khi đặt lịch."
+            : "Quét mã hoặc xác nhận thanh toán để hoàn tất đăng ký lịch khám."
         }
       >
         <div className="payment-qr-shell">
@@ -205,7 +205,7 @@ export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleA
               >
                 {loadingMode === "confirm"
                   ? (isReschedule ? "Đang đổi lịch..." : "Đang xác nhận...")
-                  : (isReschedule ? "Xác nhận đổi lịch" : "Tôi đã thanh toán giữ chỗ")}
+                  : (isReschedule ? "Xác nhận đổi lịch" : "Tôi đã hoàn tất thanh toán")}
               </button>
               {!isReschedule ? (
                 <button

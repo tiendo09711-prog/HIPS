@@ -16,8 +16,11 @@ function validateRegister(body) {
     fullName,
     phone,
     email,
+    address,
+    identityNo,
     username = "",
     password,
+    healthInsurance = {},
   } = body || {};
 
   if (!fullName || typeof fullName !== "string") {
@@ -29,6 +32,18 @@ function validateRegister(body) {
   if (!email || typeof email !== "string") {
     throw new HttpError(400, "email is required");
   }
+  if (!address || typeof address !== "string") {
+    throw new HttpError(400, "address is required");
+  }
+  if (!identityNo || typeof identityNo !== "string") {
+    throw new HttpError(400, "identityNo is required");
+  }
+  if (!healthInsurance?.cardNumber || typeof healthInsurance.cardNumber !== "string") {
+    throw new HttpError(400, "healthInsurance.cardNumber is required");
+  }
+  if (!healthInsurance?.initialRegistrationPlace && !healthInsurance?.initialRegistrationWardName) {
+    throw new HttpError(400, "healthInsurance.initialRegistrationPlace is required");
+  }
   if (!password || typeof password !== "string") {
     throw new HttpError(400, "password is required");
   }
@@ -37,8 +52,20 @@ function validateRegister(body) {
     fullName: fullName.trim(),
     phone: phone.trim(),
     email: email.trim(),
+    address: address.trim(),
+    identityNo: identityNo.trim(),
+    identityDocument: String(body?.identityDocument || "").trim(),
     username: String(username || "").trim(),
     password,
+    healthInsurance: {
+      insuranceObject: String(healthInsurance?.insuranceObject || "").trim(),
+      cardNumber: String(healthInsurance?.cardNumber || "").trim(),
+      initialRegistrationPlace: String(healthInsurance?.initialRegistrationPlace || "").trim(),
+      initialRegistrationProvinceName: String(healthInsurance?.initialRegistrationProvinceName || "").trim(),
+      initialRegistrationWardName: String(healthInsurance?.initialRegistrationWardName || "").trim(),
+      benefitLevel: String(healthInsurance?.benefitLevel || "").trim(),
+      referralPaper: String(healthInsurance?.referralPaper || "").trim(),
+    },
   };
 }
 
