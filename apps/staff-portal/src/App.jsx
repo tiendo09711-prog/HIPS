@@ -339,6 +339,8 @@ export default function App() {
                 <AppointmentsPage
                   items={data.appointments}
                   profile={data.profile}
+                  contexts={contexts}
+                  onOpenContext={ensureContext}
                   onUpdateStatus={handleUpdateAppointmentStatus}
                 />
               }

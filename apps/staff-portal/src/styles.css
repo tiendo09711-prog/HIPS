@@ -527,6 +527,7 @@ button,input,select,textarea{font:inherit;}
 .record-box,
 .stat-box,
 .loading-box,
+.warning-box,
 .error-box,
 .success-box{
   position:relative;
@@ -695,6 +696,12 @@ label{
   animation:loadingShimmer 2.4s linear infinite;
 }
 
+.warning-box{
+  color:#8a5a00;
+  background:#fff8e8;
+  border-color:rgba(243, 178, 55, .24);
+}
+
 .error-box{
   color:#a33737;
   background:#fff4f4;
@@ -795,6 +802,18 @@ label{
 .center-shell .card{max-width:560px; width:min(100%,560px);}
 .card-loading-state{animation:cardPulse 5s ease-in-out infinite;}
 .compact-actions{gap:8px;}
+.table-inline-note{
+  margin-top:10px;
+  font-size:12px;
+  color:#5f7086;
+}
+
+.table-inline-warning{
+  margin-top:10px;
+  font-size:12px;
+  font-weight:700;
+  color:#9a6500;
+}
 
 .invoice-summary-grid{
   display:grid;

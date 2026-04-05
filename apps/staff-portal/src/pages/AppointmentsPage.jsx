@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
@@ -18,7 +18,26 @@ function getAppointmentEndAt(item) {
   return parsed;
 }
 
-export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
+function getMissingDiagnosisFields(record) {
+  const missing = [];
+
+  if (!String(record?.diagnosis?.code || "").trim()) {
+    missing.push("Mã ICD");
+  }
+  if (!String(record?.diagnosis?.name || "").trim()) {
+    missing.push("Tên chẩn đoán");
+  }
+
+  return missing;
+}
+
+function formatMissingDiagnosisFields(fields = []) {
+  if (!fields.length) return "";
+  if (fields.length === 1) return fields[0];
+  return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
+}
+
+export default function AppointmentsPage({ items, profile, contexts, onOpenContext, onUpdateStatus }) {
   const [loadingKey, setLoadingKey] = useState("");
   const [error, setError] = useState("");
   const [keyword, setKeyword] = useState("");
@@ -91,6 +110,20 @@ export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
     return caps.canFinalizeVisit && ["CONFIRMED", "CHECKED_IN"].includes(status);
   }
 
+  useEffect(() => {
+    if (!caps.isDoctor || typeof onOpenContext !== "function") return;
+
+    const targetIds = filteredItems
+      .filter((item) => canComplete(item.status) && !contexts?.[item._id])
+      .map((item) => item._id);
+
+    if (!targetIds.length) return;
+
+    targetIds.forEach((id) => {
+      onOpenContext(id).catch(() => null);
+    });
+  }, [caps.isDoctor, contexts, filteredItems, onOpenContext]);
+
   return (
     <div className="stack-lg">
       <PageHero
@@ -162,7 +195,13 @@ export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredItems.map((item) => (
+                      {filteredItems.map((item) => {
+                        const rowContext = contexts?.[item._id] || null;
+                        const missingDiagnosisFields = getMissingDiagnosisFields(rowContext?.medicalRecord);
+                        const isCheckingRecord = caps.isDoctor && canComplete(item.status) && !rowContext;
+                        const isBlockedByDiagnosis = caps.isDoctor && canComplete(item.status) && !isCheckingRecord && missingDiagnosisFields.length > 0;
+
+                        return (
                         <tr key={item._id}>
                           <td>{item.patient?.fullName || "-"}</td>
                           <td>
@@ -217,7 +256,12 @@ export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
                               {caps.isDoctor ? (
                                 <button
                                   className="btn primary"
-                                  disabled={!canComplete(item.status) || loadingKey === `${item._id}:DONE`}
+                                  disabled={
+                                    !canComplete(item.status) ||
+                                    loadingKey === `${item._id}:DONE` ||
+                                    isCheckingRecord ||
+                                    isBlockedByDiagnosis
+                                  }
                                   onClick={() => changeStatus(item._id, "DONE")}
                                 >
                                   Hoàn tất khám
@@ -233,9 +277,18 @@ export default function AppointmentsPage({ items, profile, onUpdateStatus }) {
                                 <Link className="btn" to={`/prescriptions?appointmentId=${item._id}`}>Đơn thuốc</Link>
                               ) : null}
                             </div>
+                            {isCheckingRecord ? (
+                              <div className="table-inline-note">Đang kiểm tra bệnh án trước khi hoàn tất khám.</div>
+                            ) : null}
+                            {isBlockedByDiagnosis ? (
+                              <div className="table-inline-warning">
+                                Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong Bệnh án.
+                              </div>
+                            ) : null}
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
