@@ -42,7 +42,7 @@ export default function DashboardPage({ data }) {
   }, [appointments, referenceNow]);
 
   const featuredAppointment = upcomingAppointment || appointments?.[0] || null;
-  const patientCode = profile?.patientCode || profile?.medicalRecordCode || profile?._id || "-";
+  const patientCode = profile?.patientCode || profile?._id || "-";
 
   return (
     <div className="stack-lg">

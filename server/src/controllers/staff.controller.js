@@ -41,9 +41,10 @@ const {
   createPrescriptionReadyNotification,
 } = require("../services/notification.service");
 const { createMedicalRecordAuditLog } = require("../services/audit.service");
+const { generateMedicalRecordCode } = require("../utils/medicalRecordCode");
 const { getStaffCapabilities, normalizeStaffType } = require("../utils/staffCapabilities");
 
-const PATIENT_SUMMARY_POPULATE = "fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
+const PATIENT_SUMMARY_POPULATE = "patientCode fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
 const CLOSED_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"];
 const APPOINTMENT_NO_SHOW_GRACE_MINUTES = 15;
 
@@ -1323,14 +1324,40 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     };
   }
 
-  const item = await MedicalRecord.findOneAndUpdate(
-    { tenantId: req.user.tenantId, encounterId: encounter._id },
-    {
-      $set: updateData,
-      $setOnInsert: setOnInsertData,
-    },
-    { upsert: true, new: true }
-  ).lean();
+  let item = null;
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const medicalRecordCode =
+      existingRecord?.medicalRecordCode ||
+      (await generateMedicalRecordCode({
+        tenantId: req.user.tenantId,
+        patientId,
+        patientCode: ctx.appointment.patientId?.patientCode,
+      }));
+
+    try {
+      item = await MedicalRecord.findOneAndUpdate(
+        { tenantId: req.user.tenantId, encounterId: encounter._id },
+        {
+          $set: {
+            ...updateData,
+            medicalRecordCode,
+          },
+          $setOnInsert: setOnInsertData,
+        },
+        { upsert: true, new: true }
+      ).lean();
+      break;
+    } catch (error) {
+      if (existingRecord || error?.code !== 11000 || !String(error.message || "").includes("medicalRecordCode")) {
+        throw error;
+      }
+    }
+  }
+
+  if (!item) {
+    throw new HttpError(500, "Unable to generate medicalRecordCode");
+  }
 
   await createMedicalRecordAuditLog({
     req,
