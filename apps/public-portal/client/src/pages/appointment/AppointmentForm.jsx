@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Card from "../../components/Card.jsx";
+import VietnamAdministrativeFieldset, {
+  buildInitialRegistrationPlace,
+} from "../../components/VietnamAdministrativeFieldset.jsx";
 import { publicApi } from "../../api/publicApi.js";
 import { register, requestOtp, verifyOtp } from "../../api/authApi.js";
 
@@ -72,6 +75,11 @@ export default function AppointmentForm() {
     fullName: "",
     phone: "",
     email: "",
+    address: "",
+    identityNo: "",
+    healthInsuranceCardNumber: "",
+    registrationProvinceCode: "",
+    registrationWardCode: "",
     password: "",
     confirmPassword: "",
     reason: "",
@@ -97,6 +105,24 @@ export default function AppointmentForm() {
         fullName: form.fullName.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
+        address: form.address.trim(),
+        identityNo: form.identityNo.trim(),
+        identityDocument: "Căn cước công dân",
+        healthInsurance: {
+          cardNumber: form.healthInsuranceCardNumber.trim(),
+          initialRegistrationPlace: buildInitialRegistrationPlace({
+            provinceCode: form.registrationProvinceCode,
+            wardCode: form.registrationWardCode,
+          }).fullText,
+          initialRegistrationProvinceName: buildInitialRegistrationPlace({
+            provinceCode: form.registrationProvinceCode,
+            wardCode: form.registrationWardCode,
+          }).provinceName,
+          initialRegistrationWardName: buildInitialRegistrationPlace({
+            provinceCode: form.registrationProvinceCode,
+            wardCode: form.registrationWardCode,
+          }).wardName,
+        },
       },
       scheduleId,
       departmentId: departmentId || undefined,
@@ -106,7 +132,23 @@ export default function AppointmentForm() {
       otpVerificationId: otp.verificationId,
       paymentConfirmed: true,
     }),
-    [departmentId, endTime, form.email, form.fullName, form.phone, form.reason, otp.verificationId, scheduleId, staffId, startTime]
+    [
+      departmentId,
+      endTime,
+      form.address,
+      form.email,
+      form.fullName,
+      form.healthInsuranceCardNumber,
+      form.identityNo,
+      form.phone,
+      form.reason,
+      form.registrationProvinceCode,
+      form.registrationWardCode,
+      otp.verificationId,
+      scheduleId,
+      staffId,
+      startTime,
+    ]
   );
 
   useEffect(() => {
@@ -172,10 +214,31 @@ export default function AppointmentForm() {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
+  function handleProvinceChange(value) {
+    const nextForm = {
+      ...form,
+      registrationProvinceCode: value,
+      registrationWardCode: "",
+    };
+
+    if (registrationComplete) {
+      resetAfterIdentityChange(nextForm);
+      return;
+    }
+
+    setForm(nextForm);
+  }
+
   function validateRequiredProfile() {
     if (!form.fullName.trim()) return "Vui lòng nhập họ tên.";
     if (!form.phone.trim()) return "Vui lòng nhập số điện thoại.";
     if (!form.email.trim()) return "Vui lòng nhập email.";
+    if (!form.address.trim()) return "Vui lòng nhập địa chỉ.";
+    if (!form.identityNo.trim()) return "Vui lòng nhập số CCCD.";
+    if (!form.healthInsuranceCardNumber.trim()) return "Vui lòng nhập số thẻ BHYT.";
+    if (!form.registrationProvinceCode || !form.registrationWardCode) {
+      return "Vui lòng chọn nơi đăng ký ban đầu.";
+    }
     return "";
   }
 
@@ -276,6 +339,24 @@ export default function AppointmentForm() {
         fullName: form.fullName.trim(),
         phone: form.phone.trim(),
         email: form.email.trim(),
+        address: form.address.trim(),
+        identityNo: form.identityNo.trim(),
+        identityDocument: "Căn cước công dân",
+        healthInsurance: {
+          cardNumber: form.healthInsuranceCardNumber.trim(),
+          initialRegistrationPlace: buildInitialRegistrationPlace({
+            provinceCode: form.registrationProvinceCode,
+            wardCode: form.registrationWardCode,
+          }).fullText,
+          initialRegistrationProvinceName: buildInitialRegistrationPlace({
+            provinceCode: form.registrationProvinceCode,
+            wardCode: form.registrationWardCode,
+          }).provinceName,
+          initialRegistrationWardName: buildInitialRegistrationPlace({
+            provinceCode: form.registrationProvinceCode,
+            wardCode: form.registrationWardCode,
+          }).wardName,
+        },
         password: form.password,
       });
 
@@ -369,6 +450,44 @@ export default function AppointmentForm() {
               />
             </div>
           </div>
+          <div>
+            <label>Địa chỉ*</label>
+            <textarea
+              rows={3}
+              value={form.address}
+              onChange={(event) => handleIdentityFieldChange("address", event.target.value)}
+              readOnly={accountLocked}
+              placeholder="Số nhà, đường, thôn/ấp..."
+            />
+          </div>
+          <div className="row">
+            <div>
+              <label>Số CCCD*</label>
+              <input
+                value={form.identityNo}
+                inputMode="numeric"
+                maxLength={12}
+                onChange={(event) => handleIdentityFieldChange("identityNo", event.target.value)}
+                readOnly={accountLocked}
+                placeholder="Nhập đầy đủ số CCCD"
+              />
+            </div>
+            <div>
+              <label>Số thẻ BHYT*</label>
+              <input
+                value={form.healthInsuranceCardNumber}
+                onChange={(event) => handleIdentityFieldChange("healthInsuranceCardNumber", event.target.value)}
+                readOnly={accountLocked}
+              />
+            </div>
+          </div>
+          <VietnamAdministrativeFieldset
+            provinceCode={form.registrationProvinceCode}
+            wardCode={form.registrationWardCode}
+            disabled={accountLocked}
+            onProvinceChange={handleProvinceChange}
+            onWardChange={(value) => handleIdentityFieldChange("registrationWardCode", value)}
+          />
           <div>
             <label>Lý do khám</label>
             <textarea rows={3} value={form.reason} onChange={(event) => setForm((prev) => ({ ...prev, reason: event.target.value }))} />

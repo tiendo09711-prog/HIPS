@@ -1,5 +1,6 @@
 import React from "react";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 function getLabTitle(lab) {
@@ -12,26 +13,25 @@ function getLabTitle(lab) {
 
 export default function LabsPage({ items }) {
   return (
-    <Card title="Kết quả xét nghiệm" subtitle="Chỉ hiển thị các phiếu đã FINAL hoặc VERIFIED">
+    <Card title="Kết quả xét nghiệm" subtitle="Hiển thị các phiếu đã hoàn tất và sẵn sàng để tra cứu">
       {!items?.length ? (
         <div className="muted">Chưa có kết quả xét nghiệm đã phát hành.</div>
       ) : (
         <div className="stack-md">
           {items.map((lab) => (
-            <div className="record-box" key={lab._id}>
-              <div className="row between">
-                <div>
-                  <strong>{getLabTitle(lab)}</strong>
-                  <div className="muted top-gap">{lab.testGroup || "-"}</div>
-                </div>
-                <div className="row auto-fit">
+            <CollapsibleRecord
+              key={lab._id}
+              title={getLabTitle(lab)}
+              subtitle={lab.testGroup || "Phiếu xét nghiệm"}
+              meta={<span className="muted">{lab.verifiedAtText || lab.finalizedAtText || lab.resultAtText || "-"}</span>}
+              badges={
+                <>
                   <StatusBadge value={lab.status} />
                   {lab.status === "VERIFIED" ? <span className="badge">Đã xác nhận</span> : null}
-                  <span className="badge">{lab.verifiedAtText || lab.finalizedAtText || lab.resultAtText || "-"}</span>
-                </div>
-              </div>
-
-              <div className="list-rows top-gap">
+                </>
+              }
+            >
+              <div className="list-rows">
                 <div><strong>Chỉ định:</strong> {lab.indication || "-"}</div>
                 <div><strong>Tóm tắt:</strong> {lab.summary || "-"}</div>
                 <div><strong>Bất thường:</strong> {lab.isAbnormal ? "Có" : "Không"}</div>
@@ -65,7 +65,7 @@ export default function LabsPage({ items }) {
               </div>
 
               <div className="top-gap"><strong>Ghi chú:</strong> {lab.note || "-"}</div>
-            </div>
+            </CollapsibleRecord>
           ))}
         </div>
       )}
