@@ -251,7 +251,7 @@ export default function App() {
         waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu patient portal");
+      setError(err.message || "Không tải được dữ liệu hồ sơ bệnh nhân");
     } finally {
       setLoading(false);
     }
@@ -336,6 +336,24 @@ export default function App() {
     }));
   }
 
+  async function handleMarkAllNotificationsRead() {
+    await patientApi.markAllNotificationsRead();
+    const now = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((item) =>
+        item.isRead
+          ? item
+          : {
+              ...item,
+              isRead: true,
+              readAt: now,
+              readAtText: toDateText(now),
+            }
+      ),
+    }));
+  }
+
   if (booting) {
     return (
       <>
@@ -359,9 +377,14 @@ export default function App() {
     <>
       <ScrollToTop />
       <div className="app-shell">
-        <Header user={user} onLogout={handleLogout} unreadNotifications={unreadNotifications} />
+        <Header
+          user={user}
+          profile={data.profile}
+          onLogout={handleLogout}
+          unreadNotifications={unreadNotifications}
+        />
         <main className="container main-space">
-          {loading ? <div className="loading-box">Đang tải dữ liệu patient portal...</div> : null}
+          {loading ? <div className="loading-box">Đang tải dữ liệu hồ sơ bệnh nhân...</div> : null}
           {!loading && error ? <div className="error-box">{error}</div> : null}
           {!loading && !error ? (
             <Routes>
@@ -369,7 +392,13 @@ export default function App() {
               <Route path="/profile" element={<ProfilePage profile={data.profile} onSave={handleSaveProfile} />} />
               <Route
                 path="/notifications"
-                element={<NotificationsPage items={data.notifications} onMarkRead={handleMarkNotificationRead} />}
+                element={
+                  <NotificationsPage
+                    items={data.notifications}
+                    onMarkRead={handleMarkNotificationRead}
+                    onMarkAllRead={handleMarkAllNotificationsRead}
+                  />
+                }
               />
               <Route
                 path="/appointments"
@@ -382,7 +411,11 @@ export default function App() {
               />
               <Route
                 path="/booking"
-                element={<BookingPage appointments={data.appointments} />}
+                element={<BookingPage appointments={data.appointments} mode="booking" />}
+              />
+              <Route
+                path="/reschedule"
+                element={<BookingPage appointments={data.appointments} mode="reschedule" />}
               />
               <Route
                 path="/booking/checkout"

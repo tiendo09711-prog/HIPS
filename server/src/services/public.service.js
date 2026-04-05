@@ -11,6 +11,7 @@ const { Payment } = require("../models/Payment");
 const { generateBookingCode } = require("../utils/bookingCode");
 const { recordPayment, serializeInvoice, syncAppointmentBilling } = require("../utils/billing");
 const { ensurePatientCode } = require("../utils/patientCode");
+const { mergeProfileFields, normalizeProfileFields } = require("../utils/patientProfilePayload");
 const {
   decorateScheduleWithRuntime,
   getScheduleFutureSlots,
@@ -124,6 +125,8 @@ async function upsertPatientProfileForBooking({
   patient,
   existingPatientId = null,
 }) {
+  const normalizedProfileFields = normalizeProfileFields(patient);
+
   if (existingPatientId) {
     const profile = await PatientProfile.findOne({
       _id: existingPatientId,
@@ -131,6 +134,10 @@ async function upsertPatientProfileForBooking({
       isDeleted: { $ne: true },
     });
     if (!profile) throw new HttpError(404, "Patient profile not found");
+    mergeProfileFields(profile, normalizedProfileFields, false);
+    if (profile.isModified()) {
+      await profile.save();
+    }
     return profile;
   }
 
@@ -152,6 +159,7 @@ async function upsertPatientProfileForBooking({
         fullName: String(patient.fullName).trim(),
         phone: normalizedPhone,
         email: patient.email ? String(patient.email).trim() : "",
+        ...normalizedProfileFields,
         isActive: true,
       });
       await ensurePatientCode(profile);
@@ -176,6 +184,9 @@ async function upsertPatientProfileForBooking({
   }
   if (!profile.email && patient.email) {
     profile.email = String(patient.email).trim();
+    changed = true;
+  }
+  if (mergeProfileFields(profile, normalizedProfileFields, false)) {
     changed = true;
   }
 

@@ -22,6 +22,7 @@ const {
   bookAppointmentForPatient,
   findScheduleForBooking,
 } = require("../services/public.service");
+const { normalizeProfileFields, trimText } = require("../utils/patientProfilePayload");
 const {
   createAppointmentCancelledNotification,
   createAppointmentScheduleChangedNotifications,
@@ -33,10 +34,6 @@ const PRESCRIPTION_POPULATE_OPTIONS = [
   { path: "dispensedByStaffId", select: "fullName specialties" },
   { path: "instructionConfirmedByStaffId", select: "fullName specialties" },
 ];
-
-function trimText(value) {
-  return String(value || "").trim();
-}
 
 function normalizeOptionalDate(value, fieldName) {
   if (value === undefined || value === null || value === "") return null;
@@ -67,16 +64,7 @@ function normalizeProfileUpdate(body = {}) {
     dob: normalizeOptionalDate(body.dob, "dob"),
     phone,
     email: trimText(body.email),
-    address: trimText(body.address),
-    identityNo: trimText(body.identityNo),
-    identityDocument: trimText(body.identityDocument),
-    healthInsurance: {
-      insuranceObject: trimText(body.healthInsurance?.insuranceObject),
-      cardNumber: trimText(body.healthInsurance?.cardNumber),
-      initialRegistrationPlace: trimText(body.healthInsurance?.initialRegistrationPlace),
-      benefitLevel: trimText(body.healthInsurance?.benefitLevel),
-      referralPaper: trimText(body.healthInsurance?.referralPaper),
-    },
+    ...normalizeProfileFields(body),
     emergencyContact: {
       name: trimText(body.emergencyContact?.name),
       phone: trimText(body.emergencyContact?.phone),
@@ -731,6 +719,28 @@ const markMyNotificationRead = asyncHandler(async (req, res) => {
   res.json({ item });
 });
 
+const markAllMyNotificationsRead = asyncHandler(async (req, res) => {
+  const profile = await getPatientProfileByUser(req);
+  const readAt = new Date();
+
+  await Notification.updateMany(
+    {
+      tenantId: req.user.tenantId,
+      patientId: profile._id,
+      isRead: { $ne: true },
+    },
+    {
+      $set: {
+        isRead: true,
+        readAt,
+        updatedAt: readAt,
+      },
+    }
+  );
+
+  res.json({ success: true, readAt });
+});
+
 module.exports = {
   createMyAppointment,
   getMyProfile,
@@ -746,4 +756,5 @@ module.exports = {
   payMyPayment,
   getMyNotifications,
   markMyNotificationRead,
+  markAllMyNotificationsRead,
 };

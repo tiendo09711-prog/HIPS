@@ -1,18 +1,51 @@
 import React, { useState } from "react";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 function summarizeChannels(deliveries = []) {
   if (!deliveries.length) return "-";
-  return deliveries.map((item) => `${item.channel}: ${item.status}`).join(" | ");
+  const channelLabels = {
+    IN_APP: "Trên hệ thống",
+    SMS: "Tin nhắn",
+    EMAIL: "Email",
+  };
+  const statusLabels = {
+    SENT: "đã gửi",
+    PENDING: "đang chờ",
+    SKIPPED: "đã bỏ qua",
+    CANCELLED: "đã hủy",
+  };
+  return deliveries
+    .map((item) => `${channelLabels[item.channel] || item.channel}: ${statusLabels[item.status] || item.status}`)
+    .join(" | ");
 }
 
-export default function NotificationsPage({ items, onMarkRead }) {
+function summarizeMessage(message) {
+  const text = String(message || "").trim();
+  if (!text) return "-";
+  return text.length > 110 ? `${text.slice(0, 107)}...` : text;
+}
+
+function getNotificationTypeLabel(value) {
+  const labels = {
+    PRESCRIPTION_READY: "Đơn thuốc",
+    LAB_RESULT_READY: "Kết quả xét nghiệm",
+    APPOINTMENT_REMINDER: "Nhắc lịch khám",
+    APPOINTMENT_BOOKED: "Đặt lịch thành công",
+    APPOINTMENT_RESCHEDULED: "Đổi lịch khám",
+    APPOINTMENT_CANCELLED: "Hủy lịch khám",
+  };
+  return labels[String(value || "").toUpperCase()] || value || "Thông báo";
+}
+
+export default function NotificationsPage({ items, onMarkRead, onMarkAllRead }) {
   const [loadingId, setLoadingId] = useState("");
+  const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleMarkRead(id) {
-    if (!onMarkRead) return;
+  async function handleOpenNotification(id, isRead) {
+    if (isRead || !onMarkRead || loadingId === id) return;
     setLoadingId(id);
     setError("");
     try {
@@ -24,35 +57,58 @@ export default function NotificationsPage({ items, onMarkRead }) {
     }
   }
 
+  async function handleMarkAll() {
+    if (!onMarkAllRead) return;
+    setMarkingAll(true);
+    setError("");
+    try {
+      await onMarkAllRead();
+    } catch (err) {
+      setError(err.message || "Không thể đánh dấu tất cả đã đọc");
+    } finally {
+      setMarkingAll(false);
+    }
+  }
+
+  const unreadCount = (items || []).filter((item) => !item.isRead).length;
+
   return (
-    <Card title="Thông báo tự động" subtitle="Xác nhận đặt lịch, reminder, kết quả xét nghiệm và đơn thuốc sẵn sàng">
+    <Card
+      title="Thông báo tự động"
+      subtitle="Theo dõi nhắc hẹn, cập nhật kết quả xét nghiệm, đơn thuốc và các thông tin liên quan đến lịch khám"
+      actions={
+        items?.length ? (
+          <button className="btn" type="button" disabled={markingAll || unreadCount === 0} onClick={handleMarkAll}>
+            {markingAll ? "Đang cập nhật..." : "Đánh dấu tất cả đã đọc"}
+          </button>
+        ) : null
+      }
+    >
       {error ? <div className="error-box">{error}</div> : null}
       {!items?.length ? (
         <div className="muted">Chưa có thông báo nào.</div>
       ) : (
         <div className="stack-md">
           {items.map((item) => (
-            <div className="record-box" key={item._id}>
-              <div className="row between">
-                <div className="stack-sm">
-                  <div className="row">
-                    <span className="badge">{item.type || "NOTICE"}</span>
-                    <StatusBadge value={item.status} />
-                    {!item.isRead ? <span className="badge badge-warn">UNREAD</span> : null}
-                  </div>
-                  <strong>{item.title || "Thông báo"}</strong>
-                </div>
-                {!item.isRead ? (
-                  <button
-                    className="btn"
-                    disabled={loadingId === item._id}
-                    onClick={() => handleMarkRead(item._id)}
-                  >
-                    {loadingId === item._id ? "Đang cập nhật..." : "Đánh dấu đã đọc"}
-                  </button>
-                ) : null}
-              </div>
-
+            <CollapsibleRecord
+              key={item._id}
+              title={item.title || "Thông báo"}
+              subtitle={summarizeMessage(item.message)}
+              meta={
+                <span className="muted">
+                  {item.createdAtText || "-"}
+                  {loadingId === item._id ? " • đang cập nhật" : ""}
+                </span>
+              }
+              badges={
+                <>
+                  <span className="badge">{getNotificationTypeLabel(item.type)}</span>
+                  <StatusBadge value={item.status} />
+                  {!item.isRead ? <span className="badge badge-warn">Mới</span> : null}
+                </>
+              }
+              onOpen={() => handleOpenNotification(item._id, item.isRead)}
+            >
               <div>{item.message || "-"}</div>
               <div className="list-rows muted">
                 <div><strong>Tạo lúc:</strong> {item.createdAtText || "-"}</div>
@@ -60,7 +116,7 @@ export default function NotificationsPage({ items, onMarkRead }) {
                 <div><strong>Kênh:</strong> {summarizeChannels(item.deliveries)}</div>
                 <div><strong>Đã đọc:</strong> {item.readAtText || (item.isRead ? "Đã đọc" : "Chưa đọc")}</div>
               </div>
-            </div>
+            </CollapsibleRecord>
           ))}
         </div>
       )}
