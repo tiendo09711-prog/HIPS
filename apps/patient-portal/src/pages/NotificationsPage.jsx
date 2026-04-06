@@ -74,8 +74,7 @@ export default function NotificationsPage({ items, onMarkRead, onMarkAllRead }) 
 
   return (
     <Card
-      title="Thông báo tự động"
-      subtitle="Theo dõi nhắc hẹn, cập nhật kết quả xét nghiệm, đơn thuốc và các thông tin liên quan đến lịch khám"
+      title="Thông Báo"
       actions={
         items?.length ? (
           <button className="btn" type="button" disabled={markingAll || unreadCount === 0} onClick={handleMarkAll}>

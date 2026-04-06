@@ -130,7 +130,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
       <PageHero
         kicker={caps.canEditDiagnosis ? "Bệnh án" : "Tiếp nhận ban đầu"}
         title={caps.canEditDiagnosis ? "Bệnh án" : "Tiếp nhận ban đầu"}
-        description="Thông tin hành chính, lý do khám và dấu hiệu sinh tồn được sắp gọn để mở đúng hồ sơ và cập nhật liên tục trong ca trực."
+        description="Thông tin hành chính, lý do khám và dấu hiệu sinh tồn của bệnh nhân"
         aside={
           selectedAppointment ? (
             <div className="staff-highlight-card">
@@ -144,7 +144,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
       />
 
       <Reveal delay={80}>
-        <Card title="Chọn lịch hẹn" subtitle="Hồ sơ khám được ưu tiên mở đúng theo lịch hẹn đang theo dõi">
+        <Card title="Chọn lịch hẹn" >
           {!appointments?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
           ) : (
@@ -166,7 +166,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
 
       {selectedAppointment ? (
         <Reveal delay={120}>
-          <Card title="Thông tin bệnh nhân" subtitle="Các thông tin hành chính và bảo hiểm được nhóm lại để tra cứu nhanh trước khi cập nhật hồ sơ">
+          <Card title="Thông tin bệnh nhân">
             <div className="grid two-grid">
               <div className="staff-info-list">
                 <div className="staff-info-item">
@@ -211,7 +211,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
       ) : null}
 
       <Reveal delay={160}>
-        <Card title={caps.canEditDiagnosis ? "Bệnh án" : "Phiếu tiếp nhận"} subtitle="Biểu mẫu bệnh án được trình bày gọn để cập nhật nhanh và hạn chế bỏ sót thông tin">
+        <Card title={caps.canEditDiagnosis ? "Bệnh án" : "Phiếu tiếp nhận"} >
           {loading ? <div className="loading-box">Đang tải hồ sơ...</div> : null}
           {context?.medicalRecord ? <div className="staff-empty-state">Cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}</div> : null}
           {!caps.canEditDiagnosis ? <div className="staff-empty-state">Chỉ cập nhật phần tiếp nhận ban đầu.</div> : null}

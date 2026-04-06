@@ -162,9 +162,7 @@ export default function DashboardPage({ data }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Điều phối nghiệp vụ"
         title={`Xin chào, ${profile?.fullName || "nhân sự"}`}
-        description="Toàn bộ đầu việc trong ca trực được sắp theo mức ưu tiên để bạn theo dõi nhanh, mở đúng hồ sơ và xử lý mạch lạc hơn."
         actions={primaryActions}
         stats={[
           {
@@ -226,41 +224,25 @@ export default function DashboardPage({ data }) {
         </div>
       </Reveal>
 
-      <div className="grid two-grid">
-        <Reveal delay={80}>
-          <Card title="Tổng quan ca trực" subtitle="Những thông tin quan trọng cần sẵn sàng khi bắt đầu ca trực">
-            <div className="staff-summary-grid">
-              {shiftSummary.map((item) => (
-                <div className="staff-summary-item" key={item.label}>
-                  <div className="staff-summary-label">{item.label}</div>
-                  <div className="staff-summary-value">{item.value}</div>
-                  <div className="staff-summary-note">{item.note}</div>
+      <Reveal delay={120}>
+        <Card title="Luồng việc đang mở">
+          {!operationalFocus.length ? (
+            <div className="staff-empty-state">Không có dữ liệu nghiệp vụ để hiển thị.</div>
+          ) : (
+            <div className="staff-flow-list">
+              {operationalFocus.map((item) => (
+                <div className="staff-flow-item" key={item.title}>
+                  <div className="staff-flow-copy">
+                    <div className="staff-flow-title">{item.title}</div>
+                    <div className="staff-flow-note">{item.note}</div>
+                  </div>
+                  <div className="staff-flow-count">{item.count}</div>
                 </div>
               ))}
             </div>
-          </Card>
-        </Reveal>
-
-        <Reveal delay={140}>
-          <Card title="Luồng việc đang mở" subtitle="Các đầu việc đang mở được nhóm lại để nhìn nhanh nơi cần ưu tiên trước">
-            {!operationalFocus.length ? (
-              <div className="staff-empty-state">Không có dữ liệu nghiệp vụ để hiển thị.</div>
-            ) : (
-              <div className="staff-flow-list">
-                {operationalFocus.map((item) => (
-                  <div className="staff-flow-item" key={item.title}>
-                    <div className="staff-flow-copy">
-                      <div className="staff-flow-title">{item.title}</div>
-                      <div className="staff-flow-note">{item.note}</div>
-                    </div>
-                    <div className="staff-flow-count">{item.count}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </Reveal>
-      </div>
+          )}
+        </Card>
+      </Reveal>
     </div>
   );
 }

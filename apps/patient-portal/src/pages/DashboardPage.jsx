@@ -87,7 +87,6 @@ export default function DashboardPage({ data }) {
       <PageHero
         kicker="Khu vực bệnh nhân"
         title={`Xin chào, ${profile?.fullName || "bệnh nhân"}`}
-        description="Theo dõi lịch khám, bệnh án, kết quả cận lâm sàng và các khoản thanh toán trong một không gian riêng tư, dễ đọc hơn và rõ ưu tiên hơn."
         actions={[
           <Link key="profile" className="btn primary" to="/profile">Xem hồ sơ</Link>,
           <Link key="booking" className="btn" to="/booking">Đặt lịch</Link>,
@@ -140,7 +139,7 @@ export default function DashboardPage({ data }) {
 
       <div className="grid two-grid patient-page-overview-grid">
         <Reveal delay={90}>
-          <Card title="Thông tin nhanh" subtitle="Thông tin hành chính và BHYT được ưu tiên hiển thị">
+          <Card title="Thông tin nhanh" subtitle="Thông tin bệnh nhân">
             <div className="patient-info-list">
               <div className="patient-info-item">
                 <div className="patient-info-label">Mã bệnh nhân</div>
@@ -213,7 +212,7 @@ export default function DashboardPage({ data }) {
       <Reveal delay={210}>
         <Card
           title="Thông báo gần đây"
-          subtitle="Nhắc lịch, kết quả và cập nhật hồ sơ được nhóm lại để dễ theo dõi"
+          
           actions={<Link className="btn" to="/notifications">Mở tất cả</Link>}
         >
           {!recentNotifications.length ? (

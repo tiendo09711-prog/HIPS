@@ -224,7 +224,6 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
       <PageHero
         kicker={caps.isPharmacist ? "Nhà thuốc" : "Kê đơn"}
         title={caps.isPharmacist ? "Cấp phát thuốc" : "Đơn thuốc"}
-        description="Danh sách đơn thuốc được sắp theo từng hồ sơ để giao diện gọn gàng hơn, đồng thời vẫn thuận tiện cho duyệt đơn và cấp phát."
         stats={[
           { label: "Tổng đơn", value: prescriptions.length, note: "Số đơn đang hiển thị" },
           { label: "Chờ duyệt", value: waitingApprove, note: "Đơn đủ điều kiện bác sĩ duyệt" },
@@ -247,7 +246,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
 
       {caps.canPrescribe ? (
         <Reveal delay={80}>
-          <Card title="Kê đơn thuốc" subtitle="Chọn lịch hẹn và mở lại đơn hiện có khi cần cập nhật">
+          <Card title="Kê đơn thuốc" subtitle="Chọn lịch hẹn và mở lại đơn hiện có">
             {!appointments?.length ? (
               <div className="staff-empty-state">Chưa có lịch hẹn.</div>
             ) : (
@@ -284,7 +283,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
       {error ? <div className="error-box">{error}</div> : null}
 
       <Reveal delay={120}>
-        <Card title={caps.isPharmacist ? "Danh sách xử lý" : "Danh sách đơn thuốc"} subtitle="Mỗi đơn được thu gọn theo hồ sơ để dễ theo dõi và thao tác">
+        <Card title={caps.isPharmacist ? "Danh sách xử lý" : "Danh sách đơn thuốc"} >
           {!prescriptions.length ? (
             <div className="staff-empty-state">Chưa có đơn thuốc.</div>
           ) : (
@@ -393,7 +392,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
 
       {caps.canPrescribe ? (
         <Reveal delay={160}>
-          <Card title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn mới"} subtitle="Biểu mẫu kê đơn được sắp lại gọn gàng để nhập nhanh và dễ kiểm tra">
+          <Card title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn mới"} >
             <form className="form" onSubmit={handleSubmit}>
               <div>
                 <label>Trạng thái đơn</label>

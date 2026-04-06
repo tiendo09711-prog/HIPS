@@ -20,7 +20,7 @@ export default function PrescriptionsPage({ items }) {
   return (
     <Card
       title="Đơn thuốc"
-      subtitle="Theo dõi trạng thái duyệt đơn, tình trạng lĩnh thuốc và xác nhận hướng dẫn sử dụng."
+      
     >
       {!items?.length ? (
         <div className="muted">Chưa có đơn thuốc.</div>
