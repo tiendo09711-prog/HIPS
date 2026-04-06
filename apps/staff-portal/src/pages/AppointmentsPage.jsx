@@ -135,12 +135,12 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       <PageHero
         kicker={caps.isNurse ? "Tiếp đón" : "Khám bệnh"}
         title={caps.isNurse ? "Tiếp đón và theo dõi bệnh nhân" : "Khám và theo dõi bệnh nhân"}
-        description="Danh sách lịch hẹn được rút gọn theo từng hồ sơ để staff quét nhanh thông tin chính, chỉ mở chi tiết khi cần xử lý sâu hơn."
+        description="Danh sách lịch hẹn được rút gọn theo từng hồ sơ để nhìn nhanh thông tin chính và mở sâu khi cần xử lý."
         stats={[
           { label: "Tổng lịch hẹn", value: stats.total, note: "Tất cả lịch đã đồng bộ" },
-          { label: "Chờ xử lý", value: stats.pending, note: "PENDING và CONFIRMED" },
-          { label: "Đang khám", value: stats.checkedIn, note: "Đã check-in hoặc đang được xử lý" },
-          { label: "Hoàn tất", value: stats.done, note: "Đã kết thúc quy trình khám" },
+          { label: "Chờ xử lý", value: stats.pending, note: "Lịch đang chờ xác nhận hoặc tiếp nhận" },
+          { label: "Đang khám", value: stats.checkedIn, note: "Hồ sơ đã check-in và đang theo dõi" },
+          { label: "Hoàn tất", value: stats.done, note: "Các lượt khám đã kết thúc quy trình" },
         ]}
         aside={
           filteredItems[0] ? (
@@ -158,7 +158,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       />
 
       <Reveal delay={80}>
-        <Card title="Bộ lọc lịch hẹn" subtitle="Giữ nguyên logic tra cứu hiện tại nhưng gom lại gọn hơn cho thao tác hằng ngày">
+        <Card title="Bộ lọc lịch hẹn" subtitle="Tra cứu nhanh theo tên bệnh nhân, khoa và trạng thái lịch hẹn">
           {error ? <div className="error-box">{error}</div> : null}
           {!items?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
@@ -176,12 +176,12 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                 <label>Trạng thái</label>
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                   <option value="ALL">Tất cả</option>
-                  <option value="PENDING">PENDING</option>
-                  <option value="CONFIRMED">CONFIRMED</option>
-                  <option value="CHECKED_IN">CHECKED_IN</option>
-                  <option value="DONE">DONE</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                  <option value="NO_SHOW">NO_SHOW</option>
+                  <option value="PENDING">Chờ xử lý</option>
+                  <option value="CONFIRMED">Đã xác nhận</option>
+                  <option value="CHECKED_IN">Đã check-in</option>
+                  <option value="DONE">Đã hoàn tất</option>
+                  <option value="CANCELLED">Đã hủy</option>
+                  <option value="NO_SHOW">Vắng mặt</option>
                 </select>
               </div>
             </div>
@@ -190,7 +190,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       </Reveal>
 
       <Reveal delay={120}>
-        <Card title="Danh sách lịch hẹn" subtitle="Mỗi lịch được hiển thị dạng preview trước, mở ra khi cần thao tác chi tiết">
+        <Card title="Danh sách lịch hẹn" subtitle="Mỗi lịch được thu gọn để màn hình trực quan và dễ theo dõi hơn">
           {!items?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
           ) : !filteredItems.length ? (
@@ -343,7 +343,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                     ) : null}
                     {isBlockedByDiagnosis ? (
                       <div className="table-inline-warning">
-                        Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong Bệnh án.
+                        Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong bệnh án.
                       </div>
                     ) : null}
                   </CollapsibleRecord>

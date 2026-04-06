@@ -181,7 +181,7 @@ export default function App() {
         paymentWorklist: normalizePayments(paymentWorklistRes.items),
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu staff portal");
+      setError(err.message || "Không tải được dữ liệu làm việc");
     } finally {
       setLoading(false);
     }
@@ -303,7 +303,7 @@ export default function App() {
     return (
       <div className="center-shell app-shell">
         <Reveal className="card card-loading-state">
-          <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>
+          <div className="loading-box">Đang kiểm tra phiên đăng nhập...</div>
         </Reveal>
       </div>
     );
@@ -317,7 +317,7 @@ export default function App() {
       <main className="app-main container staff-main">
         {loading ? (
           <Reveal className="page-feedback-shell">
-            <div className="loading-box">Đang tải dữ liệu staff portal...</div>
+            <div className="loading-box">Đang tải dữ liệu vận hành...</div>
           </Reveal>
         ) : null}
         {!loading && error ? (

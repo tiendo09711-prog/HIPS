@@ -53,16 +53,16 @@ export default function ProfilePage({ profile, onChangePassword }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Hồ sơ staff"
-        title="Hồ sơ staff"
-        description="Thông tin nhận diện, chuyên môn và bảo mật tài khoản được gom thành một không gian ngắn gọn, dễ kiểm tra định kỳ."
+        kicker="Hồ sơ cá nhân"
+        title="Hồ sơ nhân sự"
+        description="Thông tin nhận diện, chuyên môn và bảo mật tài khoản được sắp gọn để dễ kiểm tra và cập nhật khi cần."
       />
 
       <div className="grid two-grid">
         <Reveal delay={80}>
-          <Card title="Thông tin cá nhân" subtitle="Tổng hợp các trường đang được dùng xuyên suốt trong Staff Portal">
+          <Card title="Thông tin cá nhân" subtitle="Tổng hợp các thông tin nhận diện và chuyên môn đang sử dụng trong hệ thống">
             {!profile ? (
-              <div className="staff-empty-state">Không tìm thấy hồ sơ staff.</div>
+              <div className="staff-empty-state">Không tìm thấy hồ sơ nhân sự.</div>
             ) : (
               <div className="staff-info-list">
                 <div className="staff-info-item">
@@ -88,7 +88,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
                   </div>
                 </div>
                 <div className="staff-info-item">
-                  <div className="staff-info-label">Điện thoại / license</div>
+                  <div className="staff-info-label">Điện thoại / chứng chỉ</div>
                   <div className="staff-info-value">
                     {profile.phone || "-"} | {profile.licenseNo || "-"}
                   </div>
@@ -99,7 +99,7 @@ export default function ProfilePage({ profile, onChangePassword }) {
         </Reveal>
 
         <Reveal delay={140}>
-          <Card title="Đổi mật khẩu" subtitle="Giữ nguyên rule kiểm tra mật khẩu, chỉ trình bày lại để thao tác thoải mái hơn">
+          <Card title="Đổi mật khẩu" subtitle="Biểu mẫu ngắn gọn, rõ ràng và an toàn cho việc cập nhật tài khoản">
             <form className="form" onSubmit={handleSubmit}>
               <div>
                 <label>Mật khẩu hiện tại</label>
