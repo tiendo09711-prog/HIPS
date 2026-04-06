@@ -3,6 +3,12 @@ import { Link, NavLink } from "react-router-dom";
 import { getVisibleNavItems } from "../utils/staffAccess.js";
 import BrandMark from "./BrandMark.jsx";
 
+const STAFF_WORKSPACE_LABEL = import.meta.env.VITE_STAFF_WORKSPACE_LABEL || "Không gian làm việc của nhân viên";
+const STAFF_PORTAL_LABEL = import.meta.env.VITE_STAFF_PORTAL_LABEL || "Staff Portal";
+const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
+const STAFF_BRAND_MOTTO =
+  import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
+
 export default function Header({ user, profile, onLogout }) {
   const navItems = getVisibleNavItems(profile);
   const displayName = profile?.fullName || user?.username || "Nhân sự";
@@ -13,9 +19,7 @@ export default function Header({ user, profile, onLogout }) {
     <header className="staff-header">
       <div className="staff-topbar">
         <div className="container staff-topbar-inner">
-          <div className="staff-topbar-copy">
-            Kết nối tiếp đón, khám bệnh, cận lâm sàng, nhà thuốc và thu ngân trong một nhịp vận hành thống nhất.
-          </div>
+          <div className="staff-topbar-copy">{STAFF_WORKSPACE_LABEL}</div>
 
           <div className="staff-topbar-actions">
             {user ? (
@@ -40,18 +44,17 @@ export default function Header({ user, profile, onLogout }) {
           <Link className="staff-brand" to="/">
             <BrandMark />
             <div className="staff-brand-copy">
-              <div className="staff-brand-kicker">Khối vận hành</div>
-              <div className="staff-brand-title">HIPS Hospital</div>
-              <div className="staff-brand-subtitle">Hệ thống điều hành bệnh viện</div>
+              <div className="staff-brand-kicker">{STAFF_PORTAL_LABEL}</div>
+              <div className="staff-brand-title">{HOSPITAL_NAME}</div>
             </div>
           </Link>
 
           <div className="staff-brand-message">
-            <div className="staff-brand-slogan">
-              Nhịp trực mạch lạc, ưu tiên rõ ràng và xử lý nhanh ở từng điểm chạm chăm sóc.
-            </div>
-            <div className="staff-brand-note">
-              {roleLabel} • {departmentName}
+            <div className="staff-brand-slogan">{STAFF_BRAND_MOTTO}</div>
+            <div className="staff-brand-note" aria-label={`${roleLabel} - ${departmentName}`}>
+              <span className="staff-brand-note-pill">{roleLabel}</span>
+              <span className="staff-brand-note-separator" aria-hidden="true" />
+              <span className="staff-brand-note-pill is-secondary">{departmentName}</span>
             </div>
           </div>
         </div>
