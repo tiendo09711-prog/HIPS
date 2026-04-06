@@ -98,6 +98,56 @@ function assertAppointmentOperational(appointment, message = "Appointment is no 
   return appointment;
 }
 
+function getMissingDiagnosisFields(record) {
+  const missing = [];
+
+  if (!String(record?.diagnosis?.code || "").trim()) {
+    missing.push("Mã ICD");
+  }
+  if (!String(record?.diagnosis?.name || "").trim()) {
+    missing.push("Tên chẩn đoán");
+  }
+
+  return missing;
+}
+
+function formatMissingDiagnosisFields(fields = []) {
+  if (!fields.length) return "";
+  if (fields.length === 1) return fields[0];
+  return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
+}
+
+async function assertDiagnosisReadyForCompletion(req, appointment) {
+  const encounter = await Encounter.findOne({
+    tenantId: req.user.tenantId,
+    appointmentId: appointment._id,
+  }).lean();
+
+  if (!encounter) {
+    throw new HttpError(
+      409,
+      "Chưa thể hoàn tất khám. Vui lòng cập nhật Mã ICD và Tên chẩn đoán trong Bệnh án trước."
+    );
+  }
+
+  const medicalRecord = await MedicalRecord.findOne({
+    tenantId: req.user.tenantId,
+    encounterId: encounter._id,
+  })
+    .sort({ updatedAt: -1, _id: -1 })
+    .lean();
+
+  const missingFields = getMissingDiagnosisFields(medicalRecord);
+  if (missingFields.length) {
+    throw new HttpError(
+      409,
+      `Chưa thể hoàn tất khám. Vui lòng cập nhật ${formatMissingDiagnosisFields(missingFields)} trong Bệnh án trước.`
+    );
+  }
+
+  return { encounter, medicalRecord };
+}
+
 function looksLikeBcryptHash(value) {
   return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
 }
@@ -1187,6 +1237,10 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     throw new HttpError(403, "Invalid appointment status");
   }
 
+  if (status === "DONE") {
+    await assertDiagnosisReadyForCompletion(req, appointment);
+  }
+
   const updated = await Appointment.findOneAndUpdate(
     { _id: req.params.id, ...buildAssignedAppointmentFilter({ staffProfile, staffType: normalizeStaffType(staffProfile.staffType) }, req.user.tenantId) },
     { $set: { status } },
@@ -1308,8 +1362,8 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
 
   if (ctx.canEditDiagnosis) {
     updateData.diagnosis = {
-      code: diagnosis?.code || "",
-      name: diagnosis?.name || "",
+      code: String(diagnosis?.code || "").trim(),
+      name: String(diagnosis?.name || "").trim(),
     };
   }
 
