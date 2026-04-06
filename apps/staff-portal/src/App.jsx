@@ -4,6 +4,7 @@ import { staffApi } from "./api/staffApi.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import Reveal from "./components/Reveal.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import SchedulePage from "./pages/SchedulePage.jsx";
@@ -313,6 +314,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <ScrollToTop />
       <Header user={user} profile={data.profile} onLogout={handleLogout} />
       <main className="app-main container staff-main">
         {loading ? (
@@ -399,7 +401,7 @@ export default function App() {
           </Routes>
         ) : null}
       </main>
-      <Footer />
+      <Footer profile={data.profile} />
     </div>
   );
 }

@@ -184,7 +184,6 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
       <PageHero
         kicker={caps.isTechnician ? "Cận lâm sàng" : "Chỉ định xét nghiệm"}
         title={caps.isTechnician ? "Cận lâm sàng" : "Phiếu xét nghiệm"}
-        description="Danh sách phiếu xét nghiệm được thu gọn theo từng hồ sơ, phần thao tác chi tiết chỉ mở khi cần xử lý trực tiếp."
         stats={[
           { label: "Phiếu", value: labs.length, note: "Tổng số phiếu đang hiển thị" },
           { label: "Đang xử lý", value: activeCount, note: "Các phiếu chưa hoàn tất hoặc chưa hủy" },
@@ -205,7 +204,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
 
       {caps.canOrderLabs ? (
         <Reveal delay={80}>
-          <Card title="Chỉ định xét nghiệm" subtitle="Tạo phiếu mới nhanh gọn, tập trung vào các thông tin cần thiết">
+          <Card title="Chỉ định xét nghiệm" >
             {!appointments?.length ? (
               <div className="staff-empty-state">Chưa có lịch hẹn.</div>
             ) : (
@@ -248,7 +247,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
       ) : null}
 
       <Reveal delay={120}>
-        <Card title={caps.isTechnician ? "Danh sách xử lý" : "Danh sách phiếu xét nghiệm"} subtitle="Mỗi phiếu hiển thị ngắn gọn để theo dõi nhanh và mở sâu khi cần thao tác">
+        <Card title={caps.isTechnician ? "Danh sách xử lý" : "Danh sách phiếu xét nghiệm"}>
           {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
@@ -322,7 +321,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
 
       {selectedLab ? (
         <Reveal delay={160}>
-          <Card title={`Chi tiết phiếu: ${getLabTitle(selectedLab)}`} subtitle="Khu vực tập trung toàn bộ thao tác của phiếu đang chọn">
+          <Card title={`Chi tiết phiếu: ${getLabTitle(selectedLab)}`}>
             <div className="stack-lg">
               <div className="staff-record-grid">
                 <div className="staff-detail-panel">

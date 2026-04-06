@@ -135,7 +135,6 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       <PageHero
         kicker={caps.isNurse ? "Tiếp đón" : "Khám bệnh"}
         title={caps.isNurse ? "Tiếp đón và theo dõi bệnh nhân" : "Khám và theo dõi bệnh nhân"}
-        description="Danh sách lịch hẹn được rút gọn theo từng hồ sơ để nhìn nhanh thông tin chính và mở sâu khi cần xử lý."
         stats={[
           { label: "Tổng lịch hẹn", value: stats.total, note: "Tất cả lịch đã đồng bộ" },
           { label: "Chờ xử lý", value: stats.pending, note: "Lịch đang chờ xác nhận hoặc tiếp nhận" },
@@ -158,7 +157,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       />
 
       <Reveal delay={80}>
-        <Card title="Bộ lọc lịch hẹn" subtitle="Tra cứu nhanh theo tên bệnh nhân, khoa và trạng thái lịch hẹn">
+        <Card title="Bộ lọc lịch hẹn" >
           {error ? <div className="error-box">{error}</div> : null}
           {!items?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
@@ -190,7 +189,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       </Reveal>
 
       <Reveal delay={120}>
-        <Card title="Danh sách lịch hẹn" subtitle="Mỗi lịch được thu gọn để màn hình trực quan và dễ theo dõi hơn">
+        <Card title="Danh sách lịch hẹn" >
           {!items?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
           ) : !filteredItems.length ? (

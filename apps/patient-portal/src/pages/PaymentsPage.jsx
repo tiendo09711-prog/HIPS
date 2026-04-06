@@ -23,7 +23,6 @@ export default function PaymentsPage({ items }) {
   return (
     <Card
       title="Hóa đơn và lịch sử thanh toán"
-      subtitle="Theo dõi các khoản tạm ứng, thanh toán và hoàn tiền liên quan đến quá trình khám chữa bệnh."
     >
       {!items?.length ? (
         <div className="muted">Chưa có dữ liệu thanh toán.</div>

@@ -13,7 +13,7 @@ function getLabTitle(lab) {
 
 export default function LabsPage({ items }) {
   return (
-    <Card title="Kết quả xét nghiệm" subtitle="Hiển thị các phiếu đã hoàn tất và sẵn sàng để tra cứu">
+    <Card title="Kết quả xét nghiệm" >
       {!items?.length ? (
         <div className="muted">Chưa có kết quả xét nghiệm đã phát hành.</div>
       ) : (

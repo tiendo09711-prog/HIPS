@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { getVisibleNavItems } from "../utils/staffAccess.js";
 import BrandMark from "./BrandMark.jsx";
@@ -9,11 +9,47 @@ const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
 const STAFF_BRAND_MOTTO =
   import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="staff-menu-trigger-icon">
+      <path
+        d="M4 6.75C4 6.34 4.34 6 4.75 6h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 6.75Zm0 5.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 12Zm0 5.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 17.25Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export default function Header({ user, profile, onLogout }) {
   const navItems = getVisibleNavItems(profile);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const displayName = profile?.fullName || user?.username || "Nhân sự";
   const roleLabel = profile?.staffLabel || "Nhân sự y tế";
   const departmentName = profile?.department?.name || "Điều phối liên khoa";
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   return (
     <header className="staff-header">
@@ -41,13 +77,26 @@ export default function Header({ user, profile, onLogout }) {
 
       <div className="staff-header-main">
         <div className="container staff-header-main-inner">
-          <Link className="staff-brand" to="/">
-            <BrandMark />
-            <div className="staff-brand-copy">
-              <div className="staff-brand-kicker">{STAFF_PORTAL_LABEL}</div>
-              <div className="staff-brand-title">{HOSPITAL_NAME}</div>
-            </div>
-          </Link>
+          <div className="staff-brand-side">
+            <button
+              type="button"
+              className={`staff-menu-trigger${isMenuOpen ? " active" : ""}`}
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-controls="staff-drawer-nav"
+              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+            >
+              <MenuIcon />
+            </button>
+
+            <Link className="staff-brand" to="/" onClick={() => setIsMenuOpen(false)}>
+              <BrandMark />
+              <div className="staff-brand-copy">
+                <div className="staff-brand-kicker">{STAFF_PORTAL_LABEL}</div>
+                <div className="staff-brand-title">{HOSPITAL_NAME}</div>
+              </div>
+            </Link>
+          </div>
 
           <div className="staff-brand-message">
             <div className="staff-brand-slogan">{STAFF_BRAND_MOTTO}</div>
@@ -60,20 +109,51 @@ export default function Header({ user, profile, onLogout }) {
         </div>
       </div>
 
-      <div className="staff-nav-shell">
-        <nav className="container staff-nav">
+      <div
+        className={`staff-drawer-backdrop${isMenuOpen ? " active" : ""}`}
+        onClick={() => setIsMenuOpen(false)}
+        aria-hidden={!isMenuOpen}
+      />
+
+      <aside
+        id="staff-drawer-nav"
+        className={`staff-drawer${isMenuOpen ? " active" : ""}`}
+        aria-hidden={!isMenuOpen}
+      >
+        <div className="staff-drawer-header">
+          <div>
+            
+            <div className="staff-drawer-title">{displayName}</div>
+          </div>
+          <button
+            type="button"
+            className="staff-drawer-close"
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Đóng menu điều hướng"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="staff-drawer-meta">
+          <span className="staff-brand-note-pill">{roleLabel}</span>
+          <span className="staff-brand-note-pill is-secondary">{departmentName}</span>
+        </div>
+
+        <nav className="staff-drawer-nav">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === "/"}
-              className={({ isActive }) => `staff-nav-link${isActive ? " active" : ""}`}
+              className={({ isActive }) => `staff-drawer-link${isActive ? " active" : ""}`}
+              onClick={() => setIsMenuOpen(false)}
             >
               {item.label}
             </NavLink>
           ))}
         </nav>
-      </div>
+      </aside>
     </header>
   );
 }

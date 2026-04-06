@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import Card from "../components/Card.jsx";
-import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 
 const emptyPasswordForm = {
@@ -52,12 +51,6 @@ export default function ProfilePage({ profile, onChangePassword }) {
 
   return (
     <div className="stack-lg">
-      <PageHero
-        kicker="Hồ sơ cá nhân"
-        title="Hồ sơ nhân sự"
-        description="Thông tin nhận diện, chuyên môn và bảo mật tài khoản được sắp gọn để dễ kiểm tra và cập nhật khi cần."
-      />
-
       <div className="grid two-grid">
         <Reveal delay={80}>
           <Card title="Thông tin cá nhân" subtitle="Tổng hợp các thông tin nhận diện và chuyên môn đang sử dụng trong hệ thống">

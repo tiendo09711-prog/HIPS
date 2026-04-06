@@ -4,14 +4,6 @@ import { patientApi } from "../api/patientApi.js";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
-function todayISO() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 function getAppointmentTimestamp(item) {
   const date = item?.schedule?.date || item?.scheduleId?.date || item?.dateText || "";
   const startTime = item?.slot?.startTime || "00:00";
@@ -56,25 +48,17 @@ function isKeepTimeChangeDoctorOption(targetAppointment, schedule, slot) {
   );
 }
 
-function canRescheduleAppointment(item, referenceDate) {
+function canRescheduleAppointment(item) {
   const status = String(item?.status || "").toUpperCase();
-  const date = getAppointmentDate(item);
-  return ["PENDING", "CONFIRMED"].includes(status) && Boolean(date && date >= referenceDate);
-}
-
-function isRescheduleDeadlinePassed(item, referenceDate) {
-  const status = String(item?.status || "").toUpperCase();
-  const date = getAppointmentDate(item);
-  return ["PENDING", "CONFIRMED"].includes(status) && Boolean(date && date < referenceDate);
+  return ["PENDING", "CONFIRMED"].includes(status);
 }
 
 export default function BookingPage({ appointments = [], mode = "booking" }) {
   const [params, setParams] = useSearchParams();
-  const [referenceDate] = useState(() => todayISO());
   const rescheduleId = params.get("rescheduleId") || "";
   const isRescheduleView = mode === "reschedule";
   const isRescheduleFlow = isRescheduleView || Boolean(rescheduleId);
-  const [date, setDate] = useState(params.get("date") || todayISO());
+  const [date, setDate] = useState(params.get("date") || new Date().toISOString().slice(0, 10));
   const [departmentId, setDepartmentId] = useState(params.get("departmentId") || "");
   const [staffId, setStaffId] = useState(params.get("staffId") || "");
   const [departments, setDepartments] = useState([]);
@@ -86,25 +70,14 @@ export default function BookingPage({ appointments = [], mode = "booking" }) {
   const reschedulableAppointments = useMemo(
     () =>
       [...(appointments || [])]
-        .filter((item) => canRescheduleAppointment(item, referenceDate))
+        .filter((item) => canRescheduleAppointment(item))
         .sort((left, right) => (getAppointmentTimestamp(left) || 0) - (getAppointmentTimestamp(right) || 0)),
-    [appointments, referenceDate]
-  );
-  const expiredRescheduleAppointments = useMemo(
-    () =>
-      [...(appointments || [])]
-        .filter((item) => isRescheduleDeadlinePassed(item, referenceDate))
-        .sort((left, right) => (getAppointmentTimestamp(right) || 0) - (getAppointmentTimestamp(left) || 0)),
-    [appointments, referenceDate]
+    [appointments]
   );
 
   const rescheduleTarget = useMemo(
     () => reschedulableAppointments.find((item) => item._id === rescheduleId) || null,
     [reschedulableAppointments, rescheduleId]
-  );
-  const expiredRescheduleTarget = useMemo(
-    () => expiredRescheduleAppointments.find((item) => item._id === rescheduleId) || null,
-    [expiredRescheduleAppointments, rescheduleId]
   );
   const effectiveRescheduleId = isRescheduleFlow ? rescheduleTarget?._id || "" : "";
   const bookedSlotMap = useMemo(() => {
@@ -158,7 +131,7 @@ export default function BookingPage({ appointments = [], mode = "booking" }) {
       try {
         await loadMeta(departmentId);
         await loadSchedules({
-          date: params.get("date") || todayISO(),
+          date: params.get("date") || new Date().toISOString().slice(0, 10),
           departmentId: params.get("departmentId") || "",
           staffId: params.get("staffId") || "",
         });
@@ -206,7 +179,7 @@ export default function BookingPage({ appointments = [], mode = "booking" }) {
         subtitle={
           isRescheduleFlow
             ? "Chọn lịch hẹn sắp tới bên dưới rồi tìm slot mới phù hợp hơn cho lần đổi lịch này."
-            : "Tra cứu slot còn trống để đặt lịch mới nhanh và gọn hơn."
+            : "Tra cứu slot còn trống"
         }
         actions={[
           <Link key="history" className="btn" to="/appointments">Xem lịch sử khám</Link>,
@@ -220,13 +193,9 @@ export default function BookingPage({ appointments = [], mode = "booking" }) {
               {" "}Khung hiện tại: {rescheduleTarget.dateText || "-"} | {rescheduleTarget.slot?.startTime || "-"} - {rescheduleTarget.slot?.endTime || "-"}.
               {" "}Hệ thống sẽ thu thêm phí đổi lịch 25.000đ ở bước thanh toán.
             </div>
-          ) : expiredRescheduleTarget ? (
-            <div className="error-box">
-              Đã quá thời gian đổi lịch hẹn. Lịch này chỉ được đổi đến hết ngày {expiredRescheduleTarget.dateText || expiredRescheduleTarget.schedule?.date || "-"}.
-            </div>
           ) : (
             <div className="error-box">
-              Lịch hẹn được chọn không còn hợp lệ để đổi lịch. Vui lòng chọn một lịch sắp tới khác trong bảng bên dưới.
+              Lịch hẹn được chọn không còn hợp lệ để đổi lịch. Vui lòng chọn một lịch khác trong bảng bên dưới.
             </div>
           )
         ) : null}
@@ -265,14 +234,11 @@ export default function BookingPage({ appointments = [], mode = "booking" }) {
       {isRescheduleView ? (
         <Card
           title="Lịch khám sắp tới có thể đổi lịch"
-          subtitle="Chỉ hiển thị các lịch hẹn sắp tới đang ở trạng thái cho phép đổi lịch. Nhấn Đổi lịch để đưa trang này vào chế độ chuyên biệt."
+         
         >
           {!reschedulableAppointments.length ? (
             <div className="stack-sm">
-              <div className="muted">Chưa có lịch khám sắp tới có thể đổi lịch.</div>
-              {expiredRescheduleAppointments.length ? (
-                <div className="muted">Đã quá thời gian đổi lịch hẹn đối với các lịch đã sang ngày hôm sau.</div>
-              ) : null}
+              <div className="muted">Chưa có lịch khám có thể đổi lịch.</div>
             </div>
           ) : (
             <div className="table-wrap">

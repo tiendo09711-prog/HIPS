@@ -1,5 +1,16 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+
+const NAV_ITEMS = [
+  { to: "/", label: "Tổng quan" },
+  { to: "/booking", label: "Đặt lịch" },
+  { to: "/reschedule", label: "Đổi lịch" },
+  { to: "/appointments", label: "Lịch sử khám" },
+  { to: "/records", label: "Bệnh án" },
+  { to: "/labs", label: "Xét nghiệm" },
+  { to: "/prescriptions", label: "Đơn thuốc" },
+  { to: "/payments", label: "Hóa đơn" },
+];
 
 function BrandMark() {
   return (
@@ -22,8 +33,44 @@ function BellIcon() {
   );
 }
 
+function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="patient-menu-trigger-icon">
+      <path
+        d="M4 6.75C4 6.34 4.34 6 4.75 6h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 6.75Zm0 5.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 12Zm0 5.25c0-.41.34-.75.75-.75h14.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 17.25Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 export default function Header({ user, profile, onLogout, unreadNotifications = 0 }) {
   const patientName = profile?.fullName || user?.username || "Bệnh nhân";
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   return (
     <header className="patient-header">
@@ -42,7 +89,9 @@ export default function Header({ user, profile, onLogout, unreadNotifications = 
               {unreadNotifications > 0 ? <span className="patient-bell-badge">{unreadNotifications}</span> : null}
             </NavLink>
             {user ? (
-              <button className="btn patient-ghost-btn" onClick={onLogout}>Đăng xuất</button>
+              <button className="btn patient-ghost-btn" onClick={onLogout}>
+                Đăng xuất
+              </button>
             ) : null}
           </div>
         </div>
@@ -50,35 +99,83 @@ export default function Header({ user, profile, onLogout, unreadNotifications = 
 
       <div className="patient-header-main">
         <div className="container patient-header-main-inner">
-          <div className="patient-brand-block">
-            <BrandMark />
-            <div>
-              <div className="patient-brand-kicker">Khu vực bệnh nhân</div>
-              <div className="patient-brand-title">HIPS Hospital</div>
-            </div>
+          <div className="patient-brand-side">
+            <button
+              type="button"
+              className={`patient-menu-trigger${isMenuOpen ? " active" : ""}`}
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-controls="patient-drawer-nav"
+              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+            >
+              <MenuIcon />
+            </button>
+
+            <Link className="patient-brand-block" to="/" onClick={() => setIsMenuOpen(false)}>
+              <BrandMark />
+              <div>
+                <div className="patient-brand-kicker">Khu vực bệnh nhân</div>
+                <div className="patient-brand-title">HIPS Hospital</div>
+              </div>
+            </Link>
           </div>
 
           <div className="patient-brand-message">
             <div className="patient-brand-slogan">An tâm theo dõi sức khỏe, nhẹ nhàng chạm tới từng lịch hẹn.</div>
-            <div className="patient-brand-subtitle">
-              Hồ sơ, nhắc hẹn và kết quả cận lâm sàng được gom lại trong một không gian riêng tư, gọn gàng.
-            </div>
+            
           </div>
         </div>
       </div>
 
-      <div className="patient-nav-shell">
-        <nav className="container nav patient-nav">
-          <NavLink to="/" end>Tổng quan</NavLink>
-          <NavLink to="/booking">Đặt lịch</NavLink>
-          <NavLink to="/reschedule">Đổi lịch</NavLink>
-          <NavLink to="/appointments">Lịch sử khám</NavLink>
-          <NavLink to="/records">Bệnh án</NavLink>
-          <NavLink to="/labs">Xét nghiệm</NavLink>
-          <NavLink to="/prescriptions">Đơn thuốc</NavLink>
-          <NavLink to="/payments">Hóa đơn</NavLink>
+      <div
+        className={`patient-drawer-backdrop${isMenuOpen ? " active" : ""}`}
+        onClick={() => setIsMenuOpen(false)}
+        aria-hidden={!isMenuOpen}
+      />
+
+      <aside
+        id="patient-drawer-nav"
+        className={`patient-drawer${isMenuOpen ? " active" : ""}`}
+        aria-hidden={!isMenuOpen}
+      >
+        <div className="patient-drawer-header">
+          <div>
+            
+            <div className="patient-drawer-title">{patientName}</div>
+          </div>
+          <button
+            type="button"
+            className="patient-drawer-close"
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Đóng menu điều hướng"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="patient-drawer-meta">
+          <NavLink className="patient-drawer-chip" to="/profile" onClick={() => setIsMenuOpen(false)}>
+            Hồ sơ bệnh nhân
+          </NavLink>
+          <NavLink className="patient-drawer-chip is-secondary" to="/notifications" onClick={() => setIsMenuOpen(false)}>
+            Thông báo{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
+          </NavLink>
+        </div>
+
+        <nav className="patient-drawer-nav">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={({ isActive }) => `patient-drawer-link${isActive ? " active" : ""}`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
-      </div>
+      </aside>
     </header>
   );
 }

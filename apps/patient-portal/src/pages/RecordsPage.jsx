@@ -4,7 +4,7 @@ import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 
 export default function RecordsPage({ items }) {
   return (
-    <Card title="Bệnh án điện tử" subtitle="Thông tin bệnh án được lưu để bạn tiện tra cứu khi cần">
+    <Card title="Bệnh án điện tử">
       {!items?.length ? (
         <div className="muted">Chưa có bệnh án.</div>
       ) : (
