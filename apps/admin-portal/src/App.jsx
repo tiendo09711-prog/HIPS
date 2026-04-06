@@ -3,14 +3,17 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { adminApi } from "./api/adminApi.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
+import Reveal from "./components/Reveal.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
-import UsersPage from "./pages/UsersPage.jsx";
 import DepartmentsPage from "./pages/DepartmentsPage.jsx";
-import DoctorsPage from "./pages/DoctorsPage.jsx";
 import SchedulesPage from "./pages/SchedulesPage.jsx";
 import NewsPage from "./pages/NewsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
+import AccountsLayout from "./pages/accounts/AccountsLayout.jsx";
+import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
+import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
+import GovAccountsPage from "./pages/accounts/GovAccountsPage.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 
 function toDateText(input) {
@@ -32,9 +35,7 @@ function normalizeNews(item) {
   return {
     ...(item || {}),
     tagsText: Array.isArray(item?.tags) ? item.tags.join(", ") : "",
-    publishedAtInput: item?.publishedAt
-      ? new Date(item.publishedAt).toISOString().slice(0, 10)
-      : "",
+    publishedAtInput: item?.publishedAt ? new Date(item.publishedAt).toISOString().slice(0, 10) : "",
   };
 }
 
@@ -374,50 +375,87 @@ export default function App() {
     await refreshSection("settings");
   }
 
-  if (booting) return <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>;
+  if (booting) {
+    return (
+      <div className="center-shell app-shell">
+        <Reveal className="card card-loading-state">
+          <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>
+        </Reveal>
+      </div>
+    );
+  }
+
   if (!user) return null;
 
   return (
     <div className="app-shell">
       <Header user={user} onLogout={handleLogout} />
-      <main className="container main-space">
-        {loading ? <div className="loading-box">Đang tải dữ liệu admin portal...</div> : null}
-        {error ? <div className="error-box section-space">{error}</div> : null}
+      <main className="app-main container admin-main">
+        {loading ? (
+          <Reveal className="page-feedback-shell">
+            <div className="loading-box">Đang tải dữ liệu admin portal...</div>
+          </Reveal>
+        ) : null}
 
-        {!loading ? (
+        {!loading && error ? (
+          <Reveal className="page-feedback-shell">
+            <div className="error-box">{error}</div>
+          </Reveal>
+        ) : null}
+
+        {!loading && !error ? (
           <Routes>
             <Route path="/" element={<DashboardPage stats={data.stats} settings={data.settings} />} />
             <Route
-              path="/users"
+              path="/accounts"
               element={
-                <UsersPage
-                  users={data.users}
-                  onCreate={handleCreateUser}
-                  onUpdate={handleUpdateUser}
-                  onDelete={handleDeleteUser}
-                />
+                <AccountsLayout />
               }
-            />
+            >
+              <Route index element={<Navigate to="patients" replace />} />
+              <Route
+                path="patients"
+                element={
+                  <PatientAccountsPage
+                    items={data.users.filter((item) => item.role === "PATIENT")}
+                    onUpdate={handleUpdateUser}
+                  />
+                }
+              />
+              <Route
+                path="staff"
+                element={
+                  <StaffAccountsPage
+                    items={data.doctors}
+                    departments={data.departments}
+                    onCreate={handleCreateDoctor}
+                    onUpdate={handleUpdateDoctor}
+                    onDelete={handleDeleteDoctor}
+                  />
+                }
+              />
+              <Route
+                path="gov"
+                element={
+                  <GovAccountsPage
+                    items={data.users.filter((item) => item.role === "GOV")}
+                    onCreate={handleCreateUser}
+                    onUpdate={handleUpdateUser}
+                  />
+                }
+              />
+            </Route>
+            <Route path="/users" element={<Navigate to="/accounts/patients" replace />} />
+            <Route path="/doctors" element={<Navigate to="/accounts/staff" replace />} />
             <Route
               path="/departments"
               element={
                 <DepartmentsPage
                   items={data.departments}
+                  stats={data.stats}
                   onCreate={handleCreateDepartment}
                   onUpdate={handleUpdateDepartment}
                   onDelete={handleDeleteDepartment}
-                />
-              }
-            />
-            <Route
-              path="/doctors"
-              element={
-                <DoctorsPage
-                  items={data.doctors}
-                  departments={data.departments}
-                  onCreate={handleCreateDoctor}
-                  onUpdate={handleUpdateDoctor}
-                  onDelete={handleDeleteDoctor}
                 />
               }
             />
@@ -428,6 +466,7 @@ export default function App() {
                   items={data.schedules}
                   doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
                   departments={data.departments}
+                  stats={data.stats}
                   onCreate={handleCreateSchedule}
                   onUpdate={handleUpdateSchedule}
                   onDelete={handleDeleteSchedule}
@@ -439,6 +478,7 @@ export default function App() {
               element={
                 <NewsPage
                   items={data.news}
+                  stats={data.stats}
                   onCreate={handleCreateNews}
                   onUpdate={handleUpdateNews}
                   onDelete={handleDeleteNews}
@@ -448,7 +488,7 @@ export default function App() {
             <Route path="/audit" element={<AuditPage items={data.audit} />} />
             <Route
               path="/settings"
-              element={<SettingsPage settings={data.settings} onSave={handleSaveSettings} />}
+              element={<SettingsPage settings={data.settings} stats={data.stats} onSave={handleSaveSettings} />}
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

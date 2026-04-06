@@ -58,6 +58,14 @@ function getStaffAccountPrefix(staffType) {
   return 'doctor';
 }
 
+function getStaffCodePrefix(staffType) {
+  if (staffType === STAFF_TYPE.NURSE) return 'NE';
+  if (staffType === STAFF_TYPE.TECH) return 'TE';
+  if (staffType === STAFF_TYPE.PHARMACIST) return 'PH';
+  if (staffType === STAFF_TYPE.CASHIER) return 'CS';
+  return 'DT';
+}
+
 function getStaffSeedEmail(username) {
   return `${username}@staff.hips.local`;
 }
@@ -106,6 +114,26 @@ async function generateStaffAccount(tenantId, staffType) {
     password: username,
     email: getStaffSeedEmail(username),
   };
+}
+
+async function generateStaffCode(tenantId, staffType) {
+  const prefix = getStaffCodePrefix(staffType);
+  const items = await StaffProfile.find({
+    tenantId,
+    staffType,
+    isDeleted: { $ne: true },
+  })
+    .select('staffCode')
+    .lean();
+
+  const maxIndex = items.reduce((currentMax, item) => {
+    const match = String(item.staffCode || '').toUpperCase().match(new RegExp(`^${prefix}(\\d+)$`));
+    const number = Number(match?.[1] || 0);
+    return Math.max(currentMax, number);
+  }, 0);
+
+  const nextIndex = Math.max(maxIndex, items.length) + 1;
+  return `${prefix}${String(nextIndex).padStart(3, '0')}`;
 }
 
 const adminListNews = asyncHandler(async (req, res) => {
@@ -226,7 +254,6 @@ const adminListDoctors = asyncHandler(async (req, res) => {
 const adminCreateDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const {
-    staffCode = '',
     fullName,
     departmentId,
     specialties = [],
@@ -242,6 +269,7 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
   const staffType = normalizeStaffTypeOrThrow(rawStaffType);
 
   const generatedAccount = await generateStaffAccount(tenantId, staffType);
+  const generatedStaffCode = await generateStaffCode(tenantId, staffType);
   const passwordHash = await bcrypt.hash(generatedAccount.password, 10);
 
   const user = await User.create({
@@ -258,7 +286,7 @@ const adminCreateDoctor = asyncHandler(async (req, res) => {
     item = await StaffProfile.create({
       tenantId,
       userId: user._id,
-      staffCode: normalizeOptionalCode(staffCode),
+      staffCode: generatedStaffCode,
       staffType,
       fullName: String(fullName).trim(),
       departmentId,

@@ -113,7 +113,7 @@ export default function UserDetailPage() {
           <div className="brand-title">Chi tiết bệnh nhân</div>
           <div className="muted">Xem nhanh lịch khám và tổng thanh toán của bệnh nhân.</div>
         </div>
-        <Link className="btn" to="/users">
+        <Link className="btn" to="/accounts/patients">
           Quay lại danh sách
         </Link>
       </div>
