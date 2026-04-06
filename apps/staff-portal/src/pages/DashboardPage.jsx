@@ -53,8 +53,8 @@ function getOperationalFocus({ caps, openAppointments, activeLabs, pendingPrescr
     items.push({
       title: caps.isNurse ? "Tiếp đón và điều phối đầu ca" : "Theo dõi lịch khám đang mở",
       note: openAppointments.length
-        ? `${openAppointments.length} lịch hẹn cần bám sát trạng thái trong hôm nay.`
-        : "Hiện chưa có lịch hẹn đang chờ xử lý.",
+        ? `${openAppointments.length} lịch hẹn cần được theo dõi sát trong hôm nay.`
+        : "Hiện chưa có lịch hẹn cần xử lý ngay.",
       count: openAppointments.length,
     });
   }
@@ -63,8 +63,8 @@ function getOperationalFocus({ caps, openAppointments, activeLabs, pendingPrescr
     items.push({
       title: caps.isTechnician ? "Phiếu xét nghiệm đang chạy" : "Theo dõi chỉ định cận lâm sàng",
       note: activeLabs.length
-        ? `${activeLabs.length} phiếu vẫn còn trong quy trình lấy mẫu, xử lý hoặc phát hành.`
-        : "Không có phiếu xét nghiệm đang treo.",
+        ? `${activeLabs.length} phiếu vẫn đang trong quá trình lấy mẫu, xử lý hoặc phát hành.`
+        : "Không có phiếu xét nghiệm đang chờ xử lý.",
       count: activeLabs.length,
     });
   }
@@ -73,8 +73,8 @@ function getOperationalFocus({ caps, openAppointments, activeLabs, pendingPrescr
     items.push({
       title: caps.isPharmacist ? "Đơn chờ cấp phát" : "Đơn chờ duyệt hoặc hoàn tất",
       note: pendingPrescriptions.length
-        ? `${pendingPrescriptions.length} đơn thuốc cần tiếp tục xử lý trong ca trực.`
-        : "Kho đơn thuốc hiện đang thông thoáng.",
+        ? `${pendingPrescriptions.length} đơn thuốc cần được tiếp tục xử lý.`
+        : "Danh sách đơn thuốc hiện đang thông thoáng.",
       count: pendingPrescriptions.length,
     });
   }
@@ -83,7 +83,7 @@ function getOperationalFocus({ caps, openAppointments, activeLabs, pendingPrescr
     items.push({
       title: "Ca thu ngân cần xử lý",
       note: outstandingPayments.length
-        ? `${outstandingPayments.length} hồ sơ có bước thanh toán đang chờ thu ngân hoàn tất.`
+        ? `${outstandingPayments.length} hồ sơ đang chờ hoàn tất thanh toán.`
         : "Không có hóa đơn cần thu ngay lúc này.",
       count: outstandingPayments.length,
     });
@@ -115,17 +115,17 @@ export default function DashboardPage({ data }) {
     {
       label: "Vai trò vận hành",
       value: caps.label,
-      note: profile?.staffType ? `Phân quyền theo nhóm ${profile.staffType}` : "Phân quyền theo hồ sơ staff",
+      note: profile?.staffType ? `Nhóm nghiệp vụ ${profile.staffType}` : "Quyền hạn theo vị trí công tác",
     },
     {
       label: "Khoa / bộ phận",
       value: profile?.department?.name || "Điều phối liên khoa",
-      note: (profile?.specialties || []).join(", ") || "Chưa cấu hình chuyên môn chi tiết",
+      note: (profile?.specialties || []).join(", ") || "Chưa cập nhật chuyên môn chi tiết",
     },
     {
       label: "Kênh liên hệ",
       value: profile?.phone || profile?.linkedAccount?.email || "-",
-      note: profile?.linkedAccount?.email || "Theo dõi cập nhật qua tài khoản nội bộ",
+      note: profile?.linkedAccount?.email || "Sẵn sàng nhận thông báo công việc",
     },
   ];
 
@@ -134,14 +134,14 @@ export default function DashboardPage({ data }) {
         title: openAppointments[0].patient?.fullName || "Bệnh nhân",
         detail: `${openAppointments[0].dateText} | ${openAppointments[0].slot?.startTime || "-"} - ${openAppointments[0].slot?.endTime || "-"}`,
         status: openAppointments[0].status,
-        note: openAppointments[0].reason || openAppointments[0].department?.name || "Cần xử lý sớm trong ca trực hiện tại.",
+        note: openAppointments[0].reason || openAppointments[0].department?.name || "Hồ sơ cần ưu tiên xử lý trong ca trực hiện tại.",
       }
     : activeLabs[0]
       ? {
           title: activeLabs[0].orderName || activeLabs[0].testGroup || "Phiếu xét nghiệm",
           detail: activeLabs[0].patientId?.fullName || "-",
           status: activeLabs[0].status,
-          note: activeLabs[0].summary || activeLabs[0].indication || "Phiếu xét nghiệm đang được theo dõi.",
+          note: activeLabs[0].summary || activeLabs[0].indication || "Phiếu xét nghiệm đang được theo dõi liên tục.",
         }
       : pendingPrescriptions[0]
         ? {
@@ -155,7 +155,7 @@ export default function DashboardPage({ data }) {
               title: outstandingPayments[0].invoiceNumber || outstandingPayments[0]._id,
               detail: outstandingPayments[0].patient?.fullName || "-",
               status: outstandingPayments[0].settlementStatus || outstandingPayments[0].status,
-              note: outstandingPayments[0].cashierBlockedReason || "Ca thu ngân đang chờ hoàn tất.",
+              note: outstandingPayments[0].cashierBlockedReason || "Hồ sơ đang chờ hoàn tất thanh toán.",
             }
           : null;
 
@@ -163,14 +163,14 @@ export default function DashboardPage({ data }) {
     <div className="stack-lg">
       <PageHero
         kicker="Điều phối nghiệp vụ"
-        title={`Xin chào, ${profile?.fullName || "staff"}`}
-        description="Tất cả điểm chạm trong ca trực được gom lại theo mức ưu tiên để staff nhìn nhanh hàng chờ, mở đúng hồ sơ và xử lý liền mạch hơn."
+        title={`Xin chào, ${profile?.fullName || "nhân sự"}`}
+        description="Toàn bộ đầu việc trong ca trực được sắp theo mức ưu tiên để bạn theo dõi nhanh, mở đúng hồ sơ và xử lý mạch lạc hơn."
         actions={primaryActions}
         stats={[
           {
             label: "Lịch làm việc",
             value: schedules.length,
-            note: schedules.length ? "Đã đồng bộ theo hồ sơ staff" : "Chưa có lịch phân ca",
+            note: schedules.length ? "Lịch làm việc đã sẵn sàng" : "Chưa có lịch phân ca",
           },
           {
             label: "Lịch hẹn mở",
@@ -202,7 +202,7 @@ export default function DashboardPage({ data }) {
               <div className="staff-kicker-badge">Trạng thái ca trực</div>
               <h2 className="staff-highlight-title">Không có điểm nghẽn mở</h2>
               <div className="staff-highlight-copy">
-                Hệ thống chưa ghi nhận hồ sơ cần ưu tiên ngay. Bạn có thể mở theo danh mục nghiệp vụ để kiểm tra chủ động.
+                Hệ thống chưa ghi nhận hồ sơ cần ưu tiên ngay. Bạn có thể chủ động theo dõi các phân hệ chuyên môn trong ca trực.
               </div>
             </div>
           )
@@ -221,17 +221,14 @@ export default function DashboardPage({ data }) {
           <div className="staff-kpi-card">
             <div className="staff-kpi-title">Nhịp xử lý hiện tại</div>
             <div className="staff-kpi-value">{operationalFocus.reduce((sum, item) => sum + item.count, 0)}</div>
-            <div className="staff-kpi-note">Tổng số đầu việc đang hiện trên các luồng nghiệp vụ được cấp quyền.</div>
+            <div className="staff-kpi-note">Tổng số đầu việc đang mở trong các mảng bạn phụ trách.</div>
           </div>
         </div>
       </Reveal>
 
       <div className="grid two-grid">
         <Reveal delay={80}>
-          <Card
-            title="Tổng quan ca trực"
-            subtitle="Những thông tin nền cần sẵn sàng khi staff mở portal và bắt đầu xử lý hồ sơ"
-          >
+          <Card title="Tổng quan ca trực" subtitle="Những thông tin quan trọng cần sẵn sàng khi bắt đầu ca trực">
             <div className="staff-summary-grid">
               {shiftSummary.map((item) => (
                 <div className="staff-summary-item" key={item.label}>
@@ -245,10 +242,7 @@ export default function DashboardPage({ data }) {
         </Reveal>
 
         <Reveal delay={140}>
-          <Card
-            title="Luồng việc đang mở"
-            subtitle="Các đầu việc được gom theo quyền hạn để nhìn nhanh nơi nào đang cần ưu tiên"
-          >
+          <Card title="Luồng việc đang mở" subtitle="Các đầu việc đang mở được nhóm lại để nhìn nhanh nơi cần ưu tiên trước">
             {!operationalFocus.length ? (
               <div className="staff-empty-state">Không có dữ liệu nghiệp vụ để hiển thị.</div>
             ) : (

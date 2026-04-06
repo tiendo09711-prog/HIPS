@@ -6,7 +6,7 @@ import BrandMark from "./BrandMark.jsx";
 export default function Header({ user, profile, onLogout }) {
   const navItems = getVisibleNavItems(profile);
   const displayName = profile?.fullName || user?.username || "Nhân sự";
-  const roleLabel = profile?.staffLabel || "Staff";
+  const roleLabel = profile?.staffLabel || "Nhân sự y tế";
   const departmentName = profile?.department?.name || "Điều phối liên khoa";
 
   return (
@@ -14,7 +14,7 @@ export default function Header({ user, profile, onLogout }) {
       <div className="staff-topbar">
         <div className="container staff-topbar-inner">
           <div className="staff-topbar-copy">
-            Điều phối liền mạch cho tiếp đón, khám bệnh, cận lâm sàng, nhà thuốc và thu ngân trong cùng một nhịp vận hành.
+            Kết nối tiếp đón, khám bệnh, cận lâm sàng, nhà thuốc và thu ngân trong một nhịp vận hành thống nhất.
           </div>
 
           <div className="staff-topbar-actions">
@@ -40,15 +40,15 @@ export default function Header({ user, profile, onLogout }) {
           <Link className="staff-brand" to="/">
             <BrandMark />
             <div className="staff-brand-copy">
-              <div className="staff-brand-kicker">Khu vực staff</div>
+              <div className="staff-brand-kicker">Khối vận hành</div>
               <div className="staff-brand-title">HIPS Hospital</div>
-              <div className="staff-brand-subtitle">Staff Portal</div>
+              <div className="staff-brand-subtitle">Hệ thống điều hành bệnh viện</div>
             </div>
           </Link>
 
           <div className="staff-brand-message">
             <div className="staff-brand-slogan">
-              Một nhịp trực gọn gàng, ưu tiên rõ việc và xử lý nhanh từng điểm chạm điều trị.
+              Nhịp trực mạch lạc, ưu tiên rõ ràng và xử lý nhanh ở từng điểm chạm chăm sóc.
             </div>
             <div className="staff-brand-note">
               {roleLabel} • {departmentName}

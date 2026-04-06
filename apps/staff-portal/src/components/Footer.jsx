@@ -6,8 +6,8 @@ export default function Footer() {
       <div className="container footer">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">HIPS Staff Portal</div>
-            <div className="footer-copy">Hệ thống nghiệp vụ nội bộ</div>
+            <div className="footer-brand">Khối vận hành HIPS</div>
+            <div className="footer-copy">Điều phối lịch hẹn, hồ sơ và thanh toán trên một giao diện thống nhất</div>
           </div>
 
           <div>

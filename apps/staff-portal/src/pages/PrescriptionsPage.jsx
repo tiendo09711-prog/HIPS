@@ -8,11 +8,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 function getDefaultAppointmentId(appointments = []) {
-  return (
-    appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id ||
-    appointments?.[0]?._id ||
-    ""
-  );
+  return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
 }
 
 function blankMedication() {
@@ -64,16 +60,7 @@ function fulfillmentLabel(value) {
   }
 }
 
-export default function PrescriptionsPage({
-  appointments,
-  contexts,
-  worklist,
-  profile,
-  onOpenContext,
-  onSave,
-  onApprove,
-  onDispense,
-}) {
+export default function PrescriptionsPage({ appointments, contexts, worklist, profile, onOpenContext, onSave, onApprove, onDispense }) {
   const [searchParams] = useSearchParams();
   const requestedAppointmentId = searchParams.get("appointmentId") || "";
   const caps = getStaffCapabilities(profile);
@@ -89,18 +76,9 @@ export default function PrescriptionsPage({
   const [message, setMessage] = useState("");
 
   const context = appointmentId ? contexts[appointmentId] || null : null;
-  const prescriptions = useMemo(
-    () => (caps.canViewAssignedAppointments ? context?.prescriptions || [] : worklist || []),
-    [caps.canViewAssignedAppointments, context, worklist]
-  );
-  const selectedPrescription = useMemo(
-    () => prescriptions.find((item) => item._id === selectedId) || null,
-    [prescriptions, selectedId]
-  );
-  const selectedAppointment = useMemo(
-    () => appointments.find((item) => item._id === appointmentId) || null,
-    [appointments, appointmentId]
-  );
+  const prescriptions = useMemo(() => (caps.canViewAssignedAppointments ? context?.prescriptions || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
+  const selectedPrescription = useMemo(() => prescriptions.find((item) => item._id === selectedId) || null, [prescriptions, selectedId]);
+  const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
   const waitingApprove = prescriptions.filter((item) => canApprovePrescription(item, caps)).length;
   const waitingDispense = prescriptions.filter((item) => canDispensePrescription(item, caps)).length;
 
@@ -134,12 +112,7 @@ export default function PrescriptionsPage({
       id: selectedPrescription._id,
       status: selectedPrescription.status || "ISSUED",
       medications: selectedPrescription.medications?.length
-        ? selectedPrescription.medications.map((medication) => ({
-            ...medication,
-            dose: medication.dose ?? "",
-            days: medication.days ?? "",
-            quantity: medication.quantity ?? "",
-          }))
+        ? selectedPrescription.medications.map((medication) => ({ ...medication, dose: medication.dose ?? "", days: medication.days ?? "", quantity: medication.quantity ?? "" }))
         : [blankMedication()],
     });
   }, [selectedId, selectedPrescription]);
@@ -251,12 +224,12 @@ export default function PrescriptionsPage({
       <PageHero
         kicker={caps.isPharmacist ? "Nhà thuốc" : "Kê đơn"}
         title={caps.isPharmacist ? "Cấp phát thuốc" : "Đơn thuốc"}
-        description="Danh sách đơn thuốc được rút gọn thành từng hồ sơ để giữ giao diện gọn, trong khi toàn bộ thao tác duyệt và cấp phát vẫn giữ nguyên logic hiện tại."
+        description="Danh sách đơn thuốc được sắp theo từng hồ sơ để giao diện gọn gàng hơn, đồng thời vẫn thuận tiện cho duyệt đơn và cấp phát."
         stats={[
-          { label: "Tổng đơn", value: prescriptions.length, note: "Số đơn trong ngữ cảnh đang mở" },
+          { label: "Tổng đơn", value: prescriptions.length, note: "Số đơn đang hiển thị" },
           { label: "Chờ duyệt", value: waitingApprove, note: "Đơn đủ điều kiện bác sĩ duyệt" },
-          { label: "Chờ cấp phát", value: waitingDispense, note: "Đơn đã duyệt nhưng chưa DISPENSED" },
-          { label: "Loại", value: caps.isPharmacist ? "Nhà thuốc" : "Kê đơn", note: "Theo quyền hạn staff" },
+          { label: "Chờ cấp phát", value: waitingDispense, note: "Đơn đã duyệt nhưng chưa hoàn tất cấp phát" },
+          { label: "Phân hệ", value: caps.isPharmacist ? "Nhà thuốc" : "Kê đơn", note: "Phù hợp với vai trò đang đăng nhập" },
         ]}
         aside={
           selectedPrescription ? (
@@ -274,7 +247,7 @@ export default function PrescriptionsPage({
 
       {caps.canPrescribe ? (
         <Reveal delay={80}>
-          <Card title="Kê đơn thuốc" subtitle="Chọn lịch hẹn và nạp lại đơn cũ khi cần chỉnh sửa">
+          <Card title="Kê đơn thuốc" subtitle="Chọn lịch hẹn và mở lại đơn hiện có khi cần cập nhật">
             {!appointments?.length ? (
               <div className="staff-empty-state">Chưa có lịch hẹn.</div>
             ) : (
@@ -311,10 +284,7 @@ export default function PrescriptionsPage({
       {error ? <div className="error-box">{error}</div> : null}
 
       <Reveal delay={120}>
-        <Card
-          title={caps.isPharmacist ? "Danh sách worklist" : "Danh sách đơn thuốc"}
-          subtitle="Mỗi đơn được hiển thị gọn theo hồ sơ, mở rộng khi cần duyệt hoặc cấp phát"
-        >
+        <Card title={caps.isPharmacist ? "Danh sách xử lý" : "Danh sách đơn thuốc"} subtitle="Mỗi đơn được thu gọn theo hồ sơ để dễ theo dõi và thao tác">
           {!prescriptions.length ? (
             <div className="staff-empty-state">Chưa có đơn thuốc.</div>
           ) : (
@@ -350,9 +320,7 @@ export default function PrescriptionsPage({
                           {(prescription.medications || []).map((item, index) => (
                             <tr key={`${prescription._id}-${index}`}>
                               <td>{item.drugName || item.drugCode || "-"}</td>
-                              <td>
-                                {item.dose ?? "-"} {item.unit || ""}
-                              </td>
+                              <td>{item.dose ?? "-"} {item.unit || ""}</td>
                               <td>{item.frequency || "-"}</td>
                               <td>{item.quantity ?? "-"}</td>
                               <td>{item.dispensedQty ?? 0}</td>
@@ -365,29 +333,14 @@ export default function PrescriptionsPage({
                   </div>
 
                   <div className="section-actions">
-                    {caps.canPrescribe ? (
-                      <button className="btn" type="button" onClick={() => setSelectedId(prescription._id)}>
-                        Nạp vào form
-                      </button>
-                    ) : null}
+                    {caps.canPrescribe ? <button className="btn" type="button" onClick={() => setSelectedId(prescription._id)}>Nạp vào form</button> : null}
                     {canApprovePrescription(prescription, caps) ? (
-                      <button
-                        className="btn"
-                        type="button"
-                        disabled={workflowLoadingId === prescription._id}
-                        onClick={() => handleApproveClick(prescription)}
-                      >
+                      <button className="btn" type="button" disabled={workflowLoadingId === prescription._id} onClick={() => handleApproveClick(prescription)}>
                         {workflowLoadingId === prescription._id ? "Đang duyệt..." : "Duyệt đơn"}
                       </button>
                     ) : null}
-                    {canDispensePrescription(prescription, caps) ? (
-                      <button className="btn primary" type="button" onClick={() => startDispensing(prescription)}>
-                        Cấp phát
-                      </button>
-                    ) : null}
-                    {!caps.canPrescribe && !canDispensePrescription(prescription, caps) ? (
-                      <span className="muted">{fulfillmentLabel(prescription.dispensingStatus)}</span>
-                    ) : null}
+                    {canDispensePrescription(prescription, caps) ? <button className="btn primary" type="button" onClick={() => startDispensing(prescription)}>Cấp phát</button> : null}
+                    {!caps.canPrescribe && !canDispensePrescription(prescription, caps) ? <span className="muted">{fulfillmentLabel(prescription.dispensingStatus)}</span> : null}
                   </div>
 
                   {dispenseTargetId === prescription._id ? (
@@ -409,20 +362,8 @@ export default function PrescriptionsPage({
                                 <td>{item.drugName || item.drugCode || "-"}</td>
                                 <td>{item.quantity === "" ? "-" : item.quantity}</td>
                                 <td>{item.currentStock ?? "-"}</td>
-                                <td>
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    value={item.dispensedQty}
-                                    onChange={(e) => updateDispenseMedication(index, "dispensedQty", e.target.value)}
-                                  />
-                                </td>
-                                <td>
-                                  <input
-                                    value={item.dispenseNote}
-                                    onChange={(e) => updateDispenseMedication(index, "dispenseNote", e.target.value)}
-                                  />
-                                </td>
+                                <td><input type="number" min="0" value={item.dispensedQty} onChange={(e) => updateDispenseMedication(index, "dispensedQty", e.target.value)} /></td>
+                                <td><input value={item.dispenseNote} onChange={(e) => updateDispenseMedication(index, "dispenseNote", e.target.value)} /></td>
                               </tr>
                             ))}
                           </tbody>
@@ -430,20 +371,10 @@ export default function PrescriptionsPage({
                       </div>
                       <div>
                         <label>Hướng dẫn dùng thuốc</label>
-                        <textarea
-                          rows="3"
-                          value={dispenseForm.instructionNote}
-                          onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionNote: e.target.value }))}
-                        />
+                        <textarea rows="3" value={dispenseForm.instructionNote} onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionNote: e.target.value }))} />
                       </div>
                       <label className="staff-inline-check">
-                        <input
-                          type="checkbox"
-                          checked={dispenseForm.instructionConfirmed}
-                          onChange={(e) =>
-                            setDispenseForm((prev) => ({ ...prev, instructionConfirmed: e.target.checked }))
-                          }
-                        />
+                        <input type="checkbox" checked={dispenseForm.instructionConfirmed} onChange={(e) => setDispenseForm((prev) => ({ ...prev, instructionConfirmed: e.target.checked }))} />
                         Đã hướng dẫn và xác nhận
                       </label>
                       <div className="section-actions">
@@ -462,17 +393,14 @@ export default function PrescriptionsPage({
 
       {caps.canPrescribe ? (
         <Reveal delay={160}>
-          <Card
-            title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn mới"}
-            subtitle="Vùng kê đơn giữ nguyên field và logic cũ, chỉ sắp lại cho dễ đọc hơn"
-          >
+          <Card title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn mới"} subtitle="Biểu mẫu kê đơn được sắp lại gọn gàng để nhập nhanh và dễ kiểm tra">
             <form className="form" onSubmit={handleSubmit}>
               <div>
                 <label>Trạng thái đơn</label>
                 <select value={form.status} onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value }))}>
-                  <option value="DRAFT">DRAFT</option>
-                  <option value="ISSUED">ISSUED</option>
-                  <option value="CANCELLED">CANCELLED</option>
+                  <option value="DRAFT">Bản nháp</option>
+                  <option value="ISSUED">Đã kê đơn</option>
+                  <option value="CANCELLED">Đã hủy</option>
                 </select>
               </div>
 
@@ -496,13 +424,7 @@ export default function PrescriptionsPage({
               </div>
 
               <div className="section-actions">
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}
-                >
-                  Thêm dòng thuốc
-                </button>
+                <button type="button" className="btn" onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}>Thêm dòng thuốc</button>
                 <button className="btn primary" disabled={saving || !appointmentId}>
                   {saving ? "Đang lưu..." : form.id ? "Cập nhật đơn" : "Tạo đơn"}
                 </button>

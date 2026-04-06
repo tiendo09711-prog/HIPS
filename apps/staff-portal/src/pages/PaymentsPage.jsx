@@ -88,20 +88,14 @@ export default function PaymentsPage({ items, profile, onCollect }) {
 
   const pendingItems = useMemo(() => (items || []).filter((item) => item.readyForCashier), [items]);
   const settledItems = useMemo(() => (items || []).filter((item) => !item.readyForCashier), [items]);
-  const totalPending = pendingItems.reduce(
-    (sum, item) => sum + Number(item.paymentSummary?.balanceDue || item.balanceDue || 0),
-    0
-  );
+  const totalPending = pendingItems.reduce((sum, item) => sum + Number(item.paymentSummary?.balanceDue || item.balanceDue || 0), 0);
 
   function getDraftRows(itemId) {
     return drafts[itemId] || [];
   }
 
   function updateDraft(itemId, nextRows) {
-    setDrafts((prev) => ({
-      ...prev,
-      [itemId]: nextRows,
-    }));
+    setDrafts((prev) => ({ ...prev, [itemId]: nextRows }));
   }
 
   async function handleCollect(item) {
@@ -141,49 +135,30 @@ export default function PaymentsPage({ items, profile, onCollect }) {
           <div className="grid two-grid" key={row.sourceKey || `${item._id}-charge-${index}`}>
             <div>
               <label>Tên chi phí</label>
-              <input
-                value={row.title}
-                onChange={(event) => {
-                  const nextRows = [...rows];
-                  nextRows[index] = { ...row, title: event.target.value };
-                  updateDraft(item._id, nextRows);
-                }}
-                placeholder="Chi phí"
-              />
+              <input value={row.title} onChange={(event) => {
+                const nextRows = [...rows];
+                nextRows[index] = { ...row, title: event.target.value };
+                updateDraft(item._id, nextRows);
+              }} placeholder="Chi phí" />
             </div>
             <div>
               <label>Số tiền</label>
-              <input
-                type="number"
-                min="0"
-                value={row.amount}
-                onChange={(event) => {
-                  const nextRows = [...rows];
-                  nextRows[index] = { ...row, amount: Number(event.target.value || 0) };
-                  updateDraft(item._id, nextRows);
-                }}
-              />
+              <input type="number" min="0" value={row.amount} onChange={(event) => {
+                const nextRows = [...rows];
+                nextRows[index] = { ...row, amount: Number(event.target.value || 0) };
+                updateDraft(item._id, nextRows);
+              }} />
             </div>
             <div>
               <label>Mô tả</label>
-              <input
-                value={row.description}
-                onChange={(event) => {
-                  const nextRows = [...rows];
-                  nextRows[index] = { ...row, description: event.target.value };
-                  updateDraft(item._id, nextRows);
-                }}
-              />
+              <input value={row.description} onChange={(event) => {
+                const nextRows = [...rows];
+                nextRows[index] = { ...row, description: event.target.value };
+                updateDraft(item._id, nextRows);
+              }} />
             </div>
             <div className="section-actions">
-              <button
-                className="btn"
-                type="button"
-                onClick={() => {
-                  const nextRows = rows.filter((_, rowIndex) => rowIndex !== index);
-                  updateDraft(item._id, nextRows);
-                }}
-              >
+              <button className="btn" type="button" onClick={() => updateDraft(item._id, rows.filter((_, rowIndex) => rowIndex !== index))}>
                 Bỏ dòng này
               </button>
             </div>
@@ -216,18 +191,10 @@ export default function PaymentsPage({ items, profile, onCollect }) {
           <div className="staff-detail-panel">
             <h4 className="staff-detail-title">Thông tin lượt khám</h4>
             <div className="staff-inline-meta">
-              <span>
-                <strong>Ngày khám:</strong> {item.appointment?.scheduleId?.date || "-"}
-              </span>
-              <span>
-                <strong>Khung giờ:</strong> {item.appointment?.slot?.startTime || "-"} - {item.appointment?.slot?.endTime || "-"}
-              </span>
-              <span>
-                <strong>Khoa:</strong> {item.appointment?.departmentId?.name || "-"}
-              </span>
-              <span>
-                <strong>Bác sĩ:</strong> {item.appointment?.staffId?.fullName || "-"}
-              </span>
+              <span><strong>Ngày khám:</strong> {item.appointment?.scheduleId?.date || "-"}</span>
+              <span><strong>Khung giờ:</strong> {item.appointment?.slot?.startTime || "-"} - {item.appointment?.slot?.endTime || "-"}</span>
+              <span><strong>Khoa:</strong> {item.appointment?.departmentId?.name || "-"}</span>
+              <span><strong>Bác sĩ:</strong> {item.appointment?.staffId?.fullName || "-"}</span>
             </div>
           </div>
 
@@ -235,51 +202,27 @@ export default function PaymentsPage({ items, profile, onCollect }) {
             <div className="staff-detail-panel">
               <h4 className="staff-detail-title">Thông tin khám</h4>
               <div className="staff-inline-meta">
-                <span>
-                  <strong>Chẩn đoán:</strong> {item.medicalRecord.diagnosis?.name || "Chưa có chẩn đoán"}
-                </span>
-                <span>
-                  <strong>Triệu chứng:</strong> {item.medicalRecord.chiefComplaint || "-"}
-                </span>
-                <span>
-                  <strong>Ghi chú:</strong> {item.medicalRecord.clinicalNotes || "-"}
-                </span>
+                <span><strong>Chẩn đoán:</strong> {item.medicalRecord.diagnosis?.name || "Chưa có chẩn đoán"}</span>
+                <span><strong>Triệu chứng:</strong> {item.medicalRecord.chiefComplaint || "-"}</span>
+                <span><strong>Ghi chú:</strong> {item.medicalRecord.clinicalNotes || "-"}</span>
               </div>
             </div>
           ) : null}
         </div>
 
         <div className="invoice-summary-grid">
-          <div className="stat-box">
-            <div className="stat-label">Tiền khám</div>
-            <div className="stat-value">{currency(item.chargeSummary?.examAmount, item.currency || "VND")}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Tiền thuốc</div>
-            <div className="stat-value">{currency(item.chargeSummary?.medicationAmount, item.currency || "VND")}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Tiền xét nghiệm</div>
-            <div className="stat-value">{currency(item.chargeSummary?.labAmount, item.currency || "VND")}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Chi phí khác</div>
-            <div className="stat-value">{currency(item.chargeSummary?.otherAmount, item.currency || "VND")}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Đã đặt cọc</div>
-            <div className="stat-value">{currency(item.paymentSummary?.depositPaid, item.currency || "VND")}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Cần thu</div>
-            <div className="stat-value">{currency(item.paymentSummary?.balanceDue, item.currency || "VND")}</div>
-          </div>
+          <div className="stat-box"><div className="stat-label">Tiền khám</div><div className="stat-value">{currency(item.chargeSummary?.examAmount, item.currency || "VND")}</div></div>
+          <div className="stat-box"><div className="stat-label">Tiền thuốc</div><div className="stat-value">{currency(item.chargeSummary?.medicationAmount, item.currency || "VND")}</div></div>
+          <div className="stat-box"><div className="stat-label">Tiền xét nghiệm</div><div className="stat-value">{currency(item.chargeSummary?.labAmount, item.currency || "VND")}</div></div>
+          <div className="stat-box"><div className="stat-label">Chi phí khác</div><div className="stat-value">{currency(item.chargeSummary?.otherAmount, item.currency || "VND")}</div></div>
+          <div className="stat-box"><div className="stat-label">Đã đặt cọc</div><div className="stat-value">{currency(item.paymentSummary?.depositPaid, item.currency || "VND")}</div></div>
+          <div className="stat-box"><div className="stat-label">Cần thu</div><div className="stat-value">{currency(item.paymentSummary?.balanceDue, item.currency || "VND")}</div></div>
         </div>
 
         <div className="staff-detail-panel">
           <h4 className="staff-detail-title">Chi phí chi tiết</h4>
           {!item.billingItems?.length ? (
-            <div className="staff-empty-state">Chưa có billing items.</div>
+            <div className="staff-empty-state">Chưa có hạng mục chi phí.</div>
           ) : (
             <div className="invoice-item-list">
               {item.billingItems.map((charge, index) => (
@@ -303,22 +246,11 @@ export default function PaymentsPage({ items, profile, onCollect }) {
         <div className="staff-detail-panel">
           <h4 className="staff-detail-title">Liên quan</h4>
           <div className="staff-inline-meta">
-            <span>
-              <strong>Số xét nghiệm:</strong> {(item.labs || []).length}
-            </span>
-            <span>
-              <strong>Số đơn thuốc:</strong> {(item.prescriptions || []).length}
-            </span>
-            <span>
-              <strong>Xét nghiệm:</strong> {(item.labs || []).map((lab) => getLabTitle(lab)).join(", ") || "-"}
-            </span>
-            <span>
-              <strong>Đơn thuốc:</strong>{" "}
-              {(item.prescriptions || []).map((prescription, index) => getPrescriptionTitle(prescription, index)).join(" | ") || "-"}
-            </span>
-            <span>
-              <strong>Thuốc đã cấp:</strong> {getDispensedMedicationSummary(item.prescriptions || []).join(", ") || "-"}
-            </span>
+            <span><strong>Số xét nghiệm:</strong> {(item.labs || []).length}</span>
+            <span><strong>Số đơn thuốc:</strong> {(item.prescriptions || []).length}</span>
+            <span><strong>Xét nghiệm:</strong> {(item.labs || []).map((lab) => getLabTitle(lab)).join(", ") || "-"}</span>
+            <span><strong>Đơn thuốc:</strong> {(item.prescriptions || []).map((prescription, index) => getPrescriptionTitle(prescription, index)).join(" | ") || "-"}</span>
+            <span><strong>Thuốc đã cấp:</strong> {getDispensedMedicationSummary(item.prescriptions || []).join(", ") || "-"}</span>
           </div>
         </div>
 
@@ -326,9 +258,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
           <div className="muted">{item.readyForCashier ? "" : item.cashierBlockedReason || "Đã tất toán"}</div>
           {item.readyForCashier ? (
             <button className="btn primary" disabled={loadingId === item._id} onClick={() => handleCollect(item)}>
-              {loadingId === item._id
-                ? "Đang thu..."
-                : `Thu tiền (${currency(item.paymentSummary?.balanceDue, item.currency || "VND")})`}
+              {loadingId === item._id ? "Đang thu..." : `Thu tiền (${currency(item.paymentSummary?.balanceDue, item.currency || "VND")})`}
             </button>
           ) : (
             <span className="muted">Đã tất toán</span>
@@ -343,7 +273,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
       <PageHero
         kicker="Thu ngân"
         title="Kiểm soát hóa đơn và bước thanh toán"
-        description="Các hồ sơ thanh toán được tóm tắt trước theo số dư cần thu, còn phần chi phí chi tiết và chi phí phát sinh chỉ mở khi cần thao tác."
+        description="Các hồ sơ thanh toán được tóm tắt theo số dư cần thu để dễ ưu tiên xử lý, còn chi tiết chỉ mở khi cần thao tác."
         stats={[
           { label: "Ca cần thu", value: pendingItems.length, note: "Hồ sơ sẵn sàng cho thu ngân" },
           { label: "Tổng cần thu", value: currency(totalPending), note: "Số dư còn lại của toàn bộ hồ sơ mở" },
@@ -355,16 +285,14 @@ export default function PaymentsPage({ items, profile, onCollect }) {
             <div className="staff-highlight-card">
               <div className="staff-kicker-badge">Hồ sơ cần thu trước</div>
               <h2 className="staff-highlight-title">{pendingItems[0].patient?.fullName || "Thanh toán"}</h2>
-              <div className="staff-highlight-copy">
-                {currency(pendingItems[0].paymentSummary?.balanceDue, pendingItems[0].currency || "VND")}
-              </div>
+              <div className="staff-highlight-copy">{currency(pendingItems[0].paymentSummary?.balanceDue, pendingItems[0].currency || "VND")}</div>
             </div>
           ) : null
         }
       />
 
       <Reveal delay={80}>
-        <Card title="Hóa đơn cần xử lý" subtitle="Worklist thu ngân gọn hơn nhưng vẫn giữ đủ ngữ cảnh bệnh án, cận lâm sàng và đơn thuốc">
+        <Card title="Hóa đơn cần xử lý" subtitle="Danh sách thu ngân được trình bày gọn, vẫn giữ đủ thông tin liên quan để đối chiếu">
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
           {!pendingItems.length ? (
@@ -376,7 +304,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
       </Reveal>
 
       <Reveal delay={140}>
-        <Card title="Hóa đơn đã xử lý" subtitle="Các hồ sơ đã hoàn tất vẫn có thể mở lại để xem chi tiết khi cần đối soát">
+        <Card title="Hóa đơn đã xử lý" subtitle="Các hồ sơ đã hoàn tất vẫn có thể mở lại để tra cứu và đối soát">
           {!settledItems.length ? (
             <div className="staff-empty-state">Chưa có dữ liệu.</div>
           ) : (
