@@ -5,6 +5,7 @@ const MedicalRecordSchema = new mongoose.Schema(
     tenantId: { type: mongoose.Schema.Types.ObjectId, ref: "Tenant", required: true, index: true },
     encounterId: { type: mongoose.Schema.Types.ObjectId, default: null, index: true },
     patientId: { type: mongoose.Schema.Types.ObjectId, ref: "PatientProfile", required: true, index: true },
+    medicalRecordCode: { type: String, default: "", trim: true, index: true },
 
     chiefComplaint: { type: String, default: "" },
     diagnosis: {
@@ -30,6 +31,10 @@ const MedicalRecordSchema = new mongoose.Schema(
 );
 
 MedicalRecordSchema.index({ tenantId: 1, patientId: 1, updatedAt: -1 });
+MedicalRecordSchema.index(
+  { tenantId: 1, medicalRecordCode: 1 },
+  { unique: true, partialFilterExpression: { medicalRecordCode: { $type: "string", $ne: "" } } }
+);
 
 const MedicalRecord = mongoose.model("MedicalRecord", MedicalRecordSchema);
 

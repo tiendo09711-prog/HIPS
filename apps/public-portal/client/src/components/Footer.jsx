@@ -37,7 +37,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <div>Báo Cáo Dự Án Nhóm 2</div>
+          <div>Báo Cáo Dự Án Nhóm 2 - HIPS PUBLIC PORTAL</div>
         </div>
       </div>
     </footer>

@@ -8,7 +8,7 @@ const STAFF_TYPE = Object.freeze({
 
 const STAFF_CAPABILITY_MATRIX = Object.freeze({
   [STAFF_TYPE.DOCTOR]: {
-    label: "Bac si",
+    label: "Bác Sĩ",
     canViewAssignedAppointments: true,
     canTakeIntake: true,
     canEditDiagnosis: true,
@@ -25,7 +25,7 @@ const STAFF_CAPABILITY_MATRIX = Object.freeze({
     canVerifyLabResults: true,
   },
   [STAFF_TYPE.NURSE]: {
-    label: "Dieu duong tiep don",
+    label: "Điều Dưỡng Tiếp Đón",
     canViewAssignedAppointments: true,
     canTakeIntake: true,
     canEditDiagnosis: false,
@@ -42,7 +42,7 @@ const STAFF_CAPABILITY_MATRIX = Object.freeze({
     canVerifyLabResults: false,
   },
   [STAFF_TYPE.TECH]: {
-    label: "Ky thuat vien",
+    label: "Kỹ Thuật Viên",
     canViewAssignedAppointments: false,
     canTakeIntake: false,
     canEditDiagnosis: false,
@@ -59,7 +59,7 @@ const STAFF_CAPABILITY_MATRIX = Object.freeze({
     canVerifyLabResults: true,
   },
   [STAFF_TYPE.PHARMACIST]: {
-    label: "Duoc si",
+    label: "Dược Sĩ",
     canViewAssignedAppointments: false,
     canTakeIntake: false,
     canEditDiagnosis: false,
@@ -76,7 +76,7 @@ const STAFF_CAPABILITY_MATRIX = Object.freeze({
     canVerifyLabResults: false,
   },
   [STAFF_TYPE.CASHIER]: {
-    label: "Thu ngan",
+    label: "Thu Ngân",
     canViewAssignedAppointments: false,
     canTakeIntake: false,
     canEditDiagnosis: false,

@@ -4,6 +4,7 @@ import { staffApi } from "./api/staffApi.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import Reveal from "./components/Reveal.jsx";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import SchedulePage from "./pages/SchedulePage.jsx";
@@ -181,7 +182,7 @@ export default function App() {
         paymentWorklist: normalizePayments(paymentWorklistRes.items),
       });
     } catch (err) {
-      setError(err.message || "Không tải được dữ liệu staff portal");
+      setError(err.message || "Không tải được dữ liệu làm việc");
     } finally {
       setLoading(false);
     }
@@ -303,7 +304,7 @@ export default function App() {
     return (
       <div className="center-shell app-shell">
         <Reveal className="card card-loading-state">
-          <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>
+          <div className="loading-box">Đang kiểm tra phiên đăng nhập...</div>
         </Reveal>
       </div>
     );
@@ -313,11 +314,12 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <ScrollToTop />
       <Header user={user} profile={data.profile} onLogout={handleLogout} />
       <main className="app-main container staff-main">
         {loading ? (
           <Reveal className="page-feedback-shell">
-            <div className="loading-box">Đang tải dữ liệu staff portal...</div>
+            <div className="loading-box">Đang tải dữ liệu vận hành...</div>
           </Reveal>
         ) : null}
         {!loading && error ? (
@@ -339,6 +341,8 @@ export default function App() {
                 <AppointmentsPage
                   items={data.appointments}
                   profile={data.profile}
+                  contexts={contexts}
+                  onOpenContext={ensureContext}
                   onUpdateStatus={handleUpdateAppointmentStatus}
                 />
               }
@@ -397,7 +401,7 @@ export default function App() {
           </Routes>
         ) : null}
       </main>
-      <Footer />
+      <Footer profile={data.profile} />
     </div>
   );
 }

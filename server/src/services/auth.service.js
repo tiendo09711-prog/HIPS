@@ -5,6 +5,7 @@ const { User } = require("../models/User");
 const { PatientProfile } = require("../models/PatientProfile");
 const { AuthOtp } = require("../models/AuthOtp");
 const { ensurePatientCode } = require("../utils/patientCode");
+const { mergeProfileFields, normalizeProfileFields } = require("../utils/patientProfilePayload");
 
 function looksLikeBcryptHash(value) {
   return typeof value === "string" && /^\$2[aby]\$\d{2}\$/.test(value);
@@ -102,6 +103,10 @@ async function registerPatient({
   fullName,
   phone,
   email,
+  address,
+  identityNo,
+  identityDocument,
+  healthInsurance,
   username = "",
   password,
 }) {
@@ -109,11 +114,25 @@ async function registerPatient({
   const normalizedPhone = normalizePhone(phone);
   const normalizedEmail = normalizeEmail(email);
   const normalizedPassword = String(password || "");
+  const normalizedProfileFields = normalizeProfileFields({
+    address,
+    identityNo,
+    identityDocument,
+    healthInsurance,
+  });
 
   if (!tenantId) throw new HttpError(400, "tenantId is required");
   if (!normalizedFullName) throw new HttpError(400, "fullName is required");
   if (!normalizedPhone) throw new HttpError(400, "phone is required");
   if (!normalizedEmail) throw new HttpError(400, "email is required");
+  if (!normalizedProfileFields.address) throw new HttpError(400, "address is required");
+  if (!normalizedProfileFields.identityNo) throw new HttpError(400, "identityNo is required");
+  if (!normalizedProfileFields.healthInsurance.cardNumber) {
+    throw new HttpError(400, "healthInsurance.cardNumber is required");
+  }
+  if (!normalizedProfileFields.healthInsurance.initialRegistrationPlace) {
+    throw new HttpError(400, "healthInsurance.initialRegistrationPlace is required");
+  }
   if (normalizedPassword.length < 6) {
     throw new HttpError(400, "password must contain at least 6 characters");
   }
@@ -171,19 +190,56 @@ async function registerPatient({
       existingProfile.fullName = normalizedFullName || existingProfile.fullName;
       existingProfile.email = normalizedEmail || existingProfile.email;
       existingProfile.isActive = true;
-      await ensurePatientCode(existingProfile);
-      await existingProfile.save();
+      mergeProfileFields(existingProfile, normalizedProfileFields, true);
+      let savedProfile = false;
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        await ensurePatientCode(existingProfile);
+
+        try {
+          await existingProfile.save();
+          savedProfile = true;
+          break;
+        } catch (error) {
+          if (error?.code !== 11000 || !String(error.message || "").includes("patientCode")) {
+            throw error;
+          }
+          existingProfile.patientCode = "";
+        }
+      }
+
+      if (!savedProfile) {
+        throw new HttpError(500, "Unable to persist patientCode");
+      }
     } else {
-      const profile = new PatientProfile({
-        tenantId,
-        userId: user._id,
-        fullName: normalizedFullName,
-        phone: normalizedPhone,
-        email: normalizedEmail,
-        isActive: true,
-      });
-      await ensurePatientCode(profile);
-      await profile.save();
+      let profile = null;
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        profile = new PatientProfile({
+          tenantId,
+          userId: user._id,
+          fullName: normalizedFullName,
+          phone: normalizedPhone,
+          email: normalizedEmail,
+          ...normalizedProfileFields,
+          isActive: true,
+        });
+        await ensurePatientCode(profile);
+
+        try {
+          await profile.save();
+          break;
+        } catch (error) {
+          if (error?.code !== 11000 || !String(error.message || "").includes("patientCode")) {
+            throw error;
+          }
+          profile = null;
+        }
+      }
+
+      if (!profile) {
+        throw new HttpError(500, "Unable to persist patientCode");
+      }
     }
   } catch (error) {
     await User.deleteOne({ _id: user._id });

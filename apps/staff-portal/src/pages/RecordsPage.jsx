@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -22,8 +23,23 @@ function makeEmptyForm() {
   };
 }
 
+function getMissingDiagnosisFields(values) {
+  const missing = [];
+  if (!String(values?.diagnosisCode || "").trim()) missing.push("Mã ICD");
+  if (!String(values?.diagnosisName || "").trim()) missing.push("Tên chẩn đoán");
+  return missing;
+}
+
+function formatMissingDiagnosisFields(fields = []) {
+  if (!fields.length) return "";
+  if (fields.length === 1) return fields[0];
+  return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
+}
+
 export default function RecordsPage({ appointments, contexts, profile, onOpenContext, onSave }) {
-  const defaultId = getDefaultAppointmentId(appointments);
+  const [searchParams] = useSearchParams();
+  const requestedAppointmentId = searchParams.get("appointmentId") || "";
+  const defaultId = requestedAppointmentId || getDefaultAppointmentId(appointments);
   const [appointmentId, setAppointmentId] = useState(defaultId);
   const [form, setForm] = useState(makeEmptyForm());
   const [loading, setLoading] = useState(false);
@@ -32,20 +48,22 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
   const [message, setMessage] = useState("");
   const caps = getStaffCapabilities(profile);
 
-  const selectedAppointment = useMemo(
-    () => appointments.find((item) => item._id === appointmentId) || null,
-    [appointments, appointmentId]
-  );
+  const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
   const context = contexts[appointmentId] || null;
+  const missingDiagnosisFields = useMemo(() => (caps.canEditDiagnosis ? getMissingDiagnosisFields(form) : []), [caps.canEditDiagnosis, form]);
 
   useEffect(() => {
     if (!appointments?.length) {
       if (appointmentId) setAppointmentId("");
       return;
     }
+    if (requestedAppointmentId && appointments.some((item) => item._id === requestedAppointmentId)) {
+      setAppointmentId(requestedAppointmentId);
+      return;
+    }
     const stillExists = appointments.some((item) => item._id === appointmentId);
     if (!appointmentId || !stillExists) setAppointmentId(getDefaultAppointmentId(appointments));
-  }, [appointments, appointmentId]);
+  }, [appointments, appointmentId, requestedAppointmentId]);
 
   useEffect(() => {
     if (!appointmentId || contexts[appointmentId]) return;
@@ -110,19 +128,23 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
   return (
     <div className="stack-lg">
       <PageHero
+        kicker={caps.canEditDiagnosis ? "Bệnh án" : "Tiếp nhận ban đầu"}
         title={caps.canEditDiagnosis ? "Bệnh án" : "Tiếp nhận ban đầu"}
+        description="Thông tin hành chính, lý do khám và dấu hiệu sinh tồn của bệnh nhân"
         aside={
           selectedAppointment ? (
             <div className="staff-highlight-card">
+              <div className="staff-kicker-badge">Hồ sơ đang mở</div>
               <h2 className="staff-highlight-title">{selectedAppointment.patient?.fullName || "-"}</h2>
               <div className="staff-highlight-copy">{selectedAppointment.dateText} | {selectedAppointment.department?.name || "-"}</div>
+              <div className="staff-highlight-copy">{selectedAppointment.reason || "Chưa có lý do khám"}</div>
             </div>
           ) : null
         }
       />
 
       <Reveal delay={80}>
-        <Card title="Chọn lịch hẹn">
+        <Card title="Chọn lịch hẹn" >
           {!appointments?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
           ) : (
@@ -189,10 +211,15 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
       ) : null}
 
       <Reveal delay={160}>
-        <Card title={caps.canEditDiagnosis ? "Bệnh án" : "Phiếu tiếp nhận"}>
+        <Card title={caps.canEditDiagnosis ? "Bệnh án" : "Phiếu tiếp nhận"} >
           {loading ? <div className="loading-box">Đang tải hồ sơ...</div> : null}
           {context?.medicalRecord ? <div className="staff-empty-state">Cập nhật lúc: {context.medicalRecord.updatedAtText || "-"}</div> : null}
           {!caps.canEditDiagnosis ? <div className="staff-empty-state">Chỉ cập nhật phần tiếp nhận ban đầu.</div> : null}
+          {caps.canEditDiagnosis && missingDiagnosisFields.length ? (
+            <div className="warning-box">
+              Chưa thể hoàn tất khám. Cần cập nhật {formatMissingDiagnosisFields(missingDiagnosisFields)} trước khi bác sĩ bấm Hoàn tất khám.
+            </div>
+          ) : null}
 
           <form className="form" onSubmit={handleSubmit}>
             <div>
@@ -202,7 +229,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
 
             <div className="grid two-grid">
               <div>
-                <label>Mã chẩn đoán</label>
+                <label>Mã ICD (Mã chẩn đoán)</label>
                 <input value={form.diagnosisCode} disabled={!caps.canEditDiagnosis} onChange={(e) => setForm((prev) => ({ ...prev, diagnosisCode: e.target.value }))} />
               </div>
               <div>

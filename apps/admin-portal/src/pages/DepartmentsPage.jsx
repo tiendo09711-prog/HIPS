@@ -4,7 +4,14 @@ import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
-const emptyForm = { name: "", description: "", location: "", phone: "", isActive: true };
+const emptyForm = {
+  departmentCode: "",
+  name: "",
+  description: "",
+  location: "",
+  phone: "",
+  isActive: true,
+};
 
 export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete }) {
   const [form, setForm] = useState(emptyForm);
@@ -19,6 +26,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
     e.preventDefault();
     setMessage("");
     setError("");
+
     try {
       if (editingId) {
         await onUpdate(editingId, form);
@@ -27,6 +35,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
         await onCreate(form);
         setMessage("Tạo khoa/phòng thành công.");
       }
+
       setForm(emptyForm);
       setEditingId("");
       setFormOpen(false);
@@ -38,6 +47,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
   function startEdit(item) {
     setEditingId(item._id);
     setForm({
+      departmentCode: item.departmentCode || "",
       name: item.name || "",
       description: item.description || "",
       location: item.location || "",
@@ -59,6 +69,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
     if (!window.confirm("Xóa khoa/phòng này?")) return;
     setMessage("");
     setError("");
+
     try {
       await onDelete(id);
       setMessage("Đã xóa khoa/phòng.");
@@ -73,6 +84,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
       <PageHero
         kicker="Departments"
         title="Quản lý khoa phòng"
+        description="Danh mục khoa phòng được đưa về cùng hệ trình bày với staff và patient: tóm tắt gọn phía ngoài, mở chi tiết khi cần."
         actions={[
           <button key="new" className="btn primary" type="button" onClick={() => setFormOpen((prev) => !prev)}>
             {formOpen ? "Thu gọn biểu mẫu" : "Thêm khoa phòng"}
@@ -82,17 +94,17 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
           { label: "Tổng khoa/phòng", value: items.length },
           { label: "Đang hoạt động", value: activeCount },
           { label: "Tạm khóa", value: items.length - activeCount },
-          { label: "Có số điện thoại", value: items.filter((item) => item.phone).length },
+          { label: "Có mã khoa", value: items.filter((item) => item.departmentCode).length },
         ]}
         aside={
           <div className="admin-aside-list">
             <div className="admin-aside-item">
-              <div className="admin-aside-label">Mẫu bố cục</div>
-              <div className="admin-aside-value">Gọn ở summary, đầy đủ ở phần mở rộng</div>
+              <div className="admin-aside-label">Dữ liệu chính</div>
+              <div className="admin-aside-value">Mã khoa, tên khoa, vị trí, điện thoại và trạng thái</div>
             </div>
             <div className="admin-aside-item">
-              <div className="admin-aside-label">Trường chính</div>
-              <div className="admin-aside-value">Tên, địa điểm, điện thoại, mô tả, trạng thái</div>
+              <div className="admin-aside-label">Kiểu hiển thị</div>
+              <div className="admin-aside-value">Thu gọn mặc định, mở rộng khi cần thao tác</div>
             </div>
           </div>
         }
@@ -117,30 +129,40 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
+                    <label>Mã khoa/phòng</label>
+                    <input
+                      value={form.departmentCode}
+                      onChange={(e) => setForm((prev) => ({ ...prev, departmentCode: e.target.value }))}
+                    />
+                  </div>
+                  <div>
                     <label>Tên khoa/phòng</label>
-                    <input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
+                    <input value={form.name} onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))} />
                   </div>
                   <div>
                     <label>Điện thoại</label>
-                    <input value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
+                    <input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
                   </div>
-                </div>
-
-                <div>
-                  <label>Địa điểm</label>
-                  <input value={form.location} onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))} />
+                  <div>
+                    <label>Địa điểm</label>
+                    <input value={form.location} onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))} />
+                  </div>
                 </div>
 
                 <div>
                   <label>Mô tả</label>
-                  <textarea rows="3" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
+                  <textarea
+                    rows="3"
+                    value={form.description}
+                    onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+                  />
                 </div>
 
                 <label className="admin-checkbox-row">
                   <input
                     type="checkbox"
                     checked={form.isActive}
-                    onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
+                    onChange={(e) => setForm((prev) => ({ ...prev, isActive: e.target.checked }))}
                   />
                   Kích hoạt
                 </label>
@@ -174,7 +196,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
                 <details className="admin-collapsible" key={item._id}>
                   <summary className="admin-collapsible-summary">
                     <div className="admin-collapsible-main">
-                      <div className="admin-collapsible-eyebrow">Department</div>
+                      <div className="admin-collapsible-eyebrow">{item.departmentCode || "Department"}</div>
                       <div className="admin-collapsible-title">{item.name || "-"}</div>
                       <div className="admin-collapsible-meta">
                         <span>{item.location || "Chưa có địa điểm"}</span>
@@ -188,6 +210,10 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
 
                   <div className="admin-collapsible-content">
                     <div className="admin-detail-grid">
+                      <div className="admin-detail-block">
+                        <div className="admin-detail-label">Mã khoa/phòng</div>
+                        <div className="admin-detail-value">{item.departmentCode || "-"}</div>
+                      </div>
                       <div className="admin-detail-block">
                         <div className="admin-detail-label">Tên</div>
                         <div className="admin-detail-value">{item.name || "-"}</div>

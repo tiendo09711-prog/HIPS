@@ -4,14 +4,6 @@ import { patientApi } from "../api/patientApi.js";
 import Card from "../components/Card.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
-function todayISO() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 function getAppointmentTimestamp(item) {
   const date = item?.schedule?.date || item?.scheduleId?.date || item?.dateText || "";
   const startTime = item?.slot?.startTime || "00:00";
@@ -56,23 +48,17 @@ function isKeepTimeChangeDoctorOption(targetAppointment, schedule, slot) {
   );
 }
 
-function canRescheduleAppointment(item, referenceDate) {
+function canRescheduleAppointment(item) {
   const status = String(item?.status || "").toUpperCase();
-  const date = getAppointmentDate(item);
-  return ["PENDING", "CONFIRMED"].includes(status) && Boolean(date && date >= referenceDate);
+  return ["PENDING", "CONFIRMED"].includes(status);
 }
 
-function isRescheduleDeadlinePassed(item, referenceDate) {
-  const status = String(item?.status || "").toUpperCase();
-  const date = getAppointmentDate(item);
-  return ["PENDING", "CONFIRMED"].includes(status) && Boolean(date && date < referenceDate);
-}
-
-export default function BookingPage({ appointments = [] }) {
+export default function BookingPage({ appointments = [], mode = "booking" }) {
   const [params, setParams] = useSearchParams();
-  const [referenceDate] = useState(() => todayISO());
   const rescheduleId = params.get("rescheduleId") || "";
-  const [date, setDate] = useState(params.get("date") || todayISO());
+  const isRescheduleView = mode === "reschedule";
+  const isRescheduleFlow = isRescheduleView || Boolean(rescheduleId);
+  const [date, setDate] = useState(params.get("date") || new Date().toISOString().slice(0, 10));
   const [departmentId, setDepartmentId] = useState(params.get("departmentId") || "");
   const [staffId, setStaffId] = useState(params.get("staffId") || "");
   const [departments, setDepartments] = useState([]);
@@ -84,27 +70,16 @@ export default function BookingPage({ appointments = [] }) {
   const reschedulableAppointments = useMemo(
     () =>
       [...(appointments || [])]
-        .filter((item) => canRescheduleAppointment(item, referenceDate))
+        .filter((item) => canRescheduleAppointment(item))
         .sort((left, right) => (getAppointmentTimestamp(left) || 0) - (getAppointmentTimestamp(right) || 0)),
-    [appointments, referenceDate]
-  );
-  const expiredRescheduleAppointments = useMemo(
-    () =>
-      [...(appointments || [])]
-        .filter((item) => isRescheduleDeadlinePassed(item, referenceDate))
-        .sort((left, right) => (getAppointmentTimestamp(right) || 0) - (getAppointmentTimestamp(left) || 0)),
-    [appointments, referenceDate]
+    [appointments]
   );
 
   const rescheduleTarget = useMemo(
     () => reschedulableAppointments.find((item) => item._id === rescheduleId) || null,
     [reschedulableAppointments, rescheduleId]
   );
-  const expiredRescheduleTarget = useMemo(
-    () => expiredRescheduleAppointments.find((item) => item._id === rescheduleId) || null,
-    [expiredRescheduleAppointments, rescheduleId]
-  );
-  const effectiveRescheduleId = rescheduleTarget?._id || "";
+  const effectiveRescheduleId = isRescheduleFlow ? rescheduleTarget?._id || "" : "";
   const bookedSlotMap = useMemo(() => {
     const map = new Map();
 
@@ -156,7 +131,7 @@ export default function BookingPage({ appointments = [] }) {
       try {
         await loadMeta(departmentId);
         await loadSchedules({
-          date: params.get("date") || todayISO(),
+          date: params.get("date") || new Date().toISOString().slice(0, 10),
           departmentId: params.get("departmentId") || "",
           staffId: params.get("staffId") || "",
         });
@@ -200,13 +175,16 @@ export default function BookingPage({ appointments = [] }) {
   return (
     <div className="stack-lg">
       <Card
-        title="Đặt lịch/Đổi lịch"
+        title={isRescheduleFlow ? "Đổi lịch khám" : "Đặt lịch khám"}
         subtitle={
-          effectiveRescheduleId
-            ? "Bạn đang ở chế độ đổi lịch. Chọn lịch hẹn sắp tới ở bên dưới hoặc giữ nguyên mã hẹn hiện tại để tìm slot mới."
-            : "Tra cứu slot còn trống và quản lý đổi lịch ngay trên cùng một màn hình."
+          isRescheduleFlow
+            ? "Chọn lịch hẹn sắp tới bên dưới rồi tìm slot mới phù hợp hơn cho lần đổi lịch này."
+            : "Tra cứu slot còn trống"
         }
-        actions={[<Link key="history" className="btn" to="/appointments">Xem lịch sử khám</Link>]}
+        actions={[
+          <Link key="history" className="btn" to="/appointments">Xem lịch sử khám</Link>,
+          isRescheduleFlow ? <Link key="booking" className="btn" to="/booking">Chuyển sang đặt lịch</Link> : <Link key="reschedule" className="btn" to="/reschedule">Chuyển sang đổi lịch</Link>,
+        ]}
       >
         {rescheduleId ? (
           rescheduleTarget ? (
@@ -215,13 +193,9 @@ export default function BookingPage({ appointments = [] }) {
               {" "}Khung hiện tại: {rescheduleTarget.dateText || "-"} | {rescheduleTarget.slot?.startTime || "-"} - {rescheduleTarget.slot?.endTime || "-"}.
               {" "}Hệ thống sẽ thu thêm phí đổi lịch 25.000đ ở bước thanh toán.
             </div>
-          ) : expiredRescheduleTarget ? (
-            <div className="error-box">
-              Đã quá thời gian đổi lịch hẹn. Lịch này chỉ được đổi đến hết ngày {expiredRescheduleTarget.dateText || expiredRescheduleTarget.schedule?.date || "-"}.
-            </div>
           ) : (
             <div className="error-box">
-              Lịch hẹn được chọn không còn hợp lệ để đổi lịch. Vui lòng chọn một lịch sắp tới khác trong bảng bên dưới.
+              Lịch hẹn được chọn không còn hợp lệ để đổi lịch. Vui lòng chọn một lịch khác trong bảng bên dưới.
             </div>
           )
         ) : null}
@@ -257,69 +231,68 @@ export default function BookingPage({ appointments = [] }) {
         </div>
       </Card>
 
-      <Card
-        title="Lịch khám sắp tới có thể đổi lịch"
-        subtitle="Chỉ hiển thị các lịch hẹn sắp tới đang ở trạng thái cho phép đổi lịch. Nhấn Đổi lịch để đưa trang này vào chế độ đổi lịch."
-      >
-        {!reschedulableAppointments.length ? (
-          <div className="stack-sm">
-            <div className="muted">Chưa có lịch khám sắp tới có thể đổi lịch.</div>
-            {expiredRescheduleAppointments.length ? (
-              <div className="muted">Đã quá thời gian đổi lịch hẹn đối với các lịch đã sang ngày hôm sau.</div>
-            ) : null}
-          </div>
-        ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Mã hẹn</th>
-                  <th>Ngày</th>
-                  <th>Khung giờ</th>
-                  <th>Khoa</th>
-                  <th>Bác sĩ</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reschedulableAppointments.map((item) => {
-                  const nextQuery = new URLSearchParams();
-                  if (date) nextQuery.set("date", date);
-                  if (departmentId) nextQuery.set("departmentId", departmentId);
-                  if (staffId) nextQuery.set("staffId", staffId);
-                  nextQuery.set("rescheduleId", item._id);
+      {isRescheduleView ? (
+        <Card
+          title="Lịch khám sắp tới có thể đổi lịch"
+         
+        >
+          {!reschedulableAppointments.length ? (
+            <div className="stack-sm">
+              <div className="muted">Chưa có lịch khám có thể đổi lịch.</div>
+            </div>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Mã hẹn</th>
+                    <th>Ngày</th>
+                    <th>Khung giờ</th>
+                    <th>Khoa</th>
+                    <th>Bác sĩ</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reschedulableAppointments.map((item) => {
+                    const nextQuery = new URLSearchParams();
+                    if (date) nextQuery.set("date", date);
+                    if (departmentId) nextQuery.set("departmentId", departmentId);
+                    if (staffId) nextQuery.set("staffId", staffId);
+                    nextQuery.set("rescheduleId", item._id);
 
-                  return (
-                    <tr key={item._id}>
-                      <td>{item.bookingCode || item._id}</td>
-                      <td>{item.dateText || "-"}</td>
-                      <td>{item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</td>
-                      <td>{item.department?.name || "-"}</td>
-                      <td>{item.staff?.fullName || "-"}</td>
-                      <td><StatusBadge value={item.status} /></td>
-                      <td>
-                        <Link className="btn" to={`/booking?${nextQuery.toString()}`}>
-                          Đổi lịch
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+                    return (
+                      <tr key={item._id}>
+                        <td>{item.bookingCode || item._id}</td>
+                        <td>{item.dateText || "-"}</td>
+                        <td>{item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</td>
+                        <td>{item.department?.name || "-"}</td>
+                        <td>{item.staff?.fullName || "-"}</td>
+                        <td><StatusBadge value={item.status} /></td>
+                        <td>
+                          <Link className="btn" to={`/reschedule?${nextQuery.toString()}`}>
+                            Đổi lịch
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      ) : null}
 
       {error ? <div className="error-box">{error}</div> : null}
 
       <Card
         title={`Slot phù hợp (${items.length})`}
         subtitle={
-          effectiveRescheduleId
+          isRescheduleFlow
             ? "Nhấn Chọn slot mới để sang bước thanh toán phí đổi lịch 25.000đ và xác nhận đổi lịch."
-            : "Nhấn Đặt chỗ để sang bước thanh toán giữ chỗ 50.000đ."
+            : "Nhấn Tiếp tục để xác nhận lịch khám và hoàn tất bước thanh toán 50.000đ."
         }
       >
         {rescheduleTarget ? (

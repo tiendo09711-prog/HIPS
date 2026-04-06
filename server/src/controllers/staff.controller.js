@@ -41,9 +41,10 @@ const {
   createPrescriptionReadyNotification,
 } = require("../services/notification.service");
 const { createMedicalRecordAuditLog } = require("../services/audit.service");
+const { generateMedicalRecordCode } = require("../utils/medicalRecordCode");
 const { getStaffCapabilities, normalizeStaffType } = require("../utils/staffCapabilities");
 
-const PATIENT_SUMMARY_POPULATE = "fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
+const PATIENT_SUMMARY_POPULATE = "patientCode fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
 const CLOSED_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"];
 const APPOINTMENT_NO_SHOW_GRACE_MINUTES = 15;
 
@@ -95,6 +96,56 @@ function assertAppointmentOperational(appointment, message = "Appointment is no 
     throw new HttpError(409, message);
   }
   return appointment;
+}
+
+function getMissingDiagnosisFields(record) {
+  const missing = [];
+
+  if (!String(record?.diagnosis?.code || "").trim()) {
+    missing.push("Mã ICD");
+  }
+  if (!String(record?.diagnosis?.name || "").trim()) {
+    missing.push("Tên chẩn đoán");
+  }
+
+  return missing;
+}
+
+function formatMissingDiagnosisFields(fields = []) {
+  if (!fields.length) return "";
+  if (fields.length === 1) return fields[0];
+  return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
+}
+
+async function assertDiagnosisReadyForCompletion(req, appointment) {
+  const encounter = await Encounter.findOne({
+    tenantId: req.user.tenantId,
+    appointmentId: appointment._id,
+  }).lean();
+
+  if (!encounter) {
+    throw new HttpError(
+      409,
+      "Chưa thể hoàn tất khám. Vui lòng cập nhật Mã ICD và Tên chẩn đoán trong Bệnh án trước."
+    );
+  }
+
+  const medicalRecord = await MedicalRecord.findOne({
+    tenantId: req.user.tenantId,
+    encounterId: encounter._id,
+  })
+    .sort({ updatedAt: -1, _id: -1 })
+    .lean();
+
+  const missingFields = getMissingDiagnosisFields(medicalRecord);
+  if (missingFields.length) {
+    throw new HttpError(
+      409,
+      `Chưa thể hoàn tất khám. Vui lòng cập nhật ${formatMissingDiagnosisFields(missingFields)} trong Bệnh án trước.`
+    );
+  }
+
+  return { encounter, medicalRecord };
 }
 
 function looksLikeBcryptHash(value) {
@@ -1186,6 +1237,10 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     throw new HttpError(403, "Invalid appointment status");
   }
 
+  if (status === "DONE") {
+    await assertDiagnosisReadyForCompletion(req, appointment);
+  }
+
   const updated = await Appointment.findOneAndUpdate(
     { _id: req.params.id, ...buildAssignedAppointmentFilter({ staffProfile, staffType: normalizeStaffType(staffProfile.staffType) }, req.user.tenantId) },
     { $set: { status } },
@@ -1307,8 +1362,8 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
 
   if (ctx.canEditDiagnosis) {
     updateData.diagnosis = {
-      code: diagnosis?.code || "",
-      name: diagnosis?.name || "",
+      code: String(diagnosis?.code || "").trim(),
+      name: String(diagnosis?.name || "").trim(),
     };
   }
 
@@ -1323,14 +1378,40 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
     };
   }
 
-  const item = await MedicalRecord.findOneAndUpdate(
-    { tenantId: req.user.tenantId, encounterId: encounter._id },
-    {
-      $set: updateData,
-      $setOnInsert: setOnInsertData,
-    },
-    { upsert: true, new: true }
-  ).lean();
+  let item = null;
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const medicalRecordCode =
+      existingRecord?.medicalRecordCode ||
+      (await generateMedicalRecordCode({
+        tenantId: req.user.tenantId,
+        patientId,
+        patientCode: ctx.appointment.patientId?.patientCode,
+      }));
+
+    try {
+      item = await MedicalRecord.findOneAndUpdate(
+        { tenantId: req.user.tenantId, encounterId: encounter._id },
+        {
+          $set: {
+            ...updateData,
+            medicalRecordCode,
+          },
+          $setOnInsert: setOnInsertData,
+        },
+        { upsert: true, new: true }
+      ).lean();
+      break;
+    } catch (error) {
+      if (existingRecord || error?.code !== 11000 || !String(error.message || "").includes("medicalRecordCode")) {
+        throw error;
+      }
+    }
+  }
+
+  if (!item) {
+    throw new HttpError(500, "Unable to generate medicalRecordCode");
+  }
 
   await createMedicalRecordAuditLog({
     req,

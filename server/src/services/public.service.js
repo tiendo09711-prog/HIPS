@@ -8,9 +8,10 @@ const { Schedule } = require("../models/Schedule");
 const { Appointment } = require("../models/Appointment");
 const { PatientProfile } = require("../models/PatientProfile");
 const { Payment } = require("../models/Payment");
-const { makeBookingCode } = require("../utils/bookingCode");
+const { generateBookingCode } = require("../utils/bookingCode");
 const { recordPayment, serializeInvoice, syncAppointmentBilling } = require("../utils/billing");
 const { ensurePatientCode } = require("../utils/patientCode");
+const { mergeProfileFields, normalizeProfileFields } = require("../utils/patientProfilePayload");
 const {
   decorateScheduleWithRuntime,
   getScheduleFutureSlots,
@@ -45,16 +46,6 @@ function isValidObjectId(id) {
 
 function normalizePhone(value) {
   return String(value || "").trim().replace(/\s+/g, "");
-}
-
-async function generateBookingCode(tenantId) {
-  let bookingCode = makeBookingCode("BK");
-  for (let index = 0; index < 5; index += 1) {
-    const exists = await Appointment.findOne({ tenantId, bookingCode }).lean();
-    if (!exists) return bookingCode;
-    bookingCode = makeBookingCode("BK");
-  }
-  throw new HttpError(500, "Unable to generate booking code");
 }
 
 async function findScheduleForBooking({ tenantId, scheduleId, slot }) {
@@ -134,6 +125,8 @@ async function upsertPatientProfileForBooking({
   patient,
   existingPatientId = null,
 }) {
+  const normalizedProfileFields = normalizeProfileFields(patient);
+
   if (existingPatientId) {
     const profile = await PatientProfile.findOne({
       _id: existingPatientId,
@@ -141,6 +134,10 @@ async function upsertPatientProfileForBooking({
       isDeleted: { $ne: true },
     });
     if (!profile) throw new HttpError(404, "Patient profile not found");
+    mergeProfileFields(profile, normalizedProfileFields, false);
+    if (profile.isModified()) {
+      await profile.save();
+    }
     return profile;
   }
 
@@ -156,16 +153,28 @@ async function upsertPatientProfileForBooking({
   });
 
   if (!profile) {
-    profile = new PatientProfile({
-      tenantId,
-      fullName: String(patient.fullName).trim(),
-      phone: normalizedPhone,
-      email: patient.email ? String(patient.email).trim() : "",
-      isActive: true,
-    });
-    await ensurePatientCode(profile);
-    await profile.save();
-    return profile;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      profile = new PatientProfile({
+        tenantId,
+        fullName: String(patient.fullName).trim(),
+        phone: normalizedPhone,
+        email: patient.email ? String(patient.email).trim() : "",
+        ...normalizedProfileFields,
+        isActive: true,
+      });
+      await ensurePatientCode(profile);
+
+      try {
+        await profile.save();
+        return profile;
+      } catch (error) {
+        if (error?.code !== 11000 || !String(error.message || "").includes("patientCode")) {
+          throw error;
+        }
+      }
+    }
+
+    throw new HttpError(500, "Unable to persist patientCode");
   }
 
   let changed = false;
@@ -177,9 +186,33 @@ async function upsertPatientProfileForBooking({
     profile.email = String(patient.email).trim();
     changed = true;
   }
-  await ensurePatientCode(profile);
-  if (changed || profile.isModified("patientCode")) {
-    await profile.save();
+  if (mergeProfileFields(profile, normalizedProfileFields, false)) {
+    changed = true;
+  }
+
+  let saved = false;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await ensurePatientCode(profile);
+
+    if (!changed && !profile.isModified("patientCode")) {
+      saved = true;
+      break;
+    }
+
+    try {
+      await profile.save();
+      saved = true;
+      break;
+    } catch (error) {
+      if (error?.code !== 11000 || !String(error.message || "").includes("patientCode")) {
+        throw error;
+      }
+      profile.patientCode = "";
+    }
+  }
+
+  if (!saved) {
+    throw new HttpError(500, "Unable to persist patientCode");
   }
 
   return profile;
@@ -200,22 +233,37 @@ async function bookAppointmentForPatient({
     slot,
   });
 
-  const bookingCode = await generateBookingCode(tenantId);
+  let appointment = null;
 
-  const appointment = await Appointment.create({
-    tenantId,
-    patientId: patientDoc._id,
-    departmentId: departmentId || schedule.departmentId,
-    staffId: staffId || schedule.staffId,
-    scheduleId: schedule._id,
-    slot: {
-      startTime: resolvedSlot.startTime,
-      endTime: resolvedSlot.endTime,
-    },
-    reason: String(reason || "").trim(),
-    status: "PENDING",
-    bookingCode,
-  });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const bookingCode = await generateBookingCode(tenantId);
+
+    try {
+      appointment = await Appointment.create({
+        tenantId,
+        patientId: patientDoc._id,
+        departmentId: departmentId || schedule.departmentId,
+        staffId: staffId || schedule.staffId,
+        scheduleId: schedule._id,
+        slot: {
+          startTime: resolvedSlot.startTime,
+          endTime: resolvedSlot.endTime,
+        },
+        reason: String(reason || "").trim(),
+        status: "PENDING",
+        bookingCode,
+      });
+      break;
+    } catch (error) {
+      if (error?.code !== 11000 || !String(error.message || "").includes("bookingCode")) {
+        throw error;
+      }
+    }
+  }
+
+  if (!appointment) {
+    throw new HttpError(500, "Unable to generate booking code");
+  }
 
   await adjustScheduleBookingCount({
     tenantId,

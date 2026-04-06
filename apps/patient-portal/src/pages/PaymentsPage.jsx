@@ -1,5 +1,6 @@
 import React from "react";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 function currency(value, code = "VND") {
@@ -22,28 +23,29 @@ export default function PaymentsPage({ items }) {
   return (
     <Card
       title="Hóa đơn và lịch sử thanh toán"
-      subtitle="Trang này chỉ để xem invoice, đặt cọc, các lần thu tiền và refund. Bệnh nhân không tự thanh toán phần còn lại tại đây."
     >
       {!items?.length ? (
         <div className="muted">Chưa có dữ liệu thanh toán.</div>
       ) : (
         <div className="stack-md">
           {items.map((item) => (
-            <div className="record-box" key={item._id}>
-              <div className="row between">
-                <div>
-                  <strong>{item.invoiceNumber || item._id}</strong>
-                  <div className="muted">
-                    Cập nhật: {item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}
-                  </div>
-                </div>
-                <div className="row auto-fit">
+            <CollapsibleRecord
+              key={item._id}
+              title={item.invoiceNumber || item._id}
+              subtitle={`Cập nhật: ${item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}`}
+              meta={
+                <span className="muted">
+                  Còn lại: {currency(item.paymentSummary?.amountOutstanding, item.currency || "VND")}
+                </span>
+              }
+              badges={
+                <>
                   <StatusBadge value={item.status} />
                   <StatusBadge value={item.settlementStatus} />
-                </div>
-              </div>
-
-              <div className="invoice-summary-grid top-gap">
+                </>
+              }
+            >
+              <div className="invoice-summary-grid">
                 <div className="stat-box">
                   <div className="stat-label">Tổng chi phí</div>
                   <div className="stat-value">{currency(item.chargeSummary?.totalAmount, item.currency || "VND")}</div>
@@ -91,7 +93,7 @@ export default function PaymentsPage({ items }) {
                       <div className="record-box" key={`${item._id}-txn-${index}`}>
                         <div className="row between">
                           <div>
-                            <strong>{transaction.kind === "REFUND" ? "Refund" : stageLabel(transaction.stage)}</strong>
+                            <strong>{transaction.kind === "REFUND" ? "Hoàn tiền" : stageLabel(transaction.stage)}</strong>
                             <div className="muted">{transaction.note || transaction.method || "-"}</div>
                           </div>
                           <div className="row auto-fit">
@@ -106,9 +108,9 @@ export default function PaymentsPage({ items }) {
               </div>
 
               <div className="muted top-gap">
-                Nếu lần khám đã hoàn tất nhưng vẫn còn số dư, thu ngân sẽ thu trên staff portal và cập nhật vào lịch sử khám của bạn.
+                Nếu còn khoản cần thanh toán sau khi kết thúc khám, bệnh viện sẽ cập nhật thêm vào lịch sử thanh toán của bạn.
               </div>
-            </div>
+            </CollapsibleRecord>
           ))}
         </div>
       )}

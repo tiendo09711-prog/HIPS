@@ -1,28 +1,38 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { getVisibleNavItems } from "../utils/staffAccess.js";
 
-export default function Footer() {
+const STAFF_FOOTER_BRAND = import.meta.env.VITE_STAFF_FOOTER_BRAND || "HIPS Staff Portal";
+const STAFF_FOOTER_COPY =
+  import.meta.env.VITE_STAFF_FOOTER_COPY || "Điều phối lịch hẹn, hồ sơ và thanh toán trên một giao diện thống nhất";
+const STAFF_FOOTER_BOTTOM = import.meta.env.VITE_STAFF_FOOTER_BOTTOM || "Báo Cáo Dự Án Nhóm 2 - HIPS STAFF PORTAL";
+
+export default function Footer({ profile }) {
+  const navItems = getVisibleNavItems(profile);
+
   return (
     <footer className="footer-shell">
       <div className="container footer">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">HIPS Staff Portal</div>
-            <div className="footer-copy">Hệ thống nghiệp vụ nội bộ</div>
+            <div className="footer-brand">{STAFF_FOOTER_BRAND}</div>
+            <div className="footer-copy">{STAFF_FOOTER_COPY}</div>
           </div>
 
-          <div>
+          <div className="footer-business">
             <div className="footer-title">Nghiệp vụ</div>
             <div className="footer-links">
-              <span>Tiếp đón và lịch hẹn</span>
-              <span>Bệnh án và cận lâm sàng</span>
-              <span>Nhà thuốc và thu ngân</span>
+              {navItems.map((item) => (
+                <Link key={item.to} to={item.to}>
+                  {item.label}
+                </Link>
+              ))}
             </div>
           </div>
+        </div>
 
-          <div>
-            <div className="footer-title">Bản quyền</div>
-            <div className="footer-contact-item">(c) {new Date().getFullYear()} HIPS</div>
-          </div>
+        <div className="footer-bottom">
+          <div>{STAFF_FOOTER_BOTTOM}</div>
         </div>
       </div>
     </footer>

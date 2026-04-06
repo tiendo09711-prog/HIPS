@@ -1,4 +1,15 @@
 import React from "react";
+import { Link } from "react-router-dom";
+
+const NAV_ITEMS = [
+  { to: "/users", label: "Người dùng" },
+  { to: "/departments", label: "Khoa phòng" },
+  { to: "/doctors", label: "Nhân sự" },
+  { to: "/schedules", label: "Lịch khám" },
+  { to: "/news", label: "CMS" },
+  { to: "/audit", label: "Audit" },
+  { to: "/settings", label: "Cấu hình" },
+];
 
 export default function Footer() {
   return (
@@ -7,22 +18,25 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <div className="footer-brand">HIPS Admin Portal</div>
-            <div className="footer-copy">Không gian quản trị trung tâm cho danh mục, nhân sự, lịch và CMS.</div>
-          </div>
-
-          <div>
-            <div className="footer-title">Vận hành</div>
-            <div className="footer-links">
-              <span>Quản trị người dùng và khoa phòng</span>
-              <span>Nhân sự, lịch khám và nội dung</span>
-              <span>Theo dõi cấu hình và audit hệ thống</span>
+            <div className="footer-copy">
+              Không gian quản trị trung tâm để điều phối người dùng, khoa phòng, nhân sự, lịch khám, nội dung và cấu hình hệ thống trên cùng một giao diện thống nhất.
             </div>
           </div>
 
-          <div>
-            <div className="footer-title">Bản quyền</div>
-            <div className="footer-contact-item">(c) {new Date().getFullYear()} HIPS</div>
+          <div className="footer-business">
+            <div className="footer-title">Vận hành</div>
+            <div className="footer-links">
+              {NAV_ITEMS.map((item) => (
+                <Link key={item.to} to={item.to}>
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           </div>
+        </div>
+
+        <div className="footer-bottom">
+          <div>Báo Cáo Dự Án Nhóm 2 - HIPS ADMIN PORTAL</div>
         </div>
       </div>
     </footer>

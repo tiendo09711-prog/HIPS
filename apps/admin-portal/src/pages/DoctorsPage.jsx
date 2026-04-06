@@ -5,6 +5,7 @@ import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 
 const emptyForm = {
+  staffCode: "",
   staffType: "DOCTOR",
   fullName: "",
   departmentId: "",
@@ -46,6 +47,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
     e.preventDefault();
     setMessage("");
     setError("");
+
     try {
       if (editingId) {
         await onUpdate(editingId, form);
@@ -55,6 +57,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
         const account = result?.account;
         setMessage(account ? `Đã tạo ${account.username} / ${account.password}.` : "Tạo nhân sự thành công.");
       }
+
       setEditingId("");
       setForm(emptyForm);
       setFormOpen(false);
@@ -68,6 +71,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
     setMessage("");
     setError("");
     setForm({
+      staffCode: item.staffCode || "",
       staffType: item.staffType || "DOCTOR",
       fullName: item.fullName || "",
       departmentId: item.departmentId?._id || item.departmentId || "",
@@ -91,6 +95,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
     if (!window.confirm("Xóa nhân sự này và tài khoản staff liên kết?")) return;
     setMessage("");
     setError("");
+
     try {
       await onDelete(id);
       setMessage("Đã xóa nhân sự.");
@@ -105,7 +110,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
       <PageHero
         kicker="Staff Directory"
         title="Quản lý nhân sự y tế"
-        description="Đưa danh sách staff về bố cục đồng bộ với staff portal, gọn ở summary và đầy đủ ở phần mở rộng chi tiết."
+        description="Danh mục nhân sự được đồng bộ cùng bố cục với staff và patient, có phần tóm tắt rõ ràng và chi tiết mở rộng cho từng hồ sơ."
         actions={[
           <button key="new" className="btn primary" type="button" onClick={() => setFormOpen((prev) => !prev)}>
             {formOpen ? "Thu gọn biểu mẫu" : "Thêm nhân sự"}
@@ -150,6 +155,10 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
+                    <label>Mã nhân sự</label>
+                    <input value={form.staffCode} onChange={(e) => setForm((prev) => ({ ...prev, staffCode: e.target.value }))} />
+                  </div>
+                  <div>
                     <label>Loại nhân sự</label>
                     <select value={form.staffType} onChange={(e) => setForm((prev) => ({ ...prev, staffType: e.target.value }))}>
                       <option value="DOCTOR">Doctor / Bác sĩ</option>
@@ -165,7 +174,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
                       <option value="">Chọn khoa/phòng</option>
                       {departments.map((dep) => (
                         <option key={dep._id} value={dep._id}>
-                          {dep.name}
+                          {dep.departmentCode ? `${dep.departmentCode} - ${dep.name}` : dep.name}
                         </option>
                       ))}
                     </select>
@@ -243,7 +252,7 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
                 <details className="admin-collapsible" key={item._id}>
                   <summary className="admin-collapsible-summary">
                     <div className="admin-collapsible-main">
-                      <div className="admin-collapsible-eyebrow">{getStaffTypeLabel(item.staffType)}</div>
+                      <div className="admin-collapsible-eyebrow">{item.staffCode || getStaffTypeLabel(item.staffType)}</div>
                       <div className="admin-collapsible-title">{item.fullName || "-"}</div>
                       <div className="admin-collapsible-meta">
                         <span>{item.departmentId?.name || "Chưa có khoa/phòng"}</span>
@@ -258,6 +267,10 @@ export default function DoctorsPage({ items, departments, onCreate, onUpdate, on
 
                   <div className="admin-collapsible-content">
                     <div className="admin-detail-grid">
+                      <div className="admin-detail-block">
+                        <div className="admin-detail-label">Mã nhân sự</div>
+                        <div className="admin-detail-value">{item.staffCode || "-"}</div>
+                      </div>
                       <div className="admin-detail-block">
                         <div className="admin-detail-label">Loại nhân sự</div>
                         <div className="admin-detail-value">{getStaffTypeLabel(item.staffType)}</div>

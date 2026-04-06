@@ -1,21 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 
-export default function Reveal({ as: Tag = "div", className = "", delay = 0, children }) {
+function prefersReducedMotion() {
+  return Boolean(
+    typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+export default function Reveal({ className = "", delay = 0, children }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(prefersReducedMotion);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return undefined;
-
-    const mediaQuery = typeof window !== "undefined" && window.matchMedia
-      ? window.matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
-
-    if (mediaQuery?.matches) {
-      setVisible(true);
-      return undefined;
-    }
+    if (!node || prefersReducedMotion()) return undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -32,12 +31,12 @@ export default function Reveal({ as: Tag = "div", className = "", delay = 0, chi
   }, []);
 
   return (
-    <Tag
+    <div
       ref={ref}
       className={`reveal${visible ? " is-visible" : ""}${className ? ` ${className}` : ""}`}
       style={{ "--reveal-delay": `${delay}ms` }}
     >
       {children}
-    </Tag>
+    </div>
   );
 }
