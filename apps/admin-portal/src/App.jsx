@@ -5,13 +5,15 @@ import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import Reveal from "./components/Reveal.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
-import UsersPage from "./pages/UsersPage.jsx";
 import DepartmentsPage from "./pages/DepartmentsPage.jsx";
-import DoctorsPage from "./pages/DoctorsPage.jsx";
 import SchedulesPage from "./pages/SchedulesPage.jsx";
 import NewsPage from "./pages/NewsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
+import AccountsLayout from "./pages/accounts/AccountsLayout.jsx";
+import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
+import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
+import GovAccountsPage from "./pages/accounts/GovAccountsPage.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
 
 function toDateText(input) {
@@ -405,17 +407,46 @@ export default function App() {
           <Routes>
             <Route path="/" element={<DashboardPage stats={data.stats} settings={data.settings} />} />
             <Route
-              path="/users"
+              path="/accounts"
               element={
-                <UsersPage
-                  users={data.users}
-                  stats={data.stats}
-                  onCreate={handleCreateUser}
-                  onUpdate={handleUpdateUser}
-                  onDelete={handleDeleteUser}
-                />
+                <AccountsLayout />
               }
-            />
+            >
+              <Route index element={<Navigate to="patients" replace />} />
+              <Route
+                path="patients"
+                element={
+                  <PatientAccountsPage
+                    items={data.users.filter((item) => item.role === "PATIENT")}
+                    onUpdate={handleUpdateUser}
+                  />
+                }
+              />
+              <Route
+                path="staff"
+                element={
+                  <StaffAccountsPage
+                    items={data.doctors}
+                    departments={data.departments}
+                    onCreate={handleCreateDoctor}
+                    onUpdate={handleUpdateDoctor}
+                    onDelete={handleDeleteDoctor}
+                  />
+                }
+              />
+              <Route
+                path="gov"
+                element={
+                  <GovAccountsPage
+                    items={data.users.filter((item) => item.role === "GOV")}
+                    onCreate={handleCreateUser}
+                    onUpdate={handleUpdateUser}
+                  />
+                }
+              />
+            </Route>
+            <Route path="/users" element={<Navigate to="/accounts/patients" replace />} />
+            <Route path="/doctors" element={<Navigate to="/accounts/staff" replace />} />
             <Route
               path="/departments"
               element={
@@ -425,19 +456,6 @@ export default function App() {
                   onCreate={handleCreateDepartment}
                   onUpdate={handleUpdateDepartment}
                   onDelete={handleDeleteDepartment}
-                />
-              }
-            />
-            <Route
-              path="/doctors"
-              element={
-                <DoctorsPage
-                  items={data.doctors}
-                  departments={data.departments}
-                  stats={data.stats}
-                  onCreate={handleCreateDoctor}
-                  onUpdate={handleUpdateDoctor}
-                  onDelete={handleDeleteDoctor}
                 />
               }
             />

@@ -43,7 +43,7 @@ export default function SettingsPage({ settings, stats, onSave }) {
           { label: "Mã đơn vị", value: settings?.code || "-" },
           { label: "Hoạt động", value: settings?.isActive ? "Có" : "Không" },
           { label: "Cutoff hủy lịch", value: `${settings?.appointmentCancelCutoffHours ?? 24}h` },
-          { label: "Người dùng", value: stats?.totals?.users || 0 },
+          { label: "Tài khoản", value: stats?.totals?.users || 0 },
         ]}
         aside={
           <div className="admin-aside-list">

@@ -2,9 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 const NAV_ITEMS = [
-  { to: "/users", label: "Người dùng" },
+  { to: "/accounts/patients", label: "Tài khoản" },
   { to: "/departments", label: "Khoa phòng" },
-  { to: "/doctors", label: "Nhân sự" },
   { to: "/schedules", label: "Lịch khám" },
   { to: "/news", label: "CMS" },
   { to: "/audit", label: "Audit" },

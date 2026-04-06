@@ -16,7 +16,7 @@ export default function DashboardPage({ stats, settings }) {
         title={settings?.name || "HIPS Admin Portal"}
         
         stats={[
-          { label: "Người dùng", value: totals.users || 0 },
+          { label: "Tài khoản", value: totals.users || 0 },
           { label: "Khoa phòng", value: totals.departments || 0 },
           { label: "Nhân sự", value: totals.doctors || 0 },
           { label: "Lịch khám", value: totals.schedules || 0 },
@@ -67,7 +67,7 @@ export default function DashboardPage({ stats, settings }) {
 
       <div className="admin-overview-grid">
         <Reveal delay={200}>
-          <Card title="Phân bổ vai trò người dùng" subtitle="Tỷ trọng tài khoản theo từng nhóm vận hành">
+          <Card title="Phân bổ vai trò tài khoản" subtitle="Tỷ trọng tài khoản theo từng nhóm vận hành">
             <div className="staff-info-list">
               <div className="staff-info-item">
                 <div className="staff-info-label">ADMIN</div>
