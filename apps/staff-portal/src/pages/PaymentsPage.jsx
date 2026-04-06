@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -87,7 +88,10 @@ export default function PaymentsPage({ items, profile, onCollect }) {
 
   const pendingItems = useMemo(() => (items || []).filter((item) => item.readyForCashier), [items]);
   const settledItems = useMemo(() => (items || []).filter((item) => !item.readyForCashier), [items]);
-  const totalPending = pendingItems.reduce((sum, item) => sum + Number(item.paymentSummary?.balanceDue || item.balanceDue || 0), 0);
+  const totalPending = pendingItems.reduce(
+    (sum, item) => sum + Number(item.paymentSummary?.balanceDue || item.balanceDue || 0),
+    0
+  );
 
   function getDraftRows(itemId) {
     return drafts[itemId] || [];
@@ -132,7 +136,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
     const rows = getDraftRows(item._id);
 
     return (
-      <div className="stack-sm top-gap">
+      <div className="stack-sm">
         {rows.map((row, index) => (
           <div className="grid two-grid" key={row.sourceKey || `${item._id}-charge-${index}`}>
             <div>
@@ -196,37 +200,56 @@ export default function PaymentsPage({ items, profile, onCollect }) {
 
   function renderPaymentCard(item) {
     return (
-      <div className="record-box" key={item._id}>
-        <div className="row between">
-          <div>
-            <strong>{item.patient?.fullName || "-"}</strong>
-            <div className="muted">{item.invoiceNumber || item._id} | {item.patient?.phone || "-"}</div>
-          </div>
-          <div className="row auto-fit">
+      <CollapsibleRecord
+        key={item._id}
+        title={item.patient?.fullName || "-"}
+        subtitle={`${item.invoiceNumber || item._id} • ${item.patient?.phone || "-"}`}
+        meta={`${item.appointment?.scheduleId?.date || "-"} • ${currency(item.paymentSummary?.balanceDue, item.currency || "VND")}`}
+        badges={
+          <>
             <StatusBadge value={item.status} />
             <StatusBadge value={item.settlementStatus} />
-          </div>
-        </div>
-
-        <div className="grid two-grid top-gap">
-          <div><strong>Ngày khám:</strong> {item.appointment?.scheduleId?.date || "-"}</div>
-          <div><strong>Khung giờ:</strong> {item.appointment?.slot?.startTime || "-"} - {item.appointment?.slot?.endTime || "-"}</div>
-          <div><strong>Khoa:</strong> {item.appointment?.departmentId?.name || "-"}</div>
-          <div><strong>Bác sĩ:</strong> {item.appointment?.staffId?.fullName || "-"}</div>
-        </div>
-
-        {item.medicalRecord ? (
-          <div className="top-gap">
-            <strong>Thông tin khám</strong>
-            <div className="list-rows top-gap">
-              <div><strong>Chẩn đoán:</strong> {item.medicalRecord.diagnosis?.name || "Chưa có chẩn đoán"}</div>
-              <div><strong>Triệu chứng:</strong> {item.medicalRecord.chiefComplaint || "-"}</div>
-              <div><strong>Ghi chú:</strong> {item.medicalRecord.clinicalNotes || "-"}</div>
+          </>
+        }
+      >
+        <div className="staff-record-grid">
+          <div className="staff-detail-panel">
+            <h4 className="staff-detail-title">Thông tin lượt khám</h4>
+            <div className="staff-inline-meta">
+              <span>
+                <strong>Ngày khám:</strong> {item.appointment?.scheduleId?.date || "-"}
+              </span>
+              <span>
+                <strong>Khung giờ:</strong> {item.appointment?.slot?.startTime || "-"} - {item.appointment?.slot?.endTime || "-"}
+              </span>
+              <span>
+                <strong>Khoa:</strong> {item.appointment?.departmentId?.name || "-"}
+              </span>
+              <span>
+                <strong>Bác sĩ:</strong> {item.appointment?.staffId?.fullName || "-"}
+              </span>
             </div>
           </div>
-        ) : null}
 
-        <div className="invoice-summary-grid top-gap">
+          {item.medicalRecord ? (
+            <div className="staff-detail-panel">
+              <h4 className="staff-detail-title">Thông tin khám</h4>
+              <div className="staff-inline-meta">
+                <span>
+                  <strong>Chẩn đoán:</strong> {item.medicalRecord.diagnosis?.name || "Chưa có chẩn đoán"}
+                </span>
+                <span>
+                  <strong>Triệu chứng:</strong> {item.medicalRecord.chiefComplaint || "-"}
+                </span>
+                <span>
+                  <strong>Ghi chú:</strong> {item.medicalRecord.clinicalNotes || "-"}
+                </span>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="invoice-summary-grid">
           <div className="stat-box">
             <div className="stat-label">Tiền khám</div>
             <div className="stat-value">{currency(item.chargeSummary?.examAmount, item.currency || "VND")}</div>
@@ -253,12 +276,12 @@ export default function PaymentsPage({ items, profile, onCollect }) {
           </div>
         </div>
 
-        <div className="top-gap">
-          <strong>Chi phí chi tiết</strong>
+        <div className="staff-detail-panel">
+          <h4 className="staff-detail-title">Chi phí chi tiết</h4>
           {!item.billingItems?.length ? (
-            <div className="staff-empty-state top-gap">Chưa có billing items.</div>
+            <div className="staff-empty-state">Chưa có billing items.</div>
           ) : (
-            <div className="invoice-item-list top-gap">
+            <div className="invoice-item-list">
               {item.billingItems.map((charge, index) => (
                 <div className="invoice-item-row" key={`${charge.sourceKey || charge.sourceId || charge.title}-${index}`}>
                   <div>
@@ -272,78 +295,92 @@ export default function PaymentsPage({ items, profile, onCollect }) {
           )}
         </div>
 
-        <div className="top-gap">
-          <strong>Chi phí phát sinh</strong>
+        <div className="staff-detail-panel">
+          <h4 className="staff-detail-title">Chi phí phát sinh</h4>
           {renderChargeEditor(item)}
         </div>
 
-        <div className="top-gap">
-          <strong>Liên quan</strong>
-          <div className="list-rows top-gap">
-            <div><strong>Số xét nghiệm:</strong> {(item.labs || []).length}</div>
-            <div><strong>Số đơn thuốc:</strong> {(item.prescriptions || []).length}</div>
-            <div><strong>Xét nghiệm:</strong> {(item.labs || []).map((lab) => getLabTitle(lab)).join(", ") || "-"}</div>
-            <div><strong>Đơn thuốc:</strong> {(item.prescriptions || []).map((prescription, index) => getPrescriptionTitle(prescription, index)).join(" | ") || "-"}</div>
-            <div><strong>Thuốc đã cấp:</strong> {getDispensedMedicationSummary(item.prescriptions || []).join(", ") || "-"}</div>
+        <div className="staff-detail-panel">
+          <h4 className="staff-detail-title">Liên quan</h4>
+          <div className="staff-inline-meta">
+            <span>
+              <strong>Số xét nghiệm:</strong> {(item.labs || []).length}
+            </span>
+            <span>
+              <strong>Số đơn thuốc:</strong> {(item.prescriptions || []).length}
+            </span>
+            <span>
+              <strong>Xét nghiệm:</strong> {(item.labs || []).map((lab) => getLabTitle(lab)).join(", ") || "-"}
+            </span>
+            <span>
+              <strong>Đơn thuốc:</strong>{" "}
+              {(item.prescriptions || []).map((prescription, index) => getPrescriptionTitle(prescription, index)).join(" | ") || "-"}
+            </span>
+            <span>
+              <strong>Thuốc đã cấp:</strong> {getDispensedMedicationSummary(item.prescriptions || []).join(", ") || "-"}
+            </span>
           </div>
         </div>
 
-        <div className="row between top-gap">
+        <div className="row between">
           <div className="muted">{item.readyForCashier ? "" : item.cashierBlockedReason || "Đã tất toán"}</div>
           {item.readyForCashier ? (
             <button className="btn primary" disabled={loadingId === item._id} onClick={() => handleCollect(item)}>
-              {loadingId === item._id ? "Đang thu..." : `Thu tiền (${currency(item.paymentSummary?.balanceDue, item.currency || "VND")})`}
+              {loadingId === item._id
+                ? "Đang thu..."
+                : `Thu tiền (${currency(item.paymentSummary?.balanceDue, item.currency || "VND")})`}
             </button>
           ) : (
             <span className="muted">Đã tất toán</span>
           )}
         </div>
-      </div>
+      </CollapsibleRecord>
     );
   }
 
   return (
     <div className="stack-lg">
       <PageHero
-        title="Thu ngân"
+        kicker="Thu ngân"
+        title="Kiểm soát hóa đơn và bước thanh toán"
+        description="Các hồ sơ thanh toán được tóm tắt trước theo số dư cần thu, còn phần chi phí chi tiết và chi phí phát sinh chỉ mở khi cần thao tác."
         stats={[
-          { label: "Ca cần thu", value: pendingItems.length },
-          { label: "Tổng cần thu", value: currency(totalPending) },
-          { label: "Đã xử lý", value: settledItems.length },
-          { label: "Phí phát sinh", value: Object.values(drafts).flat().length },
+          { label: "Ca cần thu", value: pendingItems.length, note: "Hồ sơ sẵn sàng cho thu ngân" },
+          { label: "Tổng cần thu", value: currency(totalPending), note: "Số dư còn lại của toàn bộ hồ sơ mở" },
+          { label: "Đã xử lý", value: settledItems.length, note: "Hóa đơn đã tất toán hoặc chưa sẵn sàng" },
+          { label: "Phí phát sinh", value: Object.values(drafts).flat().length, note: "Số dòng điều chỉnh đang soạn" },
         ]}
         aside={
           pendingItems[0] ? (
             <div className="staff-highlight-card">
+              <div className="staff-kicker-badge">Hồ sơ cần thu trước</div>
               <h2 className="staff-highlight-title">{pendingItems[0].patient?.fullName || "Thanh toán"}</h2>
-              <div className="staff-highlight-copy">{currency(pendingItems[0].paymentSummary?.balanceDue, pendingItems[0].currency || "VND")}</div>
+              <div className="staff-highlight-copy">
+                {currency(pendingItems[0].paymentSummary?.balanceDue, pendingItems[0].currency || "VND")}
+              </div>
             </div>
           ) : null
         }
       />
 
       <Reveal delay={80}>
-        <Card title="Hóa đơn cần xử lý">
+        <Card title="Hóa đơn cần xử lý" subtitle="Worklist thu ngân gọn hơn nhưng vẫn giữ đủ ngữ cảnh bệnh án, cận lâm sàng và đơn thuốc">
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
           {!pendingItems.length ? (
             <div className="staff-empty-state">Chưa có ca cần xử lý.</div>
           ) : (
-            <div className="stack-md">
-              {pendingItems.map(renderPaymentCard)}
-            </div>
+            <div className="staff-list-grid">{pendingItems.map(renderPaymentCard)}</div>
           )}
         </Card>
       </Reveal>
 
       <Reveal delay={140}>
-        <Card title="Hóa đơn đã xử lý">
+        <Card title="Hóa đơn đã xử lý" subtitle="Các hồ sơ đã hoàn tất vẫn có thể mở lại để xem chi tiết khi cần đối soát">
           {!settledItems.length ? (
             <div className="staff-empty-state">Chưa có dữ liệu.</div>
           ) : (
-            <div className="stack-md">
-              {settledItems.map(renderPaymentCard)}
-            </div>
+            <div className="staff-list-grid">{settledItems.map(renderPaymentCard)}</div>
           )}
         </Card>
       </Reveal>

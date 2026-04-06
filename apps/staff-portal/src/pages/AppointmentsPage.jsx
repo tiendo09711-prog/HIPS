@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
+import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -114,7 +115,12 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
     if (!caps.isDoctor || typeof onOpenContext !== "function") return;
 
     const targetIds = filteredItems
-      .filter((item) => canComplete(item.status) && !contexts?.[item._id])
+      .filter(
+        (item) =>
+          caps.canFinalizeVisit &&
+          ["CONFIRMED", "CHECKED_IN"].includes(item.status) &&
+          !contexts?.[item._id]
+      )
       .map((item) => item._id);
 
     if (!targetIds.length) return;
@@ -122,25 +128,29 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
     targetIds.forEach((id) => {
       onOpenContext(id).catch(() => null);
     });
-  }, [caps.isDoctor, contexts, filteredItems, onOpenContext]);
+  }, [caps.canFinalizeVisit, caps.isDoctor, contexts, filteredItems, onOpenContext]);
 
   return (
     <div className="stack-lg">
       <PageHero
+        kicker={caps.isNurse ? "Tiếp đón" : "Khám bệnh"}
         title={caps.isNurse ? "Tiếp đón và theo dõi bệnh nhân" : "Khám và theo dõi bệnh nhân"}
+        description="Danh sách lịch hẹn được rút gọn theo từng hồ sơ để staff quét nhanh thông tin chính, chỉ mở chi tiết khi cần xử lý sâu hơn."
         stats={[
-          { label: "Tổng lịch hẹn", value: stats.total },
-          { label: "Chờ xử lý", value: stats.pending },
-          { label: "Đang khám", value: stats.checkedIn },
-          { label: "Hoàn tất", value: stats.done },
+          { label: "Tổng lịch hẹn", value: stats.total, note: "Tất cả lịch đã đồng bộ" },
+          { label: "Chờ xử lý", value: stats.pending, note: "PENDING và CONFIRMED" },
+          { label: "Đang khám", value: stats.checkedIn, note: "Đã check-in hoặc đang được xử lý" },
+          { label: "Hoàn tất", value: stats.done, note: "Đã kết thúc quy trình khám" },
         ]}
         aside={
           filteredItems[0] ? (
             <div className="staff-highlight-card">
+              <div className="staff-kicker-badge">Lịch ưu tiên</div>
               <h2 className="staff-highlight-title">{filteredItems[0].patient?.fullName || "-"}</h2>
               <div className="staff-highlight-copy">
                 {filteredItems[0].dateText} | {filteredItems[0].slot?.startTime || "-"} - {filteredItems[0].slot?.endTime || "-"}
               </div>
+              <div className="staff-highlight-copy">{filteredItems[0].reason || "Chưa có lý do khám"}</div>
               <StatusBadge value={filteredItems[0].status} />
             </div>
           ) : null
@@ -148,152 +158,198 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       />
 
       <Reveal delay={80}>
-        <Card title="Danh sách lịch hẹn">
+        <Card title="Bộ lọc lịch hẹn" subtitle="Giữ nguyên logic tra cứu hiện tại nhưng gom lại gọn hơn cho thao tác hằng ngày">
           {error ? <div className="error-box">{error}</div> : null}
           {!items?.length ? (
             <div className="staff-empty-state">Chưa có lịch hẹn.</div>
           ) : (
-            <>
-              <div className="grid two-grid">
-                <div>
-                  <label>Tìm nhanh</label>
-                  <input
-                    placeholder="Tên bệnh nhân, SĐT, khoa..."
-                    value={keyword}
-                    onChange={(e) => setKeyword(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label>Trạng thái</label>
-                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                    <option value="ALL">Tất cả</option>
-                    <option value="PENDING">PENDING</option>
-                    <option value="CONFIRMED">CONFIRMED</option>
-                    <option value="CHECKED_IN">CHECKED_IN</option>
-                    <option value="DONE">DONE</option>
-                    <option value="CANCELLED">CANCELLED</option>
-                    <option value="NO_SHOW">NO_SHOW</option>
-                  </select>
-                </div>
+            <div className="grid two-grid">
+              <div>
+                <label>Tìm nhanh</label>
+                <input
+                  placeholder="Tên bệnh nhân, SĐT, khoa..."
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                />
               </div>
+              <div>
+                <label>Trạng thái</label>
+                <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="ALL">Tất cả</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="CONFIRMED">CONFIRMED</option>
+                  <option value="CHECKED_IN">CHECKED_IN</option>
+                  <option value="DONE">DONE</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                  <option value="NO_SHOW">NO_SHOW</option>
+                </select>
+              </div>
+            </div>
+          )}
+        </Card>
+      </Reveal>
 
-              {!filteredItems.length ? (
-                <div className="staff-empty-state">Không có lịch hẹn phù hợp.</div>
-              ) : (
-                <div className="table-wrap">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>Bệnh nhân</th>
-                        <th>Liên hệ</th>
-                        <th>Ngày</th>
-                        <th>Khung giờ</th>
-                        <th>Khoa</th>
-                        <th>Trạng thái</th>
-                        <th>Lý do</th>
-                        <th>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredItems.map((item) => {
-                        const rowContext = contexts?.[item._id] || null;
-                        const missingDiagnosisFields = getMissingDiagnosisFields(rowContext?.medicalRecord);
-                        const isCheckingRecord = caps.isDoctor && canComplete(item.status) && !rowContext;
-                        const isBlockedByDiagnosis = caps.isDoctor && canComplete(item.status) && !isCheckingRecord && missingDiagnosisFields.length > 0;
+      <Reveal delay={120}>
+        <Card title="Danh sách lịch hẹn" subtitle="Mỗi lịch được hiển thị dạng preview trước, mở ra khi cần thao tác chi tiết">
+          {!items?.length ? (
+            <div className="staff-empty-state">Chưa có lịch hẹn.</div>
+          ) : !filteredItems.length ? (
+            <div className="staff-empty-state">Không có lịch hẹn phù hợp.</div>
+          ) : (
+            <div className="staff-list-grid">
+              {filteredItems.map((item) => {
+                const rowContext = contexts?.[item._id] || null;
+                const missingDiagnosisFields = getMissingDiagnosisFields(rowContext?.medicalRecord);
+                const isCheckingRecord = caps.isDoctor && canComplete(item.status) && !rowContext;
+                const isBlockedByDiagnosis =
+                  caps.isDoctor &&
+                  canComplete(item.status) &&
+                  !isCheckingRecord &&
+                  missingDiagnosisFields.length > 0;
 
-                        return (
-                        <tr key={item._id}>
-                          <td>{item.patient?.fullName || "-"}</td>
-                          <td>
-                            <div className="list-rows">
-                              <span>{item.patient?.phone || "-"}</span>
-                              <span className="muted">{item.patient?.email || "-"}</span>
-                            </div>
-                          </td>
-                          <td>{item.dateText}</td>
-                          <td>{item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}</td>
-                          <td>{item.department?.name || "-"}</td>
-                          <td><StatusBadge value={item.status} /></td>
-                          <td>{item.reason || "-"}</td>
-                          <td>
-                            <div className="row auto-fit compact-actions">
-                              {caps.isNurse ? (
-                                <button
-                                  className="btn"
-                                  disabled={!canConfirm(item.status) || loadingKey === `${item._id}:CONFIRMED`}
-                                  onClick={() => changeStatus(item._id, "CONFIRMED")}
-                                >
-                                  Xác nhận
-                                </button>
-                              ) : null}
-                              {caps.isNurse ? (
-                                <button
-                                  className="btn"
-                                  disabled={!canCheckIn(item.status) || loadingKey === `${item._id}:CHECKED_IN`}
-                                  onClick={() => changeStatus(item._id, "CHECKED_IN")}
-                                >
-                                  Check-in
-                                </button>
-                              ) : null}
-                              {caps.isNurse ? (
-                                <button
-                                  className="btn"
-                                  disabled={!canCancel(item.status) || loadingKey === `${item._id}:CANCELLED`}
-                                  onClick={() => changeStatus(item._id, "CANCELLED")}
-                                >
-                                  Hủy lịch
-                                </button>
-                              ) : null}
-                              {caps.isNurse ? (
-                                <button
-                                  className="btn"
-                                  disabled={!canNoShow(item) || loadingKey === `${item._id}:NO_SHOW`}
-                                  onClick={() => changeStatus(item._id, "NO_SHOW")}
-                                >
-                                  Vắng mặt
-                                </button>
-                              ) : null}
-                              {caps.isDoctor ? (
-                                <button
-                                  className="btn primary"
-                                  disabled={
-                                    !canComplete(item.status) ||
-                                    loadingKey === `${item._id}:DONE` ||
-                                    isCheckingRecord ||
-                                    isBlockedByDiagnosis
-                                  }
-                                  onClick={() => changeStatus(item._id, "DONE")}
-                                >
-                                  Hoàn tất khám
-                                </button>
-                              ) : null}
-                              <Link className="btn" to={`/records?appointmentId=${item._id}`}>
-                                {caps.isNurse ? "Tiền khám" : "Bệnh án"}
-                              </Link>
-                              {caps.canManageLabs ? (
-                                <Link className="btn" to={`/labs?appointmentId=${item._id}`}>Xét nghiệm</Link>
-                              ) : null}
-                              {caps.canAccessPrescriptions ? (
-                                <Link className="btn" to={`/prescriptions?appointmentId=${item._id}`}>Đơn thuốc</Link>
-                              ) : null}
-                            </div>
-                            {isCheckingRecord ? (
-                              <div className="table-inline-note">Đang kiểm tra bệnh án trước khi hoàn tất khám.</div>
-                            ) : null}
-                            {isBlockedByDiagnosis ? (
-                              <div className="table-inline-warning">
-                                Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong Bệnh án.
-                              </div>
-                            ) : null}
-                          </td>
-                        </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
+                return (
+                  <CollapsibleRecord
+                    key={item._id}
+                    title={item.patient?.fullName || "-"}
+                    subtitle={`${item.dateText || "-"} • ${item.slot?.startTime || "-"} - ${item.slot?.endTime || "-"} • ${item.department?.name || "-"}`}
+                    meta={`${item.patient?.phone || "-"}${item.reason ? ` • ${item.reason}` : ""}`}
+                    badges={
+                      <>
+                        <StatusBadge value={item.status} />
+                        {isBlockedByDiagnosis ? <span className="badge badge-warn">Thiếu chẩn đoán</span> : null}
+                      </>
+                    }
+                  >
+                    <div className="staff-record-grid">
+                      <div className="staff-detail-panel">
+                        <h4 className="staff-detail-title">Thông tin bệnh nhân</h4>
+                        <div className="staff-inline-meta">
+                          <span>
+                            <strong>Họ tên:</strong> {item.patient?.fullName || "-"}
+                          </span>
+                          <span>
+                            <strong>Điện thoại:</strong> {item.patient?.phone || "-"}
+                          </span>
+                          <span>
+                            <strong>Email:</strong> {item.patient?.email || "-"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="staff-detail-panel">
+                        <h4 className="staff-detail-title">Chi tiết lịch hẹn</h4>
+                        <div className="staff-inline-meta">
+                          <span>
+                            <strong>Ngày khám:</strong> {item.dateText || "-"}
+                          </span>
+                          <span>
+                            <strong>Khung giờ:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}
+                          </span>
+                          <span>
+                            <strong>Khoa:</strong> {item.department?.name || "-"}
+                          </span>
+                          <span>
+                            <strong>Lý do khám:</strong> {item.reason || "-"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {rowContext?.medicalRecord ? (
+                      <div className="staff-detail-panel">
+                        <h4 className="staff-detail-title">Thông tin bệnh án hiện có</h4>
+                        <div className="staff-inline-meta">
+                          <span>
+                            <strong>Mã ICD:</strong> {rowContext.medicalRecord.diagnosis?.code || "-"}
+                          </span>
+                          <span>
+                            <strong>Chẩn đoán:</strong> {rowContext.medicalRecord.diagnosis?.name || "-"}
+                          </span>
+                          <span>
+                            <strong>Cập nhật:</strong> {rowContext.medicalRecord.updatedAtText || "-"}
+                          </span>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="section-actions">
+                      {caps.isNurse ? (
+                        <button
+                          className="btn"
+                          disabled={!canConfirm(item.status) || loadingKey === `${item._id}:CONFIRMED`}
+                          onClick={() => changeStatus(item._id, "CONFIRMED")}
+                        >
+                          Xác nhận
+                        </button>
+                      ) : null}
+                      {caps.isNurse ? (
+                        <button
+                          className="btn"
+                          disabled={!canCheckIn(item.status) || loadingKey === `${item._id}:CHECKED_IN`}
+                          onClick={() => changeStatus(item._id, "CHECKED_IN")}
+                        >
+                          Check-in
+                        </button>
+                      ) : null}
+                      {caps.isNurse ? (
+                        <button
+                          className="btn"
+                          disabled={!canCancel(item.status) || loadingKey === `${item._id}:CANCELLED`}
+                          onClick={() => changeStatus(item._id, "CANCELLED")}
+                        >
+                          Hủy lịch
+                        </button>
+                      ) : null}
+                      {caps.isNurse ? (
+                        <button
+                          className="btn"
+                          disabled={!canNoShow(item) || loadingKey === `${item._id}:NO_SHOW`}
+                          onClick={() => changeStatus(item._id, "NO_SHOW")}
+                        >
+                          Vắng mặt
+                        </button>
+                      ) : null}
+                      {caps.isDoctor ? (
+                        <button
+                          className="btn primary"
+                          disabled={
+                            !canComplete(item.status) ||
+                            loadingKey === `${item._id}:DONE` ||
+                            isCheckingRecord ||
+                            isBlockedByDiagnosis
+                          }
+                          onClick={() => changeStatus(item._id, "DONE")}
+                        >
+                          Hoàn tất khám
+                        </button>
+                      ) : null}
+                      <Link className="btn" to={`/records?appointmentId=${item._id}`}>
+                        {caps.isNurse ? "Tiền khám" : "Bệnh án"}
+                      </Link>
+                      {caps.canManageLabs ? (
+                        <Link className="btn" to={`/labs?appointmentId=${item._id}`}>
+                          Xét nghiệm
+                        </Link>
+                      ) : null}
+                      {caps.canAccessPrescriptions ? (
+                        <Link className="btn" to={`/prescriptions?appointmentId=${item._id}`}>
+                          Đơn thuốc
+                        </Link>
+                      ) : null}
+                    </div>
+
+                    {isCheckingRecord ? (
+                      <div className="table-inline-note">Đang kiểm tra bệnh án trước khi hoàn tất khám.</div>
+                    ) : null}
+                    {isBlockedByDiagnosis ? (
+                      <div className="table-inline-warning">
+                        Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong Bệnh án.
+                      </div>
+                    ) : null}
+                  </CollapsibleRecord>
+                );
+              })}
+            </div>
           )}
         </Card>
       </Reveal>
