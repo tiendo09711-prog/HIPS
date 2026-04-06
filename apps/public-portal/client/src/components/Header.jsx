@@ -63,7 +63,7 @@ export default function Header() {
     <header className="public-header">
       <div className="public-topbar">
         <div className="container public-topbar-inner">
-          <div className="public-topbar-text"><h2>Nhóm 02 - HIPS</h2></div>
+          <div className="public-topbar-text"><h2>HIPS Public Portal</h2></div>
 
           <div className="public-topbar-actions">
             <a className="public-pill-btn" href={`tel:${String(HOTLINE_NUMBER).replace(/[^\d+]/g, "")}`}>

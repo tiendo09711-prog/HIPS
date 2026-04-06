@@ -292,7 +292,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
       />
 
       <Reveal delay={80}>
-        <Card title="Hóa đơn cần xử lý" subtitle="Danh sách thu ngân được trình bày gọn, vẫn giữ đủ thông tin liên quan để đối chiếu">
+        <Card title="Hóa đơn cần xử lý" >
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
           {!pendingItems.length ? (
@@ -304,7 +304,7 @@ export default function PaymentsPage({ items, profile, onCollect }) {
       </Reveal>
 
       <Reveal delay={140}>
-        <Card title="Hóa đơn đã xử lý" subtitle="Các hồ sơ đã hoàn tất vẫn có thể mở lại để tra cứu và đối soát">
+        <Card title="Hóa đơn đã xử lý" >
           {!settledItems.length ? (
             <div className="staff-empty-state">Chưa có dữ liệu.</div>
           ) : (

@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit}
   display:flex;
   flex-direction:column;
   position:relative;
-  overflow:hidden;
+  overflow-x:hidden;
 }
 
 .app-shell::before,
@@ -79,8 +79,8 @@ button,input,select,textarea{font:inherit}
   position:sticky;
   top:0;
   z-index:40;
-  backdrop-filter:blur(16px);
   background:rgba(255,255,255,.82);
+  box-shadow:0 8px 24px rgba(16,35,61,.04);
 }
 
 .patient-header-topbar{
@@ -199,6 +199,46 @@ button,input,select,textarea{font:inherit}
   padding:18px 0 16px;
 }
 
+.patient-brand-side{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  min-width:0;
+}
+
+.patient-menu-trigger{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:50px;
+  height:50px;
+  border:1px solid rgba(16,35,61,.08);
+  border-radius:18px;
+  background:#fff;
+  color:#1b2f49;
+  box-shadow:0 12px 28px rgba(16,35,61,.06);
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, background .2s ease;
+}
+
+.patient-menu-trigger:hover{
+  transform:translateY(-1px);
+  border-color:rgba(13,145,81,.24);
+  box-shadow:0 16px 30px rgba(16,35,61,.1);
+}
+
+.patient-menu-trigger.active{
+  background:linear-gradient(135deg, var(--brand-green) 0%, var(--brand-green-dark) 100%);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 16px 34px rgba(13,145,81,.2);
+}
+
+.patient-menu-trigger-icon{
+  width:22px;
+  height:22px;
+}
+
 .patient-brand-block{
   display:flex;
   align-items:center;
@@ -278,65 +318,193 @@ button,input,select,textarea{font:inherit}
   color:var(--brand-green);
 }
 
-.patient-brand-subtitle{
-  margin-top:4px;
-  color:var(--brand-muted);
+.patient-brand-message{
+  position:relative;
+  flex:1 1 420px;
+  min-width:min(100%, 320px);
+  max-width:680px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:10px 22px 12px;
+  border-radius:22px;
+  border:1px solid rgba(16,35,61,.08);
+  background:
+    radial-gradient(circle at top right, rgba(13,145,81,.16), transparent 32%),
+    linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(247,252,249,.96) 100%);
+  box-shadow:0 16px 30px rgba(16,35,61,.06);
 }
 
-.patient-brand-message{
-  flex:1 1 320px;
-  min-width:min(100%, 320px);
-  max-width:540px;
-  padding:16px 20px;
-  border-radius:24px;
-  border:1px solid rgba(16,35,61,.08);
-  background:linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(247,252,249,.96) 100%);
-  box-shadow:0 18px 34px rgba(16,35,61,.06);
+.patient-brand-message::before{
+  content:"";
+  position:absolute;
+  inset:auto -26px -30px auto;
+  width:118px;
+  height:118px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(13,145,81,.14) 0%, rgba(13,145,81,0) 68%);
+  pointer-events:none;
 }
 
 .patient-brand-slogan{
-  font-size:20px;
-  line-height:1.35;
-  font-weight:800;
-  color:var(--brand-ink);
+  position:relative;
+  z-index:1;
+  margin:0 auto;
+  text-align:center;
+  font-family:"Cormorant Garamond", Georgia, serif;
+  font-size:clamp(24px, 2.3vw, 38px);
+  line-height:.94;
+  font-weight:700;
+  color:#f0ab1f;
+  letter-spacing:-.02em;
+  text-shadow:0 6px 18px rgba(240,171,31,.16);
 }
 
-.patient-nav-shell{
-  background:rgba(255,255,255,.96);
-  border-bottom:1px solid var(--brand-border);
-  box-shadow:0 14px 34px rgba(16,35,61,.06);
+.patient-brand-subtitle{
+  position:relative;
+  z-index:1;
+  margin-top:4px;
+  font-size:14px;
+  line-height:1.45;
+  color:var(--brand-muted);
+  text-align:center;
 }
 
-.nav{
+.patient-drawer-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(9,20,35,.34);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .24s ease;
+  z-index:65;
+}
+
+.patient-drawer-backdrop.active{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+
+.patient-drawer{
+  position:fixed;
+  top:0;
+  left:0;
+  bottom:0;
+  width:min(340px, calc(100vw - 28px));
+  padding:24px 18px 20px;
+  background:linear-gradient(180deg, rgba(255,255,255,.99) 0%, rgba(246,250,247,.99) 100%);
+  border-right:1px solid rgba(16,35,61,.08);
+  box-shadow:0 24px 54px rgba(16,35,61,.18);
+  transform:translateX(-104%);
+  transition:transform .26s ease;
+  z-index:70;
+  display:grid;
+  align-content:start;
+  gap:18px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+.patient-drawer.active{
+  transform:translateX(0);
+}
+
+.patient-drawer-header{
   display:flex;
-  gap:10px;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.patient-drawer-kicker{
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--brand-green);
+}
+
+.patient-drawer-title{
+  margin-top:6px;
+  color:var(--brand-ink);
+  font-size:24px;
+  font-weight:800;
+  line-height:1.1;
+}
+
+.patient-drawer-close{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:14px;
+  background:rgba(16,35,61,.06);
+  color:var(--brand-ink);
+  font-size:28px;
+  line-height:1;
+  cursor:pointer;
+}
+
+.patient-drawer-meta{
+  display:flex;
   flex-wrap:wrap;
+  gap:10px;
 }
 
-.patient-nav{
-  min-height:64px;
-  align-items:center;
-  padding:10px 0;
-}
-
-.nav a{
+.patient-drawer-chip{
   display:inline-flex;
   align-items:center;
-  justify-content:center;
-  min-height:44px;
-  padding:0 16px;
-  border:1px solid rgba(16,35,61,.08);
+  min-height:34px;
+  padding:0 14px;
   border-radius:999px;
+  border:1px solid rgba(13,145,81,.12);
+  background:rgba(255,255,255,.92);
+  box-shadow:0 10px 20px rgba(16,35,61,.06);
+  color:#17324f;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+
+.patient-drawer-chip.is-secondary{
+  border-color:rgba(16,35,61,.08);
+  background:rgba(245,248,252,.92);
+  color:var(--brand-muted);
+}
+
+.patient-drawer-nav{
+  display:grid;
+  gap:10px;
+}
+
+.patient-drawer-link{
+  display:flex;
+  align-items:center;
+  min-height:52px;
+  padding:0 16px;
+  border-radius:18px;
+  border:1px solid rgba(16,35,61,.08);
   background:#fff;
   color:#1b2f49;
-  font-weight:600;
+  font-weight:700;
+  text-decoration:none;
   transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease, background .2s ease;
 }
 
-.nav a:hover{
-  transform:translateY(-1px);
+.patient-drawer-link:hover{
+  transform:translateX(2px);
   border-color:rgba(13,145,81,.24);
   box-shadow:0 12px 28px rgba(16,35,61,.08);
+}
+
+.patient-drawer-link.active{
+  background:linear-gradient(135deg, var(--brand-green) 0%, var(--brand-green-dark) 100%);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 14px 30px rgba(13,145,81,.2);
 }
 
 .nav a.active{
@@ -540,6 +708,17 @@ button,input,select,textarea{font:inherit}
   justify-items:end;
   gap:10px;
   flex:0 0 auto;
+}
+
+.collapsible-record-actions{
+  display:flex;
+  justify-content:flex-end;
+  width:100%;
+}
+
+.collapsible-record-action-btn{
+  min-height:38px;
+  padding:0 14px;
 }
 
 .collapsible-record-toggle{
@@ -1249,17 +1428,18 @@ label{
     font-size:24px;
   }
 
+  .patient-brand-side{
+    width:100%;
+  }
+
   .patient-brand-message{
     width:100%;
   }
 
-  .patient-nav{
-    overflow-x:auto;
-    flex-wrap:nowrap;
-    scrollbar-width:none;
+  .patient-brand-slogan{
+    font-size:clamp(22px, 6vw, 30px);
+    line-height:.98;
   }
-
-  .patient-nav::-webkit-scrollbar{display:none}
 
   .card{
     padding:20px;
@@ -1287,10 +1467,6 @@ label{
     grid-template-columns:1fr;
   }
 
-  .nav a{
-    white-space:nowrap;
-  }
-
   .patient-brand-block{
     align-items:flex-start;
   }
@@ -1298,6 +1474,17 @@ label{
   .patient-brand-mark{
     width:64px;
     height:64px;
+  }
+
+  .patient-menu-trigger{
+    width:46px;
+    height:46px;
+    border-radius:16px;
+  }
+
+  .patient-drawer{
+    width:min(320px, calc(100vw - 18px));
+    padding:20px 14px 16px;
   }
 
   .patient-page-title{
@@ -1315,6 +1502,10 @@ label{
   .collapsible-record-side{
     width:100%;
     justify-items:start;
+  }
+
+  .collapsible-record-actions{
+    justify-content:flex-start;
   }
 }
 

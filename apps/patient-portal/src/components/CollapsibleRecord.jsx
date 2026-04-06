@@ -5,6 +5,7 @@ export default function CollapsibleRecord({
   subtitle,
   badges,
   meta,
+  summaryActions,
   children,
   defaultOpen = false,
   onOpen,
@@ -27,6 +28,15 @@ export default function CollapsibleRecord({
         </div>
 
         <div className="collapsible-record-side">
+          {summaryActions ? (
+            <div
+              className="collapsible-record-actions"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {summaryActions}
+            </div>
+          ) : null}
           {badges ? <div className="row auto-fit">{badges}</div> : null}
           <span className="collapsible-record-toggle">Chi tiết</span>
         </div>

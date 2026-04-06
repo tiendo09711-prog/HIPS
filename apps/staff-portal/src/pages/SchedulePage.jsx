@@ -27,7 +27,6 @@ export default function SchedulePage({ items }) {
       <PageHero
         kicker="Lịch làm việc"
         title="Theo dõi lịch trực và phân bổ khung giờ"
-        description="Lịch làm việc được trình bày theo từng ngày để theo dõi nhanh năng lực tiếp nhận, mức độ đã đặt và trạng thái phân ca."
         stats={[
           { label: "Ngày đã phân", value: items?.length || 0, note: "Lịch làm việc hiện có" },
           { label: "Khung giờ", value: totalSlots, note: "Tổng số khung giờ đã mở" },
@@ -47,7 +46,7 @@ export default function SchedulePage({ items }) {
       />
 
       <Reveal delay={80}>
-        <Card title="Danh sách lịch" subtitle="Mỗi lịch được thu gọn để dễ quét nhanh trên cả desktop và mobile">
+        <Card title="Danh sách lịch" >
           {!items?.length ? (
             <div className="staff-empty-state">Chưa có lịch làm việc.</div>
           ) : (

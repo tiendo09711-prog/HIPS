@@ -1,16 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-
-function todayISO() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 function currency(value, code = "VND") {
   try {
@@ -41,20 +33,9 @@ function getPaymentLabel(item) {
   return "Chờ thanh toán";
 }
 
-function getAppointmentDate(item) {
-  return item?.schedule?.date || item?.scheduleId?.date || item?.dateText || "";
-}
-
-function canRescheduleAppointment(item, referenceDate) {
+function canRescheduleAppointment(item) {
   const status = String(item?.status || "").toUpperCase();
-  const date = getAppointmentDate(item);
-  return ["PENDING", "CONFIRMED"].includes(status) && Boolean(date && date >= referenceDate);
-}
-
-function isRescheduleDeadlinePassed(item, referenceDate) {
-  const status = String(item?.status || "").toUpperCase();
-  const date = getAppointmentDate(item);
-  return ["PENDING", "CONFIRMED"].includes(status) && Boolean(date && date < referenceDate);
+  return ["PENDING", "CONFIRMED"].includes(status);
 }
 
 function BillingItems({ billing }) {
@@ -160,14 +141,14 @@ function LabsList({ labs }) {
   );
 }
 
-function VisitHistoryCard({ item, waitStatus, referenceDate }) {
+function VisitHistoryCard({ item, waitStatus }) {
   const billing = item.billing;
   const visitHistory = item.visitHistory || {};
   const medicalRecord = visitHistory.medicalRecord;
   const paymentSummary = billing?.paymentSummary;
   const chargeSummary = billing?.chargeSummary;
-  const canReschedule = canRescheduleAppointment(item, referenceDate);
-  const deadlinePassed = isRescheduleDeadlinePassed(item, referenceDate);
+  const canReschedule = canRescheduleAppointment(item);
+  const rescheduleUrl = `/reschedule?rescheduleId=${item._id}`;
 
   return (
     <CollapsibleRecord
@@ -183,6 +164,17 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
           <StatusBadge value={item.status} />
           <span className="badge">{getPaymentLabel(item)}</span>
         </>
+      }
+      summaryActions={
+        canReschedule ? (
+          <Link
+            className="btn collapsible-record-action-btn"
+            to={rescheduleUrl}
+            onClick={(event) => event.stopPropagation()}
+          >
+            Đổi lịch
+          </Link>
+        ) : null
       }
     >
       <div className="grid two-grid">
@@ -285,13 +277,11 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
               : "Bạn có thể xem lại toàn bộ thông tin liên quan đến lần khám tại đây."}
         </div>
         {canReschedule ? (
-          <Link className="btn" to={`/reschedule?rescheduleId=${item._id}`}>
+          <Link className="btn" to={rescheduleUrl}>
             Đổi lịch
           </Link>
-        ) : deadlinePassed ? (
-          <span className="muted">Đã quá thời gian đổi lịch hẹn.</span>
         ) : (
-          <span className="muted">Hiện chưa có thao tác bổ sung cho lịch khám này.</span>
+          <span className="muted">Lịch khám này không còn áp dụng thao tác đổi lịch.</span>
         )}
       </div>
     </CollapsibleRecord>
@@ -299,7 +289,6 @@ function VisitHistoryCard({ item, waitStatus, referenceDate }) {
 }
 
 export default function AppointmentsPage({ items, waitStatuses }) {
-  const [referenceDate] = useState(() => todayISO());
   const waitStatusMap = useMemo(
     () => new Map((waitStatuses || []).map((item) => [item._id, item.waitStatus || null])),
     [waitStatuses]
@@ -309,7 +298,7 @@ export default function AppointmentsPage({ items, waitStatuses }) {
     <div className="stack-lg">
       <Card
         title="Lịch sử khám"
-        subtitle="Trang này chỉ hiển thị lịch khám và hoạt động lịch sử. Nếu cần đổi lịch, bạn sẽ được chuyển sang màn hình riêng để thao tác."
+      
         actions={[
           <Link key="booking" className="btn primary" to="/booking">Đặt lịch</Link>,
           <Link key="reschedule" className="btn" to="/reschedule">Đổi lịch</Link>,
@@ -324,7 +313,6 @@ export default function AppointmentsPage({ items, waitStatuses }) {
                 key={item._id}
                 item={item}
                 waitStatus={waitStatusMap.get(item._id)}
-                referenceDate={referenceDate}
               />
             ))}
           </div>
