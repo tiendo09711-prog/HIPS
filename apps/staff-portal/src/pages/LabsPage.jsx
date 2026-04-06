@@ -8,11 +8,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 function getDefaultAppointmentId(appointments = []) {
-  return (
-    appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id ||
-    appointments?.[0]?._id ||
-    ""
-  );
+  return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
 }
 
 function blankItem() {
@@ -59,7 +55,7 @@ function getActionLabel(action) {
   if (action === "enter-results") return "Nhập kết quả";
   if (action === "finalize") return "Chốt kết quả";
   if (action === "verify") return "Phát hành";
-  if (action === "cancel") return "Huỷ phiếu";
+  if (action === "cancel") return "Hủy phiếu";
   return action;
 }
 
@@ -77,15 +73,9 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   const [message, setMessage] = useState("");
 
   const context = appointmentId ? contexts[appointmentId] || null : null;
-  const labs = useMemo(
-    () => (caps.canViewAssignedAppointments ? context?.labs || [] : worklist || []),
-    [caps.canViewAssignedAppointments, context, worklist]
-  );
+  const labs = useMemo(() => (caps.canViewAssignedAppointments ? context?.labs || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
   const selectedLab = useMemo(() => labs.find((item) => item._id === selectedLabId) || null, [labs, selectedLabId]);
-  const selectedAppointment = useMemo(
-    () => appointments.find((item) => item._id === appointmentId) || null,
-    [appointments, appointmentId]
-  );
+  const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
   const activeCount = labs.filter((item) => item.status !== "VERIFIED" && item.status !== "CANCELLED").length;
 
   useEffect(() => {
@@ -134,8 +124,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
     setError("");
     setMessage("");
     try {
-      const appointmentRef =
-        payload.appointmentId || selectedLab?.appointmentId?._id || selectedLab?.appointmentId || appointmentId;
+      const appointmentRef = payload.appointmentId || selectedLab?.appointmentId?._id || selectedLab?.appointmentId || appointmentId;
       const item = await onAction(action, { ...payload, appointmentId: appointmentRef });
       setSelectedLabId(item?._id || "");
       setMessage(successMessage);
@@ -176,16 +165,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
         id: selectedLab._id,
         note: resultForm.note,
         summary: resultForm.summary,
-        items: resultForm.items.filter(
-          (item) =>
-            item.testCode ||
-            item.testName ||
-            item.value === 0 ||
-            item.value ||
-            item.unit ||
-            item.refRange ||
-            item.flag
-        ),
+        items: resultForm.items.filter((item) => item.testCode || item.testName || item.value === 0 || item.value || item.unit || item.refRange || item.flag),
       },
       "Đã cập nhật kết quả xét nghiệm."
     );
@@ -194,7 +174,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   if (!caps.canManageLabs) {
     return (
       <Card title="Xét nghiệm">
-        <div className="error-box">Tài khoản hiện tại không có quyền thao tác workflow xét nghiệm.</div>
+        <div className="error-box">Tài khoản hiện tại không có quyền xử lý xét nghiệm.</div>
       </Card>
     );
   }
@@ -204,21 +184,19 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
       <PageHero
         kicker={caps.isTechnician ? "Cận lâm sàng" : "Chỉ định xét nghiệm"}
         title={caps.isTechnician ? "Cận lâm sàng" : "Phiếu xét nghiệm"}
-        description="Danh sách phiếu được thu gọn theo từng hồ sơ, còn vùng thao tác chi tiết chỉ mở khi staff chọn đúng phiếu đang xử lý."
+        description="Danh sách phiếu xét nghiệm được thu gọn theo từng hồ sơ, phần thao tác chi tiết chỉ mở khi cần xử lý trực tiếp."
         stats={[
-          { label: "Phiếu", value: labs.length, note: "Tổng số phiếu trong ngữ cảnh hiện tại" },
-          { label: "Đang xử lý", value: activeCount, note: "Chưa VERIFIED hoặc CANCELLED" },
+          { label: "Phiếu", value: labs.length, note: "Tổng số phiếu đang hiển thị" },
+          { label: "Đang xử lý", value: activeCount, note: "Các phiếu chưa hoàn tất hoặc chưa hủy" },
           { label: "Lịch hẹn", value: appointments?.length || 0, note: "Sẵn sàng để mở chỉ định mới" },
-          { label: "Loại", value: caps.isTechnician ? "Lab" : "Chỉ định", note: "Theo quyền hạn staff" },
+          { label: "Phân hệ", value: caps.isTechnician ? "Cận lâm sàng" : "Chỉ định", note: "Phù hợp với vai trò đang đăng nhập" },
         ]}
         aside={
           selectedLab ? (
             <div className="staff-highlight-card">
               <div className="staff-kicker-badge">Phiếu đang mở</div>
               <h2 className="staff-highlight-title">{getLabTitle(selectedLab)}</h2>
-              <div className="staff-highlight-copy">
-                {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}
-              </div>
+              <div className="staff-highlight-copy">{selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</div>
               <StatusBadge value={selectedLab.status} />
             </div>
           ) : null
@@ -227,7 +205,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
 
       {caps.canOrderLabs ? (
         <Reveal delay={80}>
-          <Card title="Chỉ định xét nghiệm" subtitle="Giữ nguyên luồng tạo phiếu, chỉ tinh gọn cách trình bày">
+          <Card title="Chỉ định xét nghiệm" subtitle="Tạo phiếu mới nhanh gọn, tập trung vào các thông tin cần thiết">
             {!appointments?.length ? (
               <div className="staff-empty-state">Chưa có lịch hẹn.</div>
             ) : (
@@ -245,34 +223,20 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                 <div className="grid two-grid">
                   <div>
                     <label>Tên phiếu</label>
-                    <input
-                      value={orderForm.orderName}
-                      onChange={(e) => setOrderForm((prev) => ({ ...prev, orderName: e.target.value }))}
-                    />
+                    <input value={orderForm.orderName} onChange={(e) => setOrderForm((prev) => ({ ...prev, orderName: e.target.value }))} />
                   </div>
                   <div>
                     <label>Nhóm xét nghiệm</label>
-                    <input
-                      value={orderForm.testGroup}
-                      onChange={(e) => setOrderForm((prev) => ({ ...prev, testGroup: e.target.value }))}
-                    />
+                    <input value={orderForm.testGroup} onChange={(e) => setOrderForm((prev) => ({ ...prev, testGroup: e.target.value }))} />
                   </div>
                 </div>
                 <div>
                   <label>Chỉ định</label>
-                  <textarea
-                    rows="2"
-                    value={orderForm.indication}
-                    onChange={(e) => setOrderForm((prev) => ({ ...prev, indication: e.target.value }))}
-                  />
+                  <textarea rows="2" value={orderForm.indication} onChange={(e) => setOrderForm((prev) => ({ ...prev, indication: e.target.value }))} />
                 </div>
                 <div>
                   <label>Ghi chú lâm sàng</label>
-                  <textarea
-                    rows="2"
-                    value={orderForm.clinicalNote}
-                    onChange={(e) => setOrderForm((prev) => ({ ...prev, clinicalNote: e.target.value }))}
-                  />
+                  <textarea rows="2" value={orderForm.clinicalNote} onChange={(e) => setOrderForm((prev) => ({ ...prev, clinicalNote: e.target.value }))} />
                 </div>
                 <button className="btn primary" disabled={saving === "order"}>
                   {saving === "order" ? "Đang tạo..." : "Tạo phiếu"}
@@ -284,10 +248,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
       ) : null}
 
       <Reveal delay={120}>
-        <Card
-          title={caps.isTechnician ? "Danh sách worklist" : "Danh sách phiếu xét nghiệm"}
-          subtitle="Preview ngắn gọn trước, mở đúng phiếu khi cần thao tác sâu"
-        >
+        <Card title={caps.isTechnician ? "Danh sách xử lý" : "Danh sách phiếu xét nghiệm"} subtitle="Mỗi phiếu hiển thị ngắn gọn để theo dõi nhanh và mở sâu khi cần thao tác">
           {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
@@ -314,15 +275,9 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                     <div className="staff-detail-panel">
                       <h4 className="staff-detail-title">Tóm tắt phiếu</h4>
                       <div className="staff-inline-meta">
-                        <span>
-                          <strong>Nhóm xét nghiệm:</strong> {lab.testGroup || "-"}
-                        </span>
-                        <span>
-                          <strong>Chỉ định:</strong> {lab.indication || "-"}
-                        </span>
-                        <span>
-                          <strong>Tóm tắt:</strong> {lab.summary || "-"}
-                        </span>
+                        <span><strong>Nhóm xét nghiệm:</strong> {lab.testGroup || "-"}</span>
+                        <span><strong>Chỉ định:</strong> {lab.indication || "-"}</span>
+                        <span><strong>Tóm tắt:</strong> {lab.summary || "-"}</span>
                       </div>
                     </div>
 
@@ -332,9 +287,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                         {(lab.timeline || []).length ? (
                           lab.timeline.map((step) => (
                             <div className="staff-inline-meta" key={step.key}>
-                              <span>
-                                <strong>{step.label}:</strong> {step.atText || "Chưa thực hiện"}
-                              </span>
+                              <span><strong>{step.label}:</strong> {step.atText || "Chưa thực hiện"}</span>
                             </div>
                           ))
                         ) : (
@@ -345,9 +298,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                   </div>
 
                   <div className="section-actions">
-                    <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>
-                      Mở phiếu thao tác
-                    </button>
+                    <button type="button" className="btn" onClick={() => setSelectedLabId(lab._id)}>Mở phiếu thao tác</button>
                     {["collect", "start-processing", "finalize", "verify", "cancel"].map((action) =>
                       canRunAction(lab, action, caps) ? (
                         <button
@@ -355,9 +306,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                           type="button"
                           className={action === "verify" ? "btn primary" : "btn"}
                           disabled={saving === action}
-                          onClick={() =>
-                            runAction(action, { id: lab._id, appointmentId: lab.appointmentId?._id }, `${getActionLabel(action)} thành công.`)
-                          }
+                          onClick={() => runAction(action, { id: lab._id, appointmentId: lab.appointmentId?._id }, `${getActionLabel(action)} thành công.`)}
                         >
                           {saving === action ? "Đang xử lý..." : getActionLabel(action)}
                         </button>
@@ -379,23 +328,15 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                 <div className="staff-detail-panel">
                   <h4 className="staff-detail-title">Bệnh nhân</h4>
                   <div className="staff-inline-meta">
-                    <span>
-                      <strong>Họ tên:</strong> {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}
-                    </span>
-                    <span>
-                      <strong>Trạng thái:</strong> <StatusBadge value={selectedLab.status} />
-                    </span>
+                    <span><strong>Họ tên:</strong> {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</span>
+                    <span><strong>Trạng thái:</strong> <StatusBadge value={selectedLab.status} /></span>
                   </div>
                 </div>
                 <div className="staff-detail-panel">
                   <h4 className="staff-detail-title">Tóm tắt kết quả</h4>
                   <div className="staff-inline-meta">
-                    <span>
-                      <strong>Nhóm:</strong> {selectedLab.testGroup || "-"}
-                    </span>
-                    <span>
-                      <strong>Tóm tắt:</strong> {selectedLab.summary || "-"}
-                    </span>
+                    <span><strong>Nhóm:</strong> {selectedLab.testGroup || "-"}</span>
+                    <span><strong>Tóm tắt:</strong> {selectedLab.summary || "-"}</span>
                   </div>
                 </div>
               </div>
@@ -403,13 +344,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
               <div className="section-actions">
                 {["collect", "start-processing", "finalize", "verify", "cancel"].map((action) =>
                   canRunAction(selectedLab, action, caps) ? (
-                    <button
-                      key={action}
-                      type="button"
-                      className={action === "verify" ? "btn primary" : "btn"}
-                      disabled={saving === action}
-                      onClick={() => runAction(action, { id: selectedLab._id }, `${getActionLabel(action)} thành công.`)}
-                    >
+                    <button key={action} type="button" className={action === "verify" ? "btn primary" : "btn"} disabled={saving === action} onClick={() => runAction(action, { id: selectedLab._id }, `${getActionLabel(action)} thành công.`)}>
                       {saving === action ? "Đang xử lý..." : getActionLabel(action)}
                     </button>
                   ) : null
@@ -421,9 +356,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                 <div className="stack-md">
                   {(selectedLab.timeline || []).map((step) => (
                     <div key={step.key} className="row between">
-                      <div>
-                        <StatusBadge value={step.status} /> <strong>{step.label}</strong>
-                      </div>
+                      <div><StatusBadge value={step.status} /> <strong>{step.label}</strong></div>
                       <div className="muted">{step.atText || "Chưa thực hiện"}</div>
                     </div>
                   ))}
@@ -468,48 +401,26 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                 <form className="form" onSubmit={handleSaveResults}>
                   <div>
                     <label>Ghi chú kết quả</label>
-                    <textarea
-                      rows="2"
-                      value={resultForm.note}
-                      onChange={(e) => setResultForm((prev) => ({ ...prev, note: e.target.value }))}
-                    />
+                    <textarea rows="2" value={resultForm.note} onChange={(e) => setResultForm((prev) => ({ ...prev, note: e.target.value }))} />
                   </div>
                   <div>
                     <label>Tóm tắt</label>
-                    <textarea
-                      rows="2"
-                      value={resultForm.summary}
-                      onChange={(e) => setResultForm((prev) => ({ ...prev, summary: e.target.value }))}
-                    />
+                    <textarea rows="2" value={resultForm.summary} onChange={(e) => setResultForm((prev) => ({ ...prev, summary: e.target.value }))} />
                   </div>
                   <div className="stack-md">
                     {resultForm.items.map((item, index) => (
                       <div className="grid seven-grid" key={`${selectedLab._id}-edit-${index}`}>
                         <input placeholder="Mã" value={item.testCode} onChange={(e) => updateResultItem(index, "testCode", e.target.value)} />
-                        <input
-                          placeholder="Tên xét nghiệm"
-                          value={item.testName}
-                          onChange={(e) => updateResultItem(index, "testName", e.target.value)}
-                        />
+                        <input placeholder="Tên xét nghiệm" value={item.testName} onChange={(e) => updateResultItem(index, "testName", e.target.value)} />
                         <input placeholder="Kết quả" value={item.value} onChange={(e) => updateResultItem(index, "value", e.target.value)} />
                         <input placeholder="Đơn vị" value={item.unit} onChange={(e) => updateResultItem(index, "unit", e.target.value)} />
-                        <input
-                          placeholder="Khoảng tham chiếu"
-                          value={item.refRange}
-                          onChange={(e) => updateResultItem(index, "refRange", e.target.value)}
-                        />
+                        <input placeholder="Khoảng tham chiếu" value={item.refRange} onChange={(e) => updateResultItem(index, "refRange", e.target.value)} />
                         <input placeholder="Flag" value={item.flag} onChange={(e) => updateResultItem(index, "flag", e.target.value)} />
                       </div>
                     ))}
                   </div>
                   <div className="section-actions">
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => setResultForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}
-                    >
-                      Thêm dòng
-                    </button>
+                    <button type="button" className="btn" onClick={() => setResultForm((prev) => ({ ...prev, items: [...prev.items, blankItem()] }))}>Thêm dòng</button>
                     <button className="btn primary" disabled={saving === "enter-results"}>
                       {saving === "enter-results" ? "Đang lưu..." : "Lưu kết quả"}
                     </button>

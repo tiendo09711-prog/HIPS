@@ -27,10 +27,10 @@ export default function SchedulePage({ items }) {
       <PageHero
         kicker="Lịch làm việc"
         title="Theo dõi lịch trực và phân bổ khung giờ"
-        description="Lịch làm việc được trình bày theo từng ngày để staff nhìn nhanh năng lực tiếp nhận, mức độ đã đặt và trạng thái phân ca."
+        description="Lịch làm việc được trình bày theo từng ngày để theo dõi nhanh năng lực tiếp nhận, mức độ đã đặt và trạng thái phân ca."
         stats={[
-          { label: "Ngày đã phân", value: items?.length || 0, note: "Lịch theo hồ sơ staff hiện tại" },
-          { label: "Khung giờ", value: totalSlots, note: "Tổng số slot đã mở" },
+          { label: "Ngày đã phân", value: items?.length || 0, note: "Lịch làm việc hiện có" },
+          { label: "Khung giờ", value: totalSlots, note: "Tổng số khung giờ đã mở" },
           { label: "Đã đặt", value: totalBooked, note: "Tổng lượt đã giữ chỗ" },
           { label: "Công suất", value: totalCapacity, note: "Sức chứa toàn bộ lịch làm việc" },
         ]}
@@ -62,7 +62,7 @@ export default function SchedulePage({ items }) {
                 >
                   <div className="staff-record-grid">
                     <div className="staff-detail-panel">
-                      <h4 className="staff-detail-title">Thông tin ca</h4>
+                      <h4 className="staff-detail-title">Thông tin ca trực</h4>
                       <div className="staff-inline-meta">
                         <span>
                           <strong>Ngày:</strong> {item.date || "-"}
@@ -91,7 +91,7 @@ export default function SchedulePage({ items }) {
                             </div>
                           ))
                         ) : (
-                          <div className="muted">Chưa có dữ liệu slot.</div>
+                          <div className="muted">Chưa có dữ liệu khung giờ.</div>
                         )}
                       </div>
                     </div>

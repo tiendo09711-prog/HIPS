@@ -1230,27 +1230,91 @@ label{
 }
 
 .staff-brand-message{
+  position:relative;
   flex:1 1 340px;
   min-width:min(100%, 320px);
-  max-width:560px;
-  padding:16px 20px;
+  max-width:500px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  margin-left:auto;
+  margin-right:0;
+  padding:16px 22px;
   border-radius:24px;
   border:1px solid rgba(16,35,61,.08);
-  background:linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(247,252,249,.96) 100%);
+  background:
+    radial-gradient(circle at top right, rgba(13,145,81,.16), transparent 34%),
+    linear-gradient(135deg, rgba(255,255,255,.98) 0%, rgba(247,252,249,.96) 100%);
   box-shadow:0 18px 34px rgba(16,35,61,.06);
 }
 
+.staff-brand-message::before{
+  content:"";
+  position:absolute;
+  inset:auto -28px -36px auto;
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(13,145,81,.14) 0%, rgba(13,145,81,0) 68%);
+  pointer-events:none;
+}
+
 .staff-brand-slogan{
-  font-size:20px;
-  line-height:1.35;
-  font-weight:800;
-  color:#10233d;
+  position:relative;
+  z-index:1;
+  max-width:none;
+  margin:0 auto;
+  text-align:center;
+  white-space:nowrap;
+  font-family:"Cormorant Garamond", Georgia, serif;
+  font-size:clamp(28px, 2.2vw, 42px);
+  line-height:1;
+  font-weight:700;
+  color:#f0ab1f;
+  letter-spacing:-.02em;
+  text-shadow:0 6px 18px rgba(240,171,31,.16);
 }
 
 .staff-brand-note{
-  margin-top:6px;
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:14px;
+}
+
+.staff-brand-note-pill{
+  display:inline-flex;
+  align-items:center;
+  min-height:34px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(13,145,81,.12);
+  background:rgba(255,255,255,.92);
+  box-shadow:0 10px 20px rgba(16,35,61,.06);
+  color:#17324f;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+
+.staff-brand-note-pill.is-secondary{
+  border-color:rgba(16,35,61,.08);
+  background:rgba(245,248,252,.92);
   color:#5f7086;
-  line-height:1.7;
+}
+
+.staff-brand-note-separator{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:linear-gradient(135deg, #0d9151 0%, #58b58a 100%);
+  box-shadow:0 0 0 4px rgba(13,145,81,.08);
 }
 
 .staff-account-pill{
@@ -1487,6 +1551,7 @@ label{
 
   .staff-brand-message{
     width:100%;
+    margin-left:0;
   }
 
   .staff-nav{
@@ -1503,7 +1568,19 @@ label{
   .public-motto{font-size:36px;}
   .staff-page-title{font-size:42px;}
   .staff-page-description{font-size:16px;}
-  .staff-brand-slogan{font-size:18px;}
+  .staff-brand-slogan{
+    font-size:clamp(24px, 8vw, 32px);
+    line-height:1.04;
+    white-space:normal;
+  }
+
+  .staff-brand-note{
+    gap:8px;
+  }
+
+  .staff-brand-note-separator{
+    display:none;
+  }
 
   .card,
   .record-box,
