@@ -57,18 +57,13 @@ export default function PatientAccountsPage({ items, onUpdate }) {
       <PageHero
         kicker="Account Center"
         title="Tài khoản bệnh nhân"
-        description="Danh sách tài khoản bệnh nhân được giữ nguyên bố cục cũ, nhưng chỉ hỗ trợ đổi mật khẩu khi cần hỗ trợ đăng nhập."
-        stats={[{ label: "Số lượng bệnh nhân", value: items.length }]}
+        compact
+        asidePanel={false}
         aside={
-          <div className="admin-aside-list">
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Tạo tài khoản</div>
-              <div className="admin-aside-value">Không áp dụng tại màn hình này</div>
-            </div>
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Thao tác cho phép</div>
-              <div className="admin-aside-value">Chỉ đổi mật khẩu để hỗ trợ bệnh nhân quên tài khoản</div>
-            </div>
+          <div className="staff-hero-stat">
+            <div className="staff-hero-stat-label">Tổng số lượng bệnh nhân</div>
+            <div className="staff-hero-stat-value">{items.length}</div>
+            <div className="staff-hero-stat-note">Đang có trong hệ thống</div>
           </div>
         }
       />

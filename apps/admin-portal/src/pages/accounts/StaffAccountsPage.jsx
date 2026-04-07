@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Card from "../../components/Card.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import Reveal from "../../components/Reveal.jsx";
@@ -26,6 +26,7 @@ function createEmptyForm(staffType = "DOCTOR") {
 }
 
 export default function StaffAccountsPage({ items, departments, onCreate, onUpdate, onDelete }) {
+  const composerRef = useRef(null);
   const [selectedType, setSelectedType] = useState("DOCTOR");
   const [form, setForm] = useState(createEmptyForm("DOCTOR"));
   const [editingId, setEditingId] = useState("");
@@ -89,6 +90,9 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
     setError("");
     setForm(createEmptyForm(selectedType));
     setFormOpen(true);
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function startEdit(item) {
@@ -136,10 +140,11 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
       <PageHero
         kicker="Account Center"
         title="Tài khoản nhân sự"
-        description="Lọc danh sách theo từng loại nhân sự, theo dõi nhanh số lượng từng nhóm và chỉ mở biểu mẫu tạo tài khoản khi thực sự cần thao tác."
+        compact
+        className="staff-accounts-hero"
         actions={[
           <label key="filter" className="account-inline-field">
-            <span>StaffType hiển thị</span>
+            <span>Nhóm nhân sự hiển thị</span>
             <select
               value={selectedType}
               onChange={(event) => {
@@ -165,40 +170,26 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
           label: item.label,
           value: countsByType[item.value] || 0,
         }))}
+        asidePanel={false}
         aside={
-          <div className="admin-aside-list">
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Đang hiển thị</div>
-              <div className="admin-aside-value">{getStaffTypeLabel(selectedType)}</div>
-            </div>
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Mã nhân sự tiếp theo</div>
-              <div className="admin-aside-value">{previewStaffCode}</div>
-            </div>
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Tài khoản mặc định</div>
-              <div className="admin-aside-value">{getStaffTypeAccountHint(form.staffType)} / trùng username</div>
+          <div className="staff-hero-stat staff-hero-stat-featured">
+            <div className="staff-hero-stat-label">Đang hiển thị</div>
+            <div className="staff-hero-stat-value">{countsByType[selectedType] || 0}</div>
+            <div className="staff-hero-stat-note">
+              {getStaffTypeLabel(selectedType)} • {previewStaffCode}
             </div>
           </div>
         }
       />
 
-      <Reveal delay={80}>
-        <Card title="Biểu mẫu nhân sự">
-          <details className="admin-collapsible" open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)}>
-            <summary className="admin-collapsible-summary">
-              <div className="admin-collapsible-main">
-                <div className="admin-collapsible-eyebrow">Composer</div>
-                <div className="admin-collapsible-title">
-                  {editingId ? "Đang chỉnh sửa hồ sơ nhân sự" : "Tạo hồ sơ nhân sự mới"}
-                </div>
-              </div>
-              <div className="admin-collapsible-side">
-                <span className="admin-summary-tag">{getStaffTypeLabel(form.staffType)}</span>
-              </div>
-            </summary>
-
-            <div className="admin-collapsible-content">
+      {formOpen ? (
+        <Reveal delay={80}>
+          <div ref={composerRef}>
+            <Card
+              title="Biểu mẫu nhân sự"
+              subtitle={editingId ? "Đang chỉnh sửa hồ sơ nhân sự" : undefined}
+              actions={<span className="admin-summary-tag">{getStaffTypeLabel(form.staffType)}</span>}
+            >
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
@@ -288,17 +279,17 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                   <button className="btn primary" type="submit">
                     {editingId ? "Cập nhật" : "Tạo mới"}
                   </button>
-                  {(editingId || formOpen) ? (
+                  {editingId || formOpen ? (
                     <button type="button" className="btn" onClick={resetComposer}>
                       Hủy
                     </button>
                   ) : null}
                 </div>
               </form>
-            </div>
-          </details>
-        </Card>
-      </Reveal>
+            </Card>
+          </div>
+        </Reveal>
+      ) : null}
 
       <Reveal delay={140}>
         <Card title={`Danh sách ${getStaffTypeLabel(selectedType)}`}>
