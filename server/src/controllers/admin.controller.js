@@ -20,6 +20,9 @@ const { Payment } = require('../models/Payment');
 const { AuditLog } = require('../models/AuditLog');
 const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
 const { normalizeStaffType, STAFF_TYPE } = require('../utils/staffCapabilities');
+const { decorateScheduleWithRuntime, getEffectiveScheduleStatus } = require('../utils/scheduleRuntime');
+
+const SCHEDULE_LOCKED_APPOINTMENT_STATUSES = ['CHECKED_IN', 'DONE', 'NO_SHOW'];
 
 function mustTenant(req) {
   const tenantId = req.user?.tenantId;
@@ -39,6 +42,29 @@ function asObjectId(id, label = 'id') {
     throw new HttpError(400, `${label} is invalid`);
   }
   return new mongoose.Types.ObjectId(id);
+}
+
+async function assertScheduleEditable({ tenantId, scheduleId }) {
+  const schedule = await Schedule.findOne({ _id: scheduleId, tenantId }).lean();
+  if (!schedule) {
+    throw new HttpError(404, 'Schedule not found');
+  }
+
+  if (getEffectiveScheduleStatus(schedule) !== 'OPEN') {
+    throw new HttpError(409, 'Không thể thay đổi lịch khám đã đóng hoặc đã hết hiệu lực.');
+  }
+
+  const lockedAppointment = await Appointment.findOne({
+    tenantId,
+    scheduleId,
+    status: { $in: SCHEDULE_LOCKED_APPOINTMENT_STATUSES },
+  })
+    .select('_id status')
+    .lean();
+
+  if (lockedAppointment) {
+    throw new HttpError(409, 'Không thể thay đổi lịch khám khi đã có lượt hẹn từ trạng thái tiếp nhận trở lên.');
+  }
 }
 
 function normalizeStaffTypeOrThrow(value) {
@@ -374,7 +400,29 @@ const adminListSchedules = asyncHandler(async (req, res) => {
     .populate('departmentId', 'name')
     .sort({ date: 1, createdAt: 1 })
     .lean();
-  res.json({ items });
+  const scheduleIds = items.map((item) => item._id).filter(Boolean);
+
+  const appointments = scheduleIds.length
+    ? await Appointment.find({ tenantId, scheduleId: { $in: scheduleIds } })
+        .populate('patientId', 'fullName')
+        .sort({ createdAt: 1, _id: 1 })
+        .lean()
+    : [];
+
+  const appointmentsByScheduleId = appointments.reduce((acc, item) => {
+    const key = String(item.scheduleId || '');
+    if (!key) return acc;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item);
+    return acc;
+  }, {});
+
+  res.json({
+    items: items.map((item) => ({
+      ...decorateScheduleWithRuntime(item),
+      appointments: appointmentsByScheduleId[String(item._id)] || [],
+    })),
+  });
 });
 
 const adminCreateSchedule = asyncHandler(async (req, res) => {
@@ -401,6 +449,7 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
   const update = { ...req.body };
+  await assertScheduleEditable({ tenantId, scheduleId: id });
   delete update.tenantId;
   if (update.date) update.date = normalizeDateOnly(update.date);
   if (Array.isArray(update.slots)) {
@@ -443,6 +492,7 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
 const adminDeleteSchedule = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
+  await assertScheduleEditable({ tenantId, scheduleId: id });
   const result = await Schedule.deleteOne({ _id: id, tenantId });
   if (!result.deletedCount) throw new HttpError(404, 'Schedule not found');
   res.json({ ok: true });

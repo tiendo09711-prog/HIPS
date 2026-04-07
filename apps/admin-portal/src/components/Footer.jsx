@@ -18,7 +18,7 @@ export default function Footer() {
           <div>
             <div className="footer-brand">HIPS Admin Portal</div>
             <div className="footer-copy">
-              Không gian quản trị trung tâm để điều phối người dùng, khoa phòng, nhân sự, lịch khám, nội dung và cấu hình hệ thống trên cùng một giao diện thống nhất.
+              Nền tảng hỗ trợ quản trị và vận hành tập trung cho toàn bộ dữ liệu, nhân sự và cấu hình trong hệ thống HIPS.
             </div>
           </div>
 
