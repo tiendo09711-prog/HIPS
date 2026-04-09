@@ -55,12 +55,25 @@ function normalizeSync(item) {
   };
 }
 
+function normalizeTenantSettings(item) {
+  return {
+    ...(item || {}),
+    code: String(item?.code || "").trim(),
+    name: String(item?.name || "").trim() || "HIPS Hospital",
+    address: String(item?.address || "").trim(),
+    phone: String(item?.phone || "").trim(),
+    isActive: item?.isActive !== false,
+    appointmentCancelCutoffHours: Number(item?.appointmentCancelCutoffHours ?? 24),
+  };
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState({
+    tenantSettings: normalizeTenantSettings(),
     dashboard: null,
     reports: [],
     reportSummary: null,
@@ -90,6 +103,7 @@ export default function App() {
 
         if (!active) return;
         setUser(currentUser);
+        setData((prev) => ({ ...prev, tenantSettings: normalizeTenantSettings(session?.tenant) }));
         await loadPortalData();
       } catch {
         redirectToPublicLogin();
@@ -116,7 +130,8 @@ export default function App() {
         govApi.getAuditLogs({ limit: 20 }),
       ]);
 
-      setData({
+      setData((prev) => ({
+        ...prev,
         dashboard: {
           ...(dashboardRes.item || {}),
           latestReports: (dashboardRes.item?.latestReports || []).map(normalizeReport),
@@ -132,7 +147,7 @@ export default function App() {
           auditLogs: (auditRes.item?.auditLogs || []).map(normalizeAudit),
           syncLogs: (auditRes.item?.syncLogs || []).map(normalizeSync),
         },
-      });
+      }));
     } catch (err) {
       setError(err.message || "Không tải được dữ liệu gov portal");
     } finally {
@@ -171,7 +186,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Header user={user} onLogout={handleLogout} />
+      <Header user={user} tenant={data.tenantSettings} onLogout={handleLogout} />
       <main className="container main-space">
         {loading ? <div className="loading-box">Đang tải dữ liệu gov portal...</div> : null}
         {!loading && error ? <div className="error-box">{error}</div> : null}
@@ -204,7 +219,7 @@ export default function App() {
           </Routes>
         ) : null}
       </main>
-      <Footer />
+      <Footer tenant={data.tenantSettings} />
     </div>
   );
 }

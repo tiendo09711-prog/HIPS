@@ -39,6 +39,10 @@ function logout() {
   });
 }
 
+function getTenantSettings() {
+  return request("/public/settings");
+}
+
 function getDashboard() {
   return request("/gov/dashboard");
 }
@@ -66,6 +70,7 @@ function getExportDownloadUrl(dataset) {
 export const govApi = {
   me,
   logout,
+  getTenantSettings,
   getDashboard,
   getReports,
   getEpidemicSignals,

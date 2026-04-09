@@ -37,10 +37,12 @@ function BrandMark() {
   );
 }
 
-export default function Header() {
+export default function Header({ tenant }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [keyword, setKeyword] = useState("");
+  const hospitalName = tenant?.name || HOSPITAL_NAME;
+  const hotlineNumber = tenant?.phone || HOTLINE_NUMBER;
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -63,11 +65,13 @@ export default function Header() {
     <header className="public-header">
       <div className="public-topbar">
         <div className="container public-topbar-inner">
-          <div className="public-topbar-text"><h2>HIPS Public Portal</h2></div>
+          <div className="public-topbar-text">
+            <h2>Cổng thông tin {hospitalName}</h2>
+          </div>
 
           <div className="public-topbar-actions">
-            <a className="public-pill-btn" href={`tel:${String(HOTLINE_NUMBER).replace(/[^\d+]/g, "")}`}>
-              Gọi tổng đài {HOTLINE_NUMBER}
+            <a className="public-pill-btn" href={`tel:${String(hotlineNumber).replace(/[^\d+]/g, "")}`}>
+              Gọi tổng đài {hotlineNumber}
             </a>
             <Link className="public-pill-btn public-pill-btn-solid" to="/appointment">
               Đặt lịch khám
@@ -81,7 +85,7 @@ export default function Header() {
           <Link className="public-brand" to="/">
             <BrandMark />
             <div>
-              <div className="public-brand-name">{HOSPITAL_NAME}</div>
+              <div className="public-brand-name">{hospitalName}</div>
               <div className="public-brand-subtitle">{HOSPITAL_SUBTITLE}</div>
             </div>
           </Link>

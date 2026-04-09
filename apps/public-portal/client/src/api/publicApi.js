@@ -37,6 +37,10 @@ export function getNews(params = {}) {
     return request(`/public/news${queryString ? `?${queryString}` : ""}`);
 }
 
+export function getTenantSettings() {
+    return request("/public/settings");
+}
+
 export function getNewsBySlug(slug) {
     return request(`/public/news/${slug}`);
 }
@@ -91,6 +95,7 @@ export function getAppointmentByCode(bookingCode) {
 }
 
 export const publicApi = {
+    getTenantSettings,
     listNews: getNews,
     getNewsBySlug,
     listDepartments: getDepartments,

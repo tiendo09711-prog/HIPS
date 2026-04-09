@@ -37,6 +37,10 @@ function logout() {
   return request("/auth/logout", { method: "POST" });
 }
 
+function getTenantSettings() {
+  return request("/public/settings");
+}
+
 function getProfile() {
   return request("/patient/profile");
 }
@@ -129,6 +133,7 @@ function markAllNotificationsRead() {
 export const patientApi = {
   me,
   logout,
+  getTenantSettings,
   getProfile,
   updateProfile,
   getAppointments,

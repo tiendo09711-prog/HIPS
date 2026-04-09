@@ -54,7 +54,11 @@ function toIsoDateTime(value) {
 
 function toIdString(value) {
   if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value?.toHexString === 'function') return value.toHexString();
+  if (typeof value?.$oid === 'string') return value.$oid;
   if (typeof value === 'object' && value._id) {
+    if (value._id === value) return String(value);
     return toIdString(value._id);
   }
   return String(value);
@@ -654,11 +658,13 @@ const adminGetSettings = asyncHandler(async (req, res) => {
 
 const adminUpdateSettings = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
-  const allowed = ['code', 'name', 'address', 'phone', 'isActive'];
+  const allowed = ['code', 'name', 'address', 'phone', 'isActive', 'appointmentCancelCutoffHours'];
   const update = {};
   for (const key of allowed) {
     if (Object.prototype.hasOwnProperty.call(req.body || {}, key)) {
-      update[key] = req.body[key];
+      update[key] = key === 'appointmentCancelCutoffHours'
+        ? Math.max(Number(req.body[key] || 0), 0)
+        : req.body[key];
     }
   }
   const item = await Tenant.findByIdAndUpdate(tenantId, { $set: update }, { new: true }).lean();
@@ -946,7 +952,7 @@ const adminGetPatientAuditView = asyncHandler(async (req, res) => {
   res.json({
     item: {
       patients: patients.map((item) => ({
-        _id: item._id,
+        _id: toIdString(item._id),
         patientCode: item.patientCode || '',
         fullName: item.fullName || '',
         phone: item.phone || '',
@@ -1323,7 +1329,7 @@ const adminGetStaffAuditView = asyncHandler(async (req, res) => {
         count: typeCounts[item] || 0,
       })),
       staff: staffOptions.map((item) => ({
-        _id: item._id,
+        _id: toIdString(item._id),
         fullName: item.fullName || '',
         staffCode: item.staffCode || '',
         staffType: item.staffType || STAFF_TYPE.DOCTOR,

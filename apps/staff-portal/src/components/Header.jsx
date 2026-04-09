@@ -20,12 +20,14 @@ function MenuIcon() {
   );
 }
 
-export default function Header({ user, profile, onLogout }) {
+export default function Header({ user, profile, tenant, onLogout }) {
   const navItems = getVisibleNavItems(profile);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const displayName = profile?.fullName || user?.username || "Nhân sự";
   const roleLabel = profile?.staffLabel || "Nhân sự y tế";
   const departmentName = profile?.department?.name || "Điều phối liên khoa";
+  const hospitalName = tenant?.name || HOSPITAL_NAME;
+  const staffWorkspaceLabel = tenant?.name ? `Không gian làm việc của ${tenant.name}` : STAFF_WORKSPACE_LABEL;
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -55,7 +57,7 @@ export default function Header({ user, profile, onLogout }) {
     <header className="staff-header">
       <div className="staff-topbar">
         <div className="container staff-topbar-inner">
-          <div className="staff-topbar-copy">{STAFF_WORKSPACE_LABEL}</div>
+          <div className="staff-topbar-copy">{staffWorkspaceLabel}</div>
 
           <div className="staff-topbar-actions">
             {user ? (
@@ -93,7 +95,7 @@ export default function Header({ user, profile, onLogout }) {
               <BrandMark />
               <div className="staff-brand-copy">
                 <div className="staff-brand-kicker">{STAFF_PORTAL_LABEL}</div>
-                <div className="staff-brand-title">{HOSPITAL_NAME}</div>
+                <div className="staff-brand-title">{hospitalName}</div>
               </div>
             </Link>
           </div>
@@ -122,7 +124,6 @@ export default function Header({ user, profile, onLogout }) {
       >
         <div className="staff-drawer-header">
           <div>
-            
             <div className="staff-drawer-title">{displayName}</div>
           </div>
           <button

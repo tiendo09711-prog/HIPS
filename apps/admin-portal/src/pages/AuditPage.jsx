@@ -29,6 +29,12 @@ function formatMoney(value) {
   return `${Number(value || 0).toLocaleString("vi-VN")} đ`;
 }
 
+function formatAuditToken(value) {
+  return String(value || "-")
+    .replace(/_/g, " ")
+    .trim();
+}
+
 function SummaryGrid({ items = [] }) {
   return (
     <div className="admin-detail-grid">
@@ -222,8 +228,7 @@ export default function AuditPage({ items }) {
     if (activeTab === "patients") {
       const selectedPatient = patientView.selectedPatient;
       return {
-        title: "Audit bệnh nhân",
-        description: "Theo dõi lịch sử khám, thanh toán, xét nghiệm, đơn thuốc và các việc còn mở của từng bệnh nhân.",
+        title: "Nhật ký bệnh nhân",
         stats: [
           { label: "Lịch hẹn", value: patientView.summary?.appointments || 0 },
           { label: "Thanh toán", value: patientView.summary?.payments || 0 },
@@ -245,8 +250,8 @@ export default function AuditPage({ items }) {
     if (activeTab === "staff") {
       const selectedStaff = staffView.selectedStaff;
       return {
-        title: "Audit nhân sự",
-        description: "Xem lịch làm việc, các việc đã xử lý và đầu việc còn mở theo từng staff type và từng nhân sự.",
+        title: "Nhật ký nhân sự",
+      
         stats: [
           { label: "Lịch làm việc", value: staffView.summary?.schedules || 0 },
           { label: "Lịch hẹn", value: staffView.summary?.appointments || 0 },
@@ -267,28 +272,27 @@ export default function AuditPage({ items }) {
       };
     }
 
-    return {
-      title: "Audit log",
-      description: "Theo dõi thay đổi nghiệp vụ trong cùng nhịp giao diện với khu vực tài khoản nhân sự, và mở rộng thêm hai trang con cho bệnh nhân và nhân sự.",
+      return {
+        title: "Nhật Ký Tổng Quát",
       stats: [
         { label: "Tổng log", value: items?.length || 0 },
         { label: "Thực thể", value: overviewStats.entityCount },
         { label: "Có thay đổi trường", value: overviewStats.changedFieldsCount },
         { label: "Bản ghi mới nhất", value: overviewStats.latestItem ? "1" : "0" },
       ],
-      aside: (
-        <div className="staff-hero-stat staff-hero-stat-featured">
-          <div className="staff-hero-stat-label">Action mới nhất</div>
-          <div className="staff-hero-stat-value">{overviewStats.latestItem?.action || "-"}</div>
-          <div className="staff-hero-stat-note">
-            {overviewStats.latestItem
-              ? `${overviewStats.latestItem.actor?.fullName || overviewStats.latestItem.actor?.username || "-"} • ${formatDateText(
-                  overviewStats.latestItem.createdAt
-                )}`
-              : "Chưa có bản ghi audit"}
+        aside: (
+          <div className="staff-hero-stat staff-hero-stat-featured">
+            <div className="staff-hero-stat-label">Bản ghi mới nhất</div>
+            <div className="staff-hero-stat-value">{formatAuditToken(overviewStats.latestItem?.entity)}</div>
+            <div className="staff-hero-stat-note">
+              {overviewStats.latestItem
+                ? `${formatAuditToken(overviewStats.latestItem.action)} • ${
+                    overviewStats.latestItem.actor?.fullName || overviewStats.latestItem.actor?.username || "-"
+                  } • ${formatDateText(overviewStats.latestItem.createdAt)}`
+                : "Chưa có bản ghi audit"}
+            </div>
           </div>
-        </div>
-      ),
+        ),
     };
   }, [activeTab, items, overviewStats, patientView, staffView]);
 

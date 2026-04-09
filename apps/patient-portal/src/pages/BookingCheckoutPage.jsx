@@ -45,12 +45,13 @@ function MockQrCode() {
   );
 }
 
-export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleAppointment }) {
+export default function BookingCheckoutPage({ tenant, onCreateAppointment, onRescheduleAppointment }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [reason, setReason] = useState("");
   const [loadingMode, setLoadingMode] = useState("");
   const [error, setError] = useState("");
+  const hospitalName = tenant?.name || "HIPS Hospital";
 
   const booking = useMemo(
     () => ({
@@ -179,7 +180,7 @@ export default function BookingCheckoutPage({ onCreateAppointment, onRescheduleA
           <MockQrCode />
           <div className="stack-md">
             <div className="list-rows">
-              <div><strong>Người nhận:</strong> HIPS Hospital</div>
+              <div><strong>Người nhận:</strong> {hospitalName}</div>
               <div><strong>Nội dung:</strong> {isReschedule ? "Phí đổi lịch khám" : "Giữ chỗ lịch khám"}</div>
               <div><strong>Số tiền:</strong> {currency(amountToPay)}</div>
             </div>

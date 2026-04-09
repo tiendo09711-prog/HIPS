@@ -46,7 +46,13 @@ const getAppointmentByCode = asyncHandler(async (req, res) => {
   res.json({ item });
 });
 
+const getTenantSettings = asyncHandler(async (req, res) => {
+  const item = await publicService.getTenantSettings(req);
+  res.json({ item });
+});
+
 module.exports = {
+  getTenantSettings,
   listNews,
   getNewsBySlug,
   listDepartments,

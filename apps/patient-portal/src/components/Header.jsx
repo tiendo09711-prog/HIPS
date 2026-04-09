@@ -44,8 +44,9 @@ function MenuIcon() {
   );
 }
 
-export default function Header({ user, profile, onLogout, unreadNotifications = 0 }) {
+export default function Header({ user, profile, tenant, onLogout, unreadNotifications = 0 }) {
   const patientName = profile?.fullName || user?.username || "Bệnh nhân";
+  const hospitalName = tenant?.name || "HIPS Hospital";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export default function Header({ user, profile, onLogout, unreadNotifications = 
       <div className="patient-header-topbar">
         <div className="container patient-topbar-inner">
           <div className="patient-topbar-copy">
-            <h2>Hệ thống chăm sóc bệnh nhân HIPS</h2>
+            <h2>Hệ thống chăm sóc bệnh nhân {hospitalName}</h2>
           </div>
 
           <div className="patient-topbar-actions">
@@ -115,14 +116,13 @@ export default function Header({ user, profile, onLogout, unreadNotifications = 
               <BrandMark />
               <div>
                 <div className="patient-brand-kicker">Khu vực bệnh nhân</div>
-                <div className="patient-brand-title">HIPS Hospital</div>
+                <div className="patient-brand-title">{hospitalName}</div>
               </div>
             </Link>
           </div>
 
           <div className="patient-brand-message">
             <div className="patient-brand-slogan">An tâm theo dõi sức khỏe, nhẹ nhàng chạm tới từng lịch hẹn.</div>
-            
           </div>
         </div>
       </div>
@@ -140,7 +140,6 @@ export default function Header({ user, profile, onLogout, unreadNotifications = 
       >
         <div className="patient-drawer-header">
           <div>
-            
             <div className="patient-drawer-title">{patientName}</div>
           </div>
           <button
