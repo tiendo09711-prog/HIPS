@@ -24,6 +24,8 @@ const {
   adminUpdateUser,
   adminDeleteUser,
   adminGetAuditLogs,
+  adminGetPatientAuditView,
+  adminGetStaffAuditView,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,
@@ -34,6 +36,8 @@ router.use(authRequired, requireRole('ADMIN'));
 
 router.get('/stats', requirePermission('REPORT_VIEW'), adminGetStats);
 router.get('/audit-logs', requirePermission('REPORT_VIEW'), adminGetAuditLogs);
+router.get('/audit/patients', requirePermission('REPORT_VIEW'), adminGetPatientAuditView);
+router.get('/audit/staff', requirePermission('REPORT_VIEW'), adminGetStaffAuditView);
 router.get('/settings', adminGetSettings);
 router.put('/settings', adminUpdateSettings);
 

@@ -19,7 +19,8 @@ const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
 const { AuditLog } = require('../models/AuditLog');
 const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
-const { normalizeStaffType, STAFF_TYPE } = require('../utils/staffCapabilities');
+const { serializeInvoice } = require('../utils/billing');
+const { normalizeStaffType, STAFF_TYPE, getStaffCapabilities } = require('../utils/staffCapabilities');
 const { decorateScheduleWithRuntime, getEffectiveScheduleStatus } = require('../utils/scheduleRuntime');
 
 const SCHEDULE_LOCKED_APPOINTMENT_STATUSES = ['CHECKED_IN', 'DONE', 'NO_SHOW'];
@@ -35,6 +36,80 @@ function normalizeDateOnly(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return date.toISOString().slice(0, 10);
+}
+
+function getValidDate(...values) {
+  for (const value of values) {
+    if (!value) continue;
+    const date = new Date(value);
+    if (!Number.isNaN(date.getTime())) return date;
+  }
+  return null;
+}
+
+function toIsoDateTime(value) {
+  const date = getValidDate(value);
+  return date ? date.toISOString() : null;
+}
+
+function toIdString(value) {
+  if (!value) return '';
+  if (typeof value === 'object' && value._id) {
+    return toIdString(value._id);
+  }
+  return String(value);
+}
+
+function pickSelectedItem(items = [], requestedId = '') {
+  const normalizedRequestedId = String(requestedId || '').trim();
+  if (!items.length) return null;
+  if (!normalizedRequestedId) return items[0];
+  return items.find((item) => toIdString(item?._id) === normalizedRequestedId) || items[0];
+}
+
+function formatSlotWindow(slot = {}, date = '') {
+  const start = String(slot?.startTime || '').trim();
+  const end = String(slot?.endTime || '').trim();
+  const timePart = start || end ? `${start || '--:--'}-${end || '--:--'}` : '';
+  return [String(date || '').trim(), timePart].filter(Boolean).join(' • ');
+}
+
+function buildMetaList(values = []) {
+  return values
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+}
+
+function createTimelineItem({
+  key,
+  category,
+  title,
+  status = '',
+  at = null,
+  meta = [],
+  details = [],
+  note = '',
+  scope = '',
+}) {
+  return {
+    key,
+    category,
+    title,
+    status,
+    at: toIsoDateTime(at),
+    meta: buildMetaList(meta),
+    details: Array.isArray(details) ? details.filter((item) => item?.label) : [],
+    note: String(note || '').trim(),
+    scope: String(scope || '').trim(),
+  };
+}
+
+function sortTimelineItems(items = []) {
+  return [...items].sort((left, right) => {
+    const leftTime = left?.at ? new Date(left.at).getTime() : 0;
+    const rightTime = right?.at ? new Date(right.at).getTime() : 0;
+    return rightTime - leftTime;
+  });
 }
 
 function asObjectId(id, label = 'id') {
@@ -602,6 +677,683 @@ const adminGetAuditLogs = asyncHandler(async (req, res) => {
   res.json({ items: auditLogs });
 });
 
+const adminGetPatientAuditView = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const patients = await PatientProfile.find({ tenantId, isDeleted: { $ne: true } })
+    .select('patientCode fullName phone email gender dob updatedAt createdAt')
+    .sort({ fullName: 1, _id: 1 })
+    .lean();
+
+  const selectedPatient = pickSelectedItem(patients, req.query?.patientId);
+  if (!selectedPatient) {
+    res.json({
+      item: {
+        patients: [],
+        selectedPatientId: '',
+        selectedPatient: null,
+        summary: null,
+        pendingItems: [],
+        timeline: [],
+      },
+    });
+    return;
+  }
+
+  const patientId = selectedPatient._id;
+  const [appointments, payments, encounters, medicalRecords, labs, prescriptions, auditLogs] = await Promise.all([
+    Appointment.find({ tenantId, patientId })
+      .populate('departmentId', 'name')
+      .populate('staffId', 'fullName staffType')
+      .populate('scheduleId', 'date status')
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+    Payment.find({ tenantId, patientId })
+      .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+      .lean(),
+    Encounter.find({ tenantId, patientId })
+      .populate('staffId', 'fullName staffType')
+      .populate('departmentId', 'name')
+      .populate('appointmentId', 'bookingCode status slot')
+      .sort({ encounterAt: -1, _id: -1 })
+      .lean(),
+    MedicalRecord.find({ tenantId, patientId })
+      .sort({ updatedAt: -1, _id: -1 })
+      .lean(),
+    LabResult.find({ tenantId, patientId })
+      .populate('orderedByStaffId', 'fullName staffType')
+      .populate('finalizedByStaffId', 'fullName staffType')
+      .populate('verifiedByStaffId', 'fullName staffType')
+      .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+      .lean(),
+    Prescription.find({ tenantId, patientId })
+      .populate('prescribedByStaffId', 'fullName staffType')
+      .populate('reviewedByStaffId', 'fullName staffType')
+      .populate('dispensedByStaffId', 'fullName staffType')
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+    AuditLog.find({ tenantId: asObjectId(tenantId, 'tenantId'), patientId })
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+  ]);
+
+  const appointmentById = appointments.reduce((acc, item) => {
+    acc[toIdString(item._id)] = item;
+    return acc;
+  }, {});
+
+  const encounterById = encounters.reduce((acc, item) => {
+    acc[toIdString(item._id)] = item;
+    return acc;
+  }, {});
+
+  const timeline = [
+    ...appointments.map((item) =>
+      createTimelineItem({
+        key: `appointment-${item._id}`,
+        category: 'APPOINTMENT',
+        title: item.bookingCode ? `Lịch hẹn ${item.bookingCode}` : 'Lịch hẹn khám',
+        status: item.status,
+        at: item.createdAt,
+        meta: [
+          item.departmentId?.name,
+          item.staffId?.fullName,
+          formatSlotWindow(item.slot, item.scheduleId?.date),
+        ],
+        details: [
+          { label: 'Mã đặt lịch', value: item.bookingCode || '-' },
+          { label: 'Trạng thái', value: item.status || '-' },
+          { label: 'Bác sĩ/nhân sự', value: item.staffId?.fullName || '-' },
+          { label: 'Khoa/phòng', value: item.departmentId?.name || '-' },
+        ],
+        note: item.reason || '',
+      })
+    ),
+    ...payments.map((item) => {
+      const invoice = serializeInvoice(item, {
+        includeDepositAction: false,
+        includeBalanceAction: false,
+      });
+      const linkedAppointment = appointmentById[toIdString(item.appointmentId)] || null;
+      return createTimelineItem({
+        key: `payment-${item._id}`,
+        category: 'PAYMENT',
+        title: invoice.invoiceNumber ? `Thanh toán ${invoice.invoiceNumber}` : 'Thanh toán khám bệnh',
+        status: invoice.status || item.status,
+        at: getValidDate(item.lastPaymentAt, item.paidAt, item.updatedAt, item.createdAt),
+        meta: [
+          linkedAppointment?.bookingCode ? `Lịch hẹn ${linkedAppointment.bookingCode}` : '',
+          `Đã thu ${Number(invoice.amountPaid || 0).toLocaleString('vi-VN')} đ`,
+          Number(invoice.amountOutstanding || 0) > 0
+            ? `Còn thiếu ${Number(invoice.amountOutstanding || 0).toLocaleString('vi-VN')} đ`
+            : 'Đã tất toán',
+        ],
+        details: [
+          { label: 'Hóa đơn', value: invoice.invoiceNumber || '-' },
+          { label: 'Trạng thái', value: invoice.status || '-' },
+          { label: 'Settlement', value: invoice.settlementStatus || '-' },
+          { label: 'Đã thanh toán', value: `${Number(invoice.amountPaid || 0).toLocaleString('vi-VN')} đ` },
+        ],
+        note: item.note || '',
+      });
+    }),
+    ...encounters.map((item) =>
+      createTimelineItem({
+        key: `encounter-${item._id}`,
+        category: 'VISIT',
+        title: item.status === 'FINISHED' ? 'Ca khám đã hoàn tất' : 'Ca khám đang xử lý',
+        status: item.status,
+        at: getValidDate(item.encounterAt, item.updatedAt, item.createdAt),
+        meta: [
+          item.staffId?.fullName,
+          item.departmentId?.name,
+          item.appointmentId?.bookingCode ? `Lịch hẹn ${item.appointmentId.bookingCode}` : '',
+        ],
+        details: [
+          { label: 'Nhân sự phụ trách', value: item.staffId?.fullName || '-' },
+          { label: 'Khoa/phòng', value: item.departmentId?.name || '-' },
+          { label: 'Trạng thái', value: item.status || '-' },
+        ],
+        note: item.notes || '',
+      })
+    ),
+    ...medicalRecords.map((item) => {
+      const encounter = encounterById[toIdString(item.encounterId)] || null;
+      return createTimelineItem({
+        key: `record-${item._id}`,
+        category: 'MEDICAL_RECORD',
+        title: item.diagnosis?.name
+          ? `Cập nhật bệnh án: ${item.diagnosis.name}`
+          : `Cập nhật bệnh án ${item.medicalRecordCode || ''}`.trim(),
+        status: item.revision ? `REV ${item.revision}` : '',
+        at: getValidDate(item.updatedAt, item.createdAt),
+        meta: [
+          item.medicalRecordCode,
+          encounter?.staffId?.fullName,
+          item.chiefComplaint ? `Lý do: ${item.chiefComplaint}` : '',
+        ],
+        details: [
+          { label: 'Mã bệnh án', value: item.medicalRecordCode || '-' },
+          { label: 'Chẩn đoán', value: item.diagnosis?.name || item.diagnosis?.code || '-' },
+          { label: 'Revision', value: item.revision ?? '-' },
+          { label: 'Ca khám', value: encounter?.appointmentId?.bookingCode || '-' },
+        ],
+        note: item.clinicalNotes || '',
+      });
+    }),
+    ...labs.map((item) =>
+      createTimelineItem({
+        key: `lab-${item._id}`,
+        category: 'LAB',
+        title: item.orderName || item.testGroup || 'Xét nghiệm',
+        status: item.status,
+        at: getValidDate(item.verifiedAt, item.finalizedAt, item.resultAt, item.orderedAt, item.createdAt),
+        meta: [
+          item.verifiedByStaffId?.fullName || item.finalizedByStaffId?.fullName || item.orderedByStaffId?.fullName,
+          item.summary,
+        ],
+        details: [
+          { label: 'Trạng thái', value: item.status || '-' },
+          { label: 'Bác sĩ/KTV', value: item.verifiedByStaffId?.fullName || item.finalizedByStaffId?.fullName || item.orderedByStaffId?.fullName || '-' },
+          { label: 'Bất thường', value: item.isAbnormal ? 'Có' : 'Không' },
+        ],
+        note: item.note || item.clinicalNote || '',
+      })
+    ),
+    ...prescriptions.map((item) =>
+      createTimelineItem({
+        key: `prescription-${item._id}`,
+        category: 'PRESCRIPTION',
+        title: item.medications?.[0]?.drugName
+          ? `Đơn thuốc ${item.medications[0].drugName}`
+          : 'Đơn thuốc',
+        status: item.dispensingStatus || item.status,
+        at: getValidDate(item.dispensedAt, item.reviewedAt, item.createdAt),
+        meta: [
+          item.prescribedByStaffId?.fullName,
+          item.dispensedByStaffId?.fullName ? `Phát thuốc: ${item.dispensedByStaffId.fullName}` : '',
+        ],
+        details: [
+          { label: 'Trạng thái đơn', value: item.status || '-' },
+          { label: 'Trạng thái phát thuốc', value: item.dispensingStatus || '-' },
+          { label: 'Bác sĩ kê đơn', value: item.prescribedByStaffId?.fullName || '-' },
+        ],
+        note: item.instructionNote || item.reviewNote || '',
+      })
+    ),
+    ...auditLogs.map((item) =>
+      createTimelineItem({
+        key: `audit-${item._id}`,
+        category: 'AUDIT',
+        title: item.action || 'Audit event',
+        status: item.entity || '',
+        at: item.createdAt,
+        meta: [
+          item.actor?.fullName || item.actor?.username || '',
+          item.entity || '',
+        ],
+        details: [
+          { label: 'Entity', value: item.entity || '-' },
+          { label: 'Action', value: item.action || '-' },
+          { label: 'Actor', value: item.actor?.fullName || item.actor?.username || '-' },
+        ],
+        note: item.summary || '',
+      })
+    ),
+  ];
+
+  const pendingItems = [
+    ...appointments
+      .filter((item) => ['PENDING', 'CONFIRMED', 'CHECKED_IN'].includes(String(item.status || '').toUpperCase()))
+      .map((item) => ({
+        key: `pending-appointment-${item._id}`,
+        type: 'APPOINTMENT',
+        title: item.bookingCode ? `Lịch hẹn ${item.bookingCode}` : 'Lịch hẹn đang chờ xử lý',
+        status: item.status,
+        note: [item.departmentId?.name, item.staffId?.fullName, formatSlotWindow(item.slot, item.scheduleId?.date)]
+          .filter(Boolean)
+          .join(' • '),
+      })),
+    ...payments
+      .map((item) => serializeInvoice(item))
+      .filter((item) => Number(item.amountOutstanding || 0) > 0)
+      .map((item) => ({
+        key: `pending-payment-${item._id}`,
+        type: 'PAYMENT',
+        title: item.invoiceNumber ? `Hóa đơn ${item.invoiceNumber}` : 'Khoản thanh toán còn thiếu',
+        status: item.status,
+        note: `Còn thiếu ${Number(item.amountOutstanding || 0).toLocaleString('vi-VN')} đ`,
+      })),
+    ...labs
+      .filter((item) => String(item.status || '').toUpperCase() !== 'VERIFIED')
+      .map((item) => ({
+        key: `pending-lab-${item._id}`,
+        type: 'LAB',
+        title: item.orderName || item.testGroup || 'Xét nghiệm chưa hoàn tất',
+        status: item.status,
+        note: item.summary || item.note || 'Đang chờ hoàn tất quy trình xét nghiệm.',
+      })),
+    ...prescriptions
+      .filter((item) => String(item.dispensingStatus || '').toUpperCase() !== 'DISPENSED')
+      .map((item) => ({
+        key: `pending-prescription-${item._id}`,
+        type: 'PRESCRIPTION',
+        title: item.medications?.[0]?.drugName ? `Đơn ${item.medications[0].drugName}` : 'Đơn thuốc chưa hoàn tất',
+        status: item.dispensingStatus || item.status,
+        note: item.reviewNote || item.instructionNote || 'Đơn thuốc còn bước cần xử lý tiếp.',
+      })),
+  ];
+
+  res.json({
+    item: {
+      patients: patients.map((item) => ({
+        _id: item._id,
+        patientCode: item.patientCode || '',
+        fullName: item.fullName || '',
+        phone: item.phone || '',
+      })),
+      selectedPatientId: toIdString(selectedPatient._id),
+      selectedPatient: {
+        ...selectedPatient,
+        dobInput: normalizeDateOnly(selectedPatient.dob),
+      },
+      summary: {
+        appointments: appointments.length,
+        payments: payments.length,
+        encounters: encounters.length,
+        records: medicalRecords.length,
+        labs: labs.length,
+        prescriptions: prescriptions.length,
+        auditLogs: auditLogs.length,
+        outstandingAmount: payments
+          .map((item) => serializeInvoice(item))
+          .reduce((sum, item) => sum + Number(item.amountOutstanding || 0), 0),
+      },
+      pendingItems,
+      timeline: sortTimelineItems(timeline),
+    },
+  });
+});
+
+const adminGetStaffAuditView = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const allStaff = await StaffProfile.find({ tenantId, isDeleted: { $ne: true } })
+    .populate('departmentId', 'name')
+    .populate('userId', 'username status')
+    .sort({ staffType: 1, fullName: 1, _id: 1 })
+    .lean();
+
+  const typeCounts = allStaff.reduce((acc, item) => {
+    const key = normalizeStaffType(item.staffType);
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+
+  const availableTypes = Object.values(STAFF_TYPE).filter((item) => typeCounts[item]);
+  const selectedStaffType = availableTypes.includes(String(req.query?.staffType || '').trim().toUpperCase())
+    ? String(req.query.staffType).trim().toUpperCase()
+    : availableTypes[0] || STAFF_TYPE.DOCTOR;
+  const staffOptions = allStaff.filter((item) => normalizeStaffType(item.staffType) === selectedStaffType);
+  const selectedStaff = pickSelectedItem(staffOptions, req.query?.staffId);
+
+  if (!selectedStaff) {
+    res.json({
+      item: {
+        staffTypes: availableTypes.map((item) => ({
+          value: item,
+          label: getStaffCapabilities(item).label,
+          count: typeCounts[item] || 0,
+        })),
+        staff: [],
+        selectedStaffType,
+        selectedStaffId: '',
+        selectedStaff: null,
+        summary: null,
+        pendingItems: [],
+        timeline: [],
+        notes: [],
+      },
+    });
+    return;
+  }
+
+  const staffId = selectedStaff._id;
+  const staffUserId = selectedStaff.userId?._id || selectedStaff.userId || null;
+  const departmentId = selectedStaff.departmentId?._id || selectedStaff.departmentId || null;
+  const capabilities = getStaffCapabilities(selectedStaff.staffType);
+
+  const [schedules, appointments, encounters, actedLabs, actedPrescriptions, auditLogs] = await Promise.all([
+    Schedule.find({ tenantId, staffId })
+      .populate('departmentId', 'name')
+      .sort({ date: -1, createdAt: -1 })
+      .lean(),
+    Appointment.find({ tenantId, staffId })
+      .populate('patientId', 'fullName patientCode phone')
+      .populate('departmentId', 'name')
+      .populate('scheduleId', 'date status')
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+    Encounter.find({ tenantId, staffId })
+      .populate('patientId', 'fullName patientCode phone')
+      .populate('departmentId', 'name')
+      .populate('appointmentId', 'bookingCode status slot')
+      .sort({ encounterAt: -1, _id: -1 })
+      .lean(),
+    LabResult.find({
+      tenantId,
+      $or: [
+        { orderedByStaffId: staffId },
+        { collectedByStaffId: staffId },
+        { processingByStaffId: staffId },
+        { resultEnteredByStaffId: staffId },
+        { finalizedByStaffId: staffId },
+        { verifiedByStaffId: staffId },
+      ],
+    })
+      .populate('patientId', 'fullName patientCode')
+      .populate('appointmentId', 'bookingCode status')
+      .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+      .lean(),
+    Prescription.find({
+      tenantId,
+      $or: [
+        { prescribedByStaffId: staffId },
+        { reviewedByStaffId: staffId },
+        { dispensedByStaffId: staffId },
+        { instructionConfirmedByStaffId: staffId },
+      ],
+    })
+      .populate('patientId', 'fullName patientCode')
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+    AuditLog.find({
+      tenantId: asObjectId(tenantId, 'tenantId'),
+      $or: [
+        { actorUserId: staffUserId || null },
+        { 'actor.userId': staffUserId || null },
+        { 'actor.staffProfileId': staffId },
+      ],
+    })
+      .sort({ createdAt: -1, _id: -1 })
+      .lean(),
+  ]);
+
+  const encounterIds = encounters.map((item) => item._id).filter(Boolean);
+  const [medicalRecords, departmentAppointments, departmentEncounters] = await Promise.all([
+    encounterIds.length
+      ? MedicalRecord.find({ tenantId, encounterId: { $in: encounterIds } })
+          .sort({ updatedAt: -1, _id: -1 })
+          .lean()
+      : [],
+    departmentId
+      ? Appointment.find({ tenantId, departmentId })
+          .populate('patientId', 'fullName patientCode')
+          .populate('scheduleId', 'date status')
+          .sort({ createdAt: -1, _id: -1 })
+          .lean()
+      : [],
+    departmentId
+      ? Encounter.find({ tenantId, departmentId })
+          .select('_id appointmentId')
+          .lean()
+      : [],
+  ]);
+
+  const appointmentById = appointments.reduce((acc, item) => {
+    acc[toIdString(item._id)] = item;
+    return acc;
+  }, {});
+
+  const encounterById = encounters.reduce((acc, item) => {
+    acc[toIdString(item._id)] = item;
+    return acc;
+  }, {});
+
+  const departmentAppointmentIds = departmentAppointments.map((item) => item._id).filter(Boolean);
+  const departmentEncounterIds = departmentEncounters.map((item) => item._id).filter(Boolean);
+
+  const [departmentPayments, departmentLabs, departmentPrescriptions] = await Promise.all([
+    departmentAppointmentIds.length && capabilities.canManagePayments
+      ? Payment.find({ tenantId, appointmentId: { $in: departmentAppointmentIds }, status: { $ne: 'VOID' } })
+          .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+          .lean()
+      : [],
+    departmentId && capabilities.canManageLabs
+      ? LabResult.find({ tenantId, departmentId, status: { $ne: 'VERIFIED' } })
+          .populate('patientId', 'fullName patientCode')
+          .sort({ updatedAt: -1, createdAt: -1, _id: -1 })
+          .lean()
+      : [],
+    departmentEncounterIds.length && capabilities.canAccessPrescriptions
+      ? Prescription.find({ tenantId, encounterId: { $in: departmentEncounterIds }, dispensingStatus: { $ne: 'DISPENSED' } })
+          .populate('patientId', 'fullName patientCode')
+          .sort({ createdAt: -1, _id: -1 })
+          .lean()
+      : [],
+  ]);
+
+  const timeline = [
+    ...schedules.map((item) =>
+      createTimelineItem({
+        key: `schedule-${item._id}`,
+        category: 'SCHEDULE',
+        title: `Lịch làm việc ${item.date || ''}`.trim(),
+        status: item.status,
+        at: item.date ? `${item.date}T00:00:00.000Z` : getValidDate(item.updatedAt, item.createdAt),
+        meta: [
+          item.departmentId?.name,
+          `${Array.isArray(item.slots) ? item.slots.length : 0} ca`,
+        ],
+        details: [
+          { label: 'Ngày', value: item.date || '-' },
+          { label: 'Khoa/phòng', value: item.departmentId?.name || '-' },
+          { label: 'Trạng thái', value: item.status || '-' },
+        ],
+        note: Array.isArray(item.slots)
+          ? item.slots.map((slot) => formatSlotWindow(slot)).join(', ')
+          : '',
+      })
+    ),
+    ...appointments.map((item) =>
+      createTimelineItem({
+        key: `staff-appointment-${item._id}`,
+        category: 'APPOINTMENT',
+        title: item.patientId?.fullName ? `Khám cho ${item.patientId.fullName}` : 'Lịch hẹn phụ trách',
+        status: item.status,
+        at: getValidDate(item.scheduleId?.date ? `${item.scheduleId.date}T${item.slot?.startTime || '00:00'}:00` : null, item.createdAt),
+        meta: [
+          item.patientId?.patientCode,
+          item.departmentId?.name,
+          formatSlotWindow(item.slot, item.scheduleId?.date),
+        ],
+        details: [
+          { label: 'Bệnh nhân', value: item.patientId?.fullName || '-' },
+          { label: 'Mã bệnh nhân', value: item.patientId?.patientCode || '-' },
+          { label: 'Trạng thái', value: item.status || '-' },
+          { label: 'Khoa/phòng', value: item.departmentId?.name || '-' },
+        ],
+        note: item.reason || '',
+      })
+    ),
+    ...encounters.map((item) =>
+      createTimelineItem({
+        key: `staff-encounter-${item._id}`,
+        category: 'VISIT',
+        title: item.patientId?.fullName ? `Đã tiếp nhận ${item.patientId.fullName}` : 'Ca khám đã xử lý',
+        status: item.status,
+        at: getValidDate(item.encounterAt, item.updatedAt, item.createdAt),
+        meta: [
+          item.patientId?.patientCode,
+          item.departmentId?.name,
+          item.appointmentId?.bookingCode,
+        ],
+        details: [
+          { label: 'Bệnh nhân', value: item.patientId?.fullName || '-' },
+          { label: 'Trạng thái', value: item.status || '-' },
+          { label: 'Mã lịch hẹn', value: item.appointmentId?.bookingCode || '-' },
+        ],
+        note: item.notes || '',
+      })
+    ),
+    ...medicalRecords.map((item) => {
+      const encounter = encounterById[toIdString(item.encounterId)] || null;
+      return createTimelineItem({
+        key: `staff-record-${item._id}`,
+        category: 'MEDICAL_RECORD',
+        title: item.diagnosis?.name
+          ? `Hoàn thiện bệnh án ${item.diagnosis.name}`
+          : `Cập nhật bệnh án ${item.medicalRecordCode || ''}`.trim(),
+        status: item.revision ? `REV ${item.revision}` : '',
+        at: getValidDate(item.updatedAt, item.createdAt),
+        meta: [
+          encounter?.patientId?.fullName,
+          item.medicalRecordCode,
+        ],
+        details: [
+          { label: 'Bệnh nhân', value: encounter?.patientId?.fullName || '-' },
+          { label: 'Mã bệnh án', value: item.medicalRecordCode || '-' },
+          { label: 'Chẩn đoán', value: item.diagnosis?.name || item.diagnosis?.code || '-' },
+        ],
+        note: item.clinicalNotes || '',
+      });
+    }),
+    ...actedLabs.map((item) =>
+      createTimelineItem({
+        key: `staff-lab-${item._id}`,
+        category: 'LAB',
+        title: item.patientId?.fullName ? `Xử lý xét nghiệm cho ${item.patientId.fullName}` : (item.orderName || item.testGroup || 'Xét nghiệm'),
+        status: item.status,
+        at: getValidDate(item.verifiedAt, item.finalizedAt, item.resultEnteredAt, item.processingAt, item.collectedAt, item.orderedAt, item.createdAt),
+        meta: [
+          item.patientId?.patientCode,
+          item.appointmentId?.bookingCode,
+        ],
+        details: [
+          { label: 'Bệnh nhân', value: item.patientId?.fullName || '-' },
+          { label: 'Loại xét nghiệm', value: item.orderName || item.testGroup || '-' },
+          { label: 'Trạng thái', value: item.status || '-' },
+        ],
+        note: item.summary || item.note || '',
+      })
+    ),
+    ...actedPrescriptions.map((item) =>
+      createTimelineItem({
+        key: `staff-prescription-${item._id}`,
+        category: 'PRESCRIPTION',
+        title: item.patientId?.fullName ? `Đơn thuốc cho ${item.patientId.fullName}` : 'Đơn thuốc',
+        status: item.dispensingStatus || item.status,
+        at: getValidDate(item.dispensedAt, item.reviewedAt, item.instructionConfirmedAt, item.createdAt),
+        meta: [
+          item.patientId?.patientCode,
+          item.medications?.[0]?.drugName,
+        ],
+        details: [
+          { label: 'Bệnh nhân', value: item.patientId?.fullName || '-' },
+          { label: 'Trạng thái đơn', value: item.status || '-' },
+          { label: 'Phát thuốc', value: item.dispensingStatus || '-' },
+        ],
+        note: item.reviewNote || item.instructionNote || '',
+      })
+    ),
+    ...auditLogs.map((item) =>
+      createTimelineItem({
+        key: `staff-audit-${item._id}`,
+        category: 'AUDIT',
+        title: item.action || 'Audit event',
+        status: item.entity || '',
+        at: item.createdAt,
+        meta: [item.entity || ''],
+        details: [
+          { label: 'Entity', value: item.entity || '-' },
+          { label: 'Action', value: item.action || '-' },
+        ],
+        note: item.summary || '',
+      })
+    ),
+  ];
+
+  const pendingItems = [
+    ...appointments
+      .filter((item) => ['PENDING', 'CONFIRMED', 'CHECKED_IN'].includes(String(item.status || '').toUpperCase()))
+      .map((item) => ({
+        key: `pending-staff-appointment-${item._id}`,
+        type: 'APPOINTMENT',
+        title: item.patientId?.fullName ? `Lịch hẹn với ${item.patientId.fullName}` : 'Lịch hẹn đang chờ',
+        status: item.status,
+        note: [item.departmentId?.name, formatSlotWindow(item.slot, item.scheduleId?.date)].filter(Boolean).join(' • '),
+      })),
+    ...departmentLabs.map((item) => ({
+      key: `pending-staff-lab-${item._id}`,
+      type: 'LAB',
+      title: item.patientId?.fullName ? `Xét nghiệm của ${item.patientId.fullName}` : 'Xét nghiệm đang chờ',
+      status: item.status,
+      note: item.orderName || item.testGroup || 'Cần xử lý tiếp theo workflow xét nghiệm.',
+    })),
+    ...departmentPrescriptions.map((item) => ({
+      key: `pending-staff-prescription-${item._id}`,
+      type: 'PRESCRIPTION',
+      title: item.patientId?.fullName ? `Đơn thuốc của ${item.patientId.fullName}` : 'Đơn thuốc đang chờ',
+      status: item.dispensingStatus || item.status,
+      note: item.medications?.[0]?.drugName || 'Cần xử lý tiếp theo workflow dược.',
+    })),
+    ...departmentPayments
+      .map((item) => serializeInvoice(item))
+      .filter((item) => Number(item.amountOutstanding || 0) > 0)
+      .map((item) => ({
+        key: `pending-staff-payment-${item._id}`,
+        type: 'PAYMENT',
+        title: item.invoiceNumber ? `Thu ngân xử lý ${item.invoiceNumber}` : 'Khoản thu còn mở',
+        status: item.status,
+        note: `Còn thiếu ${Number(item.amountOutstanding || 0).toLocaleString('vi-VN')} đ`,
+      })),
+  ];
+
+  const notes = [];
+  if (selectedStaff.staffType === STAFF_TYPE.CASHIER) {
+    notes.push('Lịch sử thanh toán hiện mới suy ra theo khoa/phòng vì DB chưa gắn actor thu ngân trực tiếp vào từng payment.');
+  }
+  if ([STAFF_TYPE.TECH, STAFF_TYPE.PHARMACIST].includes(selectedStaff.staffType)) {
+    notes.push('Các việc “cần giải quyết tiếp” được tổng hợp theo vai trò và khoa/phòng hiện tại, chưa phải assignment cứng theo từng cá nhân.');
+  }
+
+  res.json({
+    item: {
+      staffTypes: availableTypes.map((item) => ({
+        value: item,
+        label: getStaffCapabilities(item).label,
+        count: typeCounts[item] || 0,
+      })),
+      staff: staffOptions.map((item) => ({
+        _id: item._id,
+        fullName: item.fullName || '',
+        staffCode: item.staffCode || '',
+        staffType: item.staffType || STAFF_TYPE.DOCTOR,
+        departmentName: item.departmentId?.name || '',
+        isActive: Boolean(item.isActive),
+      })),
+      selectedStaffType,
+      selectedStaffId: toIdString(selectedStaff._id),
+      selectedStaff: {
+        ...selectedStaff,
+        departmentName: selectedStaff.departmentId?.name || '',
+        capabilities,
+      },
+      summary: {
+        schedules: schedules.length,
+        appointments: appointments.length,
+        encounters: encounters.length,
+        records: medicalRecords.length,
+        labs: actedLabs.length,
+        prescriptions: actedPrescriptions.length,
+        auditLogs: auditLogs.length,
+        pendingItems: pendingItems.length,
+      },
+      pendingItems,
+      timeline: sortTimelineItems(timeline),
+      notes,
+    },
+  });
+});
+
 const adminGetStats = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const tenantObjectId = asObjectId(tenantId, 'tenantId');
@@ -703,6 +1455,8 @@ module.exports = {
   adminUpdateUser,
   adminDeleteUser,
   adminGetAuditLogs,
+  adminGetPatientAuditView,
+  adminGetStaffAuditView,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,

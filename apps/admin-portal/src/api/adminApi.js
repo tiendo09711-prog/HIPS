@@ -47,6 +47,14 @@ function getAuditLogs(query = {}) {
   return request("/admin/audit-logs", {}, query);
 }
 
+function getPatientAuditView(query = {}) {
+  return request("/admin/audit/patients", {}, query);
+}
+
+function getStaffAuditView(query = {}) {
+  return request("/admin/audit/staff", {}, query);
+}
+
 function getSettings() {
   return request("/admin/settings");
 }
@@ -187,6 +195,8 @@ export const adminApi = {
   logout,
   getStats,
   getAuditLogs,
+  getPatientAuditView,
+  getStaffAuditView,
   getSettings,
   updateSettings,
   getUsers,
