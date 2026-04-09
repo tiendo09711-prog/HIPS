@@ -83,7 +83,7 @@ export default function NewsPage({ items, onCreate, onUpdate, onDelete }) {
       <PageHero
         kicker="Content Management"
         title="Quản lý nội dung CMS"
-        description="Đưa phần biên tập bài viết sang cùng thẩm mỹ với staff portal, đồng thời thu gọn danh sách bài viết để dễ duyệt và mở chi tiết khi cần."
+        
         actions={[
           <button key="new" className="btn primary" type="button" onClick={() => setFormOpen((prev) => !prev)}>
             {formOpen ? "Thu gọn biểu mẫu" : "Tạo bài viết"}

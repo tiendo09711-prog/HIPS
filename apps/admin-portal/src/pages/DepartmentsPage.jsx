@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -14,6 +14,7 @@ const emptyForm = {
 };
 
 export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete }) {
+  const composerRef = useRef(null);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
@@ -44,6 +45,17 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
     }
   }
 
+  function openCreateForm() {
+    setEditingId("");
+    setForm(emptyForm);
+    setMessage("");
+    setError("");
+    setFormOpen(true);
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   function startEdit(item) {
     setEditingId(item._id);
     setForm({
@@ -57,6 +69,9 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
     setMessage("");
     setError("");
     setFormOpen(true);
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function resetComposer() {
@@ -84,9 +99,10 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
       <PageHero
         kicker="Departments"
         title="Quản lý khoa phòng"
-        description="Danh mục khoa phòng được đưa về cùng hệ trình bày với staff và patient: tóm tắt gọn phía ngoài, mở chi tiết khi cần."
+        compact
+        className="departments-hero"
         actions={[
-          <button key="new" className="btn primary" type="button" onClick={() => setFormOpen((prev) => !prev)}>
+          <button key="new" className="btn primary" type="button" onClick={() => (formOpen ? resetComposer() : openCreateForm())}>
             {formOpen ? "Thu gọn biểu mẫu" : "Thêm khoa phòng"}
           </button>,
         ]}
@@ -96,36 +112,24 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
           { label: "Tạm khóa", value: items.length - activeCount },
           { label: "Có mã khoa", value: items.filter((item) => item.departmentCode).length },
         ]}
+        asidePanel={false}
         aside={
-          <div className="admin-aside-list">
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Dữ liệu chính</div>
-              <div className="admin-aside-value">Mã khoa, tên khoa, vị trí, điện thoại và trạng thái</div>
-            </div>
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Kiểu hiển thị</div>
-              <div className="admin-aside-value">Thu gọn mặc định, mở rộng khi cần thao tác</div>
-            </div>
+          <div className="staff-hero-stat staff-hero-stat-featured">
+            <div className="staff-hero-stat-label">Đang hoạt động</div>
+            <div className="staff-hero-stat-value">{activeCount}</div>
+            <div className="staff-hero-stat-note">Khoa/phòng sẵn sàng sử dụng</div>
           </div>
         }
       />
 
-      <Reveal delay={80}>
-        <Card title="Biểu mẫu khoa phòng">
-          <details className="admin-collapsible" open={formOpen} onToggle={(e) => setFormOpen(e.currentTarget.open)}>
-            <summary className="admin-collapsible-summary">
-              <div className="admin-collapsible-main">
-                <div className="admin-collapsible-eyebrow">Composer</div>
-                <div className="admin-collapsible-title">
-                  {editingId ? "Đang chỉnh sửa khoa/phòng" : "Tạo khoa/phòng mới"}
-                </div>
-              </div>
-              <div className="admin-collapsible-side">
-                <span className="admin-summary-tag">{editingId ? "Edit mode" : "Create mode"}</span>
-              </div>
-            </summary>
-
-            <div className="admin-collapsible-content">
+      {formOpen ? (
+        <Reveal delay={80}>
+          <div ref={composerRef}>
+            <Card
+              title="Biểu mẫu khoa phòng"
+              subtitle={editingId ? "Đang chỉnh sửa khoa/phòng" : undefined}
+              actions={<span className="admin-summary-tag">{editingId ? "Edit mode" : "Create mode"}</span>}
+            >
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
@@ -172,17 +176,17 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
 
                 <div className="section-actions">
                   <button className="btn primary">{editingId ? "Cập nhật" : "Tạo mới"}</button>
-                  {(editingId || formOpen) ? (
+                  {editingId || formOpen ? (
                     <button type="button" className="btn" onClick={resetComposer}>
                       Hủy
                     </button>
                   ) : null}
                 </div>
               </form>
-            </div>
-          </details>
-        </Card>
-      </Reveal>
+            </Card>
+          </div>
+        </Reveal>
+      ) : null}
 
       <Reveal delay={140}>
         <Card title="Danh sách khoa phòng">
@@ -219,12 +223,12 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
                         <div className="admin-detail-value">{item.name || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Địa điểm</div>
-                        <div className="admin-detail-value">{item.location || "-"}</div>
-                      </div>
-                      <div className="admin-detail-block">
                         <div className="admin-detail-label">Điện thoại</div>
                         <div className="admin-detail-value">{item.phone || "-"}</div>
+                      </div>
+                      <div className="admin-detail-block">
+                        <div className="admin-detail-label">Địa điểm</div>
+                        <div className="admin-detail-value">{item.location || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
                         <div className="admin-detail-label">Trạng thái</div>
@@ -232,16 +236,15 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
                           <StatusBadge value={item.isActive ? "ACTIVE" : "BLOCKED"} />
                         </div>
                       </div>
-                    </div>
-
-                    <div className="admin-rich-text">
-                      <strong>Mô tả</strong>
-                      <div className="top-gap">{item.description || "Chưa có mô tả."}</div>
+                      <div className="admin-detail-block">
+                        <div className="admin-detail-label">Mô tả</div>
+                        <div className="admin-detail-value">{item.description || "Chưa có mô tả"}</div>
+                      </div>
                     </div>
 
                     <div className="section-actions">
                       <button className="btn" type="button" onClick={() => startEdit(item)}>
-                        Sửa
+                        Chỉnh sửa
                       </button>
                       <button className="btn" type="button" onClick={() => handleDelete(item._id)}>
                         Xóa

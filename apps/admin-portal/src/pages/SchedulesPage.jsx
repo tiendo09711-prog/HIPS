@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -12,6 +12,87 @@ const emptyForm = {
   slotsText: "08:00-09:00|10|0\n09:00-10:00|10|0",
 };
 
+const TIME_OPTIONS = Array.from({ length: 32 }, (_, index) => {
+  const totalMinutes = 6 * 60 + index * 30;
+  const hours = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const minutes = String(totalMinutes % 60).padStart(2, "0");
+  return `${hours}:${minutes}`;
+});
+
+function createSlotRow(partial = {}) {
+  return {
+    id: partial.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    startTime: partial.startTime || "08:00",
+    endTime: partial.endTime || "09:00",
+    capacity: Number(partial.capacity || 10),
+    bookedCount: Number(partial.bookedCount || 0),
+  };
+}
+
+function parseSlotsText(text = "") {
+  const rows = String(text)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [timePart, capacity = "10", bookedCount = "0"] = line.split("|");
+      const [startTime = "08:00", endTime = "09:00"] = String(timePart || "").split("-");
+      return createSlotRow({
+        startTime: startTime.trim(),
+        endTime: endTime.trim(),
+        capacity: Number(capacity || 10),
+        bookedCount: Number(bookedCount || 0),
+      });
+    });
+
+  return rows.length ? rows : [createSlotRow(), createSlotRow({ startTime: "09:00", endTime: "10:00" })];
+}
+
+function serializeSlots(rows = []) {
+  return rows
+    .map((row) => `${row.startTime}-${row.endTime}|${Number(row.capacity || 0)}|${Number(row.bookedCount || 0)}`)
+    .join("\n");
+}
+
+function getTimeIndex(time) {
+  return TIME_OPTIONS.indexOf(String(time || ""));
+}
+
+function getNextTime(time, step = 2) {
+  const index = getTimeIndex(time);
+  if (index === -1) return TIME_OPTIONS[Math.min(step, TIME_OPTIONS.length - 1)];
+  return TIME_OPTIONS[Math.min(index + step, TIME_OPTIONS.length - 1)];
+}
+
+function validateSlotRows(rows = []) {
+  if (!rows.length) return "Cần ít nhất một slot.";
+
+  const signatures = new Set();
+  for (const row of rows) {
+    if (!row.startTime || !row.endTime) return "Mỗi slot phải có giờ bắt đầu và giờ kết thúc.";
+    if (getTimeIndex(row.startTime) === -1 || getTimeIndex(row.endTime) === -1) {
+      return "Giờ của slot không hợp lệ.";
+    }
+    if (getTimeIndex(row.startTime) >= getTimeIndex(row.endTime)) {
+      return "Giờ kết thúc phải sau giờ bắt đầu.";
+    }
+    if (Number(row.capacity || 0) < 1) {
+      return "Sức chứa của mỗi slot phải lớn hơn 0.";
+    }
+    if (Number(row.bookedCount || 0) > Number(row.capacity || 0)) {
+      return "Số lượng đã đặt không được lớn hơn sức chứa.";
+    }
+
+    const signature = `${row.startTime}-${row.endTime}`;
+    if (signatures.has(signature)) {
+      return "Không thể có hai slot trùng cùng một khung giờ.";
+    }
+    signatures.add(signature);
+  }
+
+  return "";
+}
+
 function countSlots(text = "") {
   return String(text)
     .split("\n")
@@ -19,8 +100,65 @@ function countSlots(text = "") {
     .filter(Boolean).length;
 }
 
+function summarizeAppointmentStatuses(appointments = []) {
+  const counts = appointments.reduce((acc, item) => {
+    const key = String(item?.status || "").toUpperCase();
+    if (!key) return acc;
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+
+  const order = ["PENDING", "CONFIRMED", "CHECKED_IN", "DONE", "CANCELLED", "NO_SHOW"];
+  const labels = {
+    PENDING: "chờ tiếp nhận",
+    CONFIRMED: "đã xác nhận",
+    CHECKED_IN: "đã tiếp nhận",
+    DONE: "đã khám",
+    CANCELLED: "đã hủy",
+    NO_SHOW: "vắng mặt",
+  };
+
+  return order
+    .filter((key) => counts[key] > 0)
+    .map((key) => `${counts[key]} ${labels[key]}`)
+    .join(" • ");
+}
+
+function getAppointmentStatusNote(item) {
+  const status = String(item?.status || "").toUpperCase();
+  if (status === "PENDING") return "Chờ nurse tiếp nhận";
+  if (status === "CONFIRMED") return "Đã xác nhận lịch hẹn";
+  if (status === "CHECKED_IN") return "Nurse đã tiếp nhận";
+  if (status === "DONE") return "Bác sĩ đã khám";
+  if (status === "CANCELLED") {
+    const actor = String(item?.cancelledByRole || "").toUpperCase();
+    const actorLabels = {
+      NURSE: "nurse",
+      DOCTOR: "bác sĩ",
+      ADMIN: "admin",
+      PATIENT: "bệnh nhân",
+    };
+    if (actor) return `Đã hủy bởi ${actorLabels[actor] || actor.toLowerCase()}`;
+    return "Lịch hẹn đã bị hủy";
+  }
+  if (status === "NO_SHOW") return "Bệnh nhân vắng mặt";
+  return "";
+}
+
+function isScheduleLocked(item) {
+  if (String(item?.status || "").toUpperCase() !== "OPEN") {
+    return true;
+  }
+
+  return (item?.appointments || []).some((appointment) =>
+    ["CHECKED_IN", "DONE", "NO_SHOW"].includes(String(appointment?.status || "").toUpperCase())
+  );
+}
+
 export default function SchedulesPage({ items, doctors, departments, onCreate, onUpdate, onDelete }) {
+  const composerRef = useRef(null);
   const [form, setForm] = useState(emptyForm);
+  const [slotRows, setSlotRows] = useState(() => parseSlotsText(emptyForm.slotsText));
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -29,27 +167,63 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
   const openCount = useMemo(() => items.filter((item) => item.status === "OPEN").length, [items]);
   const totalSlots = useMemo(() => items.reduce((sum, item) => sum + countSlots(item.slotsText), 0), [items]);
 
+  function syncSlotRows(nextRows) {
+    setSlotRows(nextRows);
+    setForm((prev) => ({ ...prev, slotsText: serializeSlots(nextRows) }));
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setMessage("");
     setError("");
+
+    const validationError = validateSlotRows(slotRows);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    const nextForm = {
+      ...form,
+      slotsText: serializeSlots(slotRows),
+    };
+
     try {
       if (editingId) {
-        await onUpdate(editingId, form);
+        await onUpdate(editingId, nextForm);
         setMessage("Cập nhật lịch khám thành công.");
       } else {
-        await onCreate(form);
+        await onCreate(nextForm);
         setMessage("Tạo lịch khám thành công.");
       }
       setEditingId("");
       setForm(emptyForm);
+      setSlotRows(parseSlotsText(emptyForm.slotsText));
       setFormOpen(false);
     } catch (err) {
       setError(err.message || "Lưu lịch khám thất bại");
     }
   }
 
+  function openCreateForm() {
+    setEditingId("");
+    setForm(emptyForm);
+    setSlotRows(parseSlotsText(emptyForm.slotsText));
+    setMessage("");
+    setError("");
+    setFormOpen(true);
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   function startEdit(item) {
+    if (isScheduleLocked(item)) {
+      setMessage("");
+      setError("Không thể chỉnh sửa lịch khám khi đã có lượt hẹn từ trạng thái tiếp nhận trở lên.");
+      return;
+    }
+
     setEditingId(item._id);
     setForm({
       staffId: item.staffId?._id || item.staffId || "",
@@ -58,15 +232,41 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
       status: item.status || "OPEN",
       slotsText: item.slotsText || "",
     });
+    setSlotRows(parseSlotsText(item.slotsText || ""));
     setMessage("");
     setError("");
     setFormOpen(true);
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function resetComposer() {
     setEditingId("");
     setForm(emptyForm);
+    setSlotRows(parseSlotsText(emptyForm.slotsText));
     setFormOpen(false);
+  }
+
+  function updateSlotRow(id, patch) {
+    syncSlotRows(slotRows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+  }
+
+  function addSlotRow() {
+    const lastRow = slotRows[slotRows.length - 1];
+    syncSlotRows([
+      ...slotRows,
+      createSlotRow({
+        startTime: lastRow?.endTime || "08:00",
+        endTime: getNextTime(lastRow?.endTime || "08:00"),
+        capacity: lastRow?.capacity || 10,
+      }),
+    ]);
+  }
+
+  function removeSlotRow(id) {
+    if (slotRows.length <= 1) return;
+    syncSlotRows(slotRows.filter((row) => row.id !== id));
   }
 
   async function handleDelete(id) {
@@ -87,9 +287,10 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
       <PageHero
         kicker="Scheduling"
         title="Quản lý lịch khám"
-        description="Lịch khám được thu gọn theo từng ca để admin duyệt nhanh, chỉ mở khi cần xem slot chi tiết hay thao tác chỉnh sửa."
+        compact
+        className="schedules-hero"
         actions={[
-          <button key="new" className="btn primary" type="button" onClick={() => setFormOpen((prev) => !prev)}>
+          <button key="new" className="btn primary" type="button" onClick={() => (formOpen ? resetComposer() : openCreateForm())}>
             {formOpen ? "Thu gọn biểu mẫu" : "Tạo lịch khám"}
           </button>,
         ]}
@@ -99,36 +300,24 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
           { label: "Đã đóng", value: items.length - openCount },
           { label: "Tổng slots", value: totalSlots },
         ]}
+        asidePanel={false}
         aside={
-          <div className="admin-aside-list">
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Bác sĩ khả dụng</div>
-              <div className="admin-aside-value">{doctors.length}</div>
-            </div>
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Khoa hỗ trợ</div>
-              <div className="admin-aside-value">{departments.length}</div>
-            </div>
+          <div className="staff-hero-stat staff-hero-stat-featured">
+            <div className="staff-hero-stat-label">Bác sĩ khả dụng</div>
+            <div className="staff-hero-stat-value">{doctors.length}</div>
+            <div className="staff-hero-stat-note">{departments.length} khoa hỗ trợ</div>
           </div>
         }
       />
 
-      <Reveal delay={80}>
-        <Card title="Biểu mẫu lịch khám">
-          <details className="admin-collapsible" open={formOpen} onToggle={(e) => setFormOpen(e.currentTarget.open)}>
-            <summary className="admin-collapsible-summary">
-              <div className="admin-collapsible-main">
-                <div className="admin-collapsible-eyebrow">Composer</div>
-                <div className="admin-collapsible-title">
-                  {editingId ? "Đang chỉnh sửa lịch khám" : "Tạo lịch khám mới"}
-                </div>
-              </div>
-              <div className="admin-collapsible-side">
-                <span className="admin-summary-tag">{form.status}</span>
-              </div>
-            </summary>
-
-            <div className="admin-collapsible-content">
+      {formOpen ? (
+        <Reveal delay={80}>
+          <div ref={composerRef}>
+            <Card
+              title="Biểu mẫu lịch khám"
+              subtitle={editingId ? "Đang chỉnh sửa lịch khám" : undefined}
+              actions={<span className="admin-summary-tag">{form.status}</span>}
+            >
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
@@ -166,9 +355,68 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                   </div>
                 </div>
 
-                <div>
-                  <label>Slots (mỗi dòng: HH:mm-HH:mm|capacity|bookedCount)</label>
-                  <textarea rows="5" value={form.slotsText} onChange={(e) => setForm((p) => ({ ...p, slotsText: e.target.value }))} />
+                <div className="schedule-slots-builder">
+                  <div className="schedule-slots-toolbar">
+                    <div>
+                      <label>Tạo slots</label>
+                      <div className="muted">Chọn giờ theo từng slot và kéo thanh để chỉnh sức chứa.</div>
+                    </div>
+                    <button className="btn" type="button" onClick={addSlotRow}>
+                      Thêm slot
+                    </button>
+                  </div>
+
+                  <div className="schedule-slots-list">
+                    {slotRows.map((row, index) => (
+                      <div className="schedule-slot-card" key={row.id}>
+                        <div className="schedule-slot-card-head">
+                          <div className="schedule-slot-title">Slot {String(index + 1).padStart(2, "0")}</div>
+                          <button className="btn" type="button" onClick={() => removeSlotRow(row.id)} disabled={slotRows.length === 1}>
+                            Xóa
+                          </button>
+                        </div>
+
+                        <div className="schedule-slot-grid">
+                          <div>
+                            <label>Bắt đầu</label>
+                            <select value={row.startTime} onChange={(e) => updateSlotRow(row.id, { startTime: e.target.value })}>
+                              {TIME_OPTIONS.map((time) => (
+                                <option key={`start-${time}`} value={time}>
+                                  {time}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label>Kết thúc</label>
+                            <select value={row.endTime} onChange={(e) => updateSlotRow(row.id, { endTime: e.target.value })}>
+                              {TIME_OPTIONS.map((time) => (
+                                <option key={`end-${time}`} value={time}>
+                                  {time}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="schedule-slot-capacity">
+                            <label>Sức chứa</label>
+                            <input
+                              type="range"
+                              min={Math.max(1, Number(row.bookedCount || 0))}
+                              max="30"
+                              step="1"
+                              value={row.capacity}
+                              onChange={(e) => updateSlotRow(row.id, { capacity: Number(e.target.value) })}
+                            />
+                            <div className="schedule-slot-capacity-value">{row.capacity} chỗ</div>
+                          </div>
+                          <div>
+                            <label>Đã đặt</label>
+                            <div className="schedule-slot-booked">{row.bookedCount}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {message ? <div className="success-box">{message}</div> : null}
@@ -176,17 +424,17 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
 
                 <div className="section-actions">
                   <button className="btn primary">{editingId ? "Cập nhật" : "Tạo mới"}</button>
-                  {(editingId || formOpen) ? (
+                  {editingId || formOpen ? (
                     <button type="button" className="btn" onClick={resetComposer}>
                       Hủy
                     </button>
                   ) : null}
                 </div>
               </form>
-            </div>
-          </details>
-        </Card>
-      </Reveal>
+            </Card>
+          </div>
+        </Reveal>
+      ) : null}
 
       <Reveal delay={140}>
         <Card title="Danh sách lịch khám">
@@ -206,6 +454,8 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                         <span>{item.staffId?.fullName || "Chưa có bác sĩ"}</span>
                         <span>{item.departmentId?.name || "Chưa có khoa/phòng"}</span>
                         <span>{countSlots(item.slotsText)} slots</span>
+                        <span>{item.appointments?.length || 0} lượt hẹn</span>
+                        {item.appointments?.length ? <span>{summarizeAppointmentStatuses(item.appointments)}</span> : null}
                       </div>
                     </div>
                     <div className="admin-collapsible-side">
@@ -214,6 +464,7 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                   </summary>
 
                   <div className="admin-collapsible-content">
+
                     <div className="admin-detail-grid">
                       <div className="admin-detail-block">
                         <div className="admin-detail-label">Ngày</div>
@@ -240,14 +491,50 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                       <pre className="pre-box top-gap">{item.slotsText || "-"}</pre>
                     </div>
 
-                    <div className="section-actions">
-                      <button className="btn" type="button" onClick={() => startEdit(item)}>
-                        Sửa
-                      </button>
-                      <button className="btn" type="button" onClick={() => handleDelete(item._id)}>
-                        Xóa
-                      </button>
+                    <div className="admin-rich-text">
+                      <strong>Trạng thái cuộc hẹn theo lịch</strong>
+                      {item.appointments?.length ? (
+                        <div className="table-wrap top-gap">
+                          <table className="table">
+                            <thead>
+                              <tr>
+                                <th>Bệnh nhân</th>
+                                <th>Mã đặt lịch</th>
+                                <th>Khung giờ</th>
+                                <th>Trạng thái</th>
+                                <th>Ghi chú</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {item.appointments.map((appointment) => (
+                                <tr key={appointment._id}>
+                                  <td>{appointment.patientName || "-"}</td>
+                                  <td>{appointment.bookingCode || "-"}</td>
+                                  <td>{appointment.slot?.startTime || "-"} - {appointment.slot?.endTime || "-"}</td>
+                                  <td>
+                                    <StatusBadge value={appointment.status} />
+                                  </td>
+                                  <td>{getAppointmentStatusNote(appointment) || "-"}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="muted top-gap">Chưa có bệnh nhân đặt lịch ở schedule này.</div>
+                      )}
                     </div>
+
+                    {!isScheduleLocked(item) ? (
+                      <div className="section-actions">
+                        <button className="btn" type="button" onClick={() => startEdit(item)}>
+                          Sửa
+                        </button>
+                        <button className="btn" type="button" onClick={() => handleDelete(item._id)}>
+                          Xóa
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                 </details>
               ))}

@@ -39,9 +39,41 @@ function normalizeNews(item) {
   };
 }
 
+function buildScheduleDateTime(dateValue, timeValue = "00:00") {
+  const date = String(dateValue || "").trim();
+  const time = String(timeValue || "").trim();
+  if (!date || !time) return null;
+
+  const parsed = new Date(`${date}T${time}:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed;
+}
+
+function getEffectiveScheduleStatus(item) {
+  const baseStatus = String(item?.status || "").trim().toUpperCase();
+  if (baseStatus !== "OPEN") return "CLOSED";
+
+  const slots = Array.isArray(item?.slots) ? item.slots : [];
+  const now = new Date();
+  const hasFutureSlot = slots.some((slot) => {
+    const endAt = buildScheduleDateTime(item?.date, slot?.endTime);
+    return endAt ? endAt.getTime() > now.getTime() : false;
+  });
+
+  return hasFutureSlot ? "OPEN" : "CLOSED";
+}
+
 function normalizeSchedule(item) {
   return {
     ...(item || {}),
+    baseStatus: String(item?.status || "").trim().toUpperCase() || "OPEN",
+    status: getEffectiveScheduleStatus(item),
+    appointments: Array.isArray(item?.appointments)
+      ? item.appointments.map((appointment) => ({
+          ...appointment,
+          patientName: appointment?.patientId?.fullName || "",
+        }))
+      : [],
     dateInput: item?.date ? String(item.date).slice(0, 10) : "",
     slotsText: Array.isArray(item?.slots)
       ? item.slots

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Card from "../../components/Card.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import Reveal from "../../components/Reveal.jsx";
@@ -8,6 +8,7 @@ const emptyCreateForm = { email: "", username: "", status: "ACTIVE" };
 const emptyPasswordForm = { password: "", confirmPassword: "" };
 
 export default function GovAccountsPage({ items, onCreate, onUpdate }) {
+  const composerRef = useRef(null);
   const [formOpen, setFormOpen] = useState(false);
   const [createForm, setCreateForm] = useState(emptyCreateForm);
   const [selectedAccount, setSelectedAccount] = useState(null);
@@ -18,6 +19,17 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
   function resetCreateForm() {
     setCreateForm(emptyCreateForm);
     setFormOpen(false);
+  }
+
+  function openCreateForm() {
+    setSelectedAccount(null);
+    setMessage("");
+    setError("");
+    setCreateForm(emptyCreateForm);
+    setFormOpen(true);
+    requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function startPasswordReset(item) {
@@ -83,41 +95,27 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
       <PageHero
         kicker="Account Center"
         title="Tài khoản GOV"
-        description="Nhóm GOV dùng chung bố cục quản trị tài khoản, có thể tạo tài khoản mới và vẫn hỗ trợ đổi mật khẩu trực tiếp khi cần."
+        compact
+        className="gov-accounts-hero"
+        inlineTitleActions
         actions={[
-          <button key="new" className="btn primary" type="button" onClick={() => setFormOpen((prev) => !prev)}>
+          <button key="new" className="btn primary" type="button" onClick={() => (formOpen ? resetCreateForm() : openCreateForm())}>
             {formOpen ? "Thu gọn biểu mẫu" : "Tạo tài khoản GOV"}
           </button>,
         ]}
-        stats={[{ label: "Số lượng tài khoản GOV", value: items.length }]}
+        asidePanel={false}
         aside={
-          <div className="admin-aside-list">
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Mật khẩu mặc định</div>
-              <div className="admin-aside-value">Trùng với username khi tạo mới</div>
-            </div>
-            <div className="admin-aside-item">
-              <div className="admin-aside-label">Thao tác nhanh</div>
-              <div className="admin-aside-value">Tạo tài khoản hoặc đổi mật khẩu trực tiếp</div>
-            </div>
+          <div className="staff-hero-stat staff-hero-stat-featured">
+            <div className="staff-hero-stat-label">Tổng tài khoản GOV</div>
+            <div className="staff-hero-stat-value">{items.length}</div>
           </div>
         }
       />
 
-      <Reveal delay={80}>
-        <Card title="Biểu mẫu tài khoản GOV">
-          <details className="admin-collapsible" open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)}>
-            <summary className="admin-collapsible-summary">
-              <div className="admin-collapsible-main">
-                <div className="admin-collapsible-eyebrow">Composer</div>
-                <div className="admin-collapsible-title">Tạo tài khoản GOV mới</div>
-              </div>
-              <div className="admin-collapsible-side">
-                <span className="admin-summary-tag">Password = username</span>
-              </div>
-            </summary>
-
-            <div className="admin-collapsible-content">
+      {formOpen ? (
+        <Reveal delay={80}>
+          <div ref={composerRef}>
+            <Card title="Biểu mẫu tài khoản GOV" actions={<span className="admin-summary-tag">Password = username</span>}>
               <form className="form" onSubmit={handleCreateSubmit}>
                 <div className="grid two-grid">
                   <div>
@@ -150,8 +148,8 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                   Tài khoản GOV mới sẽ dùng <strong>username</strong> làm mật khẩu mặc định, tương tự luồng tạo tài khoản nhân sự.
                 </div>
 
-                {message && formOpen ? <div className="success-box">{message}</div> : null}
-                {error && formOpen ? <div className="error-box">{error}</div> : null}
+                {message ? <div className="success-box">{message}</div> : null}
+                {error ? <div className="error-box">{error}</div> : null}
 
                 <div className="section-actions">
                   <button className="btn primary" type="submit">
@@ -162,10 +160,10 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                   </button>
                 </div>
               </form>
-            </div>
-          </details>
-        </Card>
-      </Reveal>
+            </Card>
+          </div>
+        </Reveal>
+      ) : null}
 
       {selectedAccount ? (
         <Reveal delay={110}>
