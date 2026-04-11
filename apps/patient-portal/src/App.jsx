@@ -15,6 +15,7 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
 import BookingPage from "./pages/BookingPage.jsx";
 import BookingCheckoutPage from "./pages/BookingCheckoutPage.jsx";
+import { PORTAL_URLS } from "./auth/navigation.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -276,7 +277,7 @@ export default function App() {
     try {
       await patientApi.logout();
     } finally {
-      window.location.href = "http://localhost:5173";
+      window.location.href = PORTAL_URLS.PUBLIC;
     }
   }
 
