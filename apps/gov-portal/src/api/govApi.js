@@ -51,6 +51,13 @@ function getReports(params = {}) {
   return request("/gov/reports", {}, params);
 }
 
+function generateReport(payload = {}) {
+  return request("/gov/reports/generate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 function getEpidemicSignals(params = {}) {
   return request("/gov/epidemic-signals", {}, params);
 }
@@ -63,6 +70,18 @@ function getAuditLogs(params = {}) {
   return request("/gov/audit-logs", {}, params);
 }
 
+function sendExportDataset(dataset) {
+  return request(`/gov/exports/${dataset}/send`, {
+    method: "POST",
+  });
+}
+
+function retrySyncLog(id) {
+  return request(`/gov/sync/${id}/retry`, {
+    method: "POST",
+  });
+}
+
 function getExportDownloadUrl(dataset) {
   return buildUrl(`/gov/exports/${dataset}`);
 }
@@ -73,8 +92,11 @@ export const govApi = {
   getTenantSettings,
   getDashboard,
   getReports,
+  generateReport,
   getEpidemicSignals,
   getExportSummary,
   getAuditLogs,
+  sendExportDataset,
+  retrySyncLog,
   getExportDownloadUrl,
 };
