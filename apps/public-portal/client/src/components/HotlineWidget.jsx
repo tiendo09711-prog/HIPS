@@ -31,15 +31,17 @@ const initialForm = {
   message: "",
 };
 
-export default function HotlineWidget() {
+export default function HotlineWidget({ tenant }) {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
+  const hotlineNumber = tenant?.phone || HOTLINE_NUMBER;
+  const hospitalName = tenant?.name || "bệnh viện";
 
   const hotlineHref = useMemo(
-    () => `tel:${String(HOTLINE_NUMBER).replace(/[^\d+]/g, "")}`,
-    []
+    () => `tel:${String(hotlineNumber).replace(/[^\d+]/g, "")}`,
+    [hotlineNumber]
   );
 
   function updateField(field, value) {
@@ -154,7 +156,7 @@ export default function HotlineWidget() {
             <div className="hotline-card-top">
               <div>
                 <div className="hotline-label">Hỗ trợ đăng ký tài khoản</div>
-                <div className="hotline-number">{HOTLINE_NUMBER}</div>
+                <div className="hotline-number">{hotlineNumber}</div>
               </div>
 
               <button
@@ -168,7 +170,7 @@ export default function HotlineWidget() {
             </div>
 
             <div className="muted hotline-text">
-              Nếu chưa rõ cách đăng ký tài khoản, bạn có thể gọi hotline để được hướng dẫn nhanh.
+              Nếu chưa rõ cách đăng ký tài khoản tại {hospitalName}, bạn có thể gọi hotline để được hướng dẫn nhanh.
             </div>
 
             <a className="btn primary hotline-call-btn" href={hotlineHref}>

@@ -77,11 +77,13 @@ function buildNewsCardStyle(item, index) {
   return { backgroundImage: gradients[index % gradients.length] };
 }
 
-export default function Home() {
+export default function Home({ tenant }) {
   const [news, setNews] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [err, setErr] = useState("");
   const [activeTag, setActiveTag] = useState("all");
+  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hotlineNumber = tenant?.phone || import.meta.env.VITE_HOTLINE || "1900 1234";
 
   useEffect(() => {
     (async () => {
@@ -138,7 +140,7 @@ export default function Home() {
     {
       title: "Gọi tổng đài",
       description: "Đặt lịch khám nhanh qua tổng đài hỗ trợ người bệnh",
-      to: `tel:${String(import.meta.env.VITE_HOTLINE || "1900 1234").replace(/[^\d+]/g, "")}`,
+      to: `tel:${String(hotlineNumber).replace(/[^\d+]/g, "")}`,
       icon: <PhoneIcon />,
       external: true,
     },
@@ -259,7 +261,7 @@ export default function Home() {
 
         <div className="home-intro-content">
           <p>
-            HIPS Public Portal được thiết kế để người bệnh tiếp cận thông tin nhanh, theo dõi các bản tin
+            Cổng thông tin {hospitalName} được thiết kế để người bệnh tiếp cận thông tin nhanh, theo dõi các bản tin
             mới nhất và kết nối với bệnh viện theo cách dễ hiểu, trực quan và thân thiện.
           </p>
           <p>

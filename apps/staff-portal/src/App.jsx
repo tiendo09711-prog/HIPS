@@ -106,12 +106,25 @@ function normalizeContext(payload) {
   };
 }
 
+function normalizeTenantSettings(item) {
+  return {
+    ...(item || {}),
+    code: String(item?.code || "").trim(),
+    name: String(item?.name || "").trim() || "HIPS Hospital",
+    address: String(item?.address || "").trim(),
+    phone: String(item?.phone || "").trim(),
+    isActive: item?.isActive !== false,
+    appointmentCancelCutoffHours: Number(item?.appointmentCancelCutoffHours ?? 24),
+  };
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState({
+    tenantSettings: normalizeTenantSettings(),
     profile: null,
     schedules: [],
     appointments: [],
@@ -142,6 +155,7 @@ export default function App() {
 
         if (!active) return;
         setUser(currentUser);
+        setData((prev) => ({ ...prev, tenantSettings: normalizeTenantSettings(session?.tenant) }));
         await loadPortalData();
       } catch {
         redirectToPublicLogin();
@@ -173,14 +187,15 @@ export default function App() {
           caps.canManagePayments ? staffApi.getPaymentWorklist() : Promise.resolve({ items: [] }),
         ]);
 
-      setData({
+      setData((prev) => ({
+        ...prev,
         profile,
         schedules: normalizeSchedules(schedulesRes.items),
         appointments: normalizeAppointments(appointmentsRes.items),
         labWorklist: normalizeLabs(labWorklistRes.items),
         prescriptionWorklist: normalizePrescriptions(prescriptionWorklistRes.items),
         paymentWorklist: normalizePayments(paymentWorklistRes.items),
-      });
+      }));
     } catch (err) {
       setError(err.message || "Không tải được dữ liệu làm việc");
     } finally {
@@ -315,7 +330,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <ScrollToTop />
-      <Header user={user} profile={data.profile} onLogout={handleLogout} />
+      <Header user={user} profile={data.profile} tenant={data.tenantSettings} onLogout={handleLogout} />
       <main className="app-main container staff-main">
         {loading ? (
           <Reveal className="page-feedback-shell">
@@ -401,7 +416,7 @@ export default function App() {
           </Routes>
         ) : null}
       </main>
-      <Footer profile={data.profile} />
+      <Footer profile={data.profile} tenant={data.tenantSettings} />
     </div>
   );
 }

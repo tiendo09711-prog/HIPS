@@ -1,14 +1,19 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 
-export default function Header({ user, onLogout }) {
+export default function Header({ user, tenant, onLogout }) {
+  const hospitalName = tenant?.name || "HIPS Hospital";
+  const tenantCode = tenant?.code || "";
+
   return (
     <header className="header">
       <div className="container stack-md">
         <div className="row between auto-fit">
           <div>
-            <div className="brand-title">HIPS Gov Portal</div>
-            <div className="muted top-gap">Dịch vụ công và báo cáo y tế định kỳ</div>
+            <div className="brand-title">Gov Portal {hospitalName}</div>
+            <div className="muted top-gap">
+              Dịch vụ công và báo cáo y tế định kỳ{tenantCode ? ` • ${tenantCode}` : ""}
+            </div>
           </div>
           <div className="row">
             <div className="muted">

@@ -60,9 +60,10 @@ function MockQrCode() {
   );
 }
 
-export default function AppointmentForm() {
+export default function AppointmentForm({ tenant }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const hospitalName = tenant?.name || "HIPS Hospital";
 
   const scheduleId = params.get("scheduleId") || "";
   const departmentId = params.get("departmentId") || "";
@@ -570,7 +571,7 @@ export default function AppointmentForm() {
             <MockQrCode />
             <div className="stack-md">
               <div className="list-rows">
-                <div><strong>Người nhận:</strong> HIPS Hospital</div>
+                <div><strong>Người nhận:</strong> {hospitalName}</div>
                 <div><strong>Nội dung:</strong> Thanh toán đặt cọc lịch khám</div>
                 <div><strong>Số tiền:</strong> {currency(MOCK_DEPOSIT_AMOUNT)}</div>
                 <div><strong>Username patient:</strong> {form.phone.trim()}</div>
