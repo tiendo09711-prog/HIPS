@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { login } from "../api/authApi.js";
+import { attachAccessToken } from "../auth/navigation.js";
 
 export default function Login() {
   const [searchParams] = useSearchParams();
@@ -21,11 +22,11 @@ export default function Login() {
       const result = await login(form.emailOrUsername, form.password);
       const returnTo = searchParams.get("returnTo");
       if (returnTo) {
-        window.location.href = returnTo;
+        window.location.href = attachAccessToken(returnTo, result.accessToken);
         return;
       }
 
-      window.location.href = result.targetPortal || "http://localhost:5173";
+      window.location.href = attachAccessToken(result.targetPortal || "http://localhost:5173", result.accessToken);
     } catch (err) {
       setError(err.message || "Đăng nhập thất bại");
     } finally {

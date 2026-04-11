@@ -15,6 +15,7 @@ import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
 import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
 import GovAccountsPage from "./pages/accounts/GovAccountsPage.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -107,6 +108,7 @@ export default function App() {
 
     async function runBootstrap() {
       try {
+        consumeAccessTokenFromHash();
         const session = await adminApi.me();
         const currentUser = session?.user;
 
@@ -124,6 +126,7 @@ export default function App() {
         setUser(currentUser);
         await loadPortalData();
       } catch {
+        clearStoredAccessToken();
         redirectToPublicLogin();
       } finally {
         if (active) setBooting(false);
@@ -177,7 +180,8 @@ export default function App() {
     try {
       await adminApi.logout();
     } finally {
-      window.location.href = "http://localhost:5173";
+      clearStoredAccessToken();
+      window.location.href = import.meta.env.VITE_PUBLIC_PORTAL_URL || "http://localhost:5173";
     }
   }
 

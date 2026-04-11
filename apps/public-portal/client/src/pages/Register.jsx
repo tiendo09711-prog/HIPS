@@ -4,6 +4,7 @@ import VietnamAdministrativeFieldset, {
   buildInitialRegistrationPlace,
 } from "../components/VietnamAdministrativeFieldset.jsx";
 import { register } from "../api/authApi.js";
+import { attachAccessToken } from "../auth/navigation.js";
 
 function emptyForm() {
   return {
@@ -73,11 +74,11 @@ export default function Register() {
 
       const returnTo = searchParams.get("returnTo");
       if (returnTo) {
-        window.location.href = returnTo;
+        window.location.href = attachAccessToken(returnTo, result.accessToken);
         return;
       }
 
-      window.location.href = result.targetPortal || "http://localhost:5174";
+      window.location.href = attachAccessToken(result.targetPortal || "http://localhost:5174", result.accessToken);
     } catch (err) {
       setError(err.message || "Đăng ký thất bại");
     } finally {

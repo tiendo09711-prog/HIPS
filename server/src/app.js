@@ -13,6 +13,9 @@ function createApp() {
   const app = express();
   const uploadsRoot = path.resolve(__dirname, "..", "uploads");
 
+  // Render sits behind a proxy; trust it so secure/cross-site cookie flows behave correctly.
+  app.set("trust proxy", 1);
+
   app.use(helmet());
 
   app.use(

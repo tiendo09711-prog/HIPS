@@ -5,6 +5,7 @@ import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
@@ -15,6 +16,7 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
 import BookingPage from "./pages/BookingPage.jsx";
 import BookingCheckoutPage from "./pages/BookingCheckoutPage.jsx";
+import { PORTAL_URLS } from "./auth/navigation.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -208,6 +210,7 @@ export default function App() {
 
     async function runBootstrap() {
       try {
+        consumeAccessTokenFromHash();
         const session = await patientApi.me();
         const currentUser = session?.user;
 
@@ -226,6 +229,7 @@ export default function App() {
         setData((prev) => ({ ...prev, tenantSettings: normalizeTenantSettings(session?.tenant) }));
         await loadPortalData();
       } catch {
+        clearStoredAccessToken();
         redirectToPublicLogin();
       } finally {
         if (active) setBooting(false);
@@ -276,7 +280,8 @@ export default function App() {
     try {
       await patientApi.logout();
     } finally {
-      window.location.href = "http://localhost:5173";
+      clearStoredAccessToken();
+      window.location.href = PORTAL_URLS.PUBLIC;
     }
   }
 

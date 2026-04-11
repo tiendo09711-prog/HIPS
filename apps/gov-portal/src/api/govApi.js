@@ -1,3 +1,5 @@
+import { getStoredAccessToken } from "../auth/tokenStorage.js";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
 const TENANT_ID = import.meta.env.VITE_TENANT_ID || "";
 
@@ -15,10 +17,12 @@ function buildUrl(path, params = {}) {
 }
 
 async function request(path, options = {}, query = {}) {
+  const accessToken = getStoredAccessToken();
   const response = await fetch(buildUrl(path, query), {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(options.headers || {}),
     },
     ...options,
