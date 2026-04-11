@@ -33,6 +33,7 @@ const login = asyncHandler(async (req, res) => {
   res.cookie("hips_access_token", result.accessToken, getCookieOptions());
 
   res.json({
+    accessToken: result.accessToken,
     user: result.user,
     targetPortal: getPortalUrlByRole(result.user.role),
   });
@@ -57,6 +58,7 @@ const register = asyncHandler(async (req, res) => {
   res.cookie("hips_access_token", result.accessToken, getCookieOptions());
 
   res.status(201).json({
+    accessToken: result.accessToken,
     user: result.user,
     targetPortal: getPortalUrlByRole(result.user.role),
   });

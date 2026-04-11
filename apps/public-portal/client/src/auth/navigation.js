@@ -16,6 +16,16 @@ export function buildPatientLoginUrl(path = "/") {
   return `${url.pathname}${url.search}`;
 }
 
+export function attachAccessToken(url, accessToken) {
+  if (!url || !accessToken) return url;
+
+  const nextUrl = new URL(url);
+  const hashParams = new URLSearchParams(nextUrl.hash.startsWith("#") ? nextUrl.hash.slice(1) : nextUrl.hash);
+  hashParams.set("accessToken", accessToken);
+  nextUrl.hash = hashParams.toString();
+  return nextUrl.toString();
+}
+
 export function redirectToRolePortal(user, returnTo = "") {
   const url = PORTAL_URLS[user?.role] || PORTAL_URLS.PUBLIC;
 

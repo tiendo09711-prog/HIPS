@@ -5,6 +5,7 @@ import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
@@ -209,6 +210,7 @@ export default function App() {
 
     async function runBootstrap() {
       try {
+        consumeAccessTokenFromHash();
         const session = await patientApi.me();
         const currentUser = session?.user;
 
@@ -227,6 +229,7 @@ export default function App() {
         setData((prev) => ({ ...prev, tenantSettings: normalizeTenantSettings(session?.tenant) }));
         await loadPortalData();
       } catch {
+        clearStoredAccessToken();
         redirectToPublicLogin();
       } finally {
         if (active) setBooting(false);
@@ -277,6 +280,7 @@ export default function App() {
     try {
       await patientApi.logout();
     } finally {
+      clearStoredAccessToken();
       window.location.href = PORTAL_URLS.PUBLIC;
     }
   }
