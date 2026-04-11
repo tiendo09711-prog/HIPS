@@ -5,13 +5,16 @@ import { buildPatientLoginUrl } from "../auth/navigation.js";
 const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971 129 058";
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "tiendo09711@gmail.com";
 
-export default function Footer() {
+export default function Footer({ tenant }) {
+  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hotlineNumber = tenant?.phone || HOTLINE_NUMBER;
+
   return (
     <footer className="footer-shell">
       <div className="container footer">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">HIPS Public Portal</div>
+            <div className="footer-brand">Cổng thông tin {hospitalName}</div>
             <div className="footer-copy">
               Cổng thông tin bệnh viện dành cho người dân, hỗ trợ xem tin tức và các nội dung giới thiệu chung.
               Những nghiệp vụ cá nhân như đặt lịch, tra cứu lịch nay được chuyển vào Patient Portal sau đăng nhập.
@@ -30,8 +33,9 @@ export default function Footer() {
 
           <div>
             <div className="footer-title">Hỗ trợ liên hệ</div>
-            <div className="footer-contact-item">Hotline: {HOTLINE_NUMBER}</div>
+            <div className="footer-contact-item">Hotline: {hotlineNumber}</div>
             <div className="footer-contact-item">Email: {CONTACT_EMAIL}</div>
+            {tenant?.address ? <div className="footer-contact-item">Địa chỉ: {tenant.address}</div> : null}
             <div className="footer-contact-item">Phục vụ hỗ trợ trực tuyến tất cả các ngày trong tuần</div>
           </div>
         </div>

@@ -13,6 +13,7 @@ const {
 } = require("../services/auth.service");
 const { HttpError } = require("../utils/httpError");
 const { getPortalUrlByRole } = require("../utils/portalMap");
+const { Tenant } = require("../models/Tenant");
 
 function getCookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
@@ -92,8 +93,15 @@ const verifyOtp = asyncHandler(async (req, res) => {
 });
 
 const me = asyncHandler(async (req, res) => {
+  const tenant = req.user?.tenantId
+    ? await Tenant.findById(req.user.tenantId)
+        .select("code name address phone isActive appointmentCancelCutoffHours")
+        .lean()
+    : null;
+
   res.json({
     user: req.user,
+    tenant,
     targetPortal: getPortalUrlByRole(req.user.role),
   });
 });

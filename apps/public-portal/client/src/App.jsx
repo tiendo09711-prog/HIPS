@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import { publicApi } from "./api/publicApi.js";
 import Header from "./components/Header.jsx";
 import Footer from "./components/Footer.jsx";
 import HotlineWidget from "./components/HotlineWidget.jsx";
@@ -20,15 +21,48 @@ import AppointmentSuccess from "./pages/appointment/AppointmentSuccess.jsx";
 import Results from "./pages/Results.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
+function normalizeTenantSettings(item) {
+  return {
+    ...(item || {}),
+    code: String(item?.code || "").trim(),
+    name: String(item?.name || "").trim() || "HIPS Hospital",
+    address: String(item?.address || "").trim(),
+    phone: String(item?.phone || "").trim(),
+    isActive: item?.isActive !== false,
+    appointmentCancelCutoffHours: Number(item?.appointmentCancelCutoffHours ?? 24),
+  };
+}
+
 export default function App() {
+  const [tenant, setTenant] = useState(() => normalizeTenantSettings());
+
+  useEffect(() => {
+    let active = true;
+
+    (async () => {
+      try {
+        const result = await publicApi.getTenantSettings();
+        if (!active) return;
+        setTenant(normalizeTenantSettings(result.item));
+      } catch {
+        if (!active) return;
+        setTenant(normalizeTenantSettings());
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="app-shell">
-      <Header />
+      <Header tenant={tenant} />
 
       <main className="app-main container">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
+          <Route path="/" element={<Home tenant={tenant} />} />
+          <Route path="/about" element={<About tenant={tenant} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
@@ -39,7 +73,7 @@ export default function App() {
           <Route path="/doctors" element={<DoctorList />} />
           <Route path="/doctors/:id" element={<DoctorDetail />} />
           <Route path="/schedule" element={<ScheduleLookup />} />
-          <Route path="/appointment" element={<AppointmentForm />} />
+          <Route path="/appointment" element={<AppointmentForm tenant={tenant} />} />
           <Route path="/appointment/success/:bookingCode" element={<AppointmentSuccess />} />
           <Route path="/results" element={<Results />} />
           <Route path="/404" element={<NotFound />} />
@@ -47,8 +81,8 @@ export default function App() {
         </Routes>
       </main>
 
-      <Footer />
-      <HotlineWidget />
+      <Footer tenant={tenant} />
+      <HotlineWidget tenant={tenant} />
     </div>
   );
 }

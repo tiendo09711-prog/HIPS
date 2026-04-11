@@ -3,6 +3,7 @@ const publicController = require("../controllers/public.controller");
 
 const router = express.Router();
 
+router.get("/settings", publicController.getTenantSettings);
 router.get("/news", publicController.listNews);
 router.get("/news/:slug", publicController.getNewsBySlug);
 

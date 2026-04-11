@@ -41,6 +41,10 @@ function logout() {
   });
 }
 
+function getTenantSettings() {
+  return request("/public/settings");
+}
+
 function getProfile() {
   return request("/staff/profile");
 }
@@ -177,6 +181,7 @@ function collectPayment(id, payload = {}) {
 export const staffApi = {
   me,
   logout,
+  getTenantSettings,
   getProfile,
   changePassword,
   getSchedules,

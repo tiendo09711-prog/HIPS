@@ -6,6 +6,7 @@ const { NewsPost } = require("../models/NewsPost");
 const { StaffProfile } = require("../models/StaffProfile");
 const { Schedule } = require("../models/Schedule");
 const { Appointment } = require("../models/Appointment");
+const { Tenant } = require("../models/Tenant");
 const { PatientProfile } = require("../models/PatientProfile");
 const { Payment } = require("../models/Payment");
 const { generateBookingCode } = require("../utils/bookingCode");
@@ -22,7 +23,7 @@ const { createAppointmentBookedNotifications } = require("./notification.service
 const { consumeVerifiedPhoneOtp } = require("./auth.service");
 
 function pickTenantId(req) {
-  return req.query.tenantId || req.headers["x-tenant-id"] || process.env.DEFAULT_TENANT_ID || "";
+  return req.query.tenantId || req.headers["x-tenant-id"] || req.user?.tenantId || process.env.DEFAULT_TENANT_ID || "";
 }
 
 function ensureTenant(req) {
@@ -342,6 +343,16 @@ async function getNewsDetail(req) {
   return item;
 }
 
+async function getTenantSettings(req) {
+  const tenantId = ensureTenant(req);
+  const item = await Tenant.findById(tenantId)
+    .select("code name address phone isActive appointmentCancelCutoffHours")
+    .lean();
+
+  if (!item) throw new HttpError(404, "Tenant not found");
+  return item;
+}
+
 async function getDepartmentList(req) {
   const tenantId = ensureTenant(req);
 
@@ -613,6 +624,7 @@ module.exports = {
   getDoctorList,
   getNewsDetail,
   getNewsList,
+  getTenantSettings,
   getScheduleList,
   createPublicAppointment,
   normalizePhone,

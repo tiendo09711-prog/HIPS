@@ -38,7 +38,6 @@ export default function SettingsPage({ settings, stats, onSave }) {
       <PageHero
         kicker="Tenant Settings"
         title="Cấu hình hệ thống"
-        description="Trang cấu hình cũng được đưa về cùng bố cục với staff portal, giữ phần nhập liệu rõ ràng và phần tóm tắt ở khối nổi bên cạnh."
         stats={[
           { label: "Mã đơn vị", value: settings?.code || "-" },
           { label: "Hoạt động", value: settings?.isActive ? "Có" : "Không" },

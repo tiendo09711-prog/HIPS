@@ -174,12 +174,25 @@ function normalizeNotifications(items) {
   }));
 }
 
+function normalizeTenantSettings(item) {
+  return {
+    ...(item || {}),
+    code: String(item?.code || "").trim(),
+    name: String(item?.name || "").trim() || "HIPS Hospital",
+    address: String(item?.address || "").trim(),
+    phone: String(item?.phone || "").trim(),
+    isActive: item?.isActive !== false,
+    appointmentCancelCutoffHours: Number(item?.appointmentCancelCutoffHours ?? 24),
+  };
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState({
+    tenantSettings: normalizeTenantSettings(),
     profile: null,
     appointments: [],
     records: [],
@@ -210,6 +223,7 @@ export default function App() {
 
         if (!active) return;
         setUser(currentUser);
+        setData((prev) => ({ ...prev, tenantSettings: normalizeTenantSettings(session?.tenant) }));
         await loadPortalData();
       } catch {
         redirectToPublicLogin();
@@ -240,7 +254,8 @@ export default function App() {
         patientApi.getWaitStatus(),
       ]);
 
-      setData({
+      setData((prev) => ({
+        ...prev,
         profile: normalizeProfile(profileRes.item),
         appointments: normalizeAppointments(appointmentsRes.items),
         records: normalizeRecords(recordsRes.items),
@@ -249,7 +264,7 @@ export default function App() {
         payments: normalizePayments(paymentsRes.items),
         notifications: normalizeNotifications(notificationsRes.items),
         waitStatuses: normalizeWaitStatuses(waitStatusRes.items),
-      });
+      }));
     } catch (err) {
       setError(err.message || "Không tải được dữ liệu hồ sơ bệnh nhân");
     } finally {
@@ -380,6 +395,7 @@ export default function App() {
         <Header
           user={user}
           profile={data.profile}
+          tenant={data.tenantSettings}
           onLogout={handleLogout}
           unreadNotifications={unreadNotifications}
         />
@@ -421,6 +437,7 @@ export default function App() {
                 path="/booking/checkout"
                 element={
                   <BookingCheckoutPage
+                    tenant={data.tenantSettings}
                     onCreateAppointment={handleCreateAppointment}
                     onRescheduleAppointment={handleRescheduleAppointment}
                   />
@@ -434,7 +451,7 @@ export default function App() {
             </Routes>
           ) : null}
         </main>
-        <Footer />
+        <Footer tenant={data.tenantSettings} />
       </div>
     </>
   );
