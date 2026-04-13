@@ -378,7 +378,7 @@ export default function App() {
     return (
       <>
         <ScrollToTop />
-        <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>
+        <div className="loading-box">Loading Patient...</div>
       </>
     );
   }
