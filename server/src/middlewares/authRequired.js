@@ -3,10 +3,37 @@ const { HttpError } = require("../utils/httpError");
 const { User } = require("../models/User");
 const { loadPermissionCodesForRole } = require("../services/rbac.service");
 
+const AUTH_SCOPE_COOKIES = {
+  patient: "hips_patient_access_token",
+  internal: "hips_internal_access_token",
+};
+
+function resolveAuthScope(req) {
+  return String(req.headers["x-auth-scope"] || "")
+    .trim()
+    .toLowerCase();
+}
+
+function getCookieTokenByScope(req) {
+  const scope = resolveAuthScope(req);
+  const scopedCookie = AUTH_SCOPE_COOKIES[scope];
+
+  if (scopedCookie) {
+    return req.cookies?.[scopedCookie] || null;
+  }
+
+  return (
+    req.cookies?.hips_access_token ||
+    req.cookies?.[AUTH_SCOPE_COOKIES.patient] ||
+    req.cookies?.[AUTH_SCOPE_COOKIES.internal] ||
+    null
+  );
+}
+
 async function authRequired(req, res, next) {
   const header = req.headers.authorization || "";
   const bearerToken = header.startsWith("Bearer ") ? header.slice(7) : null;
-  const cookieToken = req.cookies?.hips_access_token || null;
+  const cookieToken = getCookieTokenByScope(req);
   const token = bearerToken || cookieToken;
 
   if (!token) return next(new HttpError(401, "Missing authentication token"));

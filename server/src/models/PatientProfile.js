@@ -12,6 +12,14 @@ const PatientProfileSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true, index: true },
     email: { type: String, default: "" },
     address: { type: String, default: "" },
+    currentResidence: {
+      provinceCode: { type: String, default: "" },
+      provinceName: { type: String, default: "" },
+      wardCode: { type: String, default: "" },
+      wardName: { type: String, default: "" },
+      houseNumber: { type: String, default: "" },
+      fullText: { type: String, default: "" },
+    },
     identityNo: { type: String, default: "" },
     identityDocument: { type: String, default: "" },
     healthInsurance: {

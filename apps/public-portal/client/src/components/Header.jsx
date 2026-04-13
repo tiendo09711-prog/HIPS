@@ -3,17 +3,17 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971.129.58";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
-const HOSPITAL_SUBTITLE = import.meta.env.VITE_HOSPITAL_SUBTITLE || "Bệnh viện vì sức khỏe cộng đồng";
-const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
+const HOSPITAL_SUBTITLE = import.meta.env.VITE_HOSPITAL_SUBTITLE || "Benh vien vi suc khoe cong dong";
+const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
 
 const navItems = [
-  { to: "/", label: "Trang chủ" },
-  { to: "/about", label: "Giới thiệu" },
-  { to: "/departments", label: "Tra cứu khoa ngành" },
-  { to: "/doctors", label: "Đội ngũ bác sĩ" },
-  { to: "/appointment", label: "Đặt lịch khám" },
-  { to: "/news", label: "Tin tức" },
-  { to: "/schedule", label: "Tra cứu lịch khám" },
+  { to: "/", label: "Trang chu" },
+  { to: "/about", label: "Gioi thieu" },
+  { to: "/departments", label: "Tra cuu khoa nganh" },
+  { to: "/doctors", label: "Doi ngu bac si" },
+  { to: "/appointment", label: "Dat lich kham" },
+  { to: "/news", label: "Tin tuc" },
+  { to: "/schedule", label: "Tra cuu lich kham" },
 ];
 
 function SearchIcon() {
@@ -66,15 +66,15 @@ export default function Header({ tenant }) {
       <div className="public-topbar">
         <div className="container public-topbar-inner">
           <div className="public-topbar-text">
-            <h2>Cổng thông tin {hospitalName}</h2>
+            <h2>Cong thong tin {hospitalName}</h2>
           </div>
 
           <div className="public-topbar-actions">
             <a className="public-pill-btn" href={`tel:${String(hotlineNumber).replace(/[^\d+]/g, "")}`}>
-              Gọi tổng đài {hotlineNumber}
+              Goi tong dai {hotlineNumber}
             </a>
             <Link className="public-pill-btn public-pill-btn-solid" to="/appointment">
-              Đặt lịch khám
+              Dat lich kham
             </Link>
           </div>
         </div>
@@ -96,10 +96,10 @@ export default function Header({ tenant }) {
             <input
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Từ khóa tìm kiếm bản tin..."
-              aria-label="Tìm kiếm bản tin"
+              placeholder="Tu khoa tim kiem ban tin..."
+              aria-label="Tim kiem ban tin"
             />
-            <button type="submit" aria-label="Tìm kiếm bản tin">
+            <button type="submit" aria-label="Tim kiem ban tin">
               <SearchIcon />
             </button>
           </form>
@@ -118,21 +118,6 @@ export default function Header({ tenant }) {
                 {item.label}
               </NavLink>
             ))}
-          </div>
-
-          <div className="public-nav-links public-nav-cta-links">
-            <NavLink
-              to="/register"
-              className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
-            >
-              Đăng ký
-            </NavLink>
-            <NavLink
-              to="/login"
-              className={({ isActive }) => `public-nav-link public-nav-link-accent${isActive ? " active" : ""}`}
-            >
-              Đăng nhập
-            </NavLink>
           </div>
         </nav>
       </div>

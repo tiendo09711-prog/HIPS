@@ -3,17 +3,39 @@ const {
   validateLogin,
   validateOtpRequest,
   validateOtpVerification,
+  validateRegistrationAvailability,
   validateRegister,
+  validateResetPassword,
+  validateUsernameAvailability,
 } = require("../validators/auth.validators");
 const {
+  checkPatientRegistrationAvailability,
+  checkPatientUsernameAvailability,
   loginWithPassword,
   registerPatient,
   requestPhoneOtp,
+  resetPatientPassword,
   verifyPhoneOtp,
 } = require("../services/auth.service");
 const { HttpError } = require("../utils/httpError");
 const { getPortalUrlByRole } = require("../utils/portalMap");
 const { Tenant } = require("../models/Tenant");
+
+const AUTH_SCOPE_COOKIES = {
+  patient: "hips_patient_access_token",
+  internal: "hips_internal_access_token",
+  default: "hips_access_token",
+};
+
+function resolveAuthScope(req) {
+  return String(req.headers["x-auth-scope"] || "")
+    .trim()
+    .toLowerCase();
+}
+
+function getCookieName(scope = "") {
+  return AUTH_SCOPE_COOKIES[scope] || AUTH_SCOPE_COOKIES.default;
+}
 
 function getCookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
@@ -26,11 +48,79 @@ function getCookieOptions() {
   };
 }
 
-const login = asyncHandler(async (req, res) => {
-  const { emailOrUsername, password } = validateLogin(req.body);
-  const result = await loginWithPassword(emailOrUsername, password);
+function setScopedAuthCookie(req, res, accessToken, scope = "") {
+  const cookieOptions = getCookieOptions();
+  const cookieName = getCookieName(scope);
 
-  res.cookie("hips_access_token", result.accessToken, getCookieOptions());
+  res.cookie(cookieName, accessToken, cookieOptions);
+
+  if (!scope) {
+    return;
+  }
+
+  res.clearCookie(AUTH_SCOPE_COOKIES.default, {
+    ...cookieOptions,
+    maxAge: undefined,
+  });
+}
+
+function clearScopedAuthCookie(req, res) {
+  const isProd = process.env.NODE_ENV === "production";
+  const cookieOptions = {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    path: "/",
+  };
+  const scope = resolveAuthScope(req);
+  const scopeCookieName = getCookieName(scope);
+  const cookieNames = scope
+    ? [scopeCookieName, AUTH_SCOPE_COOKIES.default]
+    : Array.from(new Set(Object.values(AUTH_SCOPE_COOKIES)));
+
+  cookieNames.forEach((cookieName) => {
+    res.clearCookie(cookieName, cookieOptions);
+  });
+}
+
+const login = asyncHandler(async (req, res) => {
+  const { identifier, password } = validateLogin(req.body);
+  const result = await loginWithPassword(identifier, password, resolveTenantId(req));
+
+  setScopedAuthCookie(req, res, result.accessToken);
+
+  res.json({
+    accessToken: result.accessToken,
+    user: result.user,
+    targetPortal: getPortalUrlByRole(result.user.role),
+  });
+});
+
+const loginPatient = asyncHandler(async (req, res) => {
+  const { identifier, password } = validateLogin(req.body);
+  const result = await loginWithPassword(identifier, password, resolveTenantId(req), {
+    allowedRoles: ["PATIENT"],
+    invalidRoleMessage: "Tai khoan noi bo khong dang nhap tai cong benh nhan",
+  });
+
+  setScopedAuthCookie(req, res, result.accessToken, "patient");
+
+  res.json({
+    accessToken: result.accessToken,
+    user: result.user,
+    targetPortal: getPortalUrlByRole(result.user.role),
+  });
+});
+
+const loginInternal = asyncHandler(async (req, res) => {
+  const { identifier, password } = validateLogin(req.body);
+  const result = await loginWithPassword(identifier, password, resolveTenantId(req), {
+    allowedRoles: ["STAFF", "ADMIN", "GOV"],
+    disallowedRoleMessage: "Tai khoan benh nhan khong dang nhap tai cong SSO noi bo",
+    invalidRoleMessage: "Tai khoan nay khong co quyen truy cap cong SSO noi bo",
+  });
+
+  setScopedAuthCookie(req, res, result.accessToken, "internal");
 
   res.json({
     accessToken: result.accessToken,
@@ -55,13 +145,36 @@ const register = asyncHandler(async (req, res) => {
     ...payload,
   });
 
-  res.cookie("hips_access_token", result.accessToken, getCookieOptions());
+  if (result.accessToken) {
+    setScopedAuthCookie(req, res, result.accessToken, "patient");
+  }
 
   res.status(201).json({
-    accessToken: result.accessToken,
+    accessToken: result.accessToken || null,
     user: result.user,
-    targetPortal: getPortalUrlByRole(result.user.role),
+    targetPortal: result.accessToken ? getPortalUrlByRole(result.user.role) : null,
   });
+});
+
+const checkUsername = asyncHandler(async (req, res) => {
+  const { username } = validateUsernameAvailability(req.query || {});
+  const result = await checkPatientUsernameAvailability(username);
+  res.json(result);
+});
+
+const checkRegistrationAvailability = asyncHandler(async (req, res) => {
+  const tenantId = resolveTenantId(req);
+  if (!tenantId) {
+    throw new HttpError(400, "tenantId is required");
+  }
+
+  const payload = validateRegistrationAvailability(req.query || {});
+  const result = await checkPatientRegistrationAvailability({
+    tenantId,
+    ...payload,
+  });
+
+  res.json(result);
 });
 
 const requestOtp = asyncHandler(async (req, res) => {
@@ -94,6 +207,21 @@ const verifyOtp = asyncHandler(async (req, res) => {
   res.json(result);
 });
 
+const resetPassword = asyncHandler(async (req, res) => {
+  const tenantId = resolveTenantId(req);
+  if (!tenantId) {
+    throw new HttpError(400, "tenantId is required");
+  }
+
+  const payload = validateResetPassword(req.body || {});
+  const result = await resetPatientPassword({
+    tenantId,
+    ...payload,
+  });
+
+  res.json(result);
+});
+
 const me = asyncHandler(async (req, res) => {
   const tenant = req.user?.tenantId
     ? await Tenant.findById(req.user.tenantId)
@@ -109,23 +237,21 @@ const me = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  const isProd = process.env.NODE_ENV === "production";
-
-  res.clearCookie("hips_access_token", {
-    httpOnly: true,
-    sameSite: isProd ? "none" : "lax",
-    secure: isProd,
-    path: "/",
-  });
+  clearScopedAuthCookie(req, res);
 
   res.json({ success: true });
 });
 
 module.exports = {
   login,
+  loginInternal,
+  loginPatient,
   logout,
   me,
+  checkRegistrationAvailability,
+  checkUsername,
   register,
+  resetPassword,
   requestOtp,
   verifyOtp,
 };

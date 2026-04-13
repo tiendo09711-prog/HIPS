@@ -14,8 +14,8 @@ import AccountsLayout from "./pages/accounts/AccountsLayout.jsx";
 import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
 import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
 import GovAccountsPage from "./pages/accounts/GovAccountsPage.jsx";
-import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
-import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
+import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
+import { clearStoredAccessToken, consumeAccessTokenFromHash, getStoredAccessToken } from "./auth/tokenStorage.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -113,12 +113,12 @@ export default function App() {
         const currentUser = session?.user;
 
         if (!currentUser) {
-          redirectToPublicLogin();
+          redirectToInternalSso();
           return;
         }
 
         if (currentUser.role !== "ADMIN") {
-          redirectToRolePortal(currentUser);
+          redirectToRolePortal(currentUser, getStoredAccessToken());
           return;
         }
 
@@ -127,7 +127,7 @@ export default function App() {
         await loadPortalData();
       } catch {
         clearStoredAccessToken();
-        redirectToPublicLogin();
+        redirectToInternalSso();
       } finally {
         if (active) setBooting(false);
       }
@@ -181,7 +181,7 @@ export default function App() {
       await adminApi.logout();
     } finally {
       clearStoredAccessToken();
-      window.location.href = import.meta.env.VITE_PUBLIC_PORTAL_URL || "http://localhost:5173";
+      window.location.href = PORTAL_URLS.SSO;
     }
   }
 

@@ -3,19 +3,27 @@ import { useLocation } from "react-router-dom";
 import { buildPatientLoginUrl } from "../auth/navigation.js";
 import Card from "../components/Card.jsx";
 
-export default function PatientPortalRedirect() {
+export default function PatientPortalRedirect({ targetPath = "" }) {
   const location = useLocation();
 
   useEffect(() => {
-    window.location.href = buildPatientLoginUrl(`/booking${location.search || ""}`);
-  }, [location.search]);
+    let nextTarget = targetPath;
+
+    if (!nextTarget) {
+      const params = new URLSearchParams(location.search || "");
+      const hasSelectedSlot = params.get("scheduleId") && params.get("startTime") && params.get("endTime");
+      nextTarget = hasSelectedSlot ? `/booking/checkout${location.search || ""}` : `/booking${location.search || ""}`;
+    }
+
+    window.location.href = buildPatientLoginUrl(nextTarget);
+  }, [location.search, targetPath]);
 
   return (
     <Card
-      title="Chuyển sang Patient Portal"
-      subtitle="Đặt lịch khám và tra cứu lịch khám nay đã được bảo vệ trong khu vực riêng tư của bệnh nhân."
+      title="Chuyen sang cong benh nhan"
+      subtitle="Dat lich kham va thao tac tai khu vuc benh nhan deu di qua man hinh dang nhap rieng."
     >
-      <div className="muted">Đang chuyển bạn đến trang đăng nhập để tiếp tục...</div>
+      <div className="muted">Dang chuyen ban den trang dang nhap benh nhan de tiep tuc...</div>
     </Card>
   );
 }

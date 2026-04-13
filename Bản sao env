@@ -6,7 +6,7 @@ MONGO_URI=mongodb+srv://tiendodev:Tien290105@cluster0-tiendodev.gz2riy5.mongodb.
 JWT_SECRET=change_me_to_a_long_random_string
 JWT_EXPIRES_IN=7d
 
-CORS_ORIGINS=http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177
+CORS_ORIGINS=http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177,http://localhost:5178
 
 PUBLIC_PORTAL_URL=http://localhost:5173
 PATIENT_PORTAL_URL=http://localhost:5174
