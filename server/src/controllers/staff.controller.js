@@ -162,10 +162,10 @@ async function verifyPassword(input, passwordHash) {
 function validateNextPassword(value) {
   const password = String(value || "");
   if (password.length < 7) {
-    throw new HttpError(400, "Mat khau moi phai dai hon 6 ky tu.");
+    throw new HttpError(400, "Mật khẩu mới phải dài hơn 6 ký tự.");
   }
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    throw new HttpError(400, "Mat khau moi phai co ca chu va so.");
+    throw new HttpError(400, "Mật khẩu mới phải có cả chữ và số.");
   }
   return password;
 }
@@ -211,7 +211,7 @@ function isSameObjectId(left, right) {
   return String(left) === String(right);
 }
 
-function ensureSameDepartment(ctx, departmentId, message = "Du lieu khong thuoc khoa hien tai.") {
+function ensureSameDepartment(ctx, departmentId, message = "Dữ liệu không thuộc khoa hiện tại.") {
   const visibleDepartmentId = getVisibleDepartmentId(ctx.staffProfile);
   if (!visibleDepartmentId || !departmentId || isSameObjectId(visibleDepartmentId, departmentId)) {
     return;
@@ -297,7 +297,7 @@ function canTransitionAppointmentStatus(staffType, currentStatus, nextStatus, ap
 }
 
 function assertCapability(ctx, allowed, message) {
-  if (!allowed) throw new HttpError(403, message || "Ban khong co quyen thuc hien thao tac nay.");
+  if (!allowed) throw new HttpError(403, message || "Bạn không có quyền thực hiện thao tác này.");
   return ctx;
 }
 
@@ -306,7 +306,7 @@ async function mustAppointmentOfCurrentStaff(req, appointmentId) {
 
   const ctx = await getCurrentStaffContext(req);
   if (!ctx.canViewAssignedAppointments) {
-    throw new HttpError(403, "Tai khoan hien tai khong thao tac tren lich hen duoc phan cong.");
+    throw new HttpError(403, "Tài khoản hiện tại không thao tác trên lịch hẹn được phân công.");
   }
   const appointment = await Appointment.findOne({
     _id: appointmentId,
@@ -690,7 +690,7 @@ async function getDecoratedEncounterLabs(tenantId, encounterId) {
 
 async function getLabWorklistQuery(ctx, tenantId) {
   if (!ctx.canManageLabs) {
-    throw new HttpError(403, "Tai khoan hien tai khong co quyen xem worklist xet nghiem.");
+    throw new HttpError(403, "Tài khoản hiện tại không có quyền xem worklist xét nghiệm.");
   }
 
   if (ctx.canViewAssignedAppointments) {
@@ -1006,7 +1006,7 @@ const changeMyPassword = asyncHandler(async (req, res) => {
   }
 
   if (currentPassword === nextPassword) {
-    throw new HttpError(400, "Mat khau moi phai khac mat khau hien tai.");
+    throw new HttpError(400, "Mật khẩu mới phải khác mật khẩu hiện tại.");
   }
 
   const user = await User.findOne({
@@ -1021,13 +1021,13 @@ const changeMyPassword = asyncHandler(async (req, res) => {
 
   const matches = await verifyPassword(currentPassword, user.passwordHash);
   if (!matches) {
-    throw new HttpError(400, "Mat khau hien tai khong dung.");
+    throw new HttpError(400, "Mật khẩu hiện tại không đúng.");
   }
 
   user.passwordHash = await bcrypt.hash(nextPassword, 10);
   await user.save();
 
-  res.json({ ok: true, message: "Doi mat khau thanh cong." });
+  res.json({ ok: true, message: "Đổi mật khẩu thành công." });
 });
 
 const getMySchedules = asyncHandler(async (req, res) => {
@@ -1100,7 +1100,7 @@ const getLabWorklist = asyncHandler(async (req, res) => {
 
 const getPrescriptionWorklist = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
-  assertCapability(ctx, ctx.canAccessPrescriptions, "Tai khoan hien tai khong co quyen xem worklist don thuoc.");
+  assertCapability(ctx, ctx.canAccessPrescriptions, "Tài khoản hiện tại không có quyền xem worklist đơn thuốc.");
 
   const prescriptionQuery = { tenantId: req.user.tenantId };
   if (!ctx.canDispensePrescriptions) {
@@ -1131,7 +1131,7 @@ const getPrescriptionWorklist = asyncHandler(async (req, res) => {
 
 const getPaymentWorklist = asyncHandler(async (req, res) => {
   const ctx = await getCurrentStaffContext(req);
-  assertCapability(ctx, ctx.canManagePayments, "Tai khoan hien tai khong co quyen xem cong viec thu ngan.");
+  assertCapability(ctx, ctx.canManagePayments, "Tài khoản hiện tại không có quyền xem công việc thu ngân.");
 
   const appointmentIds = await getDepartmentAppointmentIds(req.user.tenantId, getVisibleDepartmentId(ctx.staffProfile));
 
@@ -1161,7 +1161,7 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
         Number(invoice.depositDue || 0) === 0;
       const cashierBlockedReason =
         appointmentStatus !== "DONE"
-          ? "Ca kham chua hoan tat, thu ngan chua the thu tien."
+          ? "Ca khám chưa hoàn tất, thu ngân chưa thể thu tiền."
           : Number(invoice.depositDue || 0) > 0
             ? "Khoan dat coc chua duoc thanh toan."
             : Number(invoice.balanceDue || 0) <= 0
@@ -1327,7 +1327,7 @@ const upsertMedicalRecord = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     await mustAppointmentOfCurrentStaff(req, appointmentId),
     true,
-    "Ban khong co quyen cap nhat benh an."
+    "Bạn không có quyền cập nhật bệnh án."
   );
   assertAppointmentOperational(ctx.appointment, "Cannot update medical record for cancelled or no-show appointment.");
 
@@ -1485,7 +1485,7 @@ const createLabOrder = asyncHandler(async (req, res) => {
   }
 
   const appointmentCtx = await mustAppointmentOfCurrentStaff(req, payload.appointmentId);
-  const ctx = assertCapability(appointmentCtx, appointmentCtx.canOrderLabs, "Ban khong co quyen tao chi dinh xet nghiem.");
+  const ctx = assertCapability(appointmentCtx, appointmentCtx.canOrderLabs, "Bạn không có quyền tạo chỉ định xét nghiệm.");
   assertAppointmentOperational(ctx.appointment, "Cannot order labs for cancelled or no-show appointment.");
 
   if (String(ctx.appointment.patientId._id) !== payload.patientId) {
@@ -1519,7 +1519,7 @@ const createLabOrder = asyncHandler(async (req, res) => {
 
 const collectLabSample = asyncHandler(async (req, res) => {
   const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
-  const ctx = assertCapability(rawCtx, rawCtx.canCollectLabs, "Tai khoan hien tai khong co quyen thu mau.");
+  const ctx = assertCapability(rawCtx, rawCtx.canCollectLabs, "Tài khoản hiện tại không có quyền thu mẫu.");
   const { lab, staffProfile } = ctx;
   transitionLabStatus(lab, LAB_ACTION.COLLECT, staffProfile, { note: req.body?.note });
   await saveLabAndRespond(res, lab);
@@ -1527,7 +1527,7 @@ const collectLabSample = asyncHandler(async (req, res) => {
 
 const startLabProcessing = asyncHandler(async (req, res) => {
   const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
-  const ctx = assertCapability(rawCtx, rawCtx.canProcessLabs, "Tai khoan hien tai khong co quyen xu ly xet nghiem.");
+  const ctx = assertCapability(rawCtx, rawCtx.canProcessLabs, "Tài khoản hiện tại không có quyền xử lý xét nghiệm.");
   const { lab, staffProfile } = ctx;
   transitionLabStatus(lab, LAB_ACTION.START_PROCESSING, staffProfile, { note: req.body?.note });
   await saveLabAndRespond(res, lab);
@@ -1535,7 +1535,7 @@ const startLabProcessing = asyncHandler(async (req, res) => {
 
 const upsertLabResults = asyncHandler(async (req, res) => {
   const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
-  const ctx = assertCapability(rawCtx, rawCtx.canEnterLabResults, "Tai khoan hien tai khong co quyen nhap ket qua xet nghiem.");
+  const ctx = assertCapability(rawCtx, rawCtx.canEnterLabResults, "Tài khoản hiện tại không có quyền nhập kết quả xét nghiệm.");
   const { lab, staffProfile } = ctx;
   const payload = normalizeLabResultPayload(req.body || {});
   transitionLabStatus(lab, LAB_ACTION.ENTER_RESULTS, staffProfile, payload);
@@ -1544,7 +1544,7 @@ const upsertLabResults = asyncHandler(async (req, res) => {
 
 const finalizeLabResult = asyncHandler(async (req, res) => {
   const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
-  const ctx = assertCapability(rawCtx, rawCtx.canFinalizeLabResults, "Tai khoan hien tai khong co quyen chot ket qua.");
+  const ctx = assertCapability(rawCtx, rawCtx.canFinalizeLabResults, "Tài khoản hiện tại không có quyền chốt kết quả.");
   const { lab, staffProfile, appointment } = ctx;
   transitionLabStatus(lab, LAB_ACTION.FINALIZE, staffProfile, {
     note: req.body?.note,
@@ -1563,7 +1563,7 @@ const finalizeLabResult = asyncHandler(async (req, res) => {
 
 const verifyLabResult = asyncHandler(async (req, res) => {
   const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
-  const ctx = assertCapability(rawCtx, rawCtx.canVerifyLabResults, "Tai khoan hien tai khong co quyen phat hanh ket qua.");
+  const ctx = assertCapability(rawCtx, rawCtx.canVerifyLabResults, "Tài khoản hiện tại không có quyền phát hành kết quả.");
   const { lab, staffProfile, appointment } = ctx;
   transitionLabStatus(lab, LAB_ACTION.VERIFY, staffProfile, { note: req.body?.note });
   await saveLabAndRespond(res, lab, 200, async (decoratedLab) => {
@@ -1579,7 +1579,7 @@ const verifyLabResult = asyncHandler(async (req, res) => {
 
 const cancelLabResult = asyncHandler(async (req, res) => {
   const rawCtx = await mustLabOfCurrentStaff(req, req.params.id);
-  const ctx = assertCapability(rawCtx, rawCtx.canManageLabs, "Tai khoan hien tai khong co quyen huy phieu xet nghiem.");
+  const ctx = assertCapability(rawCtx, rawCtx.canManageLabs, "Tài khoản hiện tại không có quyền hủy phiếu xét nghiệm.");
   const { lab, staffProfile } = ctx;
   const currentStatus = normalizeLabStatus(lab.status, lab);
 
@@ -1597,7 +1597,7 @@ const createPrescription = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     appointmentCtx,
     appointmentCtx.canPrescribe,
-    "Chi doctor moi duoc ke don thuoc."
+    "Chỉ bác sĩ mới được kê đơn thuốc."
   );
   assertAppointmentOperational(ctx.appointment, "Cannot create prescription for cancelled or no-show appointment.");
 
@@ -1628,7 +1628,7 @@ const updatePrescription = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     currentCtx,
     currentCtx.canPrescribe,
-    "Chi doctor moi duoc sua don thuoc."
+    "Chỉ bác sĩ mới được sửa đơn thuốc."
   );
 
   const payload = normalizePrescriptionPayload(req.body || {});
@@ -1651,7 +1651,7 @@ const approvePrescription = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     currentCtx,
     currentCtx.canApprovePrescriptions,
-    "Tai khoan hien tai khong co quyen duyet don thuoc."
+    "Tài khoản hiện tại không có quyền duyệt đơn thuốc."
   );
 
   const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
@@ -1679,7 +1679,7 @@ const dispensePrescription = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     currentCtx,
     currentCtx.canDispensePrescriptions,
-    "Tai khoan hien tai khong co quyen cap phat don thuoc."
+    "Tài khoản hiện tại không có quyền cấp phát đơn thuốc."
   );
   const payload = normalizeDispensePayload(req.body || {});
   const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
@@ -1730,7 +1730,7 @@ const dispensePrescription = asyncHandler(async (req, res) => {
       if (!stock) {
         stock = new MedicationStock({
           ...stockFilter,
-          drugName: currentMedication.drugName || currentMedication.drugCode || "Thuoc",
+          drugName: currentMedication.drugName || currentMedication.drugCode || "Thuốc",
           unit: currentMedication.unit || "",
           quantityOnHand: 0,
         });
@@ -1786,7 +1786,7 @@ const collectPayment = asyncHandler(async (req, res) => {
   const ctx = assertCapability(
     currentCtx,
     currentCtx.canManagePayments,
-    "Tai khoan hien tai khong co quyen thu tien."
+    "Tài khoản hiện tại không có quyền thu tiền."
   );
   const payment = await Payment.findOne({
     _id: req.params.id,
@@ -1813,7 +1813,7 @@ const collectPayment = asyncHandler(async (req, res) => {
     : null;
 
   if (!appointment || String(appointment.status || "").toUpperCase() !== "DONE") {
-    throw new HttpError(409, "Thu ngan chi duoc thu tien con lai sau khi ca kham da hoan tat");
+    throw new HttpError(409, "Thu ngân chỉ được thu tiền còn lại sau khi ca khám đã hoàn tất");
   }
 
   ensureSameDepartment(ctx, appointment.departmentId, "Invoice not found for current staff");

@@ -6,6 +6,7 @@ import Header from "./components/Header.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
 import { buildPatientAuthUrl } from "./auth/navigation.js";
 import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
+import { translateAuthMessage } from "./auth/messages.js";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
@@ -230,7 +231,7 @@ export default function App() {
         const currentUser = session?.user;
 
         if (!currentUser || currentUser.role !== "PATIENT") {
-          throw new Error("Tai khoan nay khong dung cho cong benh nhan");
+          throw new Error("Tài khoản này không dùng cho cổng bệnh nhân.");
         }
 
         if (!active) return;
@@ -242,7 +243,7 @@ export default function App() {
         clearStoredAccessToken();
         if (active) {
           setUser(null);
-          setAuthError(shouldSurfaceAuthError(err?.message) ? err.message : "");
+          setAuthError(shouldSurfaceAuthError(err?.message) ? translateAuthMessage(err.message, err.message) : "");
         }
       } finally {
         if (active) setBooting(false);
@@ -394,7 +395,7 @@ export default function App() {
     return (
       <>
         <ScrollToTop />
-        <div className="loading-box">Loading Patient...</div>
+        <div className="loading-box">Đang tải cổng bệnh nhân...</div>
       </>
     );
   }

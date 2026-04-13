@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthShell from "../../components/AuthShell.jsx";
 import { resetPassword } from "../../api/authApi.js";
+import { translateAuthMessage } from "../../auth/messages.js";
 import { normalizeNextPath } from "../../auth/nextPath.js";
 
 function EyeButton({ visible, onClick }) {
@@ -10,9 +11,9 @@ function EyeButton({ visible, onClick }) {
       type="button"
       className="auth-input-action"
       onClick={onClick}
-      aria-label={visible ? "An mat khau" : "Hien mat khau"}
+      aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
     >
-      {visible ? "An" : "Hien"}
+      {visible ? "Ẩn" : "Hiện"}
     </button>
   );
 }
@@ -44,12 +45,12 @@ export default function ForgotPasswordPage() {
     setError("");
 
     if (!form.phone.trim() || !form.identityNo.trim() || !form.password || !form.confirmPassword) {
-      setError("Vui long nhap day du thong tin.");
+      setError("Vui lòng nhập đầy đủ thông tin.");
       return;
     }
 
     if (form.password !== form.confirmPassword) {
-      setError("Xac nhan mat khau chua khop.");
+      setError("Xác nhận mật khẩu chưa khớp.");
       return;
     }
 
@@ -63,7 +64,7 @@ export default function ForgotPasswordPage() {
 
       navigate(loginLink, { replace: true });
     } catch (err) {
-      setError(err.message || "Khong the cap nhat mat khau");
+      setError(translateAuthMessage(err.message, "Không thể cập nhật mật khẩu."));
     } finally {
       setLoading(false);
     }
@@ -71,20 +72,20 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="Khoi phuc mat khau benh nhan"
-      subtitle="He thong xac minh bang so dien thoai va CCCD da dung khi dang ky."
-      footer={<Link to={`/auth/login${nextPath && nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : ""}`}>Quay lai dang nhap</Link>}
+      title="Khôi phục mật khẩu bệnh nhân"
+      subtitle="Hệ thống xác minh bằng số điện thoại và CCCD đã dùng khi đăng ký."
+      footer={<Link to={`/auth/login${nextPath && nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : ""}`}>Quay lại đăng nhập</Link>}
     >
       {error ? <div className="error-box auth-notice">{error}</div> : null}
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="auth-field">
-          <label>So dien thoai</label>
+          <label>Số điện thoại</label>
           <div className="auth-input-shell">
             <input
               value={form.phone}
               onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
-              placeholder="Nhap so dien thoai da dang ky"
+              placeholder="Nhập số điện thoại đã đăng ký"
               inputMode="tel"
               maxLength={10}
             />
@@ -97,7 +98,7 @@ export default function ForgotPasswordPage() {
             <input
               value={form.identityNo}
               onChange={(event) => setForm((prev) => ({ ...prev, identityNo: event.target.value }))}
-              placeholder="Nhap so CCCD"
+              placeholder="Nhập số CCCD"
               inputMode="numeric"
               maxLength={12}
             />
@@ -105,13 +106,13 @@ export default function ForgotPasswordPage() {
         </div>
 
         <div className="auth-field">
-          <label>Mat khau moi</label>
+          <label>Mật khẩu mới</label>
           <div className="auth-input-shell">
             <input
               type={showPassword ? "text" : "password"}
               value={form.password}
               onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
-              placeholder="Nhap mat khau moi"
+              placeholder="Nhập mật khẩu mới"
               autoComplete="new-password"
             />
             <EyeButton visible={showPassword} onClick={() => setShowPassword((prev) => !prev)} />
@@ -119,13 +120,13 @@ export default function ForgotPasswordPage() {
         </div>
 
         <div className="auth-field">
-          <label>Xac nhan mat khau moi</label>
+          <label>Xác nhận mật khẩu mới</label>
           <div className="auth-input-shell">
             <input
               type={showConfirmPassword ? "text" : "password"}
               value={form.confirmPassword}
               onChange={(event) => setForm((prev) => ({ ...prev, confirmPassword: event.target.value }))}
-              placeholder="Nhap lai mat khau moi"
+              placeholder="Nhập lại mật khẩu mới"
               autoComplete="new-password"
             />
             <EyeButton visible={showConfirmPassword} onClick={() => setShowConfirmPassword((prev) => !prev)} />
@@ -133,7 +134,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         <button className="btn primary auth-submit-btn" disabled={loading}>
-          {loading ? "Dang gui yeu cau..." : "Gui yeu cau"}
+          {loading ? "Đang gửi yêu cầu..." : "Gửi yêu cầu"}
         </button>
       </form>
     </AuthShell>

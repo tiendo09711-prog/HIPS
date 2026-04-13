@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
-import { login, me } from "./api/internalAuthApi.js";
+import { getTenantSettings, login, logout as logoutInternal, me } from "./api/internalAuthApi.js";
 import { attachAccessToken, resolveInternalDestination } from "./auth/navigation.js";
+import { translateInternalAuthMessage } from "./auth/messages.js";
 import { clearStoredAccessToken, getStoredAccessToken, storeAccessToken } from "./auth/tokenStorage.js";
 
 function UserIcon() {
@@ -28,33 +29,83 @@ function ArrowIcon() {
   );
 }
 
+function BrandSymbol() {
+  return (
+    <div className="sso-brand-symbol" aria-hidden="true">
+      <div className="sso-brand-symbol-ring" />
+      <div className="sso-brand-symbol-cross" />
+    </div>
+  );
+}
+
 function LoginScreen() {
   const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [tenantName, setTenantName] = useState("HIPS Hospital");
 
   const returnTo = searchParams.get("returnTo") || "";
+  const loggedOut = searchParams.get("loggedOut") === "1";
   const destinationLabel = useMemo(() => {
-    if (!returnTo) return "He thong noi bo";
+    if (!returnTo) return "Hệ thống nội bộ";
     try {
       const url = new URL(returnTo);
       return url.host;
     } catch {
-      return "He thong noi bo";
+      return "Hệ thống nội bộ";
     }
   }, [returnTo]);
+  useEffect(() => {
+    let active = true;
+
+    async function loadTenantBrand() {
+      try {
+        const result = await getTenantSettings();
+        const name = String(result?.item?.name || "").trim();
+        if (active && name) {
+          setTenantName(name);
+        }
+      } catch {
+        // Keep fallback brand when settings are unavailable.
+      }
+    }
+
+    loadTenantBrand();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
 
     async function bootstrap() {
+      if (loggedOut) {
+        clearStoredAccessToken();
+        try {
+          await logoutInternal();
+        } catch {
+          // Ignore logout cleanup errors and continue showing the login form.
+        }
+
+        if (active) {
+          setNotice("Bạn đã đăng xuất khỏi hệ thống nội bộ.");
+          setCheckingSession(false);
+        }
+        return;
+      }
+
       try {
         const session = await me();
         if (!active || !session?.user) return;
+        if (session.accessToken) {
+          storeAccessToken(session.accessToken);
+        }
         const destination = resolveInternalDestination(returnTo, session.targetPortal);
-        const token = getStoredAccessToken();
+        const token = session.accessToken || getStoredAccessToken();
         window.location.href = token ? attachAccessToken(destination, token) : destination;
       } catch {
         clearStoredAccessToken();
@@ -66,7 +117,7 @@ function LoginScreen() {
     return () => {
       active = false;
     };
-  }, [returnTo]);
+  }, [loggedOut, returnTo]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -79,88 +130,69 @@ function LoginScreen() {
       const destination = resolveInternalDestination(returnTo, result.targetPortal);
       window.location.href = attachAccessToken(destination, result.accessToken);
     } catch (err) {
-      setError(err.message || "Dang nhap that bai");
+      setError(translateInternalAuthMessage(err.message, "Đăng nhập thất bại."));
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="sso-shell">
+    <div className="sso-page">
       <div className="sso-backdrop" />
-      <div className="sso-layout">
-        <section className="sso-brand-panel">
-          <div className="sso-brand-mark">
-            <div className="sso-brand-ring" />
-            <div className="sso-brand-cross" />
-          </div>
-          <div className="sso-brand-copy">
-            <div className="sso-brand-kicker">BO Y TE</div>
-            <h1>BENH VIEN BACH MAI</h1>
-            <p>Cong dang nhap mot lan cho cac portal noi bo STAFF, ADMIN va GOV.</p>
+      <main className="sso-main">
+        <section className="sso-card-shell">
+          <div className="sso-brand-block">
+            <BrandSymbol />
+            <div className="sso-brand-title">{tenantName.toUpperCase()}</div>
+            <div className="sso-brand-subtitle">HIPSSSO</div>
           </div>
 
-          <div className="sso-brand-meta">
-            <div className="sso-meta-item">
-              <span className="sso-meta-label">Diem vao</span>
-              <strong>{destinationLabel}</strong>
-            </div>
-            <div className="sso-meta-item">
-              <span className="sso-meta-label">Hotline noi bo</span>
-              <strong>8424 3869 3731</strong>
-            </div>
-            <div className="sso-meta-item">
-              <span className="sso-meta-label">Dia chi</span>
-              <strong>78 Duong Giai Phong, Ha Noi</strong>
-            </div>
+          <div className="sso-copy-block">
+            <h1>Đăng nhập nội bộ</h1>
+            <p>{`Cổng xác thực tập trung của ${tenantName} cho Staff, Admin và Gov. Tài khoản bệnh nhân không đăng nhập tại đây.`}</p>
+          </div>
+
+          <div className="sso-panel">
+            {notice ? <div className="sso-feedback">{notice}</div> : null}
+            {error ? <div className="sso-feedback error">{error}</div> : null}
+            {checkingSession ? <div className="sso-feedback">Đang kiểm tra phiên đăng nhập nội bộ...</div> : null}
+
+            <form className="sso-form" onSubmit={handleSubmit}>
+              <div className="sso-field">
+                <label>Tài khoản nội bộ</label>
+                <div className="sso-input-shell">
+                  <UserIcon />
+                  <input
+                    value={form.identifier}
+                    onChange={(event) => setForm((prev) => ({ ...prev, identifier: event.target.value }))}
+                    placeholder="Nhập username, email hoặc mã nội bộ"
+                    autoComplete="username"
+                  />
+                </div>
+              </div>
+
+              <div className="sso-field">
+                <label>Mật khẩu</label>
+                <div className="sso-input-shell">
+                  <LockIcon />
+                  <input
+                    type="password"
+                    value={form.password}
+                    onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
+                    placeholder="Nhập mật khẩu"
+                    autoComplete="current-password"
+                  />
+                </div>
+              </div>
+
+              <button className="sso-submit-btn" disabled={loading || checkingSession}>
+                <span>{loading ? "Đang đăng nhập..." : "Đăng nhập"}</span>
+                <ArrowIcon />
+              </button>
+            </form>
           </div>
         </section>
-
-        <section className="sso-form-panel">
-          <div className="sso-form-header">
-            <div className="sso-form-kicker">HIPSSSO</div>
-            <h2>He thong dang nhap mot lan</h2>
-            <p>Chi danh cho can bo van hanh noi bo. Tai khoan benh nhan khong dang nhap tai cong nay.</p>
-          </div>
-
-          {error ? <div className="sso-feedback error">{error}</div> : null}
-          {checkingSession ? <div className="sso-feedback">Dang kiem tra phien dang nhap noi bo...</div> : null}
-
-          <form className="sso-form" onSubmit={handleSubmit}>
-            <label className="sso-field">
-              <span>Tai khoan</span>
-              <div className="sso-input-shell">
-                <UserIcon />
-                <input
-                  value={form.identifier}
-                  onChange={(event) => setForm((prev) => ({ ...prev, identifier: event.target.value }))}
-                  placeholder="Nhap tai khoan noi bo"
-                  autoComplete="username"
-                />
-              </div>
-            </label>
-
-            <label className="sso-field">
-              <span>Mat khau</span>
-              <div className="sso-input-shell">
-                <LockIcon />
-                <input
-                  type="password"
-                  value={form.password}
-                  onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
-                  placeholder="Nhap mat khau"
-                  autoComplete="current-password"
-                />
-              </div>
-            </label>
-
-            <button className="sso-submit-btn" disabled={loading || checkingSession}>
-              <span>{loading ? "Dang dang nhap..." : "Dang nhap"}</span>
-              <ArrowIcon />
-            </button>
-          </form>
-        </section>
-      </div>
+      </main>
     </div>
   );
 }

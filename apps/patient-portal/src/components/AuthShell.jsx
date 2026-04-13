@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { PORTAL_URLS } from "../auth/navigation.js";
+import { getTenantSettings } from "../api/authApi.js";
 
 function BrandSymbol() {
   return (
@@ -17,6 +18,29 @@ export default function AuthShell({
   footer = null,
   showBackHome = true,
 }) {
+  const [tenantName, setTenantName] = useState("HIPS Hospital");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadTenantBrand() {
+      try {
+        const result = await getTenantSettings();
+        const name = String(result?.item?.name || "").trim();
+        if (active && name) {
+          setTenantName(name);
+        }
+      } catch {
+        // Keep the fallback brand when settings are unavailable.
+      }
+    }
+
+    loadTenantBrand();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section className="auth-page">
       <div className="auth-backdrop" />
@@ -24,15 +48,15 @@ export default function AuthShell({
         {showBackHome ? (
           <div className="auth-topbar">
             <a className="auth-back-link" href={PORTAL_URLS.PUBLIC}>
-              Trang chu
+              Trang chủ
             </a>
           </div>
         ) : null}
 
         <div className="auth-brand-block">
           <BrandSymbol />
-          <div className="auth-brand-title">BENH VIEN BACH MAI</div>
-          <div className="auth-brand-subtitle">PATIENT PORTAL</div>
+          <div className="auth-brand-title">{tenantName.toUpperCase()}</div>
+          <div className="auth-brand-subtitle">CỔNG BỆNH NHÂN</div>
         </div>
 
         <div className="auth-copy-block">

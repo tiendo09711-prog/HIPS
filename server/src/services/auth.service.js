@@ -241,7 +241,7 @@ async function registerPatient({
 
   const usernameExists = await findPatientUserByUsername(normalizedUsername);
   if (usernameExists) {
-    throw new HttpError(409, "Ten dang nhap da ton tai");
+    throw new HttpError(409, "Tên đăng nhập đã tồn tại");
   }
 
   const matchedProfiles = await PatientProfile.find({
@@ -256,7 +256,7 @@ async function registerPatient({
   if (matchedProfiles.length > 1) {
     const distinctProfileIds = new Set(matchedProfiles.map((item) => String(item._id)));
     if (distinctProfileIds.size > 1) {
-      throw new HttpError(409, "So dien thoai hoac CCCD da duoc su dung boi ho so khac");
+      throw new HttpError(409, "Số điện thoại hoặc CCCD đã được sử dụng bởi hồ sơ khác");
     }
   }
 
@@ -268,7 +268,7 @@ async function registerPatient({
     isDeleted: { $ne: true },
   });
   if (duplicateIdentityProfile && String(duplicateIdentityProfile._id) !== String(existingProfile?._id || "")) {
-    throw new HttpError(409, "CCCD da ton tai trong he thong");
+    throw new HttpError(409, "CCCD đã tồn tại trong hệ thống");
   }
 
   const linkedPatientUser = existingProfile?.userId
@@ -280,7 +280,7 @@ async function registerPatient({
     : null;
 
   if (linkedPatientUser) {
-    throw new HttpError(409, "Thong tin nay da co tai khoan");
+    throw new HttpError(409, "Thông tin này đã có tài khoản");
   }
 
   await consumeVerifiedPhoneOtp({
@@ -389,7 +389,7 @@ async function checkPatientUsernameAvailability(username) {
     return {
       available: false,
       normalizedUsername,
-      message: "Ten dang nhap chi duoc dung 4-32 ky tu gom chu thuong, so, dau cham, gach duoi hoac gach ngang",
+      message: "Tên đăng nhập chỉ được dùng 4-32 ký tự gồm chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang",
     };
   }
 
@@ -398,7 +398,7 @@ async function checkPatientUsernameAvailability(username) {
   return {
     available: !existingUser,
     normalizedUsername,
-    message: existingUser ? "Ten dang nhap da ton tai" : "Ten dang nhap co the su dung",
+    message: existingUser ? "Tên đăng nhập đã tồn tại" : "Tên đăng nhập có thể sử dụng",
   };
 }
 
@@ -425,7 +425,7 @@ async function checkPatientRegistrationAvailability({
       return {
         available: false,
         field: "email",
-        message: "Email da ton tai",
+        message: "Email đã tồn tại",
       };
     }
   }
@@ -435,7 +435,7 @@ async function checkPatientRegistrationAvailability({
       return {
         available: false,
         field: "username",
-        message: "Ten dang nhap chi duoc dung 4-32 ky tu gom chu thuong, so, dau cham, gach duoi hoac gach ngang",
+        message: "Tên đăng nhập chỉ được dùng 4-32 ký tự gồm chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang",
       };
     }
 
@@ -444,7 +444,7 @@ async function checkPatientRegistrationAvailability({
       return {
         available: false,
         field: "username",
-        message: "Ten dang nhap da ton tai",
+        message: "Tên đăng nhập đã tồn tại",
       };
     }
   }
@@ -468,7 +468,7 @@ async function checkPatientRegistrationAvailability({
         return {
           available: false,
           field: normalizedPhone && normalizedIdentityNo ? "phone" : normalizedIdentityNo ? "identityNo" : "phone",
-          message: "So dien thoai hoac CCCD da duoc su dung boi ho so khac",
+          message: "Số điện thoại hoặc CCCD đã được sử dụng bởi hồ sơ khác",
         };
       }
     }
@@ -488,10 +488,10 @@ async function checkPatientRegistrationAvailability({
           field: normalizedPhone && existingProfile.phone === normalizedPhone ? "phone" : "identityNo",
           message:
             normalizedPhone && normalizedIdentityNo
-              ? "So dien thoai hoac CCCD da co tai khoan benh nhan"
+              ? "Số điện thoại hoặc CCCD đã có tài khoản bệnh nhân"
               : normalizedPhone && existingProfile.phone === normalizedPhone
-                ? "So dien thoai da co tai khoan benh nhan"
-                : "CCCD da co tai khoan benh nhan",
+                ? "Số điện thoại đã có tài khoản bệnh nhân"
+                : "CCCD đã có tài khoản bệnh nhân",
         };
       }
     }
@@ -500,7 +500,7 @@ async function checkPatientRegistrationAvailability({
   return {
     available: true,
     field: null,
-    message: "Thong tin dang ky co the su dung",
+    message: "Thông tin đăng ký có thể sử dụng",
   };
 }
 
@@ -530,7 +530,7 @@ async function resetPatientPassword({
   }).lean();
 
   if (!profile?.userId) {
-    throw new HttpError(404, "Khong tim thay tai khoan phu hop");
+    throw new HttpError(404, "Không tìm thấy tài khoản phù hợp");
   }
 
   const user = await User.findOne({
@@ -540,7 +540,7 @@ async function resetPatientPassword({
   });
 
   if (!user) {
-    throw new HttpError(404, "Khong tim thay tai khoan phu hop");
+    throw new HttpError(404, "Không tìm thấy tài khoản phù hợp");
   }
 
   user.passwordHash = await bcrypt.hash(normalizedPassword, 10);

@@ -10,7 +10,12 @@ import EpidemicPage from "./pages/EpidemicPage.jsx";
 import ExportsPage from "./pages/ExportsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
 import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
-import { clearStoredAccessToken, consumeAccessTokenFromHash, getStoredAccessToken } from "./auth/tokenStorage.js";
+import {
+  clearStoredAccessToken,
+  consumeAccessTokenFromHash,
+  getStoredAccessToken,
+  storeAccessToken,
+} from "./auth/tokenStorage.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -106,14 +111,19 @@ export default function App() {
         consumeAccessTokenFromHash();
         const session = await govApi.me();
         const currentUser = session?.user;
+        const sessionAccessToken = session?.accessToken || "";
 
         if (!currentUser) {
           redirectToInternalSso();
           return;
         }
 
+        if (sessionAccessToken) {
+          storeAccessToken(sessionAccessToken);
+        }
+
         if (currentUser.role !== "GOV") {
-          redirectToRolePortal(currentUser, getStoredAccessToken());
+          redirectToRolePortal(currentUser, sessionAccessToken || getStoredAccessToken());
           return;
         }
 
@@ -212,7 +222,7 @@ export default function App() {
       await govApi.logout();
     } finally {
       clearStoredAccessToken();
-      window.location.href = PORTAL_URLS.SSO;
+      window.location.href = `${PORTAL_URLS.SSO}/login?loggedOut=1`;
     }
   }
 

@@ -2,178 +2,182 @@
 
 :root{
   font-family:"Be Vietnam Pro","Segoe UI",sans-serif;
-  color:#ffffff;
+  color:#10233d;
+  line-height:1.55;
   background:
-    radial-gradient(circle at top left, rgba(255,255,255,.16), transparent 18%),
-    linear-gradient(135deg, #0d72bc 0%, #1283cd 34%, #25a1de 100%);
+    radial-gradient(circle at top left, rgba(255,214,92,.18), transparent 24%),
+    radial-gradient(circle at 88% 10%, rgba(13,145,81,.12), transparent 18%),
+    linear-gradient(180deg, #fffdfa 0%, #f7f2e7 42%, #ffffff 100%);
 }
 
 *{box-sizing:border-box}
 html,body,#root{min-height:100%}
-body{margin:0;background:transparent}
+body{margin:0;background:transparent;color:#10233d}
 button,input{font:inherit}
 
-.sso-shell{
-  min-height:100vh;
+.sso-page{
   position:relative;
-  overflow:hidden;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 0;
 }
 
 .sso-backdrop{
   position:absolute;
-  inset:0;
+  inset:20px;
+  border-radius:38px;
   background:
-    linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
-  background-size:120px 120px;
-  opacity:.26;
-  pointer-events:none;
+    radial-gradient(circle at 12% 88%, rgba(120,214,86,.18), transparent 22%),
+    radial-gradient(circle at 92% 12%, rgba(247,190,47,.16), transparent 18%),
+    linear-gradient(180deg, rgba(255,255,255,.84) 0%, rgba(244,251,244,.98) 100%);
+  border:1px solid rgba(13,145,81,.08);
 }
 
-.sso-layout{
+.sso-main{
   position:relative;
   z-index:1;
-  min-height:100vh;
-  display:grid;
-  grid-template-columns:minmax(320px, 1.05fr) minmax(360px, .95fr);
-  gap:28px;
-  align-items:center;
-  width:min(1240px, calc(100% - 40px));
-  margin:0 auto;
-  padding:40px 0;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  padding:0 20px;
 }
 
-.sso-brand-panel{
+.sso-card-shell{
+  width:min(100%, 860px);
   display:grid;
-  gap:24px;
-  align-content:center;
-  padding:24px;
+  gap:20px;
+  padding:28px;
 }
 
-.sso-brand-mark{
-  width:160px;
-  height:160px;
+.sso-brand-block{
+  display:grid;
+  justify-items:center;
+  text-align:center;
+  gap:8px;
+}
+
+.sso-brand-symbol{
+  width:92px;
+  height:92px;
   border-radius:50%;
-  border:8px solid #0b9d4d;
+  border:4px solid #0d9151;
   position:relative;
   display:flex;
   align-items:center;
   justify-content:center;
-  background:rgba(255,255,255,.85);
-  box-shadow:0 28px 56px rgba(3,31,64,.22);
+  background:rgba(255,255,255,.92);
+  box-shadow:0 18px 30px rgba(16,35,61,.08);
 }
 
-.sso-brand-ring{
+.sso-brand-symbol-ring{
   position:absolute;
-  inset:16px;
+  inset:10px;
   border-radius:50%;
-  border:4px solid rgba(11,157,77,.28);
+  border:2px solid rgba(13,145,81,.25);
 }
 
-.sso-brand-cross{
-  width:54px;
-  height:54px;
-  border-radius:18px;
-  background:#0b9d4d;
-  position:relative;
+.sso-brand-symbol-cross{
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  background:#0d9151;
   transform:rotate(45deg);
+  position:relative;
 }
 
-.sso-brand-cross::before,
-.sso-brand-cross::after{
+.sso-brand-symbol-cross::before,
+.sso-brand-symbol-cross::after{
   content:"";
   position:absolute;
   background:#fff;
   border-radius:999px;
 }
 
-.sso-brand-cross::before{
-  inset:16px 22px;
+.sso-brand-symbol-cross::before{
+  inset:9px 12px;
 }
 
-.sso-brand-cross::after{
-  inset:22px 16px;
+.sso-brand-symbol-cross::after{
+  inset:12px 9px;
 }
 
-.sso-brand-copy h1{
-  margin:10px 0 0;
-  font-size:54px;
-  line-height:1;
+.sso-brand-title{
+  font-size:24px;
   font-weight:800;
+  color:#0d9151;
 }
 
-.sso-brand-copy p{
-  margin:16px 0 0;
-  max-width:520px;
-  color:rgba(255,255,255,.86);
+.sso-brand-subtitle{
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:#7aa483;
+}
+
+.sso-copy-block{
+  display:grid;
+  gap:10px;
+  text-align:center;
+  justify-items:center;
+}
+
+.sso-copy-block h1{
+  margin:0;
+  font-size:30px;
+  line-height:1.25;
+}
+
+.sso-copy-block p{
+  margin:0;
+  max-width:620px;
+  color:#5b6f68;
   line-height:1.8;
-  font-size:18px;
 }
 
-.sso-brand-kicker{
-  display:inline-flex;
-  padding:8px 14px;
-  border-radius:999px;
-  background:rgba(255,255,255,.16);
-  font-size:13px;
+.sso-info-row{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.sso-info-pill{
+  min-width:min(280px, 100%);
+  display:grid;
+  gap:6px;
+  padding:16px 18px;
+  border-radius:20px;
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(13,145,81,.1);
+  box-shadow:0 12px 24px rgba(16,35,61,.05);
+  text-align:center;
+}
+
+.sso-info-label{
+  font-size:12px;
   font-weight:800;
   letter-spacing:.08em;
-}
-
-.sso-brand-meta{
-  display:grid;
-  gap:14px;
-  max-width:420px;
-}
-
-.sso-meta-item{
-  display:grid;
-  gap:4px;
-  padding:18px 20px;
-  border-radius:22px;
-  background:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.18);
-  backdrop-filter:blur(10px);
-}
-
-.sso-meta-label{
-  font-size:13px;
-  color:rgba(255,255,255,.72);
   text-transform:uppercase;
-  letter-spacing:.08em;
+  color:#0d9151;
 }
 
-.sso-form-panel{
-  padding:36px;
-  border-radius:34px;
-  background:rgba(245,247,249,.94);
-  color:#1e3a57;
-  box-shadow:0 32px 64px rgba(4,34,67,.2);
+.sso-info-pill strong{
+  color:#1f3149;
+  font-size:15px;
 }
 
-.sso-form-header h2{
-  margin:10px 0 0;
-  font-size:44px;
-  line-height:1.05;
-  color:#22a546;
-}
-
-.sso-form-header p{
-  margin:14px 0 0;
-  color:#55697f;
-  line-height:1.7;
-}
-
-.sso-form-kicker{
-  font-size:13px;
-  font-weight:800;
-  letter-spacing:.08em;
-  color:#0d72bc;
-  text-transform:uppercase;
+.sso-panel{
+  padding:26px;
+  border-radius:30px;
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(13,145,81,.12);
+  box-shadow:0 24px 48px rgba(16,35,61,.08);
 }
 
 .sso-feedback{
-  margin-top:18px;
+  margin-bottom:16px;
   padding:14px 16px;
   border-radius:18px;
   background:#ecf4fb;
@@ -189,8 +193,7 @@ button,input{font:inherit}
 
 .sso-form{
   display:grid;
-  gap:18px;
-  margin-top:24px;
+  gap:16px;
 }
 
 .sso-field{
@@ -198,51 +201,55 @@ button,input{font:inherit}
   gap:8px;
 }
 
-.sso-field span{
-  font-size:15px;
-  font-weight:700;
-  color:#41617d;
+.sso-field label{
+  margin-bottom:0;
+  font-size:14px;
+  font-weight:600;
+  color:#3d5444;
 }
 
 .sso-input-shell{
   display:flex;
   align-items:center;
   gap:12px;
-  min-height:62px;
-  padding:0 18px;
-  border-radius:18px;
-  border:1px solid rgba(31,64,98,.16);
+  min-height:60px;
+  padding:0 14px;
+  border:2px solid rgba(13,145,81,.72);
+  border-radius:22px;
   background:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
 }
 
 .sso-input-shell svg{
-  width:24px;
-  height:24px;
-  color:#30a94b;
+  width:22px;
+  height:22px;
+  color:#0d9151;
   flex:0 0 auto;
 }
 
 .sso-input-shell input{
   width:100%;
   border:none;
-  background:transparent;
-  color:#1e3a57;
+  padding:0;
   outline:none;
+  background:transparent;
+  color:#10233d;
+}
+
+.sso-input-shell input::placeholder{
+  color:#7b8ba0;
 }
 
 .sso-submit-btn{
-  margin-top:8px;
+  min-height:60px;
+  border:none;
+  border-radius:22px;
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:14px;
-  min-height:64px;
-  border:none;
-  border-radius:18px;
-  background:#39b54a;
+  gap:12px;
+  background:#0d9151;
   color:#fff;
-  font-size:24px;
+  font-size:18px;
   font-weight:800;
   cursor:pointer;
   transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
@@ -250,54 +257,69 @@ button,input{font:inherit}
 
 .sso-submit-btn:hover{
   transform:translateY(-1px);
-  box-shadow:0 18px 32px rgba(57,181,74,.28);
+  box-shadow:0 18px 32px rgba(13,145,81,.22);
   filter:saturate(1.04);
 }
 
 .sso-submit-btn:disabled{
-  opacity:.68;
+  opacity:.65;
   cursor:not-allowed;
   transform:none;
   box-shadow:none;
+  filter:none;
 }
 
 .sso-submit-btn svg{
-  width:26px;
-  height:26px;
+  width:22px;
+  height:22px;
 }
 
-@media (max-width: 980px){
-  .sso-layout{
-    grid-template-columns:1fr;
-    padding:28px 0;
+@media (max-width: 780px){
+  .sso-page{
+    padding:16px 0;
   }
 
-  .sso-brand-copy h1{
-    font-size:44px;
+  .sso-backdrop{
+    inset:12px;
+    border-radius:28px;
+  }
+
+  .sso-main{
+    padding:0 12px;
+  }
+
+  .sso-card-shell{
+    padding:20px;
+  }
+
+  .sso-copy-block h1{
+    font-size:26px;
+  }
+
+  .sso-panel{
+    padding:20px;
   }
 }
 
-@media (max-width: 640px){
-  .sso-layout{
-    width:min(100% - 24px, 1240px);
+@media (max-width: 560px){
+  .sso-card-shell{
+    padding:18px;
   }
 
-  .sso-brand-panel,
-  .sso-form-panel{
-    padding:22px;
+  .sso-brand-symbol{
+    width:84px;
+    height:84px;
   }
 
-  .sso-brand-mark{
-    width:132px;
-    height:132px;
+  .sso-brand-title{
+    font-size:22px;
   }
 
-  .sso-brand-copy h1,
-  .sso-form-header h2{
-    font-size:34px;
+  .sso-copy-block h1{
+    font-size:24px;
   }
 
-  .sso-submit-btn{
-    font-size:20px;
+  .sso-info-pill{
+    min-width:100%;
   }
 }

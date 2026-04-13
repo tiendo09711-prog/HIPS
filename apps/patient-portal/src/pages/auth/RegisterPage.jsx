@@ -12,13 +12,14 @@ import {
   requestOtp,
   verifyOtp,
 } from "../../api/authApi.js";
+import { translateAuthMessage } from "../../auth/messages.js";
 import { normalizeNextPath } from "../../auth/nextPath.js";
 
 const REGISTER_STEPS = [
-  { id: 0, label: "Thong tin ca nhan" },
-  { id: 1, label: "Dia chi hien tai" },
-  { id: 2, label: "Tai khoan" },
-  { id: 3, label: "Xac thuc OTP" },
+  { id: 0, label: "Thông tin cá nhân" },
+  { id: 1, label: "Địa chỉ hiện tại" },
+  { id: 2, label: "Tài khoản" },
+  { id: 3, label: "Xác thực OTP" },
 ];
 
 function emptyForm() {
@@ -65,9 +66,9 @@ function EyeButton({ visible, onClick }) {
       type="button"
       className="auth-input-action"
       onClick={onClick}
-      aria-label={visible ? "An mat khau" : "Hien mat khau"}
+      aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
     >
-      {visible ? "An" : "Hien"}
+      {visible ? "Ẩn" : "Hiện"}
     </button>
   );
 }
@@ -193,21 +194,21 @@ export default function RegisterPage() {
       digits: Array.from({ length: 6 }, () => ""),
     }));
     otpAutoSubmitRef.current = "";
-    setError("OTP da het han. Vui long gui OTP moi.");
+    setError("OTP đã hết hạn. Vui lòng gửi OTP mới.");
   }, [isOtpExpired]);
 
   function validatePersonalStep() {
-    if (!form.fullName.trim()) return "Vui long nhap ho va ten.";
-    if (!form.identityNo.trim()) return "Vui long nhap so CCCD.";
-    if (!/^\d{12}$/.test(form.identityNo.trim())) return "So CCCD phai gom 12 chu so.";
-    if (!form.phone.trim()) return "Vui long nhap so dien thoai.";
-    if (!/^\d{10}$/.test(form.phone.trim())) return "So dien thoai phai gom 10 chu so.";
-    if (!dobInput.trim()) return "Vui long nhap ngay sinh.";
-    if (!form.dob) return "Ngay sinh khong hop le.";
-    if (new Date(`${form.dob}T00:00:00`).getTime() > Date.now()) return "Ngay sinh khong duoc lon hon hom nay.";
-    if (!form.gender) return "Vui long chon gioi tinh.";
-    if (!form.address.trim()) return "Vui long nhap dia chi thuong tru.";
-    if (!form.healthInsuranceCardNumber.trim()) return "Vui long nhap so bao hiem.";
+    if (!form.fullName.trim()) return "Vui lòng nhập họ và tên.";
+    if (!form.identityNo.trim()) return "Vui lòng nhập số CCCD.";
+    if (!/^\d{12}$/.test(form.identityNo.trim())) return "Số CCCD phải gồm 12 chữ số.";
+    if (!form.phone.trim()) return "Vui lòng nhập số điện thoại.";
+    if (!/^\d{10}$/.test(form.phone.trim())) return "Số điện thoại phải gồm 10 chữ số.";
+    if (!dobInput.trim()) return "Vui lòng nhập ngày sinh.";
+    if (!form.dob) return "Ngày sinh không hợp lệ.";
+    if (new Date(`${form.dob}T00:00:00`).getTime() > Date.now()) return "Ngày sinh không được lớn hơn hôm nay.";
+    if (!form.gender) return "Vui lòng chọn giới tính.";
+    if (!form.address.trim()) return "Vui lòng nhập địa chỉ thường trú.";
+    if (!form.healthInsuranceCardNumber.trim()) return "Vui lòng nhập số bảo hiểm.";
     return "";
   }
 
@@ -221,21 +222,21 @@ export default function RegisterPage() {
   }
 
   function validateResidenceStep() {
-    if (!form.currentResidenceProvinceCode) return "Vui long chon tinh/thanh pho hien tai.";
-    if (!form.currentResidenceWardCode) return "Vui long chon xa/phuong hien tai.";
-    if (!form.currentResidenceHouseNumber.trim()) return "Vui long nhap so nha hoac dia chi chi tiet.";
+    if (!form.currentResidenceProvinceCode) return "Vui lòng chọn tỉnh/thành phố hiện tại.";
+    if (!form.currentResidenceWardCode) return "Vui lòng chọn xã/phường hiện tại.";
+    if (!form.currentResidenceHouseNumber.trim()) return "Vui lòng nhập số nhà hoặc địa chỉ chi tiết.";
     return "";
   }
 
   function validateAccountStep() {
-    if (!form.username.trim()) return "Vui long nhap ten dang nhap.";
-    if (!form.email.trim()) return "Vui long nhap email.";
-    if (!isValidEmail(form.email)) return "Email khong dung dinh dang.";
-    if (!form.password) return "Vui long nhap mat khau.";
-    if (form.password.length < 6) return "Mat khau phai co it nhat 6 ky tu.";
-    if (!form.confirmPassword) return "Vui long xac nhan mat khau.";
-    if (form.password !== form.confirmPassword) return "Xac nhan mat khau chua khop.";
-    if (usernameState.status === "unavailable") return usernameState.message || "Ten dang nhap da ton tai.";
+    if (!form.username.trim()) return "Vui lòng nhập tên đăng nhập.";
+    if (!form.email.trim()) return "Vui lòng nhập email.";
+    if (!isValidEmail(form.email)) return "Email không đúng định dạng.";
+    if (!form.password) return "Vui lòng nhập mật khẩu.";
+    if (form.password.length < 6) return "Mật khẩu phải có ít nhất 6 ký tự.";
+    if (!form.confirmPassword) return "Vui lòng xác nhận mật khẩu.";
+    if (form.password !== form.confirmPassword) return "Xác nhận mật khẩu chưa khớp.";
+    if (usernameState.status === "unavailable") return usernameState.message || "Tên đăng nhập đã tồn tại.";
     return "";
   }
 
@@ -246,7 +247,7 @@ export default function RegisterPage() {
     });
 
     if (!result?.available) {
-      return result?.message || "So dien thoai hoac CCCD khong hop le.";
+      return translateAuthMessage(result?.message, "Số điện thoại hoặc CCCD không hợp lệ.");
     }
 
     return "";
@@ -261,7 +262,7 @@ export default function RegisterPage() {
     });
 
     if (!availability?.available) {
-      return availability?.message || "Thong tin dang ky khong hop le.";
+      return translateAuthMessage(availability?.message, "Thông tin đăng ký không hợp lệ.");
     }
 
     return "";
@@ -271,20 +272,20 @@ export default function RegisterPage() {
     const username = form.username.trim();
     if (!username) return false;
 
-    setUsernameState({ status: "checking", message: "Dang kiem tra ten dang nhap..." });
+    setUsernameState({ status: "checking", message: "Đang kiểm tra tên đăng nhập..." });
 
     try {
       const result = await checkUsernameAvailability(username);
       setForm((prev) => ({ ...prev, username: result.normalizedUsername || prev.username.trim().toLowerCase() }));
       setUsernameState({
         status: result.available ? "available" : "unavailable",
-        message: result.message || "",
+        message: translateAuthMessage(result.message, ""),
       });
       return Boolean(result.available);
     } catch (err) {
       setUsernameState({
         status: "unavailable",
-        message: err.message || "Khong kiem tra duoc ten dang nhap",
+        message: translateAuthMessage(err.message, "Không kiểm tra được tên đăng nhập."),
       });
       return false;
     }
@@ -307,7 +308,7 @@ export default function RegisterPage() {
           return;
         }
       } catch (err) {
-        setError(err.message || "Khong kiem tra duoc so dien thoai va CCCD");
+        setError(translateAuthMessage(err.message, "Không kiểm tra được số điện thoại và CCCD."));
         return;
       } finally {
         setLoading(false);
@@ -336,7 +337,7 @@ export default function RegisterPage() {
 
     const usernameAvailable = await ensureUsernameAvailable();
     if (!usernameAvailable) {
-      setError("Ten dang nhap chua san sang de su dung.");
+      setError("Tên đăng nhập chưa sẵn sàng để sử dụng.");
       return;
     }
 
@@ -347,7 +348,7 @@ export default function RegisterPage() {
         return;
       }
     } catch (err) {
-      setError(err.message || "Khong kiem tra duoc thong tin dang ky");
+      setError(translateAuthMessage(err.message, "Không kiểm tra được thông tin đăng ký."));
       return;
     }
 
@@ -374,7 +375,7 @@ export default function RegisterPage() {
       otpAutoSubmitRef.current = "";
       setStep(3);
     } catch (err) {
-      setError(err.message || "Khong tao duoc OTP xac thuc");
+      setError(translateAuthMessage(err.message, "Không tạo được OTP xác thực."));
     } finally {
       setLoading(false);
     }
@@ -409,15 +410,15 @@ export default function RegisterPage() {
     setError("");
 
     if (!otpState.requestId) {
-      throw new Error("OTP chua duoc tao. Vui long gui OTP moi.");
+      throw new Error("OTP chưa được tạo. Vui lòng gửi OTP mới.");
     }
 
     if (otpSecondsLeft <= 0) {
-      throw new Error("OTP da het han. Vui long gui OTP moi.");
+      throw new Error("OTP đã hết hạn. Vui lòng gửi OTP mới.");
     }
 
     if (otpCode.length !== 6) {
-      throw new Error("Vui long nhap day du 6 so OTP.");
+      throw new Error("Vui lòng nhập đầy đủ 6 số OTP.");
     }
 
     const otpResult = await verifyOtp({
@@ -433,7 +434,7 @@ export default function RegisterPage() {
       email: form.email.trim(),
       address: form.address.trim(),
       identityNo: form.identityNo.trim(),
-      identityDocument: "Can cuoc cong dan",
+      identityDocument: "Căn cước công dân",
       healthInsurance: {
         cardNumber: form.healthInsuranceCardNumber.trim(),
       },
@@ -458,7 +459,7 @@ export default function RegisterPage() {
     try {
       await submitOtpAndRegister();
     } catch (err) {
-      setError(err.message || "Khong the hoan tat dang ky");
+      setError(translateAuthMessage(err.message, "Không thể hoàn tất đăng ký."));
     } finally {
       setOtpSubmitting(false);
     }
@@ -493,9 +494,8 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      title="Tao tai khoan benh nhan"
-      subtitle="Dang ky theo 3 buoc thong tin va 1 buoc xac thuc so dien thoai."
-      footer={<Link to={loginLink}>Da co tai khoan</Link>}
+      title="Tạo tài khoản bệnh nhân"
+     footer={<Link to={loginLink}>Đã có tài khoản</Link>}
     >
       {error ? <div className="error-box auth-notice">{error}</div> : null}
 
@@ -520,23 +520,23 @@ export default function RegisterPage() {
         <div className="auth-form">
           <div className="grid two-grid">
             <div className="auth-field">
-              <label>Ho va ten</label>
+              <label>Họ và tên</label>
               <div className="auth-input-shell">
                 <input
                   value={form.fullName}
                   onChange={(event) => setForm((prev) => ({ ...prev, fullName: event.target.value }))}
-                  placeholder="Nhap ho va ten"
+                  placeholder="Nhập họ và tên"
                 />
               </div>
             </div>
 
             <div className="auth-field">
-              <label>So CCCD</label>
+              <label>Số CCCD</label>
               <div className="auth-input-shell">
                 <input
                   value={form.identityNo}
                   onChange={(event) => setForm((prev) => ({ ...prev, identityNo: event.target.value }))}
-                  placeholder="Nhap so CCCD"
+                  placeholder="Nhập số CCCD"
                   inputMode="numeric"
                   maxLength={12}
                 />
@@ -544,12 +544,12 @@ export default function RegisterPage() {
             </div>
 
             <div className="auth-field">
-              <label>So dien thoai</label>
+              <label>Số điện thoại</label>
               <div className="auth-input-shell">
                 <input
                   value={form.phone}
                   onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))}
-                  placeholder="Nhap so dien thoai"
+                  placeholder="Nhập số điện thoại"
                   inputMode="tel"
                   maxLength={10}
                 />
@@ -557,7 +557,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="auth-field">
-              <label>Ngay sinh</label>
+              <label>Ngày sinh</label>
               <div className="auth-input-shell">
                 <input
                   value={dobInput}
@@ -567,54 +567,53 @@ export default function RegisterPage() {
                   maxLength={10}
                 />
               </div>
-              <div className="auth-helper-text">Nhap lien 8 so, vi du 29012005 se thanh 29/01/2005.</div>
-            </div>
+              </div>
 
             <div className="auth-field">
-              <label>Gioi tinh</label>
+              <label>Giới tính</label>
               <div className="auth-input-shell">
                 <select
                   value={form.gender}
                   onChange={(event) => setForm((prev) => ({ ...prev, gender: event.target.value }))}
                 >
-                  <option value="">Chon gioi tinh</option>
+                  <option value="">Chọn giới tính</option>
                   <option value="NAM">Nam</option>
-                  <option value="NU">Nu</option>
-                  <option value="KHAC">Khac</option>
+                  <option value="NU">Nữ</option>
+                  <option value="KHAC">Khác</option>
                 </select>
               </div>
             </div>
 
             <div className="auth-field">
-              <label>So bao hiem</label>
+              <label>Số bảo hiểm</label>
               <div className="auth-input-shell">
                 <input
                   value={form.healthInsuranceCardNumber}
                   onChange={(event) => setForm((prev) => ({ ...prev, healthInsuranceCardNumber: event.target.value }))}
-                  placeholder="Nhap so the BHYT"
+                  placeholder="Nhập số thẻ BHYT"
                 />
               </div>
             </div>
           </div>
 
           <div className="auth-field">
-            <label>Dia chi thuong tru</label>
+            <label>Địa chỉ thường trú</label>
             <div className="auth-input-shell textarea">
               <textarea
                 rows={4}
                 value={form.address}
                 onChange={(event) => setForm((prev) => ({ ...prev, address: event.target.value }))}
-                placeholder="Tu nhap dia chi day du"
+                placeholder="Tự nhập địa chỉ đầy đủ"
               />
             </div>
           </div>
 
           <div className="section-actions auth-actions-row">
             <Link className="btn" to={loginLink}>
-              Quay lai
+              Quay lại
             </Link>
             <button type="button" className="btn primary" onClick={goNext} disabled={loading}>
-              {loading ? "Dang kiem tra..." : "Tiep theo"}
+              {loading ? "Đang kiểm tra..." : "Tiếp theo"}
             </button>
           </div>
         </div>
@@ -637,25 +636,25 @@ export default function RegisterPage() {
           />
 
           <div className="auth-field">
-            <label>So nha / dia chi chi tiet</label>
+            <label>Số nhà / địa chỉ chi tiết</label>
             <div className="auth-input-shell textarea">
               <textarea
                 rows={4}
                 value={form.currentResidenceHouseNumber}
                 onChange={(event) => setForm((prev) => ({ ...prev, currentResidenceHouseNumber: event.target.value }))}
-                placeholder="Vi du: So 12, ngo 30, to 8..."
+                placeholder="Ví dụ: Số 12, ngõ 30, tổ 8..."
               />
             </div>
           </div>
 
-          {currentResidenceText ? <div className="auth-helper-text">Dia chi cu tru hien tai: {currentResidenceText}</div> : null}
+          {currentResidenceText ? <div className="auth-helper-text">Địa chỉ cư trú hiện tại: {currentResidenceText}</div> : null}
 
           <div className="section-actions auth-actions-row">
             <button type="button" className="btn" onClick={goBack}>
-              Quay lai
+              Quay lại
             </button>
             <button type="button" className="btn primary" onClick={goNext}>
-              Tiep theo
+              Tiếp theo
             </button>
           </div>
         </div>
@@ -664,7 +663,7 @@ export default function RegisterPage() {
       {step === 2 ? (
         <div className="auth-form">
           <div className="auth-field">
-            <label>Ten dang nhap</label>
+            <label>Tên đăng nhập</label>
             <div className="auth-input-shell">
               <input
                 value={form.username}
@@ -673,7 +672,7 @@ export default function RegisterPage() {
                   setUsernameState({ status: "idle", message: "" });
                 }}
                 onBlur={handleUsernameBlur}
-                placeholder="Tu dat ten dang nhap"
+                placeholder="Tự đặt tên đăng nhập"
                 autoComplete="username"
               />
             </div>
@@ -690,7 +689,7 @@ export default function RegisterPage() {
               <input
                 value={form.email}
                 onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
-                placeholder="Nhap email"
+                placeholder="Nhập email"
                 autoComplete="email"
               />
             </div>
@@ -698,13 +697,13 @@ export default function RegisterPage() {
 
           <div className="grid two-grid">
             <div className="auth-field">
-              <label>Mat khau</label>
+              <label>Mật khẩu</label>
               <div className="auth-input-shell">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={form.password}
                   onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
-                  placeholder="Nhap mat khau"
+                  placeholder="Nhập mật khẩu"
                   autoComplete="new-password"
                 />
                 <EyeButton visible={showPassword} onClick={() => setShowPassword((prev) => !prev)} />
@@ -712,13 +711,13 @@ export default function RegisterPage() {
             </div>
 
             <div className="auth-field">
-              <label>Xac nhan mat khau</label>
+              <label>Xác nhận mật khẩu</label>
               <div className="auth-input-shell">
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   value={form.confirmPassword}
                   onChange={(event) => setForm((prev) => ({ ...prev, confirmPassword: event.target.value }))}
-                  placeholder="Nhap lai mat khau"
+                  placeholder="Nhập lại mật khẩu"
                   autoComplete="new-password"
                 />
                 <EyeButton visible={showConfirmPassword} onClick={() => setShowConfirmPassword((prev) => !prev)} />
@@ -728,10 +727,10 @@ export default function RegisterPage() {
 
           <div className="section-actions auth-actions-row">
             <button type="button" className="btn" onClick={goBack}>
-              Quay lai
+              Quay lại
             </button>
             <button type="button" className="btn primary" onClick={handlePrepareOtp} disabled={loading}>
-              {loading ? "Dang gui OTP..." : "Tao tai khoan"}
+              {loading ? "Đang gửi OTP..." : "Tạo tài khoản"}
             </button>
           </div>
         </div>
@@ -743,22 +742,22 @@ export default function RegisterPage() {
             <>
               <div className="otp-demo-banner">
                 <div className="otp-demo-label">Demo OTP</div>
-                <div>Ma OTP 6 so da duoc gui ve so: <strong>{maskPhone(form.phone)}</strong></div>
-                {otpState.mockOtp ? <div className="otp-demo-code">Ma demo: {otpState.mockOtp}</div> : null}
+                <div>Mã OTP 6 số đã được gửi về số: <strong>{maskPhone(form.phone)}</strong></div>
+                {otpState.mockOtp ? <div className="otp-demo-code">Mã demo: {otpState.mockOtp}</div> : null}
               </div>
 
               <div className="otp-status-block">
-                <div className="otp-status-title">Nhap ma OTP gom 6 so</div>
+                <div className="otp-status-title">Nhập mã OTP gồm 6 số</div>
                 <div className="otp-status-text">
-                  Ma con hieu luc trong: <strong>{Math.floor(otpSecondsLeft / 60)}:{String(otpSecondsLeft % 60).padStart(2, "0")}</strong>
+                  Mã còn hiệu lực trong: <strong>{Math.floor(otpSecondsLeft / 60)}:{String(otpSecondsLeft % 60).padStart(2, "0")}</strong>
                 </div>
-                <div className="auth-helper-text">Nhap du 6 so he thong se tu dong xac nhan.</div>
+                <div className="auth-helper-text">Nhập đủ 6 số hệ thống sẽ tự động xác nhận.</div>
               </div>
             </>
           ) : (
             <div className="otp-status-block">
-              <div className="otp-status-title">OTP da het han</div>
-              <div className="otp-status-text">Vui long gui OTP moi de tiep tuc dang ky.</div>
+              <div className="otp-status-title">OTP đã hết hạn</div>
+              <div className="otp-status-text">Vui lòng gửi OTP mới để tiếp tục đăng ký.</div>
             </div>
           )}
 
@@ -777,13 +776,13 @@ export default function RegisterPage() {
 
           <div className="section-actions auth-actions-row">
             <button type="button" className="btn" onClick={goBack}>
-              Quay lai
+              Quay lại
             </button>
             <button type="button" className="btn" onClick={handleResendOtp} disabled={loading}>
-              {otpState.requestId ? "Gui lai OTP" : "Gui OTP moi"}
+              {otpState.requestId ? "Gửi lại OTP" : "Gửi OTP mới"}
             </button>
             <button className="btn primary" disabled={otpSubmitting || !otpState.requestId || otpCode.length !== 6}>
-              {otpSubmitting ? "Dang xac thuc..." : "Tu dong xac nhan khi du 6 so"}
+              {otpSubmitting ? "Đang xác thực..." : "Tự động xác nhận khi đủ 6 số"}
             </button>
           </div>
         </form>

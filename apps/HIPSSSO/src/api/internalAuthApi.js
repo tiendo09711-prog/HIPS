@@ -38,6 +38,10 @@ export function login(identifier, password) {
   });
 }
 
+export function getTenantSettings() {
+  return request("/public/settings");
+}
+
 export function me() {
   return request("/auth/me", {}, true);
 }

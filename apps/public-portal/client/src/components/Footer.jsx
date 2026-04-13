@@ -14,33 +14,33 @@ export default function Footer({ tenant }) {
       <div className="container footer">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">Cong thong tin {hospitalName}</div>
+            <div className="footer-brand">Cổng thông tin {hospitalName}</div>
             <div className="footer-copy">
-              Cong thong tin benh vien danh cho nguoi dan, ho tro xem tin tuc va cac noi dung gioi thieu chung.
-              Nhung nghiep vu ca nhan nhu dat lich va tra cuu lich kham duoc chuyen vao cong benh nhan rieng sau khi dang nhap.
+              Cổng thông tin bệnh viện dành cho người dân, hỗ trợ xem tin tức và các nội dung giới thiệu chung.
+              Những nghiệp vụ cá nhân như đặt lịch và tra cứu lịch khám được chuyển vào cổng bệnh nhân riêng sau khi đăng nhập.
             </div>
           </div>
 
           <div>
-            <div className="footer-title">Lien ket nhanh</div>
+            <div className="footer-title">Liên kết nhanh</div>
             <div className="footer-links">
-              <Link to={buildPatientLoginUrl("/booking")}>Dat lich kham</Link>
-              <Link to="/news">Tin tuc benh vien</Link>
-              <Link to="/departments">Danh sach chuyen khoa</Link>
+              <Link to={buildPatientLoginUrl("/booking")}>Đặt lịch khám</Link>
+              <Link to="/news">Tin tức bệnh viện</Link>
+              <Link to="/departments">Danh sách chuyên khoa</Link>
             </div>
           </div>
 
           <div>
-            <div className="footer-title">Ho tro lien he</div>
+            <div className="footer-title">Hỗ trợ liên hệ</div>
             <div className="footer-contact-item">Hotline: {hotlineNumber}</div>
             <div className="footer-contact-item">Email: {CONTACT_EMAIL}</div>
-            {tenant?.address ? <div className="footer-contact-item">Dia chi: {tenant.address}</div> : null}
-            <div className="footer-contact-item">Phuc vu ho tro truc tuyen tat ca cac ngay trong tuan</div>
+            {tenant?.address ? <div className="footer-contact-item">Địa chỉ: {tenant.address}</div> : null}
+            <div className="footer-contact-item">Phục vụ hỗ trợ trực tuyến tất cả các ngày trong tuần</div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <div>Bao Cao Du An Nhom 2 - HIPS PUBLIC PORTAL</div>
+          <div>Báo Cáo Dự Án Nhóm 2 - HIPS PUBLIC PORTAL</div>
         </div>
       </div>
     </footer>

@@ -20,10 +20,10 @@ export default function PatientPortalRedirect({ targetPath = "" }) {
 
   return (
     <Card
-      title="Chuyen sang cong benh nhan"
-      subtitle="Dat lich kham va thao tac tai khu vuc benh nhan deu di qua man hinh dang nhap rieng."
+      title="Chuyển sang cổng bệnh nhân"
+      subtitle="Đặt lịch khám và thao tác tại khu vực bệnh nhân đều đi qua màn hình đăng nhập riêng."
     >
-      <div className="muted">Dang chuyen ban den trang dang nhap benh nhan de tiep tuc...</div>
+      <div className="muted">Đang chuyển bạn đến trang đăng nhập bệnh nhân để tiếp tục...</div>
     </Card>
   );
 }

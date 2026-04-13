@@ -15,6 +15,7 @@ const {
   registerPatient,
   requestPhoneOtp,
   resetPatientPassword,
+  signAccessToken,
   verifyPhoneOtp,
 } = require("../services/auth.service");
 const { HttpError } = require("../utils/httpError");
@@ -100,7 +101,7 @@ const loginPatient = asyncHandler(async (req, res) => {
   const { identifier, password } = validateLogin(req.body);
   const result = await loginWithPassword(identifier, password, resolveTenantId(req), {
     allowedRoles: ["PATIENT"],
-    invalidRoleMessage: "Tai khoan noi bo khong dang nhap tai cong benh nhan",
+    invalidRoleMessage: "Tài khoản nội bộ không đăng nhập tại cổng bệnh nhân",
   });
 
   setScopedAuthCookie(req, res, result.accessToken, "patient");
@@ -116,8 +117,8 @@ const loginInternal = asyncHandler(async (req, res) => {
   const { identifier, password } = validateLogin(req.body);
   const result = await loginWithPassword(identifier, password, resolveTenantId(req), {
     allowedRoles: ["STAFF", "ADMIN", "GOV"],
-    disallowedRoleMessage: "Tai khoan benh nhan khong dang nhap tai cong SSO noi bo",
-    invalidRoleMessage: "Tai khoan nay khong co quyen truy cap cong SSO noi bo",
+    disallowedRoleMessage: "Tài khoản bệnh nhân không đăng nhập tại cổng SSO nội bộ",
+    invalidRoleMessage: "Tài khoản này không có quyền truy cập cổng SSO nội bộ",
   });
 
   setScopedAuthCookie(req, res, result.accessToken, "internal");
@@ -228,8 +229,16 @@ const me = asyncHandler(async (req, res) => {
         .select("code name address phone isActive appointmentCancelCutoffHours")
         .lean()
     : null;
+  const accessToken = signAccessToken({
+    _id: req.user.id,
+    tenantId: req.user.tenantId,
+    role: req.user.role,
+  });
+
+  setScopedAuthCookie(req, res, accessToken, resolveAuthScope(req));
 
   res.json({
+    accessToken,
     user: req.user,
     tenant,
     targetPortal: getPortalUrlByRole(req.user.role),

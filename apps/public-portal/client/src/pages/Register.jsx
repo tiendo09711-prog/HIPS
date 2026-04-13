@@ -338,7 +338,6 @@ export default function Register() {
   return (
     <AuthShell
       title="Tạo tài khoản bệnh nhân"
-      subtitle="Đăng ký theo 3 bước thông tin và 1 bước xác thực số điện thoại."
       footer={<Link to={loginLink}>Đã có tài khoản</Link>}
     >
       {error ? <div className="error-box auth-notice">{error}</div> : null}
