@@ -250,7 +250,7 @@ export default function App() {
     return (
       <div className="center-shell app-shell">
         <Reveal className="card card-loading-state">
-          <div className="loading-box">Đang kiểm tra phiên đăng nhập SSO...</div>
+          <div className="loading-box">Loading GOV...</div>
         </Reveal>
       </div>
     );
