@@ -17,15 +17,14 @@ export default function Footer({ tenant }) {
             <div className="footer-brand">Cổng thông tin {hospitalName}</div>
             <div className="footer-copy">
               Cổng thông tin bệnh viện dành cho người dân, hỗ trợ xem tin tức và các nội dung giới thiệu chung.
-              Những nghiệp vụ cá nhân như đặt lịch, tra cứu lịch nay được chuyển vào Patient Portal sau đăng nhập.
+              Những nghiệp vụ cá nhân như đặt lịch và tra cứu lịch khám được chuyển vào cổng bệnh nhân riêng sau khi đăng nhập.
             </div>
           </div>
 
           <div>
             <div className="footer-title">Liên kết nhanh</div>
             <div className="footer-links">
-              <Link to={buildPatientLoginUrl("/booking")}>Patient Portal</Link>
-              <Link to="/register">Đăng ký tài khoản</Link>
+              <Link to={buildPatientLoginUrl("/booking")}>Đặt lịch khám</Link>
               <Link to="/news">Tin tức bệnh viện</Link>
               <Link to="/departments">Danh sách chuyên khoa</Link>
             </div>

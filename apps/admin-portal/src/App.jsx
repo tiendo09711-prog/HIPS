@@ -14,8 +14,13 @@ import AccountsLayout from "./pages/accounts/AccountsLayout.jsx";
 import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
 import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
 import GovAccountsPage from "./pages/accounts/GovAccountsPage.jsx";
-import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
-import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
+import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
+import {
+  clearStoredAccessToken,
+  consumeAccessTokenFromHash,
+  getStoredAccessToken,
+  storeAccessToken,
+} from "./auth/tokenStorage.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -111,14 +116,19 @@ export default function App() {
         consumeAccessTokenFromHash();
         const session = await adminApi.me();
         const currentUser = session?.user;
+        const sessionAccessToken = session?.accessToken || "";
 
         if (!currentUser) {
-          redirectToPublicLogin();
+          redirectToInternalSso();
           return;
         }
 
+        if (sessionAccessToken) {
+          storeAccessToken(sessionAccessToken);
+        }
+
         if (currentUser.role !== "ADMIN") {
-          redirectToRolePortal(currentUser);
+          redirectToRolePortal(currentUser, sessionAccessToken || getStoredAccessToken());
           return;
         }
 
@@ -127,7 +137,7 @@ export default function App() {
         await loadPortalData();
       } catch {
         clearStoredAccessToken();
-        redirectToPublicLogin();
+        redirectToInternalSso();
       } finally {
         if (active) setBooting(false);
       }
@@ -181,7 +191,7 @@ export default function App() {
       await adminApi.logout();
     } finally {
       clearStoredAccessToken();
-      window.location.href = import.meta.env.VITE_PUBLIC_PORTAL_URL || "http://localhost:5173";
+      window.location.href = `${PORTAL_URLS.SSO}/login?loggedOut=1`;
     }
   }
 

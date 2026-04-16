@@ -22,7 +22,7 @@ function trimText(value) {
 function normalizePatientContact(patient = {}) {
   return {
     _id: patient?._id || patient?.id || patient,
-    fullName: trimText(patient?.fullName) || "Benh nhan",
+    fullName: trimText(patient?.fullName) || "Bệnh nhân",
     phone: trimText(patient?.phone),
     email: trimText(patient?.email).toLowerCase(),
   };
@@ -43,7 +43,7 @@ function formatAppointmentLocation({ appointment = {}, department = null, staff 
   const parts = [];
   if (department?.name) parts.push(department.name);
   if (staff?.fullName) parts.push(`BS ${staff.fullName}`);
-  if (appointment?.bookingCode) parts.push(`ma ${appointment.bookingCode}`);
+  if (appointment?.bookingCode) parts.push(`mã ${appointment.bookingCode}`);
   return parts.join(" | ");
 }
 
@@ -252,9 +252,9 @@ async function ensureAppointmentReminder({ tenantId, patient, appointment, sched
     patient,
     appointmentId: appointment._id,
     type: NOTIFICATION_TYPE.APPOINTMENT_REMINDER,
-    title: "Nhac lich kham",
+    title: "Nhắc lịch khám",
     message: [
-      `Ban co lich hen vao ${formatAppointmentWindow(schedule, appointment)}.`,
+      `Bạn có lịch hẹn vào ${formatAppointmentWindow(schedule, appointment)}.`,
       formatAppointmentLocation({ appointment, department, staff }),
     ]
       .filter(Boolean)
@@ -282,9 +282,9 @@ async function createAppointmentBookedNotifications({
     patient,
     appointmentId: appointment._id,
     type: NOTIFICATION_TYPE.APPOINTMENT_BOOKED,
-    title: "Xac nhan dat lich",
+    title: "Xác nhận đặt lịch",
     message: [
-      `Lich hen da duoc tiep nhan cho ${formatAppointmentWindow(schedule, appointment)}.`,
+      `Lịch hẹn đã được tiếp nhận cho ${formatAppointmentWindow(schedule, appointment)}.`,
       formatAppointmentLocation({ appointment, department, staff }),
     ]
       .filter(Boolean)
@@ -314,7 +314,7 @@ async function createAppointmentCancelledNotification({
   schedule,
   department = null,
   staff = null,
-  actorLabel = "He thong",
+  actorLabel = "Hệ thống",
 }) {
   await cancelPendingAppointmentReminders({
     tenantId,
@@ -327,11 +327,11 @@ async function createAppointmentCancelledNotification({
     patient,
     appointmentId: appointment._id,
     type: NOTIFICATION_TYPE.APPOINTMENT_CANCELLED,
-    title: "Lich hen da bi huy",
+    title: "Lịch hẹn đã bị hủy",
     message: [
-      `Lich hen ${appointment?.bookingCode ? `ma ${appointment.bookingCode} ` : ""}da bi huy.`,
-      `Nguoi thuc hien: ${actorLabel}.`,
-      formatAppointmentWindow(schedule, appointment) ? `Khung hen: ${formatAppointmentWindow(schedule, appointment)}.` : "",
+      `Lịch hẹn ${appointment?.bookingCode ? `mã ${appointment.bookingCode} ` : ""}đã bị hủy.`,
+      `Người thực hiện: ${actorLabel}.`,
+      formatAppointmentWindow(schedule, appointment) ? `Khung hẹn: ${formatAppointmentWindow(schedule, appointment)}.` : "",
       formatAppointmentLocation({ appointment, department, staff }),
     ]
       .filter(Boolean)
@@ -373,11 +373,11 @@ async function createAppointmentScheduleChangedNotifications({
       patient,
       appointmentId: appointment._id,
       type: NOTIFICATION_TYPE.APPOINTMENT_CHANGED,
-      title: "Lich hen da thay doi",
+      title: "Lịch hẹn đã thay đổi",
       message: [
-        oldWindow ? `Lich cu: ${oldWindow}.` : "",
-        newWindow ? `Lich moi: ${newWindow}.` : "",
-        appointment?.bookingCode ? `Ma dat lich: ${appointment.bookingCode}.` : "",
+        oldWindow ? `Lịch cũ: ${oldWindow}.` : "",
+        newWindow ? `Lịch mới: ${newWindow}.` : "",
+        appointment?.bookingCode ? `Mã đặt lịch: ${appointment.bookingCode}.` : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -420,11 +420,11 @@ async function createLabResultReadyNotification({
     appointmentId: appointment?._id || lab?.appointmentId || null,
     labResultId: lab?._id || null,
     type: NOTIFICATION_TYPE.LAB_RESULT_READY,
-    title: "Ket qua xet nghiem da san sang",
+    title: "Kết quả xét nghiệm đã sẵn sàng",
     message: [
-      lab?.orderName || lab?.testGroup ? `Phieu xet nghiem: ${lab.orderName || lab.testGroup}.` : "",
-      formatAppointmentWindow(schedule, appointment || lab) ? `Lich lien quan: ${formatAppointmentWindow(schedule, appointment || lab)}.` : "",
-      lab?.summary ? `Tom tat: ${lab.summary}.` : "",
+      lab?.orderName || lab?.testGroup ? `Phiếu xét nghiệm: ${lab.orderName || lab.testGroup}.` : "",
+      formatAppointmentWindow(schedule, appointment || lab) ? `Lịch liên quan: ${formatAppointmentWindow(schedule, appointment || lab)}.` : "",
+      lab?.summary ? `Tóm tắt: ${lab.summary}.` : "",
     ]
       .filter(Boolean)
       .join(" "),
@@ -450,11 +450,11 @@ async function createPrescriptionReadyNotification({
     appointmentId: appointment?._id || null,
     prescriptionId: prescription?._id || null,
     type: NOTIFICATION_TYPE.PRESCRIPTION_READY,
-    title: "Don thuoc da san sang",
+    title: "Đơn thuốc đã sẵn sàng",
     message: [
-      `Don thuoc da duoc cap phat cho benh nhan ${normalizePatientContact(patient).fullName}.`,
-      formatAppointmentWindow(schedule, appointment || {}) ? `Lich lien quan: ${formatAppointmentWindow(schedule, appointment || {})}.` : "",
-      prescription?.instructionNote ? `Huong dan: ${prescription.instructionNote}.` : "",
+      `Đơn thuốc đã được cấp phát cho bệnh nhân ${normalizePatientContact(patient).fullName}.`,
+      formatAppointmentWindow(schedule, appointment || {}) ? `Lịch liên quan: ${formatAppointmentWindow(schedule, appointment || {})}.` : "",
+      prescription?.instructionNote ? `Hướng dẫn: ${prescription.instructionNote}.` : "",
     ]
       .filter(Boolean)
       .join(" "),

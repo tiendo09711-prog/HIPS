@@ -80,7 +80,7 @@ async function createPatientProfile({
   const payload = {
     tenantId,
     userId,
-    fullName: sanitizeProfileText(fullName) || `Benh nhan ${normalizedPhone.slice(-4)}`,
+    fullName: sanitizeProfileText(fullName) || `Bệnh nhân ${normalizedPhone.slice(-4)}`,
     phone: normalizedPhone,
     email: sanitizeProfileText(email),
     isActive: Boolean(isActive),
@@ -185,7 +185,7 @@ async function linkPatientUserToExistingProfile({
     profile.isActive = true;
 
     if (!sanitizeProfileText(profile.fullName)) {
-      profile.fullName = sanitizeProfileText(fullName) || `Benh nhan ${normalizedPhone.slice(-4)}`;
+      profile.fullName = sanitizeProfileText(fullName) || `Bệnh nhân ${normalizedPhone.slice(-4)}`;
     }
 
     if (!sanitizeProfileText(profile.email)) {

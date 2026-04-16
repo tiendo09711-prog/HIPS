@@ -4,8 +4,9 @@ import { patientApi } from "./api/patientApi.js";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import ScrollToTop from "./components/ScrollToTop.jsx";
-import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
+import { buildPatientAuthUrl } from "./auth/navigation.js";
 import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
+import { translateAuthMessage } from "./auth/messages.js";
 import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
@@ -16,7 +17,10 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
 import BookingPage from "./pages/BookingPage.jsx";
 import BookingCheckoutPage from "./pages/BookingCheckoutPage.jsx";
-import { PORTAL_URLS } from "./auth/navigation.js";
+import LoginPage from "./pages/auth/LoginPage.jsx";
+import RegisterPage from "./pages/auth/RegisterPage.jsx";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
+import { normalizeNextPath } from "./auth/nextPath.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -188,11 +192,23 @@ function normalizeTenantSettings(item) {
   };
 }
 
+function shouldSurfaceAuthError(message) {
+  const normalizedMessage = String(message || "").trim().toLowerCase();
+  if (!normalizedMessage) return false;
+
+  return ![
+    "missing authentication token",
+    "invalid or expired token",
+    "request failed",
+  ].includes(normalizedMessage);
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [authError, setAuthError] = useState("");
   const [data, setData] = useState({
     tenantSettings: normalizeTenantSettings(),
     profile: null,
@@ -214,23 +230,21 @@ export default function App() {
         const session = await patientApi.me();
         const currentUser = session?.user;
 
-        if (!currentUser) {
-          redirectToPublicLogin();
-          return;
-        }
-
-        if (currentUser.role !== "PATIENT") {
-          redirectToRolePortal(currentUser);
-          return;
+        if (!currentUser || currentUser.role !== "PATIENT") {
+          throw new Error("Tài khoản này không dùng cho cổng bệnh nhân.");
         }
 
         if (!active) return;
         setUser(currentUser);
+        setAuthError("");
         setData((prev) => ({ ...prev, tenantSettings: normalizeTenantSettings(session?.tenant) }));
         await loadPortalData();
-      } catch {
+      } catch (err) {
         clearStoredAccessToken();
-        redirectToPublicLogin();
+        if (active) {
+          setUser(null);
+          setAuthError(shouldSurfaceAuthError(err?.message) ? translateAuthMessage(err.message, err.message) : "");
+        }
       } finally {
         if (active) setBooting(false);
       }
@@ -281,7 +295,7 @@ export default function App() {
       await patientApi.logout();
     } finally {
       clearStoredAccessToken();
-      window.location.href = PORTAL_URLS.PUBLIC;
+      window.location.href = buildPatientAuthUrl("/");
     }
   }
 
@@ -374,20 +388,32 @@ export default function App() {
     }));
   }
 
+  const nextPath = normalizeNextPath(`${window.location.pathname}${window.location.search}`, "/");
+  const authLoginPath = `/auth/login${nextPath && nextPath !== "/" ? `?next=${encodeURIComponent(nextPath)}` : ""}`;
+
   if (booting) {
     return (
       <>
         <ScrollToTop />
-        <div className="loading-box">Loading Patient...</div>
+        <div className="loading-box">Đang tải cổng bệnh nhân...</div>
       </>
     );
   }
 
   if (!user) {
     return (
-      <>
+      <div className="app-shell auth-app-shell">
         <ScrollToTop />
-      </>
+        <main className="container main-space auth-main-space">
+          <Routes>
+            <Route path="/auth/login" element={<LoginPage />} />
+            <Route path="/auth/register" element={<RegisterPage />} />
+            <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="*" element={<Navigate to={authLoginPath} replace />} />
+          </Routes>
+          {authError ? <div className="auth-inline-error">{authError}</div> : null}
+        </main>
+      </div>
     );
   }
 

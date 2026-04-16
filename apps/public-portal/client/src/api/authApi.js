@@ -25,10 +25,10 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function login(emailOrUsername, password) {
+export function login(identifier, password) {
   return request("/auth/login", {
     method: "POST",
-    body: JSON.stringify({ emailOrUsername, password }),
+    body: JSON.stringify({ identifier, password }),
   });
 }
 
@@ -48,6 +48,17 @@ export function requestOtp(payload) {
 
 export function verifyOtp(payload) {
   return request("/auth/otp/verify", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function checkUsernameAvailability(username) {
+  return request(`/auth/username-availability?username=${encodeURIComponent(username)}`);
+}
+
+export function resetPassword(payload) {
+  return request("/auth/reset-password", {
     method: "POST",
     body: JSON.stringify(payload),
   });

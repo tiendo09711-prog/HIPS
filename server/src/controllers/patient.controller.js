@@ -537,7 +537,7 @@ const cancelMyAppointment = asyncHandler(async (req, res) => {
     patient: profile,
     appointment,
     schedule,
-    actorLabel: "Benh nhan",
+    actorLabel: "Bệnh nhân",
   });
 
   res.json({ item: appointment });
@@ -660,7 +660,7 @@ const payMyPayment = asyncHandler(async (req, res) => {
   const dueAmount = invoiceView.depositDue;
 
   if (dueAmount <= 0) {
-    throw new HttpError(409, "Khoan thanh toan con lai sau kham do thu ngan xu ly tren staff portal");
+    throw new HttpError(409, "Khoản thanh toán còn lại sau khám do thu ngân xử lý trên staff portal");
   }
 
   const amount = requestedAmount > 0 ? Math.min(requestedAmount, dueAmount) : dueAmount;

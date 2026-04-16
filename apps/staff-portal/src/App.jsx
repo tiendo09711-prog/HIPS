@@ -13,8 +13,13 @@ import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
-import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
-import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
+import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
+import {
+  clearStoredAccessToken,
+  consumeAccessTokenFromHash,
+  getStoredAccessToken,
+  storeAccessToken,
+} from "./auth/tokenStorage.js";
 import { getStaffCapabilities } from "./utils/staffAccess.js";
 
 function toDateText(input) {
@@ -144,14 +149,19 @@ export default function App() {
         consumeAccessTokenFromHash();
         const session = await staffApi.me();
         const currentUser = session?.user;
+        const sessionAccessToken = session?.accessToken || "";
 
         if (!currentUser) {
-          redirectToPublicLogin();
+          redirectToInternalSso();
           return;
         }
 
+        if (sessionAccessToken) {
+          storeAccessToken(sessionAccessToken);
+        }
+
         if (currentUser.role !== "STAFF") {
-          redirectToRolePortal(currentUser);
+          redirectToRolePortal(currentUser, sessionAccessToken || getStoredAccessToken());
           return;
         }
 
@@ -161,7 +171,7 @@ export default function App() {
         await loadPortalData();
       } catch {
         clearStoredAccessToken();
-        redirectToPublicLogin();
+        redirectToInternalSso();
       } finally {
         if (active) setBooting(false);
       }
@@ -211,7 +221,7 @@ export default function App() {
       await staffApi.logout();
     } finally {
       clearStoredAccessToken();
-      window.location.href = import.meta.env.VITE_PUBLIC_PORTAL_URL || "http://localhost:5173";
+      window.location.href = `${PORTAL_URLS.SSO}/login?loggedOut=1`;
     }
   }
 

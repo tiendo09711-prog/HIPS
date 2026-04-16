@@ -3,5 +3,8 @@ import react from "@vitejs/plugin-react-swc";
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 5177 },
+  server: {
+    port: 5177,
+    strictPort: true,
+  },
 });

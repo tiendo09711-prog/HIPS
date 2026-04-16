@@ -6,7 +6,7 @@ const AuthOtpSchema = new mongoose.Schema(
     phone: { type: String, required: true, trim: true, index: true },
     purpose: {
       type: String,
-      enum: ["PUBLIC_BOOKING"],
+      enum: ["PUBLIC_BOOKING", "PATIENT_REGISTER"],
       default: "PUBLIC_BOOKING",
       index: true,
     },

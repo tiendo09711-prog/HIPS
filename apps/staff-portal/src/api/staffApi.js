@@ -22,6 +22,7 @@ async function request(path, options = {}, query = {}) {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "x-auth-scope": "internal",
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(options.headers || {}),
     },

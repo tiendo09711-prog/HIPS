@@ -4,6 +4,7 @@ export const PORTAL_URLS = {
   STAFF: import.meta.env.VITE_STAFF_PORTAL_URL || "http://localhost:5175",
   ADMIN: import.meta.env.VITE_ADMIN_PORTAL_URL || "http://localhost:5176",
   GOV: import.meta.env.VITE_GOV_PORTAL_URL || "http://localhost:5177",
+  SSO: import.meta.env.VITE_SSO_PORTAL_URL || "http://localhost:5178",
 };
 
 export function buildPatientPortalUrl(path = "/") {
@@ -11,9 +12,10 @@ export function buildPatientPortalUrl(path = "/") {
 }
 
 export function buildPatientLoginUrl(path = "/") {
-  const url = new URL("/login", PORTAL_URLS.PUBLIC);
-  url.searchParams.set("returnTo", buildPatientPortalUrl(path));
-  return `${url.pathname}${url.search}`;
+  const nextUrl = new URL(path, PORTAL_URLS.PATIENT);
+  const url = new URL("/auth/login", PORTAL_URLS.PATIENT);
+  url.searchParams.set("next", `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+  return url.toString();
 }
 
 export function attachAccessToken(url, accessToken) {

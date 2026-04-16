@@ -9,8 +9,13 @@ import ReportsPage from "./pages/ReportsPage.jsx";
 import EpidemicPage from "./pages/EpidemicPage.jsx";
 import ExportsPage from "./pages/ExportsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
-import { redirectToPublicLogin, redirectToRolePortal } from "./auth/navigation.js";
-import { clearStoredAccessToken, consumeAccessTokenFromHash } from "./auth/tokenStorage.js";
+import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
+import {
+  clearStoredAccessToken,
+  consumeAccessTokenFromHash,
+  getStoredAccessToken,
+  storeAccessToken,
+} from "./auth/tokenStorage.js";
 
 function toDateText(input) {
   if (!input) return "";
@@ -106,14 +111,19 @@ export default function App() {
         consumeAccessTokenFromHash();
         const session = await govApi.me();
         const currentUser = session?.user;
+        const sessionAccessToken = session?.accessToken || "";
 
         if (!currentUser) {
-          redirectToPublicLogin();
+          redirectToInternalSso();
           return;
         }
 
+        if (sessionAccessToken) {
+          storeAccessToken(sessionAccessToken);
+        }
+
         if (currentUser.role !== "GOV") {
-          redirectToRolePortal(currentUser);
+          redirectToRolePortal(currentUser, sessionAccessToken || getStoredAccessToken());
           return;
         }
 
@@ -123,7 +133,7 @@ export default function App() {
         await loadPortalData();
       } catch {
         clearStoredAccessToken();
-        redirectToPublicLogin();
+        redirectToInternalSso();
       } finally {
         if (active) setBooting(false);
       }
@@ -212,7 +222,7 @@ export default function App() {
       await govApi.logout();
     } finally {
       clearStoredAccessToken();
-      window.location.href = import.meta.env.VITE_PUBLIC_PORTAL_URL || "http://localhost:5173";
+      window.location.href = `${PORTAL_URLS.SSO}/login?loggedOut=1`;
     }
   }
 

@@ -1,14 +1,15 @@
 const { HttpError } = require("../utils/httpError");
 
 function validateLogin(body) {
-  const { emailOrUsername, password } = body || {};
-  if (!emailOrUsername || typeof emailOrUsername !== "string") {
-    throw new HttpError(400, "emailOrUsername is required");
+  const identifier = body?.identifier ?? body?.emailOrUsername;
+  const { password } = body || {};
+  if (!identifier || typeof identifier !== "string") {
+    throw new HttpError(400, "identifier is required");
   }
   if (!password || typeof password !== "string") {
     throw new HttpError(400, "password is required");
   }
-  return { emailOrUsername: emailOrUsername.trim(), password };
+  return { identifier: identifier.trim(), password };
 }
 
 function validateRegister(body) {
@@ -20,6 +21,11 @@ function validateRegister(body) {
     identityNo,
     username = "",
     password,
+    gender = "",
+    dob = "",
+    currentResidence = {},
+    otpVerificationId = "",
+    autoLogin = false,
     healthInsurance = {},
   } = body || {};
 
@@ -38,11 +44,11 @@ function validateRegister(body) {
   if (!identityNo || typeof identityNo !== "string") {
     throw new HttpError(400, "identityNo is required");
   }
+  if (!username || typeof username !== "string") {
+    throw new HttpError(400, "username is required");
+  }
   if (!healthInsurance?.cardNumber || typeof healthInsurance.cardNumber !== "string") {
     throw new HttpError(400, "healthInsurance.cardNumber is required");
-  }
-  if (!healthInsurance?.initialRegistrationPlace && !healthInsurance?.initialRegistrationWardName) {
-    throw new HttpError(400, "healthInsurance.initialRegistrationPlace is required");
   }
   if (!password || typeof password !== "string") {
     throw new HttpError(400, "password is required");
@@ -56,6 +62,17 @@ function validateRegister(body) {
     identityNo: identityNo.trim(),
     identityDocument: String(body?.identityDocument || "").trim(),
     username: String(username || "").trim(),
+    gender: String(gender || "").trim(),
+    dob: String(dob || "").trim(),
+    currentResidence: {
+      provinceCode: String(currentResidence?.provinceCode || "").trim(),
+      provinceName: String(currentResidence?.provinceName || "").trim(),
+      wardCode: String(currentResidence?.wardCode || "").trim(),
+      wardName: String(currentResidence?.wardName || "").trim(),
+      houseNumber: String(currentResidence?.houseNumber || "").trim(),
+    },
+    otpVerificationId: String(otpVerificationId || "").trim(),
+    autoLogin: Boolean(autoLogin),
     password,
     healthInsurance: {
       insuranceObject: String(healthInsurance?.insuranceObject || "").trim(),
@@ -66,6 +83,57 @@ function validateRegister(body) {
       benefitLevel: String(healthInsurance?.benefitLevel || "").trim(),
       referralPaper: String(healthInsurance?.referralPaper || "").trim(),
     },
+  };
+}
+
+function validateUsernameAvailability(query) {
+  const username = query?.username;
+  if (!username || typeof username !== "string") {
+    throw new HttpError(400, "username is required");
+  }
+
+  return {
+    username: username.trim(),
+  };
+}
+
+function validateRegistrationAvailability(query) {
+  const { email, phone, identityNo, username } = query || {};
+
+  if (
+    email === undefined &&
+    phone === undefined &&
+    identityNo === undefined &&
+    username === undefined
+  ) {
+    throw new HttpError(400, "at least one registration field is required");
+  }
+
+  return {
+    email: typeof email === "string" ? email.trim() : "",
+    phone: typeof phone === "string" ? phone.trim() : "",
+    identityNo: typeof identityNo === "string" ? identityNo.trim() : "",
+    username: typeof username === "string" ? username.trim() : "",
+  };
+}
+
+function validateResetPassword(body) {
+  const { phone, identityNo, password } = body || {};
+
+  if (!phone || typeof phone !== "string") {
+    throw new HttpError(400, "phone is required");
+  }
+  if (!identityNo || typeof identityNo !== "string") {
+    throw new HttpError(400, "identityNo is required");
+  }
+  if (!password || typeof password !== "string") {
+    throw new HttpError(400, "password is required");
+  }
+
+  return {
+    phone: phone.trim(),
+    identityNo: identityNo.trim(),
+    password,
   };
 }
 
@@ -103,7 +171,10 @@ function validateOtpVerification(body) {
 
 module.exports = {
   validateLogin,
+  validateRegistrationAvailability,
   validateOtpRequest,
   validateOtpVerification,
   validateRegister,
+  validateResetPassword,
+  validateUsernameAvailability,
 };
