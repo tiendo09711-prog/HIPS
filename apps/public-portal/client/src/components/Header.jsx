@@ -119,21 +119,6 @@ export default function Header({ tenant }) {
               </NavLink>
             ))}
           </div>
-
-          <div className="public-nav-links public-nav-cta-links">
-            <NavLink
-              to="/register"
-              className={({ isActive }) => `public-nav-link${isActive ? " active" : ""}`}
-            >
-              Đăng ký
-            </NavLink>
-            <NavLink
-              to="/login"
-              className={({ isActive }) => `public-nav-link public-nav-link-accent${isActive ? " active" : ""}`}
-            >
-              Đăng nhập
-            </NavLink>
-          </div>
         </nav>
       </div>
     </header>

@@ -1,4 +1,4 @@
-const TOKEN_KEY = "hips_access_token";
+const TOKEN_KEY = "hips_patient_access_token";
 
 export function getStoredAccessToken() {
   try {

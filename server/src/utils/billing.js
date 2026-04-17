@@ -302,14 +302,14 @@ async function syncAppointmentBilling({
   patientId,
   appointmentId,
   encounterId = null,
-  appointmentLabel = "Phi kham",
+  appointmentLabel = "Phí khám",
   rescheduleFeeCount = 0,
 }) {
   const invoice = await ensureInvoiceForAppointment({ tenantId, patientId, appointmentId, encounterId });
   upsertBillingItem(invoice, {
     itemType: "DEPOSIT",
-    title: "Dat coc giu cho",
-    description: `Dat coc lich hen ${appointmentLabel}`.trim(),
+    title: "Đặt cọc giữ chỗ",
+    description: `Đặt cọc lịch hẹn ${appointmentLabel}`.trim(),
     quantity: 1,
     unitPrice: BILLING_DEFAULTS.bookingDeposit,
     amount: BILLING_DEFAULTS.bookingDeposit,
@@ -320,8 +320,8 @@ async function syncAppointmentBilling({
   });
   upsertBillingItem(invoice, {
     itemType: "EXAM",
-    title: "Tien kham du kien",
-    description: `Tien kham cho lich hen ${appointmentLabel}`.trim(),
+    title: "Tiền khám dự kiến",
+    description: `Tiền khám cho lịch hẹn ${appointmentLabel}`.trim(),
     quantity: 1,
     unitPrice: BILLING_DEFAULTS.consultationFee,
     amount: BILLING_DEFAULTS.consultationFee,
@@ -334,8 +334,8 @@ async function syncAppointmentBilling({
   for (let index = 1; index <= Number(rescheduleFeeCount || 0); index += 1) {
     upsertBillingItem(invoice, {
       itemType: "DEPOSIT",
-      title: `Phi doi lich lan ${index}`,
-      description: `Phi doi lich cho ${appointmentLabel}`.trim(),
+      title: `Phí đổi lịch lần ${index}`,
+      description: `Phí đổi lịch cho ${appointmentLabel}`.trim(),
       quantity: 1,
       unitPrice: BILLING_DEFAULTS.rescheduleFee,
       amount: BILLING_DEFAULTS.rescheduleFee,
@@ -370,8 +370,8 @@ async function syncLabBilling({ tenantId, patientId, appointmentId, encounterId 
   const pricing = getLabChargeAmount(lab);
   upsertBillingItem(invoice, {
     itemType: "LAB",
-    title: lab.orderName || lab.testGroup || "Xet nghiem",
-    description: lab.indication || lab.note || "Chi phi xet nghiem",
+    title: lab.orderName || lab.testGroup || "Xét nghiệm",
+    description: lab.indication || lab.note || "Chi phí xét nghiệm",
     quantity: pricing.quantity,
     unitPrice: pricing.unitPrice,
     amount: pricing.amount,
@@ -414,7 +414,7 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
     const pricing = getMedicationCharge(medication);
     upsertBillingItem(invoice, {
       itemType: "MEDICATION",
-      title: medication.drugName || medication.drugCode || `Thuoc ${index + 1}`,
+      title: medication.drugName || medication.drugCode || `Thuốc ${index + 1}`,
       description: [medication.frequency, medication.note].filter(Boolean).join(" - "),
       quantity: pricing.quantity,
       unitPrice: pricing.unitPrice,
@@ -460,7 +460,7 @@ async function syncCashierAdjustmentBilling({
     const amount = roundMoney(adjustment.amount);
     if (amount <= 0) return;
 
-    const title = String(adjustment.title || "").trim() || `Chi phi phat sinh ${index + 1}`;
+    const title = String(adjustment.title || "").trim() || `Chi phí phát sinh ${index + 1}`;
     const description = String(adjustment.description || "").trim();
     const sourceKey =
       String(adjustment.sourceKey || "").trim() ||

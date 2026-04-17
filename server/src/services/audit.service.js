@@ -3,16 +3,16 @@ const { HttpError } = require("../utils/httpError");
 const { AuditLog } = require("../models/AuditLog");
 
 const MEDICAL_RECORD_FIELD_LABELS = [
-  { field: "chiefComplaint", label: "Ly do kham" },
-  { field: "diagnosis.code", label: "Ma chan doan" },
-  { field: "diagnosis.name", label: "Ten chan doan" },
-  { field: "clinicalNotes", label: "Ghi chu lam sang" },
-  { field: "vitalSigns.bp", label: "Huyet ap" },
-  { field: "vitalSigns.pulse", label: "Mach" },
-  { field: "vitalSigns.temp", label: "Nhiet do" },
+  { field: "chiefComplaint", label: "Lý do khám" },
+  { field: "diagnosis.code", label: "Mã chẩn đoán" },
+  { field: "diagnosis.name", label: "Tên chẩn đoán" },
+  { field: "clinicalNotes", label: "Ghi chú lâm sàng" },
+  { field: "vitalSigns.bp", label: "Huyết áp" },
+  { field: "vitalSigns.pulse", label: "Mạch" },
+  { field: "vitalSigns.temp", label: "Nhiệt độ" },
   { field: "vitalSigns.spo2", label: "SpO2" },
-  { field: "vitalSigns.weight", label: "Can nang" },
-  { field: "attachments", label: "Dinh kem" },
+  { field: "vitalSigns.weight", label: "Cân nặng" },
+  { field: "attachments", label: "Đính kèm" },
 ];
 
 function toObjectId(value) {
@@ -72,16 +72,16 @@ function buildMedicalRecordChanges(previousSnapshot, nextSnapshot) {
 function buildMedicalRecordAuditSummary({ action, changes = [], revision = 0 }) {
   if (action === "MEDICAL_RECORD_CREATED") {
     if (changes.length === 0) {
-      return `Khoi tao benh an lan ${revision} chua co noi dung nghiep vu.`;
+      return `Khởi tạo bệnh án lần ${revision} chưa có nội dung nghiệp vụ.`;
     }
-    return `Khoi tao benh an lan ${revision} voi ${changes.length} truong du lieu.`;
+    return `Khởi tạo bệnh án lần ${revision} với ${changes.length} trường dữ liệu.`;
   }
 
   if (changes.length === 0) {
-    return `Luu benh an lan ${revision} khong thay doi du lieu nghiep vu.`;
+    return `Lưu bệnh án lần ${revision} không thay đổi dữ liệu nghiệp vụ.`;
   }
 
-  return `Cap nhat benh an lan ${revision}: ${changes.length} truong thay doi.`;
+  return `Cập nhật bệnh án lần ${revision}: ${changes.length} trường thay đổi.`;
 }
 
 function getClientIp(req) {

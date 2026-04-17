@@ -146,7 +146,7 @@ export default function Home({ tenant }) {
     },
     {
       title: "Đặt lịch khám",
-      description: "Đăng nhập patient portal để tra cứu slot và đặt lịch riêng tư",
+      description: "Đi qua màn hình đăng nhập bệnh nhân để tra cứu slot và đặt lịch riêng tư",
       to: buildPatientLoginUrl("/booking"),
       icon: <CalendarIcon />,
     },
@@ -177,13 +177,13 @@ export default function Home({ tenant }) {
                 Trí đức, chuyên tâm, chăm sóc sức khỏe toàn diện cho mọi gia đình.
               </h1>
               <p className="home-hero-description">
-                Kết nối nhanh với bệnh viện, theo dõi bản tin y khoa, tìm chuyên khoa phù hợp và chuyển
-                sang patient portal để đặt lịch khám trực tuyến an toàn, riêng tư.
+                Kết nối nhanh với bệnh viện, theo dõi bản tin y khoa, tìm chuyên khoa phù hợp và đi vào
+                luồng đăng nhập bệnh nhân riêng khi cần đặt lịch khám trực tuyến.
               </p>
 
               <div className="home-hero-actions">
                 <Link className="btn home-cta-primary" to={buildPatientLoginUrl("/booking")}>
-                  Vào patient portal
+                  Đặt lịch khám
                 </Link>
                 <Link className="btn home-cta-secondary" to="/news">
                   Xem bản tin mới

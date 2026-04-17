@@ -4,15 +4,27 @@ export const PORTAL_URLS = {
   STAFF: import.meta.env.VITE_STAFF_PORTAL_URL || "http://localhost:5175",
   ADMIN: import.meta.env.VITE_ADMIN_PORTAL_URL || "http://localhost:5176",
   GOV: import.meta.env.VITE_GOV_PORTAL_URL || "http://localhost:5177",
+  SSO: import.meta.env.VITE_SSO_PORTAL_URL || "http://localhost:5178",
 };
 
-export function redirectToPublicLogin() {
+function attachAccessToken(url, accessToken) {
+  if (!url || !accessToken) return url;
+
+  const nextUrl = new URL(url);
+  const hashParams = new URLSearchParams(nextUrl.hash.startsWith("#") ? nextUrl.hash.slice(1) : nextUrl.hash);
+  hashParams.set("accessToken", accessToken);
+  nextUrl.hash = hashParams.toString();
+  return nextUrl.toString();
+}
+
+export function redirectToInternalSso() {
   const current = `${window.location.origin}${window.location.pathname}${window.location.search}`;
-  const url = new URL(`${PORTAL_URLS.PUBLIC}/login`);
+  const url = new URL("/login", PORTAL_URLS.SSO);
   url.searchParams.set("returnTo", current);
   window.location.href = url.toString();
 }
 
-export function redirectToRolePortal(user) {
-  window.location.href = PORTAL_URLS[user?.role] || PORTAL_URLS.PUBLIC;
+export function redirectToRolePortal(user, accessToken = "") {
+  const destination = PORTAL_URLS[user?.role] || PORTAL_URLS.SSO;
+  window.location.href = attachAccessToken(destination, accessToken);
 }

@@ -315,11 +315,11 @@ async function createExportSyncLog({
   const requestId = generateRequestId("sync");
   const status = count > 0 ? "SUCCESS" : "FAILED";
   const finishedAt = new Date();
-  const errorMessage = count > 0 ? "" : "Khong co du lieu de gui lien thong cho dataset nay.";
+  const errorMessage = count > 0 ? "" : "Không có dữ liệu để gửi liên thông cho dataset này.";
   const message =
     count > 0
       ? `Da tao goi lien thong ${dataset} voi ${count} ban ghi.`
-      : `Gui lien thong ${dataset} that bai do khong co ban ghi.`;
+      : `Gửi liên thông ${dataset} thất bại do không có bản ghi.`;
 
   const item = await SyncLog.create({
     tenantId,
