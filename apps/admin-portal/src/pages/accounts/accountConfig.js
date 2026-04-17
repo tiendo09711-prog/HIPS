@@ -1,10 +1,10 @@
 export const STAFF_TYPE_OPTIONS = [
   { value: "DOCTOR", label: "Bác sỹ", accountHint: "doctor01", staffCodePrefix: "DT" },
   { value: "NURSE", label: "Điều dưỡng", accountHint: "nurse01", staffCodePrefix: "NE" },
-  { value: "TECH", label: "Kỹ thuật viên", accountHint: "tech01", staffCodePrefix: "TE" },
-  { value: "PHARMACIST", label: "Dược sỹ", accountHint: "pharm01", staffCodePrefix: "PH" },
   { value: "CASHIER", label: "Thu ngân", accountHint: "cashier01", staffCodePrefix: "CS" },
 ];
+
+export const STAFF_TYPE_CREATION_OPTIONS = STAFF_TYPE_OPTIONS;
 
 export function getStaffTypeLabel(value) {
   return STAFF_TYPE_OPTIONS.find((item) => item.value === value)?.label || "Bác sỹ";

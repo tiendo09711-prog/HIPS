@@ -8,8 +8,7 @@ const emptyForm = {
   staffId: "",
   departmentId: "",
   dateInput: "",
-  status: "OPEN",
-  slotsText: "08:00-09:00|10|0\n09:00-10:00|10|0",
+  slotsText: "08:00-09:00|10|0",
 };
 
 const TIME_OPTIONS = Array.from({ length: 32 }, (_, index) => {
@@ -45,7 +44,7 @@ function parseSlotsText(text = "") {
       });
     });
 
-  return rows.length ? rows : [createSlotRow(), createSlotRow({ startTime: "09:00", endTime: "10:00" })];
+  return rows.length ? rows : [createSlotRow()];
 }
 
 function serializeSlots(rows = []) {
@@ -166,6 +165,12 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
 
   const openCount = useMemo(() => items.filter((item) => item.status === "OPEN").length, [items]);
   const totalSlots = useMemo(() => items.reduce((sum, item) => sum + countSlots(item.slotsText), 0), [items]);
+  const filteredDoctors = useMemo(() => {
+    return doctors.filter((item) => {
+      const doctorDepartmentId = item.departmentId?._id || item.departmentId || "";
+      return form.departmentId ? String(doctorDepartmentId) === String(form.departmentId) : false;
+    });
+  }, [doctors, form.departmentId]);
 
   function syncSlotRows(nextRows) {
     setSlotRows(nextRows);
@@ -229,7 +234,6 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
       staffId: item.staffId?._id || item.staffId || "",
       departmentId: item.departmentId?._id || item.departmentId || "",
       dateInput: item.dateInput || "",
-      status: item.status || "OPEN",
       slotsText: item.slotsText || "",
     });
     setSlotRows(parseSlotsText(item.slotsText || ""));
@@ -316,25 +320,30 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
             <Card
               title="Biểu mẫu lịch khám"
               subtitle={editingId ? "Đang chỉnh sửa lịch khám" : undefined}
-              actions={<span className="admin-summary-tag">{form.status}</span>}
             >
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
-                    <label>Bác sĩ</label>
-                    <select value={form.staffId} onChange={(e) => setForm((p) => ({ ...p, staffId: e.target.value }))}>
-                      <option value="">Chọn bác sĩ</option>
-                      {doctors.map((item) => (
-                        <option key={item._id} value={item._id}>
-                          {item.fullName}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label>Khoa/phòng</label>
-                    <select value={form.departmentId} onChange={(e) => setForm((p) => ({ ...p, departmentId: e.target.value }))}>
-                      <option value="">Chọn khoa/phòng</option>
+                    <label>Khoa</label>
+                    <select
+                      value={form.departmentId}
+                      onChange={(e) => {
+                        const nextDepartmentId = e.target.value;
+                        setForm((prev) => {
+                          const nextDoctors = doctors.filter((item) => {
+                            const doctorDepartmentId = item.departmentId?._id || item.departmentId || "";
+                            return nextDepartmentId ? String(doctorDepartmentId) === String(nextDepartmentId) : false;
+                          });
+                          const keepStaff = nextDoctors.some((item) => item._id === prev.staffId);
+                          return {
+                            ...prev,
+                            departmentId: nextDepartmentId,
+                            staffId: keepStaff ? prev.staffId : "",
+                          };
+                        });
+                      }}
+                    >
+                      <option value="">Chọn khoa</option>
                       {departments.map((item) => (
                         <option key={item._id} value={item._id}>
                           {item.name}
@@ -343,15 +352,23 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                     </select>
                   </div>
                   <div>
-                    <label>Ngày</label>
-                    <input type="date" value={form.dateInput} onChange={(e) => setForm((p) => ({ ...p, dateInput: e.target.value }))} />
+                    <label>Bác sĩ</label>
+                    <select
+                      value={form.staffId}
+                      disabled={!form.departmentId}
+                      onChange={(e) => setForm((p) => ({ ...p, staffId: e.target.value }))}
+                    >
+                      <option value="">{form.departmentId ? "Chọn bác sĩ" : "Chọn khoa trước"}</option>
+                      {filteredDoctors.map((item) => (
+                        <option key={item._id} value={item._id}>
+                          {item.fullName}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
-                    <label>Trạng thái</label>
-                    <select value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}>
-                      <option value="OPEN">OPEN</option>
-                      <option value="CLOSED">CLOSED</option>
-                    </select>
+                    <label>Ngày</label>
+                    <input type="date" value={form.dateInput} onChange={(e) => setForm((p) => ({ ...p, dateInput: e.target.value }))} />
                   </div>
                 </div>
 
@@ -452,7 +469,7 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                       <div className="admin-collapsible-title">{item.dateInput || "-"}</div>
                       <div className="admin-collapsible-meta">
                         <span>{item.staffId?.fullName || "Chưa có bác sĩ"}</span>
-                        <span>{item.departmentId?.name || "Chưa có khoa/phòng"}</span>
+                        <span>{item.departmentId?.name || "Chưa có khoa"}</span>
                         <span>{countSlots(item.slotsText)} slots</span>
                         <span>{item.appointments?.length || 0} lượt hẹn</span>
                         {item.appointments?.length ? <span>{summarizeAppointmentStatuses(item.appointments)}</span> : null}
@@ -475,7 +492,7 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                         <div className="admin-detail-value">{item.staffId?.fullName || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Khoa/phòng</div>
+                        <div className="admin-detail-label">Khoa</div>
                         <div className="admin-detail-value">{item.departmentId?.name || "-"}</div>
                       </div>
                       <div className="admin-detail-block">

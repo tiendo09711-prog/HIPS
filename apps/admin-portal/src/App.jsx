@@ -159,7 +159,7 @@ export default function App() {
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,TECH,PHARMACIST,CASHIER" }),
+          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER" }),
           adminApi.getSchedules(),
           adminApi.getNews(),
           adminApi.getAuditLogs({ limit: 50 }),
@@ -216,7 +216,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,TECH,PHARMACIST,CASHIER" });
+      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER" });
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
