@@ -93,9 +93,10 @@ function updateUser(id, payload) {
   });
 }
 
-function deleteUser(id) {
+function deleteUser(id, payload = {}) {
   return request(`/admin/users/${id}`, {
     method: "DELETE",
+    body: JSON.stringify(payload),
   });
 }
 
@@ -141,9 +142,10 @@ function updateDoctor(id, payload) {
   });
 }
 
-function deleteDoctor(id) {
+function deleteDoctor(id, payload = {}) {
   return request(`/admin/doctors/${id}`, {
     method: "DELETE",
+    body: JSON.stringify(payload),
   });
 }
 

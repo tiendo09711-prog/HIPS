@@ -19,6 +19,7 @@ const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
 const { AuditLog } = require('../models/AuditLog');
 const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
+const { purgeStaffByProfileId, purgeUserById } = require('../services/adminUserDeletion.service');
 const { serializeInvoice } = require('../utils/billing');
 const { normalizeStaffType, STAFF_TYPE, getStaffCapabilities } = require('../utils/staffCapabilities');
 const { decorateScheduleWithRuntime, getEffectiveScheduleStatus } = require('../utils/scheduleRuntime');
@@ -194,6 +195,42 @@ async function resolveUserPasswordHash(rawPassword) {
     return input;
   }
   return bcrypt.hash(input, 10);
+}
+
+function isBcryptHash(value) {
+  return typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.test(value);
+}
+
+async function passwordMatchesHash(rawPassword, passwordHash) {
+  const input = String(rawPassword || '');
+  if (isBcryptHash(passwordHash)) {
+    return bcrypt.compare(input, passwordHash);
+  }
+  return input === String(passwordHash || '');
+}
+
+async function verifyAdminPasswordForDestructiveAction(req, tenantId) {
+  const adminPassword = String(req.body?.adminPassword || '');
+  if (!adminPassword) {
+    throw new HttpError(400, 'adminPassword is required');
+  }
+
+  const adminUser = await User.findOne({
+    _id: req.user?.id,
+    tenantId,
+    role: 'ADMIN',
+  })
+    .select('_id passwordHash status')
+    .lean();
+
+  if (!adminUser) {
+    throw new HttpError(403, 'Admin account not found');
+  }
+
+  const passwordValid = await passwordMatchesHash(adminPassword, adminUser.passwordHash);
+  if (!passwordValid) {
+    throw new HttpError(403, 'Mat khau admin khong dung');
+  }
 }
 
 async function generateStaffAccount(tenantId, staffType) {
@@ -458,18 +495,9 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
 const adminDeleteDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
-
-  const profile = await StaffProfile.findOne({ _id: id, tenantId }).lean();
-  if (!profile) throw new HttpError(404, 'Staff profile not found');
-
-  const result = await StaffProfile.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, 'Staff profile not found');
-
-  if (profile.userId) {
-    await User.deleteOne({ _id: profile.userId, tenantId });
-  }
-
-  res.json({ ok: true });
+  await verifyAdminPasswordForDestructiveAction(req, tenantId);
+  const summary = await purgeStaffByProfileId({ tenantId, staffProfileId: id });
+  res.json({ ok: true, summary });
 });
 
 const adminListSchedules = asyncHandler(async (req, res) => {
@@ -644,9 +672,9 @@ const adminDeleteUser = asyncHandler(async (req, res) => {
   if (String(id) === String(req.user?.id)) {
     throw new HttpError(400, 'Không thể xoá chính tài khoản admin đang đăng nhập');
   }
-  const result = await User.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, 'User not found');
-  res.json({ ok: true });
+  await verifyAdminPasswordForDestructiveAction(req, tenantId);
+  const summary = await purgeUserById({ tenantId, userId: id });
+  res.json({ ok: true, summary });
 });
 
 const adminGetSettings = asyncHandler(async (req, res) => {
