@@ -3,15 +3,20 @@ import Card from "../../components/Card.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import Reveal from "../../components/Reveal.jsx";
 import StatusBadge from "../../components/StatusBadge.jsx";
+import AccountDeletionCard from "./AccountDeletionCard.jsx";
 
 const emptyCreateForm = { email: "", username: "", status: "ACTIVE" };
 const emptyPasswordForm = { password: "", confirmPassword: "" };
 
-export default function GovAccountsPage({ items, onCreate, onUpdate }) {
+export default function GovAccountsPage({ items, onCreate, onUpdate, onDelete }) {
   const composerRef = useRef(null);
+  const deleteCardRef = useRef(null);
   const [formOpen, setFormOpen] = useState(false);
   const [createForm, setCreateForm] = useState(emptyCreateForm);
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [adminPassword, setAdminPassword] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
   const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -23,6 +28,8 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
 
   function openCreateForm() {
     setSelectedAccount(null);
+    setDeleteTarget(null);
+    setAdminPassword("");
     setMessage("");
     setError("");
     setCreateForm(emptyCreateForm);
@@ -33,6 +40,8 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
   }
 
   function startPasswordReset(item) {
+    setDeleteTarget(null);
+    setAdminPassword("");
     setSelectedAccount(item);
     setPasswordForm(emptyPasswordForm);
     setMessage("");
@@ -42,6 +51,25 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
   function closePasswordReset() {
     setSelectedAccount(null);
     setPasswordForm(emptyPasswordForm);
+    setMessage("");
+    setError("");
+  }
+
+  function startDelete(item) {
+    setSelectedAccount(null);
+    setPasswordForm(emptyPasswordForm);
+    setDeleteTarget(item);
+    setAdminPassword("");
+    setMessage("");
+    setError("");
+    requestAnimationFrame(() => {
+      deleteCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function closeDelete() {
+    setDeleteTarget(null);
+    setAdminPassword("");
     setMessage("");
     setError("");
   }
@@ -57,10 +85,10 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
         password: createForm.username,
         role: "GOV",
       });
-      setMessage(`Đã tạo tài khoản GOV ${createForm.username} với mật khẩu mặc định trùng username.`);
+      setMessage(`Da tao tai khoan GOV ${createForm.username} voi mat khau mac dinh trung username.`);
       resetCreateForm();
     } catch (err) {
-      setError(err.message || "Tạo tài khoản GOV thất bại");
+      setError(err.message || "Tao tai khoan GOV that bai");
     }
   }
 
@@ -72,21 +100,46 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
     if (!selectedAccount?._id) return;
 
     if (!passwordForm.password) {
-      setError("Vui lòng nhập mật khẩu mới.");
+      setError("Vui long nhap mat khau moi.");
       return;
     }
 
     if (passwordForm.password !== passwordForm.confirmPassword) {
-      setError("Mật khẩu xác nhận chưa khớp.");
+      setError("Mat khau xac nhan chua khop.");
       return;
     }
 
     try {
       await onUpdate(selectedAccount._id, { password: passwordForm.password });
-      setMessage(`Đã cập nhật mật khẩu cho ${selectedAccount.username || "tài khoản GOV"}.`);
+      setMessage(`Da cap nhat mat khau cho ${selectedAccount.username || "tai khoan GOV"}.`);
       setPasswordForm(emptyPasswordForm);
     } catch (err) {
-      setError(err.message || "Đổi mật khẩu thất bại");
+      setError(err.message || "Doi mat khau that bai");
+    }
+  }
+
+  async function handleDeleteSubmit(event) {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+
+    if (!deleteTarget?._id) return;
+
+    if (!adminPassword) {
+      setError("Vui long nhap mat khau admin de xac nhan xoa.");
+      return;
+    }
+
+    try {
+      setIsDeleting(true);
+      await onDelete(deleteTarget._id, adminPassword);
+      const deletedUsername = deleteTarget.username || "GOV";
+      closeDelete();
+      setMessage(`Da xoa vinh vien tai khoan ${deletedUsername}.`);
+    } catch (err) {
+      setError(err.message || "Xoa tai khoan GOV that bai");
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -94,19 +147,19 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
     <div className="stack-lg">
       <PageHero
         kicker="Account Center"
-        title="Tài khoản GOV"
+        title="Tai khoan GOV"
         compact
         className="gov-accounts-hero"
         inlineTitleActions
         actions={[
           <button key="new" className="btn primary" type="button" onClick={() => (formOpen ? resetCreateForm() : openCreateForm())}>
-            {formOpen ? "Thu gọn biểu mẫu" : "Tạo tài khoản GOV"}
+            {formOpen ? "Thu gon bieu mau" : "Tao tai khoan GOV"}
           </button>,
         ]}
         asidePanel={false}
         aside={
           <div className="staff-hero-stat staff-hero-stat-featured">
-            <div className="staff-hero-stat-label">Tổng tài khoản GOV</div>
+            <div className="staff-hero-stat-label">Tong tai khoan GOV</div>
             <div className="staff-hero-stat-value">{items.length}</div>
           </div>
         }
@@ -115,7 +168,7 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
       {formOpen ? (
         <Reveal delay={80}>
           <div ref={composerRef}>
-            <Card title="Biểu mẫu tài khoản GOV" actions={<span className="admin-summary-tag">Password = username</span>}>
+            <Card title="Bieu mau tai khoan GOV" actions={<span className="admin-summary-tag">Password = username</span>}>
               <form className="form" onSubmit={handleCreateSubmit}>
                 <div className="grid two-grid">
                   <div>
@@ -133,7 +186,7 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                     />
                   </div>
                   <div>
-                    <label>Trạng thái</label>
+                    <label>Trang thai</label>
                     <select
                       value={createForm.status}
                       onChange={(event) => setCreateForm((prev) => ({ ...prev, status: event.target.value }))}
@@ -145,7 +198,7 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                 </div>
 
                 <div className="admin-form-hint">
-                  Tài khoản GOV mới sẽ dùng <strong>username</strong> làm mật khẩu mặc định, tương tự luồng tạo tài khoản nhân sự.
+                  Tai khoan GOV moi se dung <strong>username</strong> lam mat khau mac dinh, tuong tu luong tao tai khoan nhan su.
                 </div>
 
                 {message ? <div className="success-box">{message}</div> : null}
@@ -153,10 +206,10 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
 
                 <div className="section-actions">
                   <button className="btn primary" type="submit">
-                    Tạo tài khoản GOV
+                    Tao tai khoan GOV
                   </button>
                   <button className="btn" type="button" onClick={resetCreateForm}>
-                    Hủy
+                    Huy
                   </button>
                 </div>
               </form>
@@ -168,13 +221,13 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
       {selectedAccount ? (
         <Reveal delay={110}>
           <Card
-            title="Đổi mật khẩu GOV"
-            subtitle={`Đang hỗ trợ tài khoản ${selectedAccount.username || "-"}${selectedAccount.email ? ` • ${selectedAccount.email}` : ""}`}
+            title="Doi mat khau GOV"
+            subtitle={`Dang ho tro tai khoan ${selectedAccount.username || "-"}${selectedAccount.email ? ` - ${selectedAccount.email}` : ""}`}
           >
             <form className="form" onSubmit={handlePasswordSubmit}>
               <div className="grid two-grid">
                 <div>
-                  <label>Mật khẩu mới</label>
+                  <label>Mat khau moi</label>
                   <input
                     type="password"
                     value={passwordForm.password}
@@ -182,7 +235,7 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                   />
                 </div>
                 <div>
-                  <label>Xác nhận mật khẩu mới</label>
+                  <label>Xac nhan mat khau moi</label>
                   <input
                     type="password"
                     value={passwordForm.confirmPassword}
@@ -201,10 +254,10 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
 
               <div className="section-actions">
                 <button className="btn primary" type="submit">
-                  Lưu mật khẩu mới
+                  Luu mat khau moi
                 </button>
                 <button className="btn" type="button" onClick={closePasswordReset}>
-                  Đóng
+                  Dong
                 </button>
               </div>
             </form>
@@ -212,12 +265,31 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
         </Reveal>
       ) : null}
 
+      {deleteTarget ? (
+        <Reveal delay={125}>
+          <div ref={deleteCardRef}>
+            <AccountDeletionCard
+              title="Xoa tai khoan GOV"
+              subtitle={`Tai khoan ${deleteTarget.username || "-"}${deleteTarget.email ? ` - ${deleteTarget.email}` : ""}`}
+              warning="He thong se xoa cung tai khoan GOV nay va toan bo du lieu lien quan den tai khoan do trong database."
+              adminPassword={adminPassword}
+              error={error}
+              submitting={isDeleting}
+              confirmLabel="Xoa vinh vien"
+              onPasswordChange={setAdminPassword}
+              onCancel={closeDelete}
+              onSubmit={handleDeleteSubmit}
+            />
+          </div>
+        </Reveal>
+      ) : null}
+
       <Reveal delay={140}>
-        <Card title="Danh sách tài khoản GOV">
-          {message && !formOpen && !selectedAccount ? <div className="success-box">{message}</div> : null}
-          {error && !formOpen && !selectedAccount ? <div className="error-box">{error}</div> : null}
+        <Card title="Danh sach tai khoan GOV">
+          {message && !formOpen && !selectedAccount && !deleteTarget ? <div className="success-box">{message}</div> : null}
+          {error && !formOpen && !selectedAccount && !deleteTarget ? <div className="error-box">{error}</div> : null}
           {!items.length ? (
-            <div className="admin-empty-state">Chưa có tài khoản GOV nào.</div>
+            <div className="admin-empty-state">Chua co tai khoan GOV nao.</div>
           ) : (
             <div>
               {items.map((item) => (
@@ -228,7 +300,7 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                       <div className="admin-collapsible-title">{item.username || "-"}</div>
                       <div className="admin-collapsible-meta">
                         <span>{item.email || "-"}</span>
-                        <span>Đăng nhập cuối: {item.lastLoginAtText || "-"}</span>
+                        <span>Dang nhap cuoi: {item.lastLoginAtText || "-"}</span>
                       </div>
                     </div>
                     <div className="admin-collapsible-side">
@@ -247,28 +319,31 @@ export default function GovAccountsPage({ items, onCreate, onUpdate }) {
                         <div className="admin-detail-value">{item.email || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Vai trò</div>
+                        <div className="admin-detail-label">Role</div>
                         <div className="admin-detail-value">{item.role || "GOV"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Trạng thái</div>
+                        <div className="admin-detail-label">Status</div>
                         <div className="admin-detail-value">
                           <StatusBadge value={item.status} />
                         </div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Tạo lúc</div>
+                        <div className="admin-detail-label">Created at</div>
                         <div className="admin-detail-value">{item.createdAtText || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Đăng nhập cuối</div>
+                        <div className="admin-detail-label">Last login</div>
                         <div className="admin-detail-value">{item.lastLoginAtText || "-"}</div>
                       </div>
                     </div>
 
                     <div className="section-actions">
                       <button className="btn" type="button" onClick={() => startPasswordReset(item)}>
-                        Đổi mật khẩu
+                        Doi mat khau
+                      </button>
+                      <button className="btn" type="button" onClick={() => startDelete(item)}>
+                        Xoa tai khoan
                       </button>
                     </div>
                   </div>

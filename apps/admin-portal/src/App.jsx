@@ -261,8 +261,8 @@ export default function App() {
     await Promise.all([refreshSection("users"), refreshSection("stats")]);
   }
 
-  async function handleDeleteUser(id) {
-    await adminApi.deleteUser(id);
+  async function handleDeleteUser(id, adminPassword) {
+    await adminApi.deleteUser(id, { adminPassword });
     await Promise.all([refreshSection("users"), refreshSection("stats")]);
   }
 
@@ -315,8 +315,8 @@ export default function App() {
     return result;
   }
 
-  async function handleDeleteDoctor(id) {
-    await adminApi.deleteDoctor(id);
+  async function handleDeleteDoctor(id, adminPassword) {
+    await adminApi.deleteDoctor(id, { adminPassword });
     await Promise.all([refreshSection("doctors"), refreshSection("stats")]);
   }
 
@@ -465,6 +465,7 @@ export default function App() {
                   <PatientAccountsPage
                     items={data.users.filter((item) => item.role === "PATIENT")}
                     onUpdate={handleUpdateUser}
+                    onDelete={handleDeleteUser}
                   />
                 }
               />
@@ -487,6 +488,7 @@ export default function App() {
                     items={data.users.filter((item) => item.role === "GOV")}
                     onCreate={handleCreateUser}
                     onUpdate={handleUpdateUser}
+                    onDelete={handleDeleteUser}
                   />
                 }
               />
