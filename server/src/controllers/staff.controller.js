@@ -1103,7 +1103,7 @@ const getPrescriptionWorklist = asyncHandler(async (req, res) => {
   assertCapability(ctx, ctx.canAccessPrescriptions, "Tài khoản hiện tại không có quyền xem worklist đơn thuốc.");
 
   const prescriptionQuery = { tenantId: req.user.tenantId };
-  if (!ctx.canDispensePrescriptions) {
+  if (ctx.canViewAssignedAppointments) {
     const encounters = await Encounter.find({
       tenantId: req.user.tenantId,
       staffId: ctx.staffProfile._id,

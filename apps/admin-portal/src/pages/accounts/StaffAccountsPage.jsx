@@ -7,6 +7,7 @@ import {
   buildNextStaffCodePreview,
   getStaffTypeAccountHint,
   getStaffTypeLabel,
+  STAFF_TYPE_CREATION_OPTIONS,
   STAFF_TYPE_OPTIONS,
 } from "./accountConfig.js";
 import AccountDeletionCard from "./AccountDeletionCard.jsx";
@@ -24,6 +25,10 @@ function createEmptyForm(staffType = "DOCTOR") {
     dobInput: "",
     isActive: true,
   };
+}
+
+function resolveCreatableStaffType(staffType) {
+  return STAFF_TYPE_CREATION_OPTIONS.some((item) => item.value === staffType) ? staffType : "DOCTOR";
 }
 
 export default function StaffAccountsPage({ items, departments, onCreate, onUpdate, onDelete }) {
@@ -54,6 +59,14 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
     if (editingId && form.staffCode) return form.staffCode;
     return buildNextStaffCodePreview(items, form.staffType);
   }, [editingId, form.staffCode, form.staffType, items]);
+  const editableStaffTypeOptions = useMemo(() => {
+    if (STAFF_TYPE_CREATION_OPTIONS.some((item) => item.value === form.staffType)) {
+      return STAFF_TYPE_CREATION_OPTIONS;
+    }
+
+    const legacyOption = STAFF_TYPE_OPTIONS.find((item) => item.value === form.staffType);
+    return legacyOption ? [...STAFF_TYPE_CREATION_OPTIONS, legacyOption] : STAFF_TYPE_CREATION_OPTIONS;
+  }, [form.staffType]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -82,7 +95,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
       }
 
       setEditingId("");
-      setForm(createEmptyForm(selectedType));
+      setForm(createEmptyForm(resolveCreatableStaffType(selectedType)));
       setFormOpen(false);
     } catch (err) {
       setError(err.message || "Luu nhan su that bai");
@@ -95,7 +108,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
     setEditingId("");
     setMessage("");
     setError("");
-    setForm(createEmptyForm(selectedType));
+    setForm(createEmptyForm(resolveCreatableStaffType(selectedType)));
     setFormOpen(true);
     requestAnimationFrame(() => {
       composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -126,7 +139,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
 
   function resetComposer() {
     setEditingId("");
-    setForm(createEmptyForm(selectedType));
+    setForm(createEmptyForm(resolveCreatableStaffType(selectedType)));
     setFormOpen(false);
   }
 
@@ -191,7 +204,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                 const nextType = event.target.value;
                 setSelectedType(nextType);
                 if (!editingId) {
-                  setForm((prev) => ({ ...prev, staffType: nextType }));
+                  setForm((prev) => ({ ...prev, staffType: resolveCreatableStaffType(nextType) }));
                 }
               }}
             >
@@ -246,7 +259,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                         setForm((prev) => ({ ...prev, staffType: nextType }));
                       }}
                     >
-                      {STAFF_TYPE_OPTIONS.map((item) => (
+                      {editableStaffTypeOptions.map((item) => (
                         <option key={item.value} value={item.value}>
                           {item.label}
                         </option>

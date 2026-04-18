@@ -147,6 +147,28 @@ async function assertScheduleEditable({ tenantId, scheduleId }) {
   }
 }
 
+async function assertDoctorDepartmentAssignment({ tenantId, staffId, departmentId }) {
+  const staff = await StaffProfile.findOne({
+    _id: staffId,
+    tenantId,
+    isDeleted: { $ne: true },
+  }).lean();
+
+  if (!staff) {
+    throw new HttpError(404, 'Staff not found');
+  }
+  if (normalizeStaffType(staff.staffType) !== STAFF_TYPE.DOCTOR) {
+    throw new HttpError(400, 'staffId must belong to a doctor');
+  }
+
+  const staffDepartmentId = String(staff.departmentId || '');
+  if (!staffDepartmentId || staffDepartmentId !== String(departmentId || '')) {
+    throw new HttpError(400, 'Selected doctor does not belong to the chosen department');
+  }
+
+  return staff;
+}
+
 function normalizeStaffTypeOrThrow(value) {
   const normalized = normalizeStaffType(value);
   const raw = String(value || '').trim().toUpperCase();
@@ -158,16 +180,12 @@ function normalizeStaffTypeOrThrow(value) {
 
 function getStaffAccountPrefix(staffType) {
   if (staffType === STAFF_TYPE.NURSE) return 'nurse';
-  if (staffType === STAFF_TYPE.TECH) return 'tech';
-  if (staffType === STAFF_TYPE.PHARMACIST) return 'pharm';
   if (staffType === STAFF_TYPE.CASHIER) return 'cashier';
   return 'doctor';
 }
 
 function getStaffCodePrefix(staffType) {
   if (staffType === STAFF_TYPE.NURSE) return 'NE';
-  if (staffType === STAFF_TYPE.TECH) return 'TE';
-  if (staffType === STAFF_TYPE.PHARMACIST) return 'PH';
   if (staffType === STAFF_TYPE.CASHIER) return 'CS';
   return 'DT';
 }
@@ -538,6 +556,7 @@ const adminCreateSchedule = asyncHandler(async (req, res) => {
   if (!staffId) throw new HttpError(400, 'staffId is required');
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
   if (!date) throw new HttpError(400, 'date is required (YYYY-MM-DD)');
+  await assertDoctorDepartmentAssignment({ tenantId, staffId, departmentId });
 
   const normalizedSlots = Array.isArray(slots)
     ? slots.map((slot) => ({
@@ -570,6 +589,9 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
 
   const previous = await Schedule.findOne({ _id: id, tenantId }).lean();
   if (!previous) throw new HttpError(404, 'Schedule not found');
+  const nextStaffId = update.staffId || previous.staffId;
+  const nextDepartmentId = update.departmentId || previous.departmentId;
+  await assertDoctorDepartmentAssignment({ tenantId, staffId: nextStaffId, departmentId: nextDepartmentId });
 
   const item = await Schedule.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Schedule not found');
@@ -1345,10 +1367,6 @@ const adminGetStaffAuditView = asyncHandler(async (req, res) => {
   if (selectedStaff.staffType === STAFF_TYPE.CASHIER) {
     notes.push('Lịch sử thanh toán hiện mới suy ra theo khoa/phòng vì DB chưa gắn actor thu ngân trực tiếp vào từng payment.');
   }
-  if ([STAFF_TYPE.TECH, STAFF_TYPE.PHARMACIST].includes(selectedStaff.staffType)) {
-    notes.push('Các việc “cần giải quyết tiếp” được tổng hợp theo vai trò và khoa/phòng hiện tại, chưa phải assignment cứng theo từng cá nhân.');
-  }
-
   res.json({
     item: {
       staffTypes: availableTypes.map((item) => ({

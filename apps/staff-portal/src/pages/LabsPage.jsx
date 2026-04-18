@@ -182,13 +182,13 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   return (
     <div className="stack-lg">
       <PageHero
-        kicker={caps.isTechnician ? "Cận lâm sàng" : "Chỉ định xét nghiệm"}
-        title={caps.isTechnician ? "Cận lâm sàng" : "Phiếu xét nghiệm"}
+        kicker="Xét nghiệm"
+        title="Phiếu xét nghiệm"
         stats={[
           { label: "Phiếu", value: labs.length, note: "Tổng số phiếu đang hiển thị" },
           { label: "Đang xử lý", value: activeCount, note: "Các phiếu chưa hoàn tất hoặc chưa hủy" },
           { label: "Lịch hẹn", value: appointments?.length || 0, note: "Sẵn sàng để mở chỉ định mới" },
-          { label: "Phân hệ", value: caps.isTechnician ? "Cận lâm sàng" : "Chỉ định", note: "Phù hợp với vai trò đang đăng nhập" },
+          { label: "Phân hệ", value: "Xét nghiệm", note: "Phù hợp với vai trò đang đăng nhập" },
         ]}
         aside={
           selectedLab ? (
@@ -247,7 +247,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
       ) : null}
 
       <Reveal delay={120}>
-        <Card title={caps.isTechnician ? "Danh sách xử lý" : "Danh sách phiếu xét nghiệm"}>
+        <Card title="Danh sách phiếu xét nghiệm">
           {loading ? <div className="loading-box">Đang tải dữ liệu xét nghiệm...</div> : null}
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
