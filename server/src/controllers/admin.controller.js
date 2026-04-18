@@ -19,6 +19,7 @@ const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
 const { AuditLog } = require('../models/AuditLog');
 const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
+const { purgeStaffByProfileId, purgeUserById } = require('../services/adminUserDeletion.service');
 const { serializeInvoice } = require('../utils/billing');
 const { normalizeStaffType, STAFF_TYPE, getStaffCapabilities } = require('../utils/staffCapabilities');
 const { decorateScheduleWithRuntime, getEffectiveScheduleStatus } = require('../utils/scheduleRuntime');
@@ -146,6 +147,28 @@ async function assertScheduleEditable({ tenantId, scheduleId }) {
   }
 }
 
+async function assertDoctorDepartmentAssignment({ tenantId, staffId, departmentId }) {
+  const staff = await StaffProfile.findOne({
+    _id: staffId,
+    tenantId,
+    isDeleted: { $ne: true },
+  }).lean();
+
+  if (!staff) {
+    throw new HttpError(404, 'Staff not found');
+  }
+  if (normalizeStaffType(staff.staffType) !== STAFF_TYPE.DOCTOR) {
+    throw new HttpError(400, 'staffId must belong to a doctor');
+  }
+
+  const staffDepartmentId = String(staff.departmentId || '');
+  if (!staffDepartmentId || staffDepartmentId !== String(departmentId || '')) {
+    throw new HttpError(400, 'Selected doctor does not belong to the chosen department');
+  }
+
+  return staff;
+}
+
 function normalizeStaffTypeOrThrow(value) {
   const normalized = normalizeStaffType(value);
   const raw = String(value || '').trim().toUpperCase();
@@ -157,16 +180,12 @@ function normalizeStaffTypeOrThrow(value) {
 
 function getStaffAccountPrefix(staffType) {
   if (staffType === STAFF_TYPE.NURSE) return 'nurse';
-  if (staffType === STAFF_TYPE.TECH) return 'tech';
-  if (staffType === STAFF_TYPE.PHARMACIST) return 'pharm';
   if (staffType === STAFF_TYPE.CASHIER) return 'cashier';
   return 'doctor';
 }
 
 function getStaffCodePrefix(staffType) {
   if (staffType === STAFF_TYPE.NURSE) return 'NE';
-  if (staffType === STAFF_TYPE.TECH) return 'TE';
-  if (staffType === STAFF_TYPE.PHARMACIST) return 'PH';
   if (staffType === STAFF_TYPE.CASHIER) return 'CS';
   return 'DT';
 }
@@ -194,6 +213,42 @@ async function resolveUserPasswordHash(rawPassword) {
     return input;
   }
   return bcrypt.hash(input, 10);
+}
+
+function isBcryptHash(value) {
+  return typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.test(value);
+}
+
+async function passwordMatchesHash(rawPassword, passwordHash) {
+  const input = String(rawPassword || '');
+  if (isBcryptHash(passwordHash)) {
+    return bcrypt.compare(input, passwordHash);
+  }
+  return input === String(passwordHash || '');
+}
+
+async function verifyAdminPasswordForDestructiveAction(req, tenantId) {
+  const adminPassword = String(req.body?.adminPassword || '');
+  if (!adminPassword) {
+    throw new HttpError(400, 'adminPassword is required');
+  }
+
+  const adminUser = await User.findOne({
+    _id: req.user?.id,
+    tenantId,
+    role: 'ADMIN',
+  })
+    .select('_id passwordHash status')
+    .lean();
+
+  if (!adminUser) {
+    throw new HttpError(403, 'Admin account not found');
+  }
+
+  const passwordValid = await passwordMatchesHash(adminPassword, adminUser.passwordHash);
+  if (!passwordValid) {
+    throw new HttpError(403, 'Mat khau admin khong dung');
+  }
 }
 
 async function generateStaffAccount(tenantId, staffType) {
@@ -458,18 +513,9 @@ const adminUpdateDoctor = asyncHandler(async (req, res) => {
 const adminDeleteDoctor = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const { id } = req.params;
-
-  const profile = await StaffProfile.findOne({ _id: id, tenantId }).lean();
-  if (!profile) throw new HttpError(404, 'Staff profile not found');
-
-  const result = await StaffProfile.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, 'Staff profile not found');
-
-  if (profile.userId) {
-    await User.deleteOne({ _id: profile.userId, tenantId });
-  }
-
-  res.json({ ok: true });
+  await verifyAdminPasswordForDestructiveAction(req, tenantId);
+  const summary = await purgeStaffByProfileId({ tenantId, staffProfileId: id });
+  res.json({ ok: true, summary });
 });
 
 const adminListSchedules = asyncHandler(async (req, res) => {
@@ -510,6 +556,7 @@ const adminCreateSchedule = asyncHandler(async (req, res) => {
   if (!staffId) throw new HttpError(400, 'staffId is required');
   if (!departmentId) throw new HttpError(400, 'departmentId is required');
   if (!date) throw new HttpError(400, 'date is required (YYYY-MM-DD)');
+  await assertDoctorDepartmentAssignment({ tenantId, staffId, departmentId });
 
   const normalizedSlots = Array.isArray(slots)
     ? slots.map((slot) => ({
@@ -542,6 +589,9 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
 
   const previous = await Schedule.findOne({ _id: id, tenantId }).lean();
   if (!previous) throw new HttpError(404, 'Schedule not found');
+  const nextStaffId = update.staffId || previous.staffId;
+  const nextDepartmentId = update.departmentId || previous.departmentId;
+  await assertDoctorDepartmentAssignment({ tenantId, staffId: nextStaffId, departmentId: nextDepartmentId });
 
   const item = await Schedule.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Schedule not found');
@@ -644,9 +694,9 @@ const adminDeleteUser = asyncHandler(async (req, res) => {
   if (String(id) === String(req.user?.id)) {
     throw new HttpError(400, 'Không thể xoá chính tài khoản admin đang đăng nhập');
   }
-  const result = await User.deleteOne({ _id: id, tenantId });
-  if (!result.deletedCount) throw new HttpError(404, 'User not found');
-  res.json({ ok: true });
+  await verifyAdminPasswordForDestructiveAction(req, tenantId);
+  const summary = await purgeUserById({ tenantId, userId: id });
+  res.json({ ok: true, summary });
 });
 
 const adminGetSettings = asyncHandler(async (req, res) => {
@@ -1317,10 +1367,6 @@ const adminGetStaffAuditView = asyncHandler(async (req, res) => {
   if (selectedStaff.staffType === STAFF_TYPE.CASHIER) {
     notes.push('Lịch sử thanh toán hiện mới suy ra theo khoa/phòng vì DB chưa gắn actor thu ngân trực tiếp vào từng payment.');
   }
-  if ([STAFF_TYPE.TECH, STAFF_TYPE.PHARMACIST].includes(selectedStaff.staffType)) {
-    notes.push('Các việc “cần giải quyết tiếp” được tổng hợp theo vai trò và khoa/phòng hiện tại, chưa phải assignment cứng theo từng cá nhân.');
-  }
-
   res.json({
     item: {
       staffTypes: availableTypes.map((item) => ({

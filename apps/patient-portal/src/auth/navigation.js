@@ -4,7 +4,7 @@ export const PORTAL_URLS = {
   STAFF: import.meta.env.VITE_STAFF_PORTAL_URL || "http://localhost:5175",
   ADMIN: import.meta.env.VITE_ADMIN_PORTAL_URL || "http://localhost:5176",
   GOV: import.meta.env.VITE_GOV_PORTAL_URL || "http://localhost:5177",
-  SSO: import.meta.env.VITE_SSO_PORTAL_URL || "http://localhost:5178",
+  SSO: import.meta.env.VITE_SSO_PORTAL_URL || import.meta.env.VITE_SSO_URL || "http://localhost:5178",
 };
 
 export function buildPatientAuthUrl(nextPath = "/") {

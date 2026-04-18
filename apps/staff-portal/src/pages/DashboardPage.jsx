@@ -61,7 +61,7 @@ function getOperationalFocus({ caps, openAppointments, activeLabs, pendingPrescr
 
   if (caps.canManageLabs) {
     items.push({
-      title: caps.isTechnician ? "Phiếu xét nghiệm đang chạy" : "Theo dõi chỉ định cận lâm sàng",
+      title: "Theo dõi phiếu xét nghiệm đang mở",
       note: activeLabs.length
         ? `${activeLabs.length} phiếu vẫn đang trong quá trình lấy mẫu, xử lý hoặc phát hành.`
         : "Không có phiếu xét nghiệm đang chờ xử lý.",
@@ -71,7 +71,7 @@ function getOperationalFocus({ caps, openAppointments, activeLabs, pendingPrescr
 
   if (caps.canAccessPrescriptions) {
     items.push({
-      title: caps.isPharmacist ? "Đơn chờ cấp phát" : "Đơn chờ duyệt hoặc hoàn tất",
+      title: "Đơn thuốc chờ xử lý tiếp",
       note: pendingPrescriptions.length
         ? `${pendingPrescriptions.length} đơn thuốc cần được tiếp tục xử lý.`
         : "Danh sách đơn thuốc hiện đang thông thoáng.",

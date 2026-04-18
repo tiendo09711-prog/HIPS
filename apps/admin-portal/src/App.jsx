@@ -159,7 +159,7 @@ export default function App() {
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,TECH,PHARMACIST,CASHIER" }),
+          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER" }),
           adminApi.getSchedules(),
           adminApi.getNews(),
           adminApi.getAuditLogs({ limit: 50 }),
@@ -216,7 +216,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,TECH,PHARMACIST,CASHIER" });
+      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER" });
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
@@ -261,8 +261,8 @@ export default function App() {
     await Promise.all([refreshSection("users"), refreshSection("stats")]);
   }
 
-  async function handleDeleteUser(id) {
-    await adminApi.deleteUser(id);
+  async function handleDeleteUser(id, adminPassword) {
+    await adminApi.deleteUser(id, { adminPassword });
     await Promise.all([refreshSection("users"), refreshSection("stats")]);
   }
 
@@ -315,8 +315,8 @@ export default function App() {
     return result;
   }
 
-  async function handleDeleteDoctor(id) {
-    await adminApi.deleteDoctor(id);
+  async function handleDeleteDoctor(id, adminPassword) {
+    await adminApi.deleteDoctor(id, { adminPassword });
     await Promise.all([refreshSection("doctors"), refreshSection("stats")]);
   }
 
@@ -465,6 +465,7 @@ export default function App() {
                   <PatientAccountsPage
                     items={data.users.filter((item) => item.role === "PATIENT")}
                     onUpdate={handleUpdateUser}
+                    onDelete={handleDeleteUser}
                   />
                 }
               />
@@ -487,6 +488,7 @@ export default function App() {
                     items={data.users.filter((item) => item.role === "GOV")}
                     onCreate={handleCreateUser}
                     onUpdate={handleUpdateUser}
+                    onDelete={handleDeleteUser}
                   />
                 }
               />

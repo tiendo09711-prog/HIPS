@@ -222,13 +222,13 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
   return (
     <div className="stack-lg">
       <PageHero
-        kicker={caps.isPharmacist ? "Nhà thuốc" : "Kê đơn"}
-        title={caps.isPharmacist ? "Cấp phát thuốc" : "Đơn thuốc"}
+        kicker="Đơn thuốc"
+        title="Đơn thuốc"
         stats={[
           { label: "Tổng đơn", value: prescriptions.length, note: "Số đơn đang hiển thị" },
           { label: "Chờ duyệt", value: waitingApprove, note: "Đơn đủ điều kiện bác sĩ duyệt" },
           { label: "Chờ cấp phát", value: waitingDispense, note: "Đơn đã duyệt nhưng chưa hoàn tất cấp phát" },
-          { label: "Phân hệ", value: caps.isPharmacist ? "Nhà thuốc" : "Kê đơn", note: "Phù hợp với vai trò đang đăng nhập" },
+          { label: "Phân hệ", value: "Đơn thuốc", note: "Phù hợp với vai trò đang đăng nhập" },
         ]}
         aside={
           selectedPrescription ? (
@@ -283,7 +283,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
       {error ? <div className="error-box">{error}</div> : null}
 
       <Reveal delay={120}>
-        <Card title={caps.isPharmacist ? "Danh sách xử lý" : "Danh sách đơn thuốc"} >
+        <Card title="Danh sách đơn thuốc" >
           {!prescriptions.length ? (
             <div className="staff-empty-state">Chưa có đơn thuốc.</div>
           ) : (

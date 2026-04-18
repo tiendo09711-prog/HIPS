@@ -3,10 +3,8 @@ export function normalizeStaffType(value) {
 }
 
 const LABEL_BY_TYPE = {
-  DOCTOR: "Bác sĩ",
+  DOCTOR: "Bác sỹ",
   NURSE: "Điều dưỡng tiếp đón",
-  TECH: "Kỹ thuật viên",
-  PHARMACIST: "Dược sĩ",
   CASHIER: "Thu ngân",
 };
 
@@ -19,8 +17,6 @@ export function getStaffCapabilities(profile) {
     label: profile?.staffLabel || LABEL_BY_TYPE[staffType] || "Staff",
     isDoctor: staffType === "DOCTOR",
     isNurse: staffType === "NURSE",
-    isTechnician: staffType === "TECH",
-    isPharmacist: staffType === "PHARMACIST",
     isCashier: staffType === "CASHIER",
     canViewAssignedAppointments: apiPermissions.canViewAssignedAppointments ?? true,
     canTakeIntake: apiPermissions.canTakeIntake ?? false,
@@ -43,9 +39,7 @@ export function getStaffCapabilities(profile) {
 
 export function getVisibleNavItems(profile) {
   const caps = getStaffCapabilities(profile);
-  const items = [
-    { to: "/", label: "Tổng quan" },
-  ];
+  const items = [{ to: "/", label: "Tổng quan" }];
 
   if (caps.canViewAssignedAppointments) {
     items.push({ to: "/schedules", label: "Lịch làm việc" });
@@ -57,11 +51,11 @@ export function getVisibleNavItems(profile) {
   }
 
   if (caps.canManageLabs) {
-    items.push({ to: "/labs", label: caps.isTechnician ? "Cận lâm sàng" : "Xét nghiệm" });
+    items.push({ to: "/labs", label: "Xét nghiệm" });
   }
 
   if (caps.canAccessPrescriptions) {
-    items.push({ to: "/prescriptions", label: caps.isPharmacist ? "Cấp phát thuốc" : "Đơn thuốc" });
+    items.push({ to: "/prescriptions", label: "Đơn thuốc" });
   }
 
   if (caps.canManagePayments) {

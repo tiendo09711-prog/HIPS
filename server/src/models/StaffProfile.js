@@ -12,7 +12,7 @@ const StaffProfileSchema = new mongoose.Schema(
 
     staffType: {
       type: String,
-      enum: ["DOCTOR", "NURSE", "TECH", "PHARMACIST", "CASHIER"],
+      enum: ["DOCTOR", "NURSE", "CASHIER"],
       required: true,
       index: true,
     },
