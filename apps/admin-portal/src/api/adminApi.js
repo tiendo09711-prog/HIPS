@@ -64,6 +64,14 @@ function getSettings() {
   return request("/admin/settings");
 }
 
+function getDrugInventory(query = {}) {
+  return request("/admin/drug-inventory", {}, query);
+}
+
+function getPharmacyRevenue(query = {}) {
+  return request("/admin/pharmacy-revenue", {}, query);
+}
+
 function updateSettings(payload) {
   return request("/admin/settings", {
     method: "PUT",
@@ -205,6 +213,8 @@ export const adminApi = {
   getPatientAuditView,
   getStaffAuditView,
   getSettings,
+  getDrugInventory,
+  getPharmacyRevenue,
   updateSettings,
   getUsers,
   getUserDetail,

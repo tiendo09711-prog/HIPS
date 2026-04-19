@@ -162,6 +162,18 @@ function updatePrescription(id, payload) {
   });
 }
 
+function sendPrescriptionToPharmacy(id) {
+  return request(`/staff/prescriptions/${id}/send-to-pharmacy`, {
+    method: "POST",
+  });
+}
+
+function cancelPrescription(id) {
+  return request(`/staff/prescriptions/${id}/cancel`, {
+    method: "POST",
+  });
+}
+
 function approvePrescription(id, payload = {}) {
   return request(`/staff/prescriptions/${id}/approve`, {
     method: "POST",
@@ -174,6 +186,48 @@ function dispensePrescription(id, payload = {}) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+function markPrescriptionNotPurchased(id, payload = {}) {
+  return request(`/staff/prescriptions/${id}/not-purchased`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function voidPrescription(id, payload = {}) {
+  return request(`/staff/prescriptions/${id}/void`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function getDrugInventory(query = {}) {
+  return request("/staff/drug-inventory", {}, query);
+}
+
+function createDrugInventoryItem(payload) {
+  return request("/staff/drug-inventory", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+function updateDrugInventoryItem(id, payload) {
+  return request(`/staff/drug-inventory/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+function deleteDrugInventoryItem(id) {
+  return request(`/staff/drug-inventory/${id}`, {
+    method: "DELETE",
+  });
+}
+
+function getPharmacyRevenue(query = {}) {
+  return request("/staff/pharmacy-revenue", {}, query);
 }
 
 function collectPayment(id, payload = {}) {
@@ -206,7 +260,16 @@ export const staffApi = {
   cancelLab,
   createPrescription,
   updatePrescription,
+  sendPrescriptionToPharmacy,
+  cancelPrescription,
   approvePrescription,
   dispensePrescription,
+  markPrescriptionNotPurchased,
+  voidPrescription,
+  getDrugInventory,
+  createDrugInventoryItem,
+  updateDrugInventoryItem,
+  deleteDrugInventoryItem,
+  getPharmacyRevenue,
   collectPayment,
 };

@@ -38,6 +38,17 @@ function formatMissingDiagnosisFields(fields = []) {
   return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
 }
 
+function getIncompleteLabs(labs = []) {
+  return (labs || []).filter((item) => !["FINAL", "VERIFIED", "CANCELLED"].includes(String(item?.status || "").toUpperCase()));
+}
+
+function formatIncompleteLabMessage(count) {
+  if (!count) return "";
+  return count === 1
+    ? "Con 1 phieu xet nghiem chua hoan tat."
+    : `Con ${count} phieu xet nghiem chua hoan tat.`;
+}
+
 export default function AppointmentsPage({ items, profile, contexts, onOpenContext, onUpdateStatus }) {
   const [loadingKey, setLoadingKey] = useState("");
   const [error, setError] = useState("");
@@ -199,12 +210,18 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
               {filteredItems.map((item) => {
                 const rowContext = contexts?.[item._id] || null;
                 const missingDiagnosisFields = getMissingDiagnosisFields(rowContext?.medicalRecord);
+                const incompleteLabs = getIncompleteLabs(rowContext?.labs);
                 const isCheckingRecord = caps.isDoctor && canComplete(item.status) && !rowContext;
                 const isBlockedByDiagnosis =
                   caps.isDoctor &&
                   canComplete(item.status) &&
                   !isCheckingRecord &&
                   missingDiagnosisFields.length > 0;
+                const isBlockedByLabs =
+                  caps.isDoctor &&
+                  canComplete(item.status) &&
+                  !isCheckingRecord &&
+                  incompleteLabs.length > 0;
 
                 return (
                   <CollapsibleRecord
@@ -215,6 +232,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                     badges={
                       <>
                         <StatusBadge value={item.status} />
+                        {isBlockedByLabs ? <span className="badge badge-warn">Chua xong xet nghiem</span> : null}
                         {isBlockedByDiagnosis ? <span className="badge badge-warn">Thiếu chẩn đoán</span> : null}
                       </>
                     }
@@ -315,7 +333,8 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                             !canComplete(item.status) ||
                             loadingKey === `${item._id}:DONE` ||
                             isCheckingRecord ||
-                            isBlockedByDiagnosis
+                            isBlockedByDiagnosis ||
+                            isBlockedByLabs
                           }
                           onClick={() => changeStatus(item._id, "DONE")}
                         >
@@ -343,6 +362,11 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                     {isBlockedByDiagnosis ? (
                       <div className="table-inline-warning">
                         Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong bệnh án.
+                      </div>
+                    ) : null}
+                    {isBlockedByLabs ? (
+                      <div className="table-inline-warning">
+                        {formatIncompleteLabMessage(incompleteLabs.length)} Hoan tat hoac huy cac phieu xet nghiem nay truoc khi bam Hoan tat kham.
                       </div>
                     ) : null}
                   </CollapsibleRecord>

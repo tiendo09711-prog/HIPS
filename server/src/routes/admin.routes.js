@@ -26,6 +26,8 @@ const {
   adminGetAuditLogs,
   adminGetPatientAuditView,
   adminGetStaffAuditView,
+  adminListDrugInventory,
+  adminGetPharmacyRevenue,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,
@@ -38,6 +40,8 @@ router.get('/stats', requirePermission('REPORT_VIEW'), adminGetStats);
 router.get('/audit-logs', requirePermission('REPORT_VIEW'), adminGetAuditLogs);
 router.get('/audit/patients', requirePermission('REPORT_VIEW'), adminGetPatientAuditView);
 router.get('/audit/staff', requirePermission('REPORT_VIEW'), adminGetStaffAuditView);
+router.get('/drug-inventory', requirePermission('REPORT_VIEW'), adminListDrugInventory);
+router.get('/pharmacy-revenue', requirePermission('REPORT_VIEW'), adminGetPharmacyRevenue);
 router.get('/settings', adminGetSettings);
 router.put('/settings', adminUpdateSettings);
 
