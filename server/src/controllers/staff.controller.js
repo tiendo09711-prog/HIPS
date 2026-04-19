@@ -145,6 +145,23 @@ async function assertDiagnosisReadyForCompletion(req, appointment) {
     );
   }
 
+  const labs = await LabResult.find({
+    tenantId: req.user.tenantId,
+    encounterId: encounter._id,
+  }).lean();
+
+  const incompleteLabs = labs.filter(
+    (item) => ![LAB_STATUS.FINAL, LAB_STATUS.VERIFIED, LAB_STATUS.CANCELLED].includes(normalizeLabStatus(item.status, item))
+  );
+  if (incompleteLabs.length) {
+    throw new HttpError(
+      409,
+      incompleteLabs.length === 1
+        ? "Chua the hoan tat kham. Con 1 phieu xet nghiem chua hoan tat."
+        : `Chua the hoan tat kham. Con ${incompleteLabs.length} phieu xet nghiem chua hoan tat.`
+    );
+  }
+
   return { encounter, medicalRecord };
 }
 

@@ -25,6 +25,38 @@ function getPinnedPrescriptionPatient(prescription, appointment) {
   return prescription?.patientId || appointment?.patient || {};
 }
 
+function getPrescriptionAppointmentId(prescription, fallbackAppointmentId = "") {
+  const rawId =
+    prescription?.appointment?._id ||
+    prescription?.appointmentId?._id ||
+    prescription?.appointmentId ||
+    fallbackAppointmentId;
+  return rawId ? String(rawId) : "";
+}
+
+function getPrescriptionPatientName(prescription, appointmentById, fallbackAppointmentId = "") {
+  const directName =
+    prescription?.patientId?.fullName ||
+    prescription?.appointment?.patientId?.fullName ||
+    prescription?.appointmentId?.patientId?.fullName;
+  if (directName) return directName;
+
+  const appointmentId = getPrescriptionAppointmentId(prescription, fallbackAppointmentId);
+  const appointment = appointmentId ? appointmentById.get(appointmentId) : null;
+  return appointment?.patient?.fullName || appointment?.patientName || "-";
+}
+
+function getPrescriptionDateLabel(prescription, appointmentById, fallbackAppointmentId = "") {
+  const directDate =
+    prescription?.appointment?.scheduleId?.date ||
+    prescription?.appointmentId?.scheduleId?.date;
+  if (directDate) return directDate;
+
+  const appointmentId = getPrescriptionAppointmentId(prescription, fallbackAppointmentId);
+  const appointment = appointmentId ? appointmentById.get(appointmentId) : null;
+  return appointment?.dateText || prescription?.createdAtText || "-";
+}
+
 function blankMedication() {
   return { drugCode: "", drugName: "", dose: "", unit: "", frequency: "", days: "", quantity: "", note: "" };
 }
@@ -93,6 +125,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
   const prescriptions = useMemo(() => (caps.canViewAssignedAppointments ? context?.prescriptions || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
   const selectedPrescription = useMemo(() => prescriptions.find((item) => item._id === selectedId) || null, [prescriptions, selectedId]);
   const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
+  const appointmentById = useMemo(() => new Map((appointments || []).map((item) => [String(item._id), item])), [appointments]);
   const pinnedPatient = useMemo(() => getPinnedPrescriptionPatient(selectedPrescription, selectedAppointment), [selectedAppointment, selectedPrescription]);
   const waitingApprove = prescriptions.filter((item) => canApprovePrescription(item, caps)).length;
   const waitingDispense = prescriptions.filter((item) => canDispensePrescription(item, caps)).length;
@@ -308,8 +341,8 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
               {prescriptions.map((prescription) => (
                 <CollapsibleRecord
                   key={prescription._id}
-                  title={prescription.patientId?.fullName || "-"}
-                  subtitle={prescription.appointment?.scheduleId?.date || prescription.createdAtText || "-"}
+                  title={getPrescriptionPatientName(prescription, appointmentById, appointmentId)}
+                  subtitle={getPrescriptionDateLabel(prescription, appointmentById, appointmentId)}
                   meta={`${(prescription.medications || []).length} thuốc • ${fulfillmentLabel(prescription.dispensingStatus)}`}
                   badges={
                     <>
