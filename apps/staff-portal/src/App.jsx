@@ -12,6 +12,7 @@ import AppointmentsPage from "./pages/AppointmentsPage.jsx";
 import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
+import InventoryPage from "./pages/InventoryPage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
 import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
 import {
@@ -124,6 +125,15 @@ function normalizeTenantSettings(item) {
   };
 }
 
+function normalizeDrugInventory(items) {
+  return (items || []).map((item) => ({
+    ...item,
+    createdAtText: toDateText(item.createdAt),
+    updatedAtText: toDateText(item.updatedAt),
+    manufactureDateText: item?.manufactureDate ? new Date(item.manufactureDate).toLocaleDateString("vi-VN") : "",
+  }));
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
@@ -136,6 +146,7 @@ export default function App() {
     appointments: [],
     labWorklist: [],
     prescriptionWorklist: [],
+    drugInventory: [],
     paymentWorklist: [],
   });
   const [contexts, setContexts] = useState({});
@@ -191,12 +202,13 @@ export default function App() {
       const profile = normalizeProfile(profileRes.item);
       const caps = getStaffCapabilities(profile);
 
-      const [schedulesRes, appointmentsRes, labWorklistRes, prescriptionWorklistRes, paymentWorklistRes] =
+      const [schedulesRes, appointmentsRes, labWorklistRes, prescriptionWorklistRes, drugInventoryRes, paymentWorklistRes] =
         await Promise.all([
           caps.canViewAssignedAppointments ? staffApi.getSchedules() : Promise.resolve({ items: [] }),
           caps.canViewAssignedAppointments ? staffApi.getAppointments() : Promise.resolve({ items: [] }),
           caps.canManageLabs ? staffApi.getLabWorklist() : Promise.resolve({ items: [] }),
           caps.canAccessPrescriptions ? staffApi.getPrescriptionWorklist() : Promise.resolve({ items: [] }),
+          caps.canManageDrugInventory ? staffApi.getDrugInventory() : Promise.resolve({ items: [] }),
           caps.canManagePayments ? staffApi.getPaymentWorklist() : Promise.resolve({ items: [] }),
         ]);
 
@@ -207,6 +219,7 @@ export default function App() {
         appointments: normalizeAppointments(appointmentsRes.items),
         labWorklist: normalizeLabs(labWorklistRes.items),
         prescriptionWorklist: normalizePrescriptions(prescriptionWorklistRes.items),
+        drugInventory: normalizeDrugInventory(drugInventoryRes.items),
         paymentWorklist: normalizePayments(paymentWorklistRes.items),
       }));
     } catch (err) {
@@ -243,6 +256,11 @@ export default function App() {
   async function refreshPrescriptionWorklist() {
     const res = await staffApi.getPrescriptionWorklist();
     setData((prev) => ({ ...prev, prescriptionWorklist: normalizePrescriptions(res.items) }));
+  }
+
+  async function refreshDrugInventory() {
+    const res = await staffApi.getDrugInventory();
+    setData((prev) => ({ ...prev, drugInventory: normalizeDrugInventory(res.items) }));
   }
 
   async function refreshPaymentWorklist() {
@@ -299,8 +317,22 @@ export default function App() {
   async function handleApprovePrescription(payload) {
     await staffApi.approvePrescription(payload.id, {
       reviewNote: payload.reviewNote || "",
+      counselingNote: payload.counselingNote || "",
     });
 
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleSendPrescriptionToPharmacy(payload) {
+    await staffApi.sendPrescriptionToPharmacy(payload.id);
+    if (payload.appointmentId) {
+      await ensureContext(payload.appointmentId, true);
+    }
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleCancelPrescription(payload) {
+    await staffApi.cancelPrescription(payload.id);
     if (payload.appointmentId) {
       await ensureContext(payload.appointmentId, true);
     }
@@ -312,12 +344,35 @@ export default function App() {
       medications: payload.medications || [],
       instructionNote: payload.instructionNote || "",
       instructionConfirmed: payload.instructionConfirmed,
+      counselingNote: payload.counselingNote || "",
     });
 
-    if (payload.appointmentId) {
-      await ensureContext(payload.appointmentId, true);
-    }
     await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleMarkPrescriptionNotPurchased(payload) {
+    await staffApi.markPrescriptionNotPurchased(payload.id, { reason: payload.reason || "" });
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleVoidPrescription(payload) {
+    await staffApi.voidPrescription(payload.id, { reason: payload.reason || "" });
+    await refreshPrescriptionWorklist().catch(() => null);
+  }
+
+  async function handleCreateDrugInventory(payload) {
+    await staffApi.createDrugInventoryItem(payload);
+    await refreshDrugInventory();
+  }
+
+  async function handleUpdateDrugInventory(id, payload) {
+    await staffApi.updateDrugInventoryItem(id, payload);
+    await refreshDrugInventory();
+  }
+
+  async function handleDeleteDrugInventory(id) {
+    await staffApi.deleteDrugInventoryItem(id);
+    await refreshDrugInventory();
   }
 
   async function handleCollectPayment(payload) {
@@ -408,11 +463,28 @@ export default function App() {
                   appointments={data.appointments}
                   contexts={contexts}
                   worklist={data.prescriptionWorklist}
+                  inventoryItems={data.drugInventory}
                   profile={data.profile}
                   onOpenContext={ensureContext}
                   onSave={handleSavePrescription}
+                  onSendToPharmacy={handleSendPrescriptionToPharmacy}
+                  onCancelPrescription={handleCancelPrescription}
                   onApprove={handleApprovePrescription}
                   onDispense={handleDispensePrescription}
+                  onMarkNotPurchased={handleMarkPrescriptionNotPurchased}
+                  onVoidPrescription={handleVoidPrescription}
+                />
+              }
+            />
+            <Route
+              path="/inventory"
+              element={
+                <InventoryPage
+                  items={data.drugInventory}
+                  profile={data.profile}
+                  onCreate={handleCreateDrugInventory}
+                  onUpdate={handleUpdateDrugInventory}
+                  onDelete={handleDeleteDrugInventory}
                 />
               }
             />

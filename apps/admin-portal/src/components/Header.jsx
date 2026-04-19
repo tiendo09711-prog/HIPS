@@ -3,20 +3,21 @@ import { Link, NavLink } from "react-router-dom";
 import BrandMark from "./BrandMark.jsx";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Tổng quan" },
-  { to: "/accounts/patients", label: "Tài khoản" },
-  { to: "/departments", label: "Khoa phòng" },
-  { to: "/schedules", label: "Lịch khám" },
+  { to: "/", label: "Tong quan" },
+  { to: "/accounts/patients", label: "Tai khoan" },
+  { to: "/departments", label: "Khoa phong" },
+  { to: "/inventory", label: "Kho thuoc" },
+  { to: "/schedules", label: "Lich kham" },
   { to: "/news", label: "CMS" },
   { to: "/audit", label: "Audit" },
-  { to: "/settings", label: "Cấu hình" },
+  { to: "/settings", label: "Cau hinh" },
 ];
 
-const ADMIN_WORKSPACE_LABEL = import.meta.env.VITE_ADMIN_WORKSPACE_LABEL || "Không gian làm việc của quản trị viên";
+const ADMIN_WORKSPACE_LABEL = import.meta.env.VITE_ADMIN_WORKSPACE_LABEL || "Khong gian lam viec cua quan tri vien";
 const ADMIN_PORTAL_LABEL = import.meta.env.VITE_ADMIN_PORTAL_LABEL || "Admin Portal";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
 const ADMIN_BRAND_MOTTO =
-  import.meta.env.VITE_ADMIN_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
+  import.meta.env.VITE_ADMIN_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
 
 function MenuIcon() {
   return (
@@ -31,9 +32,9 @@ function MenuIcon() {
 
 export default function Header({ user, onLogout }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const displayName = user?.username || "Quản trị viên";
-  const roleLabel = "Quản trị hệ thống";
-  const domainLabel = "Vận hành trung tâm";
+  const displayName = user?.username || "Quan tri vien";
+  const roleLabel = "Quan tri he thong";
+  const domainLabel = "Van hanh trung tam";
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -71,12 +72,12 @@ export default function Header({ user, onLogout }) {
                 <span className="staff-account-label">{displayName}</span>
               </NavLink>
             ) : (
-              <div className="staff-header-chip">Chưa đăng nhập</div>
+              <div className="staff-header-chip">Chua dang nhap</div>
             )}
 
             {user ? (
               <button className="btn staff-ghost-btn" type="button" onClick={onLogout}>
-                Đăng xuất
+                Dang xuat
               </button>
             ) : null}
           </div>
@@ -92,7 +93,7 @@ export default function Header({ user, onLogout }) {
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-controls="admin-drawer-nav"
-              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+              aria-label={isMenuOpen ? "Dong menu dieu huong" : "Mo menu dieu huong"}
             >
               <MenuIcon />
             </button>
@@ -136,9 +137,9 @@ export default function Header({ user, onLogout }) {
             type="button"
             className="staff-drawer-close"
             onClick={() => setIsMenuOpen(false)}
-            aria-label="Đóng menu điều hướng"
+            aria-label="Dong menu dieu huong"
           >
-            ×
+            x
           </button>
         </div>
 

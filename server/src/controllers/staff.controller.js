@@ -11,6 +11,7 @@ const { MedicalRecord } = require("../models/MedicalRecord");
 const { LabResult } = require("../models/LabResult");
 const { Prescription } = require("../models/Prescription");
 const { MedicationStock } = require("../models/MedicationStock");
+const { DrugInventory } = require("../models/DrugInventory");
 const { Payment } = require("../models/Payment");
 const { User } = require("../models/User");
 const {
@@ -43,6 +44,16 @@ const {
 const { createMedicalRecordAuditLog } = require("../services/audit.service");
 const { generateMedicalRecordCode } = require("../utils/medicalRecordCode");
 const { getStaffCapabilities, normalizeStaffType } = require("../utils/staffCapabilities");
+const {
+  CLINICAL_PRESCRIPTION_STATUS,
+  PHARMACY_FULFILLMENT_STATUS,
+  getClinicalPrescriptionStatus,
+  getPharmacyFulfillmentStatus,
+  toLegacyPrescriptionStatus,
+  toLegacyDispensingStatus,
+  isClinicalEditableByDoctor,
+  isPharmacyFinalStatus,
+} = require("../utils/prescriptionWorkflow");
 
 const PATIENT_SUMMARY_POPULATE = "patientCode fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
 const CLOSED_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"];
@@ -380,9 +391,14 @@ const LAB_POPULATE_OPTIONS = [
 ];
 const PRESCRIPTION_POPULATE_OPTIONS = [
   { path: "prescribedByStaffId", select: "fullName specialties" },
+  { path: "sentToPharmacyByStaffId", select: "fullName specialties staffType" },
   { path: "reviewedByStaffId", select: "fullName specialties" },
+  { path: "pricingQuotedByStaffId", select: "fullName specialties staffType" },
   { path: "dispensedByStaffId", select: "fullName specialties" },
   { path: "instructionConfirmedByStaffId", select: "fullName specialties" },
+  { path: "counseledByStaffId", select: "fullName specialties staffType" },
+  { path: "notPurchasedByStaffId", select: "fullName specialties staffType" },
+  { path: "voidedByPharmacyStaffId", select: "fullName specialties staffType" },
 ];
 const APPOINTMENT_WORKLIST_POPULATE = {
   path: "appointmentId",
@@ -393,8 +409,8 @@ const APPOINTMENT_WORKLIST_POPULATE = {
     { path: "staffId", select: "fullName specialties phone" },
   ],
 };
-const EDITABLE_PRESCRIPTION_STATUSES = ["DRAFT", "ISSUED"];
-const DRAFT_PRESCRIPTION_STATUSES = ["DRAFT", "ISSUED", "CANCELLED"];
+const EDITABLE_PRESCRIPTION_STATUSES = ["DRAFT"];
+const DRAFT_PRESCRIPTION_STATUSES = ["DRAFT", "SENT_TO_PHARMACY", "CANCELLED_BY_DOCTOR"];
 
 function normalizeOptionalNumber(value, fieldName, { min = 0, defaultValue = null } = {}) {
   if (value === undefined || value === null || value === "") return defaultValue;
@@ -437,12 +453,19 @@ function normalizeCashierAdjustmentPayload(items = []) {
     .filter(Boolean);
 }
 
-function normalizePrescriptionStatus(value, allowed = DRAFT_PRESCRIPTION_STATUSES) {
-  const normalized = String(value || "ISSUED").trim().toUpperCase();
-  if (!allowed.includes(normalized)) {
-    throw new HttpError(400, `Unsupported prescription status: ${normalized}`);
+function normalizeClinicalStatusInput(value, allowed = DRAFT_PRESCRIPTION_STATUSES) {
+  const raw = String(value || CLINICAL_PRESCRIPTION_STATUS.DRAFT).trim().toUpperCase();
+  const mapped =
+    raw === "ISSUED" || raw === "APPROVED"
+      ? CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY
+      : raw === "CANCELLED"
+        ? CLINICAL_PRESCRIPTION_STATUS.CANCELLED_BY_DOCTOR
+        : raw;
+
+  if (!allowed.includes(mapped)) {
+    throw new HttpError(400, `Unsupported prescription status: ${mapped}`);
   }
-  return normalized;
+  return mapped;
 }
 
 function getMedicationLookupKey(item = {}, index = 0) {
@@ -461,18 +484,29 @@ function normalizePrescriptionMedication(item = {}, index = 0) {
   if (!drugCode && !drugName) return null;
 
   return {
+    inventoryDrugId: item.inventoryDrugId || null,
     drugCode,
     drugName,
+    category: String(item.category || "").trim(),
+    ingredient: String(item.ingredient || "").trim(),
+    usageInstructions: String(item.usageInstructions || "").trim(),
     dose: normalizeOptionalNumber(item.dose, `medications[${index}].dose`),
     unit: String(item.unit || "").trim(),
     frequency: String(item.frequency || "").trim(),
     days: normalizeOptionalNumber(item.days, `medications[${index}].days`),
     quantity: normalizeOptionalNumber(item.quantity, `medications[${index}].quantity`),
     note: String(item.note || "").trim(),
+    quotedQty: null,
+    quotedUnitPrice: null,
+    quotedLineTotal: null,
+    quotedAt: null,
+    quotedByStaffId: null,
     dispensedQty: 0,
     stockDeductedQty: 0,
     stockAfterDispense: null,
     dispenseNote: "",
+    dispensedUnitPriceSnapshot: null,
+    dispensedLineTotal: null,
   };
 }
 
@@ -480,17 +514,28 @@ function normalizePrescriptionPayload(body = {}) {
   const medications = Array.isArray(body.medications)
     ? body.medications.map(normalizePrescriptionMedication).filter(Boolean)
     : [];
-  const status = normalizePrescriptionStatus(body.status);
+  const clinicalStatus = normalizeClinicalStatusInput(body.clinicalStatus || body.status, [
+    CLINICAL_PRESCRIPTION_STATUS.DRAFT,
+    CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY,
+    CLINICAL_PRESCRIPTION_STATUS.CANCELLED_BY_DOCTOR,
+  ]);
 
-  if (status !== "DRAFT" && medications.length === 0) {
+  if (clinicalStatus !== CLINICAL_PRESCRIPTION_STATUS.DRAFT && medications.length === 0) {
     throw new HttpError(400, "Prescription must contain at least one medication.");
   }
 
   return {
     appointmentId: String(body.appointmentId || "").trim(),
     patientId: String(body.patientId || "").trim(),
-    status,
+    clinicalStatus,
     medications,
+  };
+}
+
+function normalizeReviewPayload(body = {}) {
+  return {
+    reviewNote: String(body.reviewNote || "").trim(),
+    counselingNote: String(body.counselingNote || "").trim(),
   };
 }
 
@@ -504,6 +549,11 @@ function normalizeDispensePayload(body = {}) {
           defaultValue: 0,
         }),
         dispenseNote: String(item.dispenseNote || "").trim(),
+        dispensedUnitPriceSnapshot: normalizeOptionalNumber(
+          item.dispensedUnitPriceSnapshot,
+          `medications[${index}].dispensedUnitPriceSnapshot`,
+          { min: 0, defaultValue: null }
+        ),
       }))
     : [];
 
@@ -511,6 +561,13 @@ function normalizeDispensePayload(body = {}) {
     medications,
     instructionNote: String(body.instructionNote || "").trim(),
     instructionConfirmed: Boolean(body.instructionConfirmed),
+    counselingNote: String(body.counselingNote || "").trim(),
+  };
+}
+
+function normalizePharmacyTerminalPayload(body = {}) {
+  return {
+    reason: String(body.reason || "").trim(),
   };
 }
 
@@ -550,10 +607,13 @@ async function attachCurrentStockToPrescriptions(tenantId, prescriptions = []) {
   const stockQuery = buildStockLookupQuery(medications);
   if (!stockQuery) return prescriptions;
 
-  const stocks = await MedicationStock.find({ tenantId, ...stockQuery }).lean();
+  const [inventoryItems, legacyStocks] = await Promise.all([
+    DrugInventory.find({ tenantId, ...stockQuery, deletedAt: null }).lean(),
+    MedicationStock.find({ tenantId, ...stockQuery }).lean(),
+  ]);
   const stockMap = new Map();
 
-  stocks.forEach((item) => {
+  inventoryItems.forEach((item) => {
     if (item.drugCode) {
       stockMap.set(`code:${String(item.drugCode).trim().toUpperCase()}`, item);
     }
@@ -562,13 +622,30 @@ async function attachCurrentStockToPrescriptions(tenantId, prescriptions = []) {
     }
   });
 
+  legacyStocks.forEach((item) => {
+    if (item.drugCode && !stockMap.has(`code:${String(item.drugCode).trim().toUpperCase()}`)) {
+      stockMap.set(`code:${String(item.drugCode).trim().toUpperCase()}`, item);
+    }
+    if (item.drugName && !stockMap.has(`name:${String(item.drugName).trim().toUpperCase()}`)) {
+      stockMap.set(`name:${String(item.drugName).trim().toUpperCase()}`, item);
+    }
+  });
+
   return prescriptions.map((prescription) => ({
     ...prescription,
+    clinicalStatus: getClinicalPrescriptionStatus(prescription),
+    pharmacyFulfillmentStatus: getPharmacyFulfillmentStatus(prescription),
+    status: toLegacyPrescriptionStatus(prescription),
+    dispensingStatus: toLegacyDispensingStatus(prescription),
     medications: (prescription.medications || []).map((medication, index) => {
       const stock = stockMap.get(getMedicationLookupKey(medication, index));
       return {
         ...medication,
-        currentStock: stock?.quantityOnHand ?? null,
+        currentStock: stock?.quantity ?? stock?.quantityOnHand ?? null,
+        currentSellingPrice: stock?.sellingPrice ?? null,
+        category: medication.category || stock?.category || "",
+        ingredient: medication.ingredient || stock?.ingredient || "",
+        usageInstructions: medication.usageInstructions || stock?.usageInstructions || "",
       };
     }),
   }));
@@ -589,6 +666,11 @@ async function mustPrescriptionByTenant(req, prescriptionId) {
 async function mustPrescriptionOfCurrentStaff(req, prescriptionId) {
   const ctx = await getCurrentStaffContext(req);
   const item = await mustPrescriptionByTenant(req, prescriptionId);
+
+  if (ctx.staffType === "PHARMACIST") {
+    return { ...ctx, item, encounter: null };
+  }
+
   const encounter = item.encounterId
     ? await Encounter.findOne({
         _id: item.encounterId,
@@ -618,7 +700,15 @@ async function mustPrescriptionOfCurrentStaff(req, prescriptionId) {
   return { ...ctx, item, encounter };
 }
 
+function syncLegacyPrescriptionFields(item) {
+  if (!item) return item;
+  item.status = toLegacyPrescriptionStatus(item);
+  item.dispensingStatus = toLegacyDispensingStatus(item);
+  return item;
+}
+
 async function savePrescriptionAndRespond(req, res, item, statusCode = 200, billingContext = null, afterSave = null) {
+  syncLegacyPrescriptionFields(item);
   await item.save();
   if (billingContext?.appointmentId) {
     await syncPrescriptionBilling({
@@ -635,6 +725,96 @@ async function savePrescriptionAndRespond(req, res, item, statusCode = 200, bill
   const populated = await Prescription.findById(item._id).populate(PRESCRIPTION_POPULATE_OPTIONS).lean();
   const [decorated] = await attachCurrentStockToPrescriptions(req.user.tenantId, populated ? [populated] : []);
   res.status(statusCode).json({ item: decorated || populated || item });
+}
+
+function normalizeDrugInventoryPayload(body = {}, { partial = false } = {}) {
+  const payload = {
+    drugCode: String(body.drugCode || "").trim().toUpperCase(),
+    drugName: String(body.drugName || "").trim(),
+    purchasePrice: normalizeOptionalNumber(body.purchasePrice, "purchasePrice", { min: 0, defaultValue: 0 }),
+    sellingPrice: normalizeOptionalNumber(body.sellingPrice, "sellingPrice", { min: 0, defaultValue: 0 }),
+    quantity: normalizeOptionalNumber(body.quantity, "quantity", { min: 0, defaultValue: 0 }),
+    origin: String(body.origin || "").trim(),
+    manufacturer: String(body.manufacturer || "").trim(),
+    ingredient: String(body.ingredient || "").trim(),
+    manufactureDate: body.manufactureDate ? new Date(body.manufactureDate) : null,
+    usageInstructions: String(body.usageInstructions || "").trim(),
+    category: String(body.category || "").trim(),
+    isActive: body.isActive !== false,
+  };
+
+  if (!partial) {
+    if (!payload.drugCode) throw new HttpError(400, "drugCode is required");
+    if (!payload.drugName) throw new HttpError(400, "drugName is required");
+  }
+
+  return payload;
+}
+
+async function syncLegacyMedicationStockFromInventory(tenantId, inventoryItem, staffId, now = new Date()) {
+  if (!inventoryItem?.drugCode && !inventoryItem?.drugName) return null;
+
+  const filter = inventoryItem.drugCode
+    ? { tenantId, drugCode: inventoryItem.drugCode }
+    : { tenantId, drugCode: "", drugName: inventoryItem.drugName };
+
+  let stock = await MedicationStock.findOne(filter);
+  if (!stock) {
+    stock = new MedicationStock({
+      ...filter,
+      drugName: inventoryItem.drugName || inventoryItem.drugCode || "Thuoc",
+      unit: "",
+      quantityOnHand: 0,
+    });
+  }
+
+  stock.drugName = inventoryItem.drugName || stock.drugName;
+  stock.quantityOnHand = Number(inventoryItem.quantity || 0);
+  stock.updatedByStaffId = staffId || null;
+  stock.updatedAt = now;
+  await stock.save();
+  return stock;
+}
+
+async function findDrugInventoryForMedication(tenantId, medication = {}) {
+  if (medication.inventoryDrugId && isValidObjectId(medication.inventoryDrugId)) {
+    return DrugInventory.findOne({
+      _id: medication.inventoryDrugId,
+      tenantId,
+      deletedAt: null,
+    });
+  }
+
+  const drugCode = String(medication.drugCode || "").trim().toUpperCase();
+  const drugName = String(medication.drugName || "").trim();
+
+  if (drugCode) {
+    return DrugInventory.findOne({ tenantId, drugCode, deletedAt: null });
+  }
+
+  if (drugName) {
+    return DrugInventory.findOne({ tenantId, drugName, deletedAt: null });
+  }
+
+  return null;
+}
+
+function resolvePharmacyStatusFromMedications(medications = []) {
+  const anyDispensed = medications.some((item) => Number(item.dispensedQty || 0) > 0);
+  if (!anyDispensed) {
+    return PHARMACY_FULFILLMENT_STATUS.READY_TO_DISPENSE;
+  }
+
+  const allFulfilled = medications.every((item) => {
+    const prescribedQty = Number(item.quantity || 0);
+    const dispensedQty = Number(item.dispensedQty || 0);
+    if (!prescribedQty) return dispensedQty > 0;
+    return dispensedQty >= prescribedQty;
+  });
+
+  return allFulfilled
+    ? PHARMACY_FULFILLMENT_STATUS.DISPENSED
+    : PHARMACY_FULFILLMENT_STATUS.PARTIALLY_DISPENSED;
 }
 
 async function closeAppointmentWorkflows({ tenantId, appointment, staffProfile, reason }) {
@@ -670,15 +850,22 @@ async function closeAppointmentWorkflows({ tenantId, appointment, staffProfile, 
   }
 
   for (const prescription of prescriptions) {
-    const prescriptionStatus = String(prescription.status || "").toUpperCase();
-    const dispensingStatus = String(prescription.dispensingStatus || "").toUpperCase();
+    const prescriptionStatus = getClinicalPrescriptionStatus(prescription);
+    const dispensingStatus = getPharmacyFulfillmentStatus(prescription);
 
-    if (prescriptionStatus === "CANCELLED" || ["DISPENSED", "PARTIALLY_DISPENSED"].includes(dispensingStatus)) {
+    if (
+      prescriptionStatus === CLINICAL_PRESCRIPTION_STATUS.CANCELLED_BY_DOCTOR ||
+      [PHARMACY_FULFILLMENT_STATUS.DISPENSED, PHARMACY_FULFILLMENT_STATUS.PARTIALLY_DISPENSED].includes(dispensingStatus)
+    ) {
       continue;
     }
 
-    prescription.status = "CANCELLED";
-    prescription.dispensingStatus = "CANCELLED";
+    prescription.clinicalStatus = CLINICAL_PRESCRIPTION_STATUS.CANCELLED_BY_DOCTOR;
+    prescription.pharmacyFulfillmentStatus = PHARMACY_FULFILLMENT_STATUS.VOIDED_BY_PHARMACY;
+    prescription.voidedByPharmacyAt = new Date();
+    prescription.voidedByPharmacyStaffId = staffProfile?._id || null;
+    prescription.voidedByPharmacyReason = reason || "Appointment workflow closed";
+    syncLegacyPrescriptionFields(prescription);
     await prescription.save();
     await syncPrescriptionBilling({
       tenantId,
@@ -984,6 +1171,7 @@ const getMyStaffProfile = asyncHandler(async (req, res) => {
         canPrescribe: ctx.canPrescribe,
         canApprovePrescriptions: ctx.canApprovePrescriptions,
         canDispensePrescriptions: ctx.canDispensePrescriptions,
+        canManageDrugInventory: ctx.canManageDrugInventory,
         canEditDiagnosis: ctx.canEditDiagnosis,
         canManageLabs: ctx.canManageLabs,
         canTakeIntake: ctx.canTakeIntake,
@@ -1120,7 +1308,9 @@ const getPrescriptionWorklist = asyncHandler(async (req, res) => {
   assertCapability(ctx, ctx.canAccessPrescriptions, "Tài khoản hiện tại không có quyền xem worklist đơn thuốc.");
 
   const prescriptionQuery = { tenantId: req.user.tenantId };
-  if (ctx.canViewAssignedAppointments) {
+  if (ctx.staffType === "PHARMACIST") {
+    prescriptionQuery.clinicalStatus = { $ne: CLINICAL_PRESCRIPTION_STATUS.CANCELLED_BY_DOCTOR };
+  } else if (ctx.canViewAssignedAppointments) {
     const encounters = await Encounter.find({
       tenantId: req.user.tenantId,
       staffId: ctx.staffProfile._id,
@@ -1142,7 +1332,7 @@ const getPrescriptionWorklist = asyncHandler(async (req, res) => {
   const decoratedItems = await attachPrescriptionWorklistContext(req.user.tenantId, items);
 
   res.json({
-    items: decoratedItems.filter((item) => shouldIncludeAppointmentLinkedItem(item.appointment)),
+    items: decoratedItems.filter((item) => ctx.staffType === "PHARMACIST" || shouldIncludeAppointmentLinkedItem(item.appointment)),
   });
 });
 
@@ -1641,9 +1831,13 @@ const createPrescription = asyncHandler(async (req, res) => {
     encounterId: encounter._id,
     patientId: payload.patientId,
     prescribedByStaffId: ctx.staffProfile._id,
+    clinicalStatus: payload.clinicalStatus,
+    pharmacyFulfillmentStatus: PHARMACY_FULFILLMENT_STATUS.PENDING_PHARMACY,
     medications: payload.medications,
-    status: payload.status,
-    dispensingStatus: "NOT_DISPENSED",
+    sentToPharmacyAt:
+      payload.clinicalStatus === CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY ? new Date() : null,
+    sentToPharmacyByStaffId:
+      payload.clinicalStatus === CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY ? ctx.staffProfile._id : null,
     createdAt: new Date(),
   });
 
@@ -1663,15 +1857,65 @@ const updatePrescription = asyncHandler(async (req, res) => {
   const payload = normalizePrescriptionPayload(req.body || {});
   const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
 
-  if (!EDITABLE_PRESCRIPTION_STATUSES.includes(String(item.status || "").toUpperCase())) {
+  if (!isClinicalEditableByDoctor(item)) {
     throw new HttpError(409, "Prescription already entered dispensing workflow and can no longer be edited.");
   }
 
   item.medications = payload.medications;
-  item.status = payload.status;
+  item.clinicalStatus = payload.clinicalStatus;
+  if (payload.clinicalStatus === CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY && !item.sentToPharmacyAt) {
+    item.sentToPharmacyAt = new Date();
+    item.sentToPharmacyByStaffId = ctx.staffProfile._id;
+  }
 
   await savePrescriptionAndRespond(req, res, item, 200, {
     appointmentId: encounter?.appointmentId || payload.appointmentId,
+  });
+});
+
+const sendPrescriptionToPharmacy = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canPrescribe,
+    "Chi bac sy moi duoc gui don sang nha thuoc."
+  );
+
+  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
+  if (!isClinicalEditableByDoctor(item)) {
+    throw new HttpError(409, "Prescription can no longer be sent because pharmacy has already started.");
+  }
+  if (!Array.isArray(item.medications) || item.medications.length === 0) {
+    throw new HttpError(400, "Prescription must contain at least one medication before sending to pharmacy.");
+  }
+
+  item.clinicalStatus = CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY;
+  item.pharmacyFulfillmentStatus = PHARMACY_FULFILLMENT_STATUS.PENDING_PHARMACY;
+  item.sentToPharmacyAt = new Date();
+  item.sentToPharmacyByStaffId = ctx.staffProfile._id;
+
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId,
+  });
+});
+
+const cancelPrescriptionByDoctor = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canPrescribe,
+    "Chi bac sy moi duoc huy don thuoc."
+  );
+
+  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
+  if (!isClinicalEditableByDoctor(item)) {
+    throw new HttpError(409, "Prescription can no longer be cancelled because pharmacy has already started.");
+  }
+
+  item.clinicalStatus = CLINICAL_PRESCRIPTION_STATUS.CANCELLED_BY_DOCTOR;
+
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId,
   });
 });
 
@@ -1683,24 +1927,56 @@ const approvePrescription = asyncHandler(async (req, res) => {
     "Tài khoản hiện tại không có quyền duyệt đơn thuốc."
   );
 
-  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
-  const currentStatus = String(item.status || "").toUpperCase();
+  const payload = normalizeReviewPayload(req.body || {});
+  const { item } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
+  const currentStatus = getClinicalPrescriptionStatus(item);
+  const currentPharmacyStatus = getPharmacyFulfillmentStatus(item);
 
-  if (!["DRAFT", "ISSUED"].includes(currentStatus)) {
-    throw new HttpError(409, "Only draft or issued prescriptions can be approved.");
+  if (currentStatus !== CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY) {
+    throw new HttpError(409, "Only prescriptions sent to pharmacy can be reviewed.");
+  }
+  if (isPharmacyFinalStatus(currentPharmacyStatus)) {
+    throw new HttpError(409, "Prescription has already completed the pharmacy workflow.");
   }
   if (!Array.isArray(item.medications) || item.medications.length === 0) {
     throw new HttpError(400, "Prescription must contain at least one medication before approval.");
   }
 
-  item.status = "APPROVED";
-  item.reviewNote = String(req.body?.reviewNote || "").trim();
-  item.reviewedAt = new Date();
-  item.reviewedByStaffId = ctx.staffProfile._id;
+  const now = new Date();
+  for (let index = 0; index < item.medications.length; index += 1) {
+    const currentMedication = item.medications[index];
+    const inventory = await findDrugInventoryForMedication(req.user.tenantId, currentMedication);
 
-  await savePrescriptionAndRespond(req, res, item, 200, {
-    appointmentId: encounter?.appointmentId,
-  });
+    if (!inventory) {
+      throw new HttpError(
+        409,
+        `Medication ${currentMedication.drugName || currentMedication.drugCode || `#${index + 1}`} is not available in drug inventory.`
+      );
+    }
+
+    const quotedQty = Number(currentMedication.quantity || 0);
+    currentMedication.inventoryDrugId = inventory._id;
+    currentMedication.drugCode = inventory.drugCode || currentMedication.drugCode || "";
+    currentMedication.drugName = inventory.drugName || currentMedication.drugName || "";
+    currentMedication.category = inventory.category || currentMedication.category || "";
+    currentMedication.ingredient = inventory.ingredient || currentMedication.ingredient || "";
+    currentMedication.usageInstructions = inventory.usageInstructions || currentMedication.usageInstructions || "";
+    currentMedication.quotedQty = quotedQty;
+    currentMedication.quotedUnitPrice = Number(inventory.sellingPrice || 0);
+    currentMedication.quotedLineTotal = quotedQty * Number(inventory.sellingPrice || 0);
+    currentMedication.quotedAt = now;
+    currentMedication.quotedByStaffId = ctx.staffProfile._id;
+  }
+
+  item.pharmacyFulfillmentStatus = PHARMACY_FULFILLMENT_STATUS.READY_TO_DISPENSE;
+  item.reviewNote = payload.reviewNote;
+  item.counselingNote = payload.counselingNote || item.counselingNote || "";
+  item.reviewedAt = now;
+  item.reviewedByStaffId = ctx.staffProfile._id;
+  item.pricingQuotedAt = now;
+  item.pricingQuotedByStaffId = ctx.staffProfile._id;
+
+  await savePrescriptionAndRespond(req, res, item, 200, null);
 });
 
 const dispensePrescription = asyncHandler(async (req, res) => {
@@ -1711,20 +1987,33 @@ const dispensePrescription = asyncHandler(async (req, res) => {
     "Tài khoản hiện tại không có quyền cấp phát đơn thuốc."
   );
   const payload = normalizeDispensePayload(req.body || {});
-  const { item, encounter } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
-  const previousDispensingStatus = String(item.dispensingStatus || "").toUpperCase();
+  const { item } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
+  const previousDispensingStatus = getPharmacyFulfillmentStatus(item);
 
-  if (String(item.status || "").toUpperCase() !== "APPROVED") {
-    throw new HttpError(409, "Prescription must be approved before dispensing.");
+  if (getClinicalPrescriptionStatus(item) !== CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY) {
+    throw new HttpError(409, "Prescription must be sent to pharmacy before dispensing.");
   }
-  if (String(item.dispensingStatus || "").toUpperCase() === "DISPENSED") {
+  if (getPharmacyFulfillmentStatus(item) === PHARMACY_FULFILLMENT_STATUS.DISPENSED) {
     throw new HttpError(409, "Prescription has already been fully dispensed.");
+  }
+  if (
+    ![PHARMACY_FULFILLMENT_STATUS.READY_TO_DISPENSE, PHARMACY_FULFILLMENT_STATUS.PARTIALLY_DISPENSED].includes(
+      getPharmacyFulfillmentStatus(item)
+    )
+  ) {
+    throw new HttpError(409, "Prescription must be reviewed and priced before dispensing.");
   }
 
   const dispenseMap = new Map(
     payload.medications.map((medication, index) => [getMedicationLookupKey(medication, index), medication])
   );
   const now = new Date();
+  const dispenseEvent = {
+    dispensedAt: now,
+    dispensedByStaffId: ctx.staffProfile._id,
+    note: payload.counselingNote || payload.instructionNote || "",
+    items: [],
+  };
 
   for (let index = 0; index < item.medications.length; index += 1) {
     const currentMedication = item.medications[index];
@@ -1751,6 +2040,46 @@ const dispensePrescription = asyncHandler(async (req, res) => {
     currentMedication.dispenseNote = payloadMedication.dispenseNote || currentMedication.dispenseNote || "";
 
     if (stockDelta > 0) {
+      const inventory = await findDrugInventoryForMedication(req.user.tenantId, currentMedication);
+      if (!inventory) {
+        throw new HttpError(409, `Medication ${currentMedication.drugName || currentMedication.drugCode || "medication"} is missing from drug inventory.`);
+      }
+      if (Number(inventory.quantity || 0) < stockDelta) {
+        throw new HttpError(409, `Insufficient inventory for ${currentMedication.drugName || currentMedication.drugCode || "medication"}.`);
+      }
+
+      const stockBefore = Number(inventory.quantity || 0);
+      const unitPrice =
+        payloadMedication.dispensedUnitPriceSnapshot ??
+        currentMedication.quotedUnitPrice ??
+        Number(inventory.sellingPrice || 0);
+
+      inventory.quantity = stockBefore - stockDelta;
+      inventory.updatedByStaffId = ctx.staffProfile._id;
+      await inventory.save();
+      await syncLegacyMedicationStockFromInventory(req.user.tenantId, inventory, ctx.staffProfile._id, now);
+
+      currentMedication.inventoryDrugId = inventory._id;
+      currentMedication.drugCode = inventory.drugCode || currentMedication.drugCode || "";
+      currentMedication.drugName = inventory.drugName || currentMedication.drugName || "";
+      currentMedication.category = inventory.category || currentMedication.category || "";
+      currentMedication.ingredient = inventory.ingredient || currentMedication.ingredient || "";
+      currentMedication.usageInstructions = inventory.usageInstructions || currentMedication.usageInstructions || "";
+      currentMedication.stockAfterDispense = inventory.quantity;
+      currentMedication.dispensedUnitPriceSnapshot = unitPrice;
+      currentMedication.dispensedLineTotal = nextDispensedQty * unitPrice;
+
+      dispenseEvent.items.push({
+        drugCode: currentMedication.drugCode,
+        drugName: currentMedication.drugName,
+        quantity: stockDelta,
+        unitPrice,
+        lineTotal: stockDelta * unitPrice,
+        stockBefore,
+        stockAfter: inventory.quantity,
+      });
+
+      if (true) continue;
       const stockFilter = currentMedication.drugCode
         ? { tenantId: req.user.tenantId, drugCode: currentMedication.drugCode }
         : { tenantId: req.user.tenantId, drugCode: "", drugName: currentMedication.drugName };
@@ -1776,8 +2105,8 @@ const dispensePrescription = asyncHandler(async (req, res) => {
     }
   }
 
-  item.dispensingStatus = resolveDispensingStatus(item.medications);
-  if (item.dispensingStatus !== "NOT_DISPENSED") {
+  item.pharmacyFulfillmentStatus = resolvePharmacyStatusFromMedications(item.medications);
+  if (item.pharmacyFulfillmentStatus !== PHARMACY_FULFILLMENT_STATUS.READY_TO_DISPENSE) {
     item.dispensedAt = now;
     item.dispensedByStaffId = ctx.staffProfile._id;
   }
@@ -1785,7 +2114,18 @@ const dispensePrescription = asyncHandler(async (req, res) => {
   item.instructionConfirmed = payload.instructionConfirmed;
   item.instructionConfirmedAt = payload.instructionConfirmed ? now : null;
   item.instructionConfirmedByStaffId = payload.instructionConfirmed ? ctx.staffProfile._id : null;
+  if (payload.instructionConfirmed || payload.counselingNote) {
+    item.counseledAt = now;
+    item.counseledByStaffId = ctx.staffProfile._id;
+    item.counselingNote = payload.counselingNote || payload.instructionNote || item.counselingNote || "";
+  }
+  if (dispenseEvent.items.length) {
+    item.dispenseEvents.push(dispenseEvent);
+  }
 
+  const encounter = item.encounterId
+    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
+    : null;
   const appointment = encounter?.appointmentId
     ? await Appointment.findOne({ _id: encounter.appointmentId, tenantId: req.user.tenantId })
         .populate("patientId", PATIENT_SUMMARY_POPULATE)
@@ -1796,7 +2136,10 @@ const dispensePrescription = asyncHandler(async (req, res) => {
   await savePrescriptionAndRespond(req, res, item, 200, {
     appointmentId: encounter?.appointmentId,
   }, async (savedItem) => {
-    if (previousDispensingStatus === "DISPENSED" || String(savedItem.dispensingStatus || "").toUpperCase() !== "DISPENSED") {
+    if (
+      previousDispensingStatus === PHARMACY_FULFILLMENT_STATUS.DISPENSED ||
+      getPharmacyFulfillmentStatus(savedItem) !== PHARMACY_FULFILLMENT_STATUS.DISPENSED
+    ) {
       return;
     }
 
@@ -1808,6 +2151,56 @@ const dispensePrescription = asyncHandler(async (req, res) => {
       schedule: appointment?.scheduleId || null,
     });
   });
+});
+
+const markPrescriptionNotPurchased = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canDispensePrescriptions,
+    "Tai khoan hien tai khong co quyen xu ly don thuoc."
+  );
+  const payload = normalizePharmacyTerminalPayload(req.body || {});
+  if (!payload.reason) {
+    throw new HttpError(400, "reason is required");
+  }
+
+  const { item } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
+  if (getPharmacyFulfillmentStatus(item) === PHARMACY_FULFILLMENT_STATUS.DISPENSED) {
+    throw new HttpError(409, "Dispensed prescriptions cannot be marked as not purchased.");
+  }
+
+  item.pharmacyFulfillmentStatus = PHARMACY_FULFILLMENT_STATUS.NOT_PURCHASED;
+  item.notPurchasedAt = new Date();
+  item.notPurchasedByStaffId = ctx.staffProfile._id;
+  item.notPurchasedReason = payload.reason;
+
+  await savePrescriptionAndRespond(req, res, item, 200, null);
+});
+
+const voidPrescriptionByPharmacy = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canApprovePrescriptions || currentCtx.canDispensePrescriptions,
+    "Tai khoan hien tai khong co quyen vo hieu don thuoc."
+  );
+  const payload = normalizePharmacyTerminalPayload(req.body || {});
+  if (!payload.reason) {
+    throw new HttpError(400, "reason is required");
+  }
+
+  const { item } = await mustPrescriptionOfCurrentStaff(req, req.params.id);
+  if ((item.medications || []).some((medication) => Number(medication.dispensedQty || 0) > 0)) {
+    throw new HttpError(409, "Cannot void a prescription that has already been dispensed.");
+  }
+
+  item.pharmacyFulfillmentStatus = PHARMACY_FULFILLMENT_STATUS.VOIDED_BY_PHARMACY;
+  item.voidedByPharmacyAt = new Date();
+  item.voidedByPharmacyStaffId = ctx.staffProfile._id;
+  item.voidedByPharmacyReason = payload.reason;
+
+  await savePrescriptionAndRespond(req, res, item, 200, null);
 });
 
 const collectPayment = asyncHandler(async (req, res) => {
@@ -1894,6 +2287,129 @@ const collectPayment = asyncHandler(async (req, res) => {
   });
 });
 
+const listDrugInventory = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canManageDrugInventory,
+    "Tai khoan hien tai khong co quyen xem kho thuoc."
+  );
+
+  const query = {
+    tenantId: req.user.tenantId,
+    deletedAt: null,
+  };
+
+  if (req.query?.activeOnly === "1") {
+    query.isActive = true;
+  }
+  if (req.query?.category) {
+    query.category = String(req.query.category).trim();
+  }
+  if (req.query?.keyword) {
+    const keyword = String(req.query.keyword).trim();
+    query.$or = [
+      { drugCode: { $regex: keyword, $options: "i" } },
+      { drugName: { $regex: keyword, $options: "i" } },
+      { ingredient: { $regex: keyword, $options: "i" } },
+      { manufacturer: { $regex: keyword, $options: "i" } },
+    ];
+  }
+
+  const items = await DrugInventory.find(query)
+    .sort({ category: 1, drugName: 1, createdAt: -1 })
+    .lean();
+
+  res.json({ items });
+});
+
+const createDrugInventoryItem = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canManageDrugInventory,
+    "Tai khoan hien tai khong co quyen tao kho thuoc."
+  );
+  const payload = normalizeDrugInventoryPayload(req.body || {});
+
+  const item = await DrugInventory.create({
+    tenantId: req.user.tenantId,
+    ...payload,
+    createdByStaffId: ctx.staffProfile._id,
+    updatedByStaffId: ctx.staffProfile._id,
+  });
+  await syncLegacyMedicationStockFromInventory(req.user.tenantId, item, ctx.staffProfile._id);
+
+  res.status(201).json({ item });
+});
+
+const updateDrugInventoryItem = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canManageDrugInventory,
+    "Tai khoan hien tai khong co quyen cap nhat kho thuoc."
+  );
+  const payload = normalizeDrugInventoryPayload(req.body || {}, { partial: true });
+
+  const item = await DrugInventory.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      tenantId: req.user.tenantId,
+      deletedAt: null,
+    },
+    {
+      $set: {
+        ...payload,
+        updatedByStaffId: ctx.staffProfile._id,
+      },
+    },
+    { new: true }
+  );
+
+  if (!item) {
+    throw new HttpError(404, "Drug inventory item not found");
+  }
+
+  await syncLegacyMedicationStockFromInventory(req.user.tenantId, item, ctx.staffProfile._id);
+
+  res.json({ item });
+});
+
+const deleteDrugInventoryItem = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  const ctx = assertCapability(
+    currentCtx,
+    currentCtx.canManageDrugInventory,
+    "Tai khoan hien tai khong co quyen xoa kho thuoc."
+  );
+
+  const item = await DrugInventory.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      tenantId: req.user.tenantId,
+      deletedAt: null,
+    },
+    {
+      $set: {
+        deletedAt: new Date(),
+        isActive: false,
+        updatedByStaffId: ctx.staffProfile._id,
+      },
+    },
+    { new: true }
+  );
+
+  if (!item) {
+    throw new HttpError(404, "Drug inventory item not found");
+  }
+
+  item.quantity = 0;
+  await syncLegacyMedicationStockFromInventory(req.user.tenantId, item, ctx.staffProfile._id);
+
+  res.json({ ok: true, item });
+});
+
 module.exports = {
   getMyStaffProfile,
   changeMyPassword,
@@ -1914,7 +2430,15 @@ module.exports = {
   cancelLabResult,
   createPrescription,
   updatePrescription,
+  sendPrescriptionToPharmacy,
+  cancelPrescriptionByDoctor,
   approvePrescription,
   dispensePrescription,
+  markPrescriptionNotPurchased,
+  voidPrescriptionByPharmacy,
+  listDrugInventory,
+  createDrugInventoryItem,
+  updateDrugInventoryItem,
+  deleteDrugInventoryItem,
   collectPayment,
 };

@@ -18,6 +18,7 @@ const { LabResult } = require('../models/LabResult');
 const { Prescription } = require('../models/Prescription');
 const { Payment } = require('../models/Payment');
 const { AuditLog } = require('../models/AuditLog');
+const { DrugInventory } = require('../models/DrugInventory');
 const { createAppointmentScheduleChangedNotifications } = require('../services/notification.service');
 const { purgeStaffByProfileId, purgeUserById } = require('../services/adminUserDeletion.service');
 const { serializeInvoice } = require('../utils/billing');
@@ -181,12 +182,14 @@ function normalizeStaffTypeOrThrow(value) {
 function getStaffAccountPrefix(staffType) {
   if (staffType === STAFF_TYPE.NURSE) return 'nurse';
   if (staffType === STAFF_TYPE.CASHIER) return 'cashier';
+  if (staffType === STAFF_TYPE.PHARMACIST) return 'pharmacist';
   return 'doctor';
 }
 
 function getStaffCodePrefix(staffType) {
   if (staffType === STAFF_TYPE.NURSE) return 'NE';
   if (staffType === STAFF_TYPE.CASHIER) return 'CS';
+  if (staffType === STAFF_TYPE.PHARMACIST) return 'PH';
   return 'DT';
 }
 
@@ -1406,6 +1409,56 @@ const adminGetStaffAuditView = asyncHandler(async (req, res) => {
   });
 });
 
+const adminListDrugInventory = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const query = {
+    tenantId,
+    deletedAt: null,
+  };
+
+  if (req.query?.activeOnly === '1') {
+    query.isActive = true;
+  }
+  if (req.query?.category) {
+    query.category = String(req.query.category).trim();
+  }
+  if (req.query?.keyword) {
+    const keyword = String(req.query.keyword).trim();
+    query.$or = [
+      { drugCode: { $regex: keyword, $options: 'i' } },
+      { drugName: { $regex: keyword, $options: 'i' } },
+      { ingredient: { $regex: keyword, $options: 'i' } },
+      { manufacturer: { $regex: keyword, $options: 'i' } },
+    ];
+  }
+
+  const items = await DrugInventory.find(query)
+    .sort({ category: 1, drugName: 1, createdAt: -1 })
+    .lean();
+
+  const totals = items.reduce(
+    (acc, item) => {
+      acc.totalItems += 1;
+      acc.totalQuantity += Number(item.quantity || 0);
+      acc.totalPurchaseValue += Number(item.purchasePrice || 0) * Number(item.quantity || 0);
+      acc.totalSellingValue += Number(item.sellingPrice || 0) * Number(item.quantity || 0);
+      if (Number(item.quantity || 0) <= 10) {
+        acc.lowStockCount += 1;
+      }
+      return acc;
+    },
+    {
+      totalItems: 0,
+      totalQuantity: 0,
+      totalPurchaseValue: 0,
+      totalSellingValue: 0,
+      lowStockCount: 0,
+    }
+  );
+
+  res.json({ items, summary: totals });
+});
+
 const adminGetStats = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const tenantObjectId = asObjectId(tenantId, 'tenantId');
@@ -1509,6 +1562,7 @@ module.exports = {
   adminGetAuditLogs,
   adminGetPatientAuditView,
   adminGetStaffAuditView,
+  adminListDrugInventory,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,
