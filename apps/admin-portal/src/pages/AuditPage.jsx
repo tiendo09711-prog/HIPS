@@ -299,7 +299,7 @@ export default function AuditPage({ items }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Observability"
+        
         title={heroState.title}
         description={heroState.description}
         compact

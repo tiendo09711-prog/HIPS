@@ -146,7 +146,7 @@ export default function GovAccountsPage({ items, onCreate, onUpdate, onDelete })
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Account Center"
+        
         title="Tai khoan GOV"
         compact
         className="gov-accounts-hero"

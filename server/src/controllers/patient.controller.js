@@ -504,6 +504,10 @@ const cancelMyAppointment = asyncHandler(async (req, res) => {
   }
 
   appointment.status = "CANCELLED";
+  appointment.cancelledAt = new Date();
+  appointment.cancelledByRole = "PATIENT";
+  appointment.noShowReportedAt = null;
+  appointment.noShowReportedByRole = "";
   await appointment.save();
 
   const schedule = appointment.scheduleId

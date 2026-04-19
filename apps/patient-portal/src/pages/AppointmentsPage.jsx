@@ -26,6 +26,7 @@ function getPaymentLabel(item) {
   const paymentSummary = billing?.paymentSummary;
 
   if (appointmentStatus === "CANCELLED") return "Đã hủy";
+  if (appointmentStatus === "NO_SHOW") return "Vắng mặt";
   if (!billing) return "Chưa phát sinh hóa đơn";
   if (paymentSummary?.isSettled) return "Đã tất toán";
   if (appointmentStatus === "DONE") return "Chờ thu ngân quyết toán";

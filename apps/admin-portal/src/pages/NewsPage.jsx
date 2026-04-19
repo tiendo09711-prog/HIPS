@@ -101,7 +101,7 @@ export default function NewsPage({ items, onCreate, onUpdate, onDelete }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Content Management"
+        
         title="Quản lý nội dung CMS"
         compact
         className="news-hero"

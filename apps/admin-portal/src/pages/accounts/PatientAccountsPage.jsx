@@ -106,7 +106,7 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Account Center"
+        
         title="Tai khoan benh nhan"
         compact
         asidePanel={false}

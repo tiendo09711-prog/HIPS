@@ -363,7 +363,7 @@ export default function App() {
               path="/profile"
               element={<ProfilePage profile={data.profile} onChangePassword={handleChangePassword} />}
             />
-            <Route path="/schedules" element={<SchedulePage items={data.schedules} />} />
+            <Route path="/schedules" element={<SchedulePage items={data.schedules} appointments={data.appointments} />} />
             <Route
               path="/appointments"
               element={

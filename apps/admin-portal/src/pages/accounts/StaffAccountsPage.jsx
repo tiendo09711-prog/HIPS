@@ -191,7 +191,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Account Center"
+        
         title="Tai khoan nhan su"
         compact
         className="staff-accounts-hero"

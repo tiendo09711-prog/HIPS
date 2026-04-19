@@ -11,6 +11,21 @@ function getDefaultAppointmentId(appointments = []) {
   return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
 }
 
+function getPatientIdentity(patient = {}) {
+  return patient?.patientCode || patient?.phone || patient?.email || (patient?._id ? `BN-${String(patient._id).slice(-6).toUpperCase()}` : "Chưa có mã định danh");
+}
+
+function getAppointmentOptionLabel(item) {
+  const patient = item?.patient || {};
+  const slotText = `${item?.slot?.startTime || "-"} - ${item?.slot?.endTime || "-"}`;
+  return `${patient?.fullName || "Bệnh nhân"} • ${getPatientIdentity(patient)} • ${item?.dateText || "-"} • ${slotText}`;
+}
+
+function getPinnedPatient(patient = {}, appointmentPatient = {}) {
+  if (patient?.fullName || patient?.phone || patient?.email || patient?.patientCode) return patient;
+  return appointmentPatient || {};
+}
+
 function blankItem() {
   return { testCode: "", testName: "", value: "", unit: "", refRange: "", flag: "" };
 }
@@ -76,6 +91,10 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
   const labs = useMemo(() => (caps.canViewAssignedAppointments ? context?.labs || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
   const selectedLab = useMemo(() => labs.find((item) => item._id === selectedLabId) || null, [labs, selectedLabId]);
   const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
+  const pinnedPatient = useMemo(
+    () => getPinnedPatient(selectedLab?.patientId, selectedLab?.appointmentId?.patientId || selectedAppointment?.patient),
+    [selectedAppointment?.patient, selectedLab?.appointmentId?.patientId, selectedLab?.patientId]
+  );
   const activeCount = labs.filter((item) => item.status !== "VERIFIED" && item.status !== "CANCELLED").length;
 
   useEffect(() => {
@@ -195,7 +214,9 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
             <div className="staff-highlight-card">
               <div className="staff-kicker-badge">Phiếu đang mở</div>
               <h2 className="staff-highlight-title">{getLabTitle(selectedLab)}</h2>
-              <div className="staff-highlight-copy">{selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</div>
+              <div className="staff-highlight-copy">{pinnedPatient?.fullName || "-"}</div>
+              <div className="staff-highlight-copy">{getPatientIdentity(pinnedPatient)}</div>
+              <div className="staff-highlight-copy">{selectedAppointment ? `${selectedAppointment.dateText || "-"} • ${selectedAppointment.slot?.startTime || "-"} - ${selectedAppointment.slot?.endTime || "-"}` : "-"}</div>
               <StatusBadge value={selectedLab.status} />
             </div>
           ) : null
@@ -214,7 +235,7 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                   <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
                     {appointments.map((item) => (
                       <option key={item._id} value={item._id}>
-                        {item.patient?.fullName || "Bệnh nhân"} - {item.dateText}
+                        {getAppointmentOptionLabel(item)}
                       </option>
                     ))}
                   </select>
@@ -327,8 +348,9 @@ export default function LabsPage({ appointments, contexts, worklist, profile, on
                 <div className="staff-detail-panel">
                   <h4 className="staff-detail-title">Bệnh nhân</h4>
                   <div className="staff-inline-meta">
-                    <span><strong>Họ tên:</strong> {selectedLab.patientId?.fullName || selectedLab.appointmentId?.patientId?.fullName || "-"}</span>
+                    <span><strong>Ho ten:</strong> {pinnedPatient?.fullName || "-"}</span>
                     <span><strong>Trạng thái:</strong> <StatusBadge value={selectedLab.status} /></span>
+                    <span><strong>Ma ghim:</strong> {getPatientIdentity(pinnedPatient)}</span>
                   </div>
                 </div>
                 <div className="staff-detail-panel">
