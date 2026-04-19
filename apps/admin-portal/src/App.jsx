@@ -12,6 +12,7 @@ import NewsPage from "./pages/NewsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
 import InventoryPage from "./pages/InventoryPage.jsx";
+import RevenuePage from "./pages/RevenuePage.jsx";
 import AccountsLayout from "./pages/accounts/AccountsLayout.jsx";
 import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
 import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
@@ -423,6 +424,11 @@ export default function App() {
     await refreshSection("settings");
   }
 
+  async function handleLoadPharmacyRevenue(filters = {}) {
+    const result = await adminApi.getPharmacyRevenue(filters);
+    return result.item;
+  }
+
   if (booting) {
     return (
       <div className="center-shell app-shell">
@@ -536,6 +542,10 @@ export default function App() {
             <Route
               path="/inventory"
               element={<InventoryPage items={data.inventory} />}
+            />
+            <Route
+              path="/revenue"
+              element={<RevenuePage onLoad={handleLoadPharmacyRevenue} />}
             />
             <Route
               path="/news"

@@ -31,6 +31,7 @@ const {
   createDrugInventoryItem,
   updateDrugInventoryItem,
   deleteDrugInventoryItem,
+  getPharmacyRevenueOverview,
   collectPayment,
 } = require("../controllers/staff.controller");
 
@@ -69,6 +70,7 @@ router.get("/drug-inventory", listDrugInventory);
 router.post("/drug-inventory", createDrugInventoryItem);
 router.put("/drug-inventory/:id", updateDrugInventoryItem);
 router.delete("/drug-inventory/:id", deleteDrugInventoryItem);
+router.get("/pharmacy-revenue", getPharmacyRevenueOverview);
 router.post("/payments/:id/collect", collectPayment);
 
 module.exports = router;

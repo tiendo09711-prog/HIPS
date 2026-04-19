@@ -54,6 +54,7 @@ const {
   isClinicalEditableByDoctor,
   isPharmacyFinalStatus,
 } = require("../utils/prescriptionWorkflow");
+const { getPharmacyRevenueAnalytics } = require("../utils/pharmacyRevenue");
 
 const PATIENT_SUMMARY_POPULATE = "patientCode fullName phone email address identityNo identityDocument healthInsurance emergencyContact";
 const CLOSED_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"];
@@ -2410,6 +2411,28 @@ const deleteDrugInventoryItem = asyncHandler(async (req, res) => {
   res.json({ ok: true, item });
 });
 
+const getPharmacyRevenueOverview = asyncHandler(async (req, res) => {
+  const currentCtx = await getCurrentStaffContext(req);
+  assertCapability(
+    currentCtx,
+    currentCtx.canManageDrugInventory,
+    "Tai khoan hien tai khong co quyen xem doanh thu nha thuoc."
+  );
+
+  const item = await getPharmacyRevenueAnalytics({
+    tenantId: req.user.tenantId,
+    category: req.query?.category,
+    overviewRangeDays: req.query?.overviewRangeDays,
+    ordersRangeDays: req.query?.ordersRangeDays,
+    topRangeDays: req.query?.topRangeDays,
+    topLimit: req.query?.topLimit,
+    ordersPage: req.query?.ordersPage,
+    ordersPageSize: req.query?.ordersPageSize,
+  });
+
+  res.json({ item });
+});
+
 module.exports = {
   getMyStaffProfile,
   changeMyPassword,
@@ -2440,5 +2463,6 @@ module.exports = {
   createDrugInventoryItem,
   updateDrugInventoryItem,
   deleteDrugInventoryItem,
+  getPharmacyRevenueOverview,
   collectPayment,
 };

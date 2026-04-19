@@ -226,6 +226,10 @@ function deleteDrugInventoryItem(id) {
   });
 }
 
+function getPharmacyRevenue(query = {}) {
+  return request("/staff/pharmacy-revenue", {}, query);
+}
+
 function collectPayment(id, payload = {}) {
   return request(`/staff/payments/${id}/collect`, {
     method: "POST",
@@ -266,5 +270,6 @@ export const staffApi = {
   createDrugInventoryItem,
   updateDrugInventoryItem,
   deleteDrugInventoryItem,
+  getPharmacyRevenue,
   collectPayment,
 };

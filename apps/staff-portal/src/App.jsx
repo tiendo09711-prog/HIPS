@@ -13,6 +13,7 @@ import RecordsPage from "./pages/RecordsPage.jsx";
 import LabsPage from "./pages/LabsPage.jsx";
 import PrescriptionsPage from "./pages/PrescriptionsPage.jsx";
 import InventoryPage from "./pages/InventoryPage.jsx";
+import RevenuePage from "./pages/RevenuePage.jsx";
 import PaymentsPage from "./pages/PaymentsPage.jsx";
 import { redirectToInternalSso, redirectToRolePortal, PORTAL_URLS } from "./auth/navigation.js";
 import {
@@ -202,13 +203,15 @@ export default function App() {
       const profile = normalizeProfile(profileRes.item);
       const caps = getStaffCapabilities(profile);
 
+      const shouldLoadDrugInventory = caps.canManageDrugInventory || caps.canAccessPrescriptions;
+
       const [schedulesRes, appointmentsRes, labWorklistRes, prescriptionWorklistRes, drugInventoryRes, paymentWorklistRes] =
         await Promise.all([
           caps.canViewAssignedAppointments ? staffApi.getSchedules() : Promise.resolve({ items: [] }),
           caps.canViewAssignedAppointments ? staffApi.getAppointments() : Promise.resolve({ items: [] }),
           caps.canManageLabs ? staffApi.getLabWorklist() : Promise.resolve({ items: [] }),
           caps.canAccessPrescriptions ? staffApi.getPrescriptionWorklist() : Promise.resolve({ items: [] }),
-          caps.canManageDrugInventory ? staffApi.getDrugInventory() : Promise.resolve({ items: [] }),
+          shouldLoadDrugInventory ? staffApi.getDrugInventory() : Promise.resolve({ items: [] }),
           caps.canManagePayments ? staffApi.getPaymentWorklist() : Promise.resolve({ items: [] }),
         ]);
 
@@ -347,7 +350,10 @@ export default function App() {
       counselingNote: payload.counselingNote || "",
     });
 
-    await refreshPrescriptionWorklist().catch(() => null);
+    await Promise.all([
+      refreshPrescriptionWorklist().catch(() => null),
+      refreshDrugInventory().catch(() => null),
+    ]);
   }
 
   async function handleMarkPrescriptionNotPurchased(payload) {
@@ -373,6 +379,11 @@ export default function App() {
   async function handleDeleteDrugInventory(id) {
     await staffApi.deleteDrugInventoryItem(id);
     await refreshDrugInventory();
+  }
+
+  async function handleLoadPharmacyRevenue(filters = {}) {
+    const result = await staffApi.getPharmacyRevenue(filters);
+    return result.item;
   }
 
   async function handleCollectPayment(payload) {
@@ -487,6 +498,10 @@ export default function App() {
                   onDelete={handleDeleteDrugInventory}
                 />
               }
+            />
+            <Route
+              path="/revenue"
+              element={<RevenuePage profile={data.profile} onLoad={handleLoadPharmacyRevenue} />}
             />
             <Route
               path="/payments"

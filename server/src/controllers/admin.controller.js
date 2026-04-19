@@ -24,6 +24,7 @@ const { purgeStaffByProfileId, purgeUserById } = require('../services/adminUserD
 const { serializeInvoice } = require('../utils/billing');
 const { normalizeStaffType, STAFF_TYPE, getStaffCapabilities } = require('../utils/staffCapabilities');
 const { decorateScheduleWithRuntime, getEffectiveScheduleStatus } = require('../utils/scheduleRuntime');
+const { getPharmacyRevenueAnalytics } = require('../utils/pharmacyRevenue');
 
 const SCHEDULE_LOCKED_APPOINTMENT_STATUSES = ['CHECKED_IN', 'DONE', 'NO_SHOW'];
 
@@ -1459,6 +1460,22 @@ const adminListDrugInventory = asyncHandler(async (req, res) => {
   res.json({ items, summary: totals });
 });
 
+const adminGetPharmacyRevenue = asyncHandler(async (req, res) => {
+  const tenantId = mustTenant(req);
+  const item = await getPharmacyRevenueAnalytics({
+    tenantId,
+    category: req.query?.category,
+    overviewRangeDays: req.query?.overviewRangeDays,
+    ordersRangeDays: req.query?.ordersRangeDays,
+    topRangeDays: req.query?.topRangeDays,
+    topLimit: req.query?.topLimit,
+    ordersPage: req.query?.ordersPage,
+    ordersPageSize: req.query?.ordersPageSize,
+  });
+
+  res.json({ item });
+});
+
 const adminGetStats = asyncHandler(async (req, res) => {
   const tenantId = mustTenant(req);
   const tenantObjectId = asObjectId(tenantId, 'tenantId');
@@ -1563,6 +1580,7 @@ module.exports = {
   adminGetPatientAuditView,
   adminGetStaffAuditView,
   adminListDrugInventory,
+  adminGetPharmacyRevenue,
   adminGetStats,
   adminGetSettings,
   adminUpdateSettings,

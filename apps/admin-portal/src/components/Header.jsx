@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: "/accounts/patients", label: "Tai khoan" },
   { to: "/departments", label: "Khoa phong" },
   { to: "/inventory", label: "Kho thuoc" },
+  { to: "/revenue", label: "Doanh thu" },
   { to: "/schedules", label: "Lich kham" },
   { to: "/news", label: "CMS" },
   { to: "/audit", label: "Audit" },

@@ -15,7 +15,7 @@ export function getStaffCapabilities(profile) {
 
   return {
     staffType,
-    label: profile?.staffLabel || LABEL_BY_TYPE[staffType] || "Staff",
+    label: LABEL_BY_TYPE[staffType] || profile?.staffLabel || "Staff",
     isDoctor: staffType === "DOCTOR",
     isNurse: staffType === "NURSE",
     isCashier: staffType === "CASHIER",
@@ -63,6 +63,7 @@ export function getVisibleNavItems(profile) {
 
   if (caps.canManageDrugInventory) {
     items.push({ to: "/inventory", label: "Kho thuoc" });
+    items.push({ to: "/revenue", label: "Doanh thu" });
   }
 
   if (caps.canManagePayments) {
