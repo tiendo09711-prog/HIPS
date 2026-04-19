@@ -3,9 +3,10 @@ export function normalizeStaffType(value) {
 }
 
 const LABEL_BY_TYPE = {
-  DOCTOR: "Bác sỹ",
-  NURSE: "Điều dưỡng tiếp đón",
-  CASHIER: "Thu ngân",
+  DOCTOR: "Bac sy",
+  NURSE: "Dieu duong tiep don",
+  CASHIER: "Thu ngan",
+  PHARMACIST: "Duoc sy",
 };
 
 export function getStaffCapabilities(profile) {
@@ -14,10 +15,11 @@ export function getStaffCapabilities(profile) {
 
   return {
     staffType,
-    label: profile?.staffLabel || LABEL_BY_TYPE[staffType] || "Staff",
+    label: LABEL_BY_TYPE[staffType] || profile?.staffLabel || "Staff",
     isDoctor: staffType === "DOCTOR",
     isNurse: staffType === "NURSE",
     isCashier: staffType === "CASHIER",
+    isPharmacist: staffType === "PHARMACIST",
     canViewAssignedAppointments: apiPermissions.canViewAssignedAppointments ?? true,
     canTakeIntake: apiPermissions.canTakeIntake ?? false,
     canEditDiagnosis: apiPermissions.canEditDiagnosis ?? false,
@@ -31,6 +33,7 @@ export function getStaffCapabilities(profile) {
     canPrescribe: apiPermissions.canPrescribe ?? false,
     canApprovePrescriptions: apiPermissions.canApprovePrescriptions ?? false,
     canDispensePrescriptions: apiPermissions.canDispensePrescriptions ?? false,
+    canManageDrugInventory: apiPermissions.canManageDrugInventory ?? false,
     canAccessPrescriptions: apiPermissions.canAccessPrescriptions ?? false,
     canFinalizeVisit: apiPermissions.canFinalizeVisit ?? false,
     canManagePayments: apiPermissions.canManagePayments ?? false,
@@ -39,27 +42,32 @@ export function getStaffCapabilities(profile) {
 
 export function getVisibleNavItems(profile) {
   const caps = getStaffCapabilities(profile);
-  const items = [{ to: "/", label: "Tổng quan" }];
+  const items = [{ to: "/", label: "Tong quan" }];
 
   if (caps.canViewAssignedAppointments) {
-    items.push({ to: "/schedules", label: "Lịch làm việc" });
-    items.push({ to: "/appointments", label: caps.isNurse ? "Tiếp đón" : "Khám bệnh" });
+    items.push({ to: "/schedules", label: "Lich lam viec" });
+    items.push({ to: "/appointments", label: caps.isNurse ? "Tiep don" : "Kham benh" });
   }
 
   if (caps.canTakeIntake || caps.canEditDiagnosis) {
-    items.push({ to: "/records", label: caps.isNurse ? "Tiền khám" : "Bệnh án" });
+    items.push({ to: "/records", label: caps.isNurse ? "Tien kham" : "Benh an" });
   }
 
   if (caps.canManageLabs) {
-    items.push({ to: "/labs", label: "Xét nghiệm" });
+    items.push({ to: "/labs", label: "Xet nghiem" });
   }
 
   if (caps.canAccessPrescriptions) {
-    items.push({ to: "/prescriptions", label: "Đơn thuốc" });
+    items.push({ to: "/prescriptions", label: "Don thuoc" });
+  }
+
+  if (caps.canManageDrugInventory) {
+    items.push({ to: "/inventory", label: "Kho thuoc" });
+    items.push({ to: "/revenue", label: "Doanh thu" });
   }
 
   if (caps.canManagePayments) {
-    items.push({ to: "/payments", label: "Thu ngân" });
+    items.push({ to: "/payments", label: "Thu ngan" });
   }
 
   return items;

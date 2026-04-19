@@ -393,8 +393,15 @@ function makeMedicationSourceKey(prescriptionId, index) {
 }
 
 function getMedicationCharge(medication = {}) {
-  const quantity = Math.max(Number(medication.quantity || medication.dispensedQty || 1), 1);
-  const unitPrice = BILLING_DEFAULTS.medicationUnit;
+  const quantity = Math.max(
+    Number(medication.dispensedQty || medication.quotedQty || medication.quantity || 1),
+    1
+  );
+  const unitPrice = Number(
+    medication.dispensedUnitPriceSnapshot ??
+    medication.quotedUnitPrice ??
+    BILLING_DEFAULTS.medicationUnit
+  );
   return {
     quantity,
     unitPrice,
@@ -407,8 +414,14 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
 
   const invoice = await ensureInvoiceForAppointment({ tenantId, patientId, appointmentId, encounterId });
   const medications = Array.isArray(prescription.medications) ? prescription.medications : [];
+  const normalizedStatus = String(prescription.status || "").toUpperCase();
+  const normalizedDispensingStatus = String(
+    prescription.pharmacyFulfillmentStatus || prescription.dispensingStatus || ""
+  ).toUpperCase();
   const allowedStatuses = ["APPROVED", "DISPENSED", "PARTIALLY_DISPENSED", "NOT_DISPENSED", "ISSUED", "DRAFT"];
-  const canBill = allowedStatuses.includes(String(prescription.status || "").toUpperCase());
+  const canBill =
+    allowedStatuses.includes(normalizedStatus) &&
+    !["NOT_PURCHASED", "VOIDED_BY_PHARMACY", "CANCELLED"].includes(normalizedDispensingStatus);
 
   medications.forEach((medication, index) => {
     const pricing = getMedicationCharge(medication);
@@ -426,8 +439,9 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
       sourceKey: makeMedicationSourceKey(prescription._id, index),
       metadata: {
         quantityPrescribed: medication.quantity ?? null,
+        quantityQuoted: medication.quotedQty ?? null,
         dispensedQty: medication.dispensedQty ?? 0,
-        dispensingStatus: prescription.dispensingStatus || "",
+        dispensingStatus: prescription.pharmacyFulfillmentStatus || prescription.dispensingStatus || "",
       },
     });
   });

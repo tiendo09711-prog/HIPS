@@ -11,6 +11,8 @@ import SchedulesPage from "./pages/SchedulesPage.jsx";
 import NewsPage from "./pages/NewsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import AuditPage from "./pages/AuditPage.jsx";
+import InventoryPage from "./pages/InventoryPage.jsx";
+import RevenuePage from "./pages/RevenuePage.jsx";
 import AccountsLayout from "./pages/accounts/AccountsLayout.jsx";
 import PatientAccountsPage from "./pages/accounts/PatientAccountsPage.jsx";
 import StaffAccountsPage from "./pages/accounts/StaffAccountsPage.jsx";
@@ -75,6 +77,15 @@ function normalizeSchedule(item) {
   };
 }
 
+function normalizeDrugInventory(item) {
+  return {
+    ...(item || {}),
+    createdAtText: toDateText(item?.createdAt),
+    updatedAtText: toDateText(item?.updatedAt),
+    manufactureDateText: item?.manufactureDate ? new Date(item.manufactureDate).toLocaleDateString("vi-VN") : "",
+  };
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
@@ -86,6 +97,7 @@ export default function App() {
     users: [],
     departments: [],
     doctors: [],
+    inventory: [],
     schedules: [],
     news: [],
     audit: [],
@@ -136,13 +148,14 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const [statsRes, settingsRes, usersRes, departmentsRes, doctorsRes, schedulesRes, newsRes, auditRes] =
+      const [statsRes, settingsRes, usersRes, departmentsRes, doctorsRes, inventoryRes, schedulesRes, newsRes, auditRes] =
         await Promise.all([
           adminApi.getStats(),
           adminApi.getSettings(),
           adminApi.getUsers(),
           adminApi.getDepartments(),
-          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER" }),
+          adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER,PHARMACIST" }),
+          adminApi.getDrugInventory(),
           adminApi.getSchedules(),
           adminApi.getNews(),
           adminApi.getAuditLogs({ limit: 50 }),
@@ -158,6 +171,7 @@ export default function App() {
         })),
         departments: departmentsRes.items || [],
         doctors: (doctorsRes.items || []).map(normalizeDoctor),
+        inventory: (inventoryRes.items || []).map(normalizeDrugInventory),
         schedules: (schedulesRes.items || []).map(normalizeSchedule),
         news: (newsRes.items || []).map(normalizeNews),
         audit: auditRes.items || [],
@@ -199,7 +213,7 @@ export default function App() {
     }
 
     if (section === "doctors") {
-      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER" });
+      const res = await adminApi.getDoctors({ staffTypes: "DOCTOR,NURSE,CASHIER,PHARMACIST" });
       setData((prev) => ({ ...prev, doctors: (res.items || []).map(normalizeDoctor) }));
       return;
     }
@@ -207,6 +221,12 @@ export default function App() {
     if (section === "schedules") {
       const res = await adminApi.getSchedules();
       setData((prev) => ({ ...prev, schedules: (res.items || []).map(normalizeSchedule) }));
+      return;
+    }
+
+    if (section === "inventory") {
+      const res = await adminApi.getDrugInventory();
+      setData((prev) => ({ ...prev, inventory: (res.items || []).map(normalizeDrugInventory) }));
       return;
     }
 
@@ -404,6 +424,11 @@ export default function App() {
     await refreshSection("settings");
   }
 
+  async function handleLoadPharmacyRevenue(filters = {}) {
+    const result = await adminApi.getPharmacyRevenue(filters);
+    return result.item;
+  }
+
   if (booting) {
     return (
       <div className="center-shell app-shell">
@@ -513,6 +538,14 @@ export default function App() {
                   onDelete={handleDeleteSchedule}
                 />
               }
+            />
+            <Route
+              path="/inventory"
+              element={<InventoryPage items={data.inventory} />}
+            />
+            <Route
+              path="/revenue"
+              element={<RevenuePage onLoad={handleLoadPharmacyRevenue} />}
             />
             <Route
               path="/news"

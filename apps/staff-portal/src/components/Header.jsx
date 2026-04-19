@@ -3,11 +3,11 @@ import { Link, NavLink } from "react-router-dom";
 import { getVisibleNavItems } from "../utils/staffAccess.js";
 import BrandMark from "./BrandMark.jsx";
 
-const STAFF_WORKSPACE_LABEL = import.meta.env.VITE_STAFF_WORKSPACE_LABEL || "Không gian làm việc của nhân viên";
+const STAFF_WORKSPACE_LABEL = import.meta.env.VITE_STAFF_WORKSPACE_LABEL || "Khong gian lam viec cua nhan vien";
 const STAFF_PORTAL_LABEL = import.meta.env.VITE_STAFF_PORTAL_LABEL || "Staff Portal";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
 const STAFF_BRAND_MOTTO =
-  import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
+  import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
 
 function MenuIcon() {
   return (
@@ -23,11 +23,20 @@ function MenuIcon() {
 export default function Header({ user, profile, tenant, onLogout }) {
   const navItems = getVisibleNavItems(profile);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const displayName = profile?.fullName || user?.username || "Nhân sự";
-  const roleLabel = profile?.staffLabel || "Nhân sự y tế";
-  const departmentName = profile?.department?.name || "Điều phối liên khoa";
+  const displayName = profile?.fullName || user?.username || "Nhan su";
+  const resolvedRoleLabel =
+    profile?.staffType === "DOCTOR"
+      ? "Bac sy"
+      : profile?.staffType === "PHARMACIST"
+        ? "Duoc sy"
+        : profile?.staffType === "NURSE"
+          ? "Dieu duong tiep don"
+          : profile?.staffType === "CASHIER"
+            ? "Thu ngan"
+            : profile?.staffLabel || "Nhan su y te";
+  const departmentName = profile?.department?.name || "Dieu phoi lien khoa";
   const hospitalName = tenant?.name || HOSPITAL_NAME;
-  const staffWorkspaceLabel = tenant?.name ? `Không gian làm việc của ${tenant.name}` : STAFF_WORKSPACE_LABEL;
+  const staffWorkspaceLabel = tenant?.name ? `Khong gian lam viec cua ${tenant.name}` : STAFF_WORKSPACE_LABEL;
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -65,12 +74,12 @@ export default function Header({ user, profile, tenant, onLogout }) {
                 <span className="staff-account-label">{displayName}</span>
               </NavLink>
             ) : (
-              <div className="staff-header-chip">Chưa đăng nhập</div>
+              <div className="staff-header-chip">Chua dang nhap</div>
             )}
 
             {user ? (
               <button className="btn staff-ghost-btn" type="button" onClick={onLogout}>
-                Đăng xuất
+                Dang xuat
               </button>
             ) : null}
           </div>
@@ -86,7 +95,7 @@ export default function Header({ user, profile, tenant, onLogout }) {
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-controls="staff-drawer-nav"
-              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+              aria-label={isMenuOpen ? "Dong menu dieu huong" : "Mo menu dieu huong"}
             >
               <MenuIcon />
             </button>
@@ -102,8 +111,8 @@ export default function Header({ user, profile, tenant, onLogout }) {
 
           <div className="staff-brand-message">
             <div className="staff-brand-slogan">{STAFF_BRAND_MOTTO}</div>
-            <div className="staff-brand-note" aria-label={`${roleLabel} - ${departmentName}`}>
-              <span className="staff-brand-note-pill">{roleLabel}</span>
+            <div className="staff-brand-note" aria-label={`${resolvedRoleLabel} - ${departmentName}`}>
+              <span className="staff-brand-note-pill">{resolvedRoleLabel}</span>
               <span className="staff-brand-note-separator" aria-hidden="true" />
               <span className="staff-brand-note-pill is-secondary">{departmentName}</span>
             </div>
@@ -130,14 +139,14 @@ export default function Header({ user, profile, tenant, onLogout }) {
             type="button"
             className="staff-drawer-close"
             onClick={() => setIsMenuOpen(false)}
-            aria-label="Đóng menu điều hướng"
+            aria-label="Dong menu dieu huong"
           >
-            ×
+            x
           </button>
         </div>
 
         <div className="staff-drawer-meta">
-          <span className="staff-brand-note-pill">{roleLabel}</span>
+          <span className="staff-brand-note-pill">{resolvedRoleLabel}</span>
           <span className="staff-brand-note-pill is-secondary">{departmentName}</span>
         </div>
 

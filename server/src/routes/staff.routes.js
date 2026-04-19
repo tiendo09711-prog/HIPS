@@ -21,8 +21,17 @@ const {
   cancelLabResult,
   createPrescription,
   updatePrescription,
+  sendPrescriptionToPharmacy,
+  cancelPrescriptionByDoctor,
   approvePrescription,
   dispensePrescription,
+  markPrescriptionNotPurchased,
+  voidPrescriptionByPharmacy,
+  listDrugInventory,
+  createDrugInventoryItem,
+  updateDrugInventoryItem,
+  deleteDrugInventoryItem,
+  getPharmacyRevenueOverview,
   collectPayment,
 } = require("../controllers/staff.controller");
 
@@ -51,8 +60,17 @@ router.post("/labs/:id/verify", verifyLabResult);
 router.post("/labs/:id/cancel", cancelLabResult);
 router.post("/prescriptions", createPrescription);
 router.put("/prescriptions/:id", updatePrescription);
+router.post("/prescriptions/:id/send-to-pharmacy", sendPrescriptionToPharmacy);
+router.post("/prescriptions/:id/cancel", cancelPrescriptionByDoctor);
 router.post("/prescriptions/:id/approve", approvePrescription);
 router.post("/prescriptions/:id/dispense", dispensePrescription);
+router.post("/prescriptions/:id/not-purchased", markPrescriptionNotPurchased);
+router.post("/prescriptions/:id/void", voidPrescriptionByPharmacy);
+router.get("/drug-inventory", listDrugInventory);
+router.post("/drug-inventory", createDrugInventoryItem);
+router.put("/drug-inventory/:id", updateDrugInventoryItem);
+router.delete("/drug-inventory/:id", deleteDrugInventoryItem);
+router.get("/pharmacy-revenue", getPharmacyRevenueOverview);
 router.post("/payments/:id/collect", collectPayment);
 
 module.exports = router;
