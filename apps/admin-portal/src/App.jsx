@@ -6,6 +6,7 @@ import Footer from "./components/Footer.jsx";
 import Reveal from "./components/Reveal.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import DepartmentsPage from "./pages/DepartmentsPage.jsx";
+import ScheduleChartPage from "./pages/ScheduleChartPage.jsx";
 import SchedulesPage from "./pages/SchedulesPage.jsx";
 import NewsPage from "./pages/NewsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
@@ -45,39 +46,21 @@ function normalizeNews(item) {
   };
 }
 
-function buildScheduleDateTime(dateValue, timeValue = "00:00") {
-  const date = String(dateValue || "").trim();
-  const time = String(timeValue || "").trim();
-  if (!date || !time) return null;
-
-  const parsed = new Date(`${date}T${time}:00`);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed;
-}
-
-function getEffectiveScheduleStatus(item) {
-  const baseStatus = String(item?.status || "").trim().toUpperCase();
-  if (baseStatus !== "OPEN") return "CLOSED";
-
-  const slots = Array.isArray(item?.slots) ? item.slots : [];
-  const now = new Date();
-  const hasFutureSlot = slots.some((slot) => {
-    const endAt = buildScheduleDateTime(item?.date, slot?.endTime);
-    return endAt ? endAt.getTime() > now.getTime() : false;
-  });
-
-  return hasFutureSlot ? "OPEN" : "CLOSED";
-}
-
 function normalizeSchedule(item) {
+  const runtimeStatus = String(item?.runtimeStatus || item?.status || "").trim().toUpperCase() || "OPEN";
+  const baseStatus = String(item?.baseStatus || item?.status || "").trim().toUpperCase() || "OPEN";
+
   return {
     ...(item || {}),
-    baseStatus: String(item?.status || "").trim().toUpperCase() || "OPEN",
-    status: getEffectiveScheduleStatus(item),
+    baseStatus,
+    status: runtimeStatus,
+    runtimeStatus,
     appointments: Array.isArray(item?.appointments)
       ? item.appointments.map((appointment) => ({
           ...appointment,
           patientName: appointment?.patientId?.fullName || "",
+          patientPhone: appointment?.patientId?.phone || "",
+          patientCode: appointment?.patientId?.patientCode || "",
         }))
       : [],
     dateInput: item?.date ? String(item.date).slice(0, 10) : "",
@@ -504,6 +487,16 @@ export default function App() {
                   onCreate={handleCreateDepartment}
                   onUpdate={handleUpdateDepartment}
                   onDelete={handleDeleteDepartment}
+                />
+              }
+            />
+            <Route
+              path="/schedules/chart"
+              element={
+                <ScheduleChartPage
+                  items={data.schedules}
+                  doctors={data.doctors.filter((item) => item.staffType === "DOCTOR")}
+                  departments={data.departments}
                 />
               }
             />

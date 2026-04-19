@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -99,6 +100,18 @@ function countSlots(text = "") {
     .filter(Boolean).length;
 }
 
+function normalizeAppointmentStatus(value) {
+  return String(value || "").toUpperCase();
+}
+
+function isClosedAppointmentStatus(value) {
+  return ["CANCELLED", "NO_SHOW"].includes(normalizeAppointmentStatus(value));
+}
+
+function getEffectiveAppointments(appointments = []) {
+  return appointments.filter((item) => !isClosedAppointmentStatus(item?.status));
+}
+
 function summarizeAppointmentStatuses(appointments = []) {
   const counts = appointments.reduce((acc, item) => {
     const key = String(item?.status || "").toUpperCase();
@@ -155,6 +168,7 @@ function isScheduleLocked(item) {
 }
 
 export default function SchedulesPage({ items, doctors, departments, onCreate, onUpdate, onDelete }) {
+  const navigate = useNavigate();
   const composerRef = useRef(null);
   const [form, setForm] = useState(emptyForm);
   const [slotRows, setSlotRows] = useState(() => parseSlotsText(emptyForm.slotsText));
@@ -165,6 +179,18 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
 
   const openCount = useMemo(() => items.filter((item) => item.status === "OPEN").length, [items]);
   const totalSlots = useMemo(() => items.reduce((sum, item) => sum + countSlots(item.slotsText), 0), [items]);
+  const sortedItems = useMemo(() => {
+    return [...items].sort((left, right) => {
+      const leftCreatedAt = new Date(left?.createdAt || 0).getTime();
+      const rightCreatedAt = new Date(right?.createdAt || 0).getTime();
+
+      if (rightCreatedAt !== leftCreatedAt) {
+        return rightCreatedAt - leftCreatedAt;
+      }
+
+      return String(right?._id || "").localeCompare(String(left?._id || ""));
+    });
+  }, [items]);
   const filteredDoctors = useMemo(() => {
     return doctors.filter((item) => {
       const doctorDepartmentId = item.departmentId?._id || item.departmentId || "";
@@ -289,13 +315,16 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Scheduling"
+       
         title="Quản lý lịch khám"
         compact
         className="schedules-hero"
         actions={[
           <button key="new" className="btn primary" type="button" onClick={() => (formOpen ? resetComposer() : openCreateForm())}>
             {formOpen ? "Thu gọn biểu mẫu" : "Tạo lịch khám"}
+          </button>,
+          <button key="chart" className="btn primary" type="button" onClick={() => navigate("/schedules/chart")}>
+            Biểu đồ lịch khám
           </button>,
         ]}
         stats={[
@@ -457,11 +486,11 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
         <Card title="Danh sách lịch khám">
           {message ? <div className="success-box">{message}</div> : null}
           {error ? <div className="error-box">{error}</div> : null}
-          {!items.length ? (
+          {!sortedItems.length ? (
             <div className="admin-empty-state">Chưa có lịch khám nào.</div>
           ) : (
             <div>
-              {items.map((item) => (
+              {sortedItems.map((item) => (
                 <details className="admin-collapsible" key={item._id}>
                   <summary className="admin-collapsible-summary">
                     <div className="admin-collapsible-main">
@@ -471,7 +500,7 @@ export default function SchedulesPage({ items, doctors, departments, onCreate, o
                         <span>{item.staffId?.fullName || "Chưa có bác sĩ"}</span>
                         <span>{item.departmentId?.name || "Chưa có khoa"}</span>
                         <span>{countSlots(item.slotsText)} slots</span>
-                        <span>{item.appointments?.length || 0} lượt hẹn</span>
+                        <span>{getEffectiveAppointments(item.appointments || []).length || 0} lượt hẹn hiệu lực</span>
                         {item.appointments?.length ? <span>{summarizeAppointmentStatuses(item.appointments)}</span> : null}
                       </div>
                     </div>

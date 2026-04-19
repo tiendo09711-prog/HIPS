@@ -529,7 +529,7 @@ const adminListSchedules = asyncHandler(async (req, res) => {
 
   const appointments = scheduleIds.length
     ? await Appointment.find({ tenantId, scheduleId: { $in: scheduleIds } })
-        .populate('patientId', 'fullName')
+        .populate('patientId', 'fullName phone patientCode')
         .sort({ createdAt: 1, _id: 1 })
         .lean()
     : [];

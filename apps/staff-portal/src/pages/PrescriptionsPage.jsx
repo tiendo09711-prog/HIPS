@@ -11,6 +11,20 @@ function getDefaultAppointmentId(appointments = []) {
   return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
 }
 
+function getPatientIdentity(patient = {}) {
+  return patient?.patientCode || patient?.phone || patient?.email || (patient?._id ? `BN-${String(patient._id).slice(-6).toUpperCase()}` : "Chưa có mã định danh");
+}
+
+function getAppointmentOptionLabel(item) {
+  const patient = item?.patient || {};
+  const slotText = `${item?.slot?.startTime || "-"} - ${item?.slot?.endTime || "-"}`;
+  return `${patient?.fullName || "Bệnh nhân"} • ${getPatientIdentity(patient)} • ${item?.dateText || "-"} • ${slotText}`;
+}
+
+function getPinnedPrescriptionPatient(prescription, appointment) {
+  return prescription?.patientId || appointment?.patient || {};
+}
+
 function blankMedication() {
   return { drugCode: "", drugName: "", dose: "", unit: "", frequency: "", days: "", quantity: "", note: "" };
 }
@@ -79,6 +93,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
   const prescriptions = useMemo(() => (caps.canViewAssignedAppointments ? context?.prescriptions || [] : worklist || []), [caps.canViewAssignedAppointments, context, worklist]);
   const selectedPrescription = useMemo(() => prescriptions.find((item) => item._id === selectedId) || null, [prescriptions, selectedId]);
   const selectedAppointment = useMemo(() => appointments.find((item) => item._id === appointmentId) || null, [appointments, appointmentId]);
+  const pinnedPatient = useMemo(() => getPinnedPrescriptionPatient(selectedPrescription, selectedAppointment), [selectedAppointment, selectedPrescription]);
   const waitingApprove = prescriptions.filter((item) => canApprovePrescription(item, caps)).length;
   const waitingDispense = prescriptions.filter((item) => canDispensePrescription(item, caps)).length;
 
@@ -234,7 +249,9 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
           selectedPrescription ? (
             <div className="staff-highlight-card">
               <div className="staff-kicker-badge">Đơn đang mở</div>
-              <h2 className="staff-highlight-title">{selectedPrescription.patientId?.fullName || "Đơn thuốc"}</h2>
+              <h2 className="staff-highlight-title">{pinnedPatient?.fullName || "Don thuoc"}</h2>
+              <div className="staff-highlight-copy">{getPatientIdentity(pinnedPatient)}</div>
+              <div className="staff-highlight-copy">{selectedAppointment ? `${selectedAppointment.dateText || "-"} - ${selectedAppointment.slot?.startTime || "-"} - ${selectedAppointment.slot?.endTime || "-"}` : "-"}</div>
               <div className="row auto-fit">
                 <StatusBadge value={selectedPrescription.status} />
                 <StatusBadge value={selectedPrescription.dispensingStatus} />
@@ -256,7 +273,7 @@ export default function PrescriptionsPage({ appointments, contexts, worklist, pr
                   <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
                     {appointments.map((item) => (
                       <option key={item._id} value={item._id}>
-                        {item.patient?.fullName || "Bệnh nhân"} - {item.dateText}
+                        {getAppointmentOptionLabel(item)}
                       </option>
                     ))}
                   </select>

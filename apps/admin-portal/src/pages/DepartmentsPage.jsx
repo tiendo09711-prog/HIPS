@@ -97,7 +97,7 @@ export default function DepartmentsPage({ items, onCreate, onUpdate, onDelete })
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Departments"
+  
         title="Quản lý khoa phòng"
         compact
         className="departments-hero"
