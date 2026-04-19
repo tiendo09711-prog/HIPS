@@ -9,6 +9,21 @@ function getDefaultAppointmentId(appointments = []) {
   return appointments.find((item) => !["CANCELLED", "NO_SHOW"].includes(String(item?.status || "").toUpperCase()))?._id || appointments?.[0]?._id || "";
 }
 
+function getPatientIdentity(patient = {}) {
+  return patient?.patientCode || patient?.phone || patient?.email || (patient?._id ? `BN-${String(patient._id).slice(-6).toUpperCase()}` : "Chưa có mã định danh");
+}
+
+function getAppointmentOptionLabel(item) {
+  const patient = item?.patient || {};
+  const slotText = `${item?.slot?.startTime || "-"} - ${item?.slot?.endTime || "-"}`;
+  return `${patient?.fullName || "Bệnh nhân"} • ${getPatientIdentity(patient)} • ${item?.dateText || "-"} • ${slotText}`;
+}
+
+function getAppointmentPinnedSummary(item) {
+  const slotText = `${item?.slot?.startTime || "-"} - ${item?.slot?.endTime || "-"}`;
+  return `${item?.dateText || "-"} • ${slotText} • ${item?.department?.name || "-"}`;
+}
+
 function makeEmptyForm() {
   return {
     chiefComplaint: "",
@@ -136,7 +151,8 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
             <div className="staff-highlight-card">
               <div className="staff-kicker-badge">Hồ sơ đang mở</div>
               <h2 className="staff-highlight-title">{selectedAppointment.patient?.fullName || "-"}</h2>
-              <div className="staff-highlight-copy">{selectedAppointment.dateText} | {selectedAppointment.department?.name || "-"}</div>
+              <div className="staff-highlight-copy">{getPatientIdentity(selectedAppointment.patient)}</div>
+              <div className="staff-highlight-copy">{getAppointmentPinnedSummary(selectedAppointment)}</div>
               <div className="staff-highlight-copy">{selectedAppointment.reason || "Chưa có lý do khám"}</div>
             </div>
           ) : null
@@ -154,7 +170,7 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
                 <select value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)}>
                   {appointments.map((item) => (
                     <option key={item._id} value={item._id}>
-                      {item.patient?.fullName || "Bệnh nhân"} - {item.dateText} - {item.slot?.startTime || "-"}
+                      {getAppointmentOptionLabel(item)}
                     </option>
                   ))}
                 </select>
@@ -172,6 +188,10 @@ export default function RecordsPage({ appointments, contexts, profile, onOpenCon
                 <div className="staff-info-item">
                   <div className="staff-info-label">Bệnh nhân</div>
                   <div className="staff-info-value">{selectedAppointment.patient?.fullName || "-"}</div>
+                </div>
+                <div className="staff-info-item">
+                  <div className="staff-info-label">Ma ghim</div>
+                  <div className="staff-info-value">{getPatientIdentity(selectedAppointment.patient)}</div>
                 </div>
                 <div className="staff-info-item">
                   <div className="staff-info-label">Liên hệ</div>

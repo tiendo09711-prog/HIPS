@@ -144,12 +144,7 @@ function LoginScreen() {
           <div className="sso-brand-block">
             <BrandSymbol />
             <div className="sso-brand-title">{tenantName.toUpperCase()}</div>
-            <div className="sso-brand-subtitle">HIPSSSO</div>
-          </div>
-
-          <div className="sso-copy-block">
-            <h1>Đăng nhập nội bộ</h1>
-            <p>{`Cổng xác thực tập trung của ${tenantName} cho Staff, Admin và Gov. Tài khoản bệnh nhân không đăng nhập tại đây.`}</p>
+            <div className="sso-brand-subtitle">Cổng Đăng Nhập Nội Bộ</div>
           </div>
 
           <div className="sso-panel">
@@ -159,7 +154,7 @@ function LoginScreen() {
 
             <form className="sso-form" onSubmit={handleSubmit}>
               <div className="sso-field">
-                <label>Tài khoản nội bộ</label>
+                <label>Tài khoản</label>
                 <div className="sso-input-shell">
                   <UserIcon />
                   <input

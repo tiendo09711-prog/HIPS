@@ -66,7 +66,7 @@ export default function DashboardPage({ data }) {
         }))
         .filter(({ item, timestamp }) => {
           const status = String(item?.status || "").toUpperCase();
-          return timestamp && timestamp >= referenceNow && !["CANCELLED", "DONE"].includes(status);
+          return timestamp && timestamp >= referenceNow && !["CANCELLED", "NO_SHOW", "DONE"].includes(status);
         })
         .sort((left, right) => left.timestamp - right.timestamp)
         .map(({ item }) => item),

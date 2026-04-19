@@ -36,7 +36,7 @@ export default function SettingsPage({ settings, stats, onSave }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Tenant Settings"
+        
         title="Cấu hình hệ thống"
         stats={[
           { label: "Mã đơn vị", value: settings?.code || "-" },
@@ -62,7 +62,7 @@ export default function SettingsPage({ settings, stats, onSave }) {
 
       <div className="admin-overview-grid">
         <Reveal delay={80}>
-          <Card title="Thông tin hiện tại" subtitle="Snapshot đang được các portal dùng chung">
+          <Card title="Thông tin hiện tại" >
             <div className="staff-info-list">
               <div className="staff-info-item">
                 <div className="staff-info-label">Mã đơn vị</div>
@@ -87,7 +87,7 @@ export default function SettingsPage({ settings, stats, onSave }) {
         <Reveal delay={140}>
           <Card
             title="Cập nhật cấu hình"
-            subtitle="Giữ nguyên logic lưu cũ, chỉ đổi phần trình bày theo bộ UI mới"
+            
           >
             <form className="form" onSubmit={handleSubmit}>
               <div className="grid two-grid">

@@ -12,7 +12,7 @@ export default function DashboardPage({ stats, settings }) {
   return (
     <div className="stack-lg">
       <PageHero
-        kicker="Admin Center"
+        
         title={settings?.name || "HIPS Admin Portal"}
         
         stats={[
@@ -67,7 +67,7 @@ export default function DashboardPage({ stats, settings }) {
 
       <div className="admin-overview-grid">
         <Reveal delay={200}>
-          <Card title="Phân bổ vai trò tài khoản" subtitle="Tỷ trọng tài khoản theo từng nhóm vận hành">
+          <Card title="Phân bổ vai trò tài khoản" >
             <div className="staff-info-list">
               <div className="staff-info-item">
                 <div className="staff-info-label">ADMIN</div>

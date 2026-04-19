@@ -1231,6 +1231,7 @@ const getAppointmentContext = asyncHandler(async (req, res) => {
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
   const { staffProfile, appointment } = await mustAppointmentOfCurrentStaff(req, req.params.id);
   const staffType = normalizeStaffType(staffProfile.staffType);
+  const actorRole = normalizeAppointmentStatus(staffProfile?.staffType) || "STAFF";
 
   const status = String(req.body?.status || "").trim().toUpperCase();
   if (!canTransitionAppointmentStatus(staffType, appointment.status, status, appointment)) {
@@ -1241,9 +1242,20 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
     await assertDiagnosisReadyForCompletion(req, appointment);
   }
 
+  const nextStatusPatch = { status };
+  if (status === "CANCELLED") {
+    nextStatusPatch.cancelledAt = new Date();
+    nextStatusPatch.cancelledByRole = actorRole;
+    nextStatusPatch.noShowReportedAt = null;
+    nextStatusPatch.noShowReportedByRole = "";
+  } else if (status === "NO_SHOW") {
+    nextStatusPatch.noShowReportedAt = new Date();
+    nextStatusPatch.noShowReportedByRole = actorRole;
+  }
+
   const updated = await Appointment.findOneAndUpdate(
     { _id: req.params.id, ...buildAssignedAppointmentFilter({ staffProfile, staffType: normalizeStaffType(staffProfile.staffType) }, req.user.tenantId) },
-    { $set: { status } },
+    { $set: nextStatusPatch },
     { new: true }
   )
     .populate("patientId", PATIENT_SUMMARY_POPULATE)
@@ -1268,7 +1280,7 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
   }
 
   if (["CANCELLED", "NO_SHOW"].includes(status) && normalizeAppointmentStatus(appointment.status) !== status) {
-    if (status === "CANCELLED" && updated.scheduleId?._id && updated.slot?.startTime && updated.slot?.endTime) {
+    if (["CANCELLED", "NO_SHOW"].includes(status) && updated.scheduleId?._id && updated.slot?.startTime && updated.slot?.endTime) {
       await Schedule.updateOne(
         { _id: updated.scheduleId._id, tenantId: req.user.tenantId },
         { $inc: { "slots.$[elem].bookedCount": -1 } },
