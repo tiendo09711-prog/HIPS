@@ -32,7 +32,10 @@ export default function PageHero({
           {stats?.length ? (
             <div className="staff-page-stats">
               {stats.map((item, index) => (
-                <div className="staff-hero-stat" key={`${item.label || "stat"}-${index}`}>
+                <div
+                  className={`staff-hero-stat${item.featured ? " featured" : ""}`}
+                  key={`${item.label || "stat"}-${index}`}
+                >
                   <div className="staff-hero-stat-label">{item.label}</div>
                   <div className="staff-hero-stat-value">{item.value}</div>
                   {item.note ? <div className="staff-hero-stat-note">{item.note}</div> : null}

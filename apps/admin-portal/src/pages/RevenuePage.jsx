@@ -172,8 +172,7 @@ export default function RevenuePage({ onLoad }) {
         title="Doanh thu nha thuoc"
         description="Admin theo doi doanh thu nha thuoc toan benh vien, khong de cac thong tin gia tri ton nam trong module kho thuoc nua."
         stats={[
-          { label: "Tong gia nhap", value: formatMoney(data.overview.totalPurchaseValue), note: "Gia tri nhap cua toan bo san pham trong kho" },
-          { label: "Tong gia ban", value: formatMoney(data.overview.totalSalesValue), note: "Doanh so ban thuoc" },
+          { label: "Tong gia ban", value: formatMoney(data.overview.totalSalesValue), note: "Doanh so ban thuoc", featured: true },
           { label: "San pham", value: data.overview.soldProductKinds || 0, note: `${data.overview.soldUnits || 0} don vi da ban` },
           { label: "Don ban", value: data.overview.orderCount || 0, note: "Benh nhan da mua thuoc" },
         ]}

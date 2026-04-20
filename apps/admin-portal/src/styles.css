@@ -940,6 +940,10 @@ button,input,select,textarea{font:inherit;}
   animation:cardPulse 6s ease-in-out infinite;
 }
 
+.staff-hero-stat.featured{
+  grid-column:span 2;
+}
+
 .staff-page-hero.compact .staff-hero-stat{
   min-height:96px;
   padding:14px 16px 12px;
@@ -3114,6 +3118,10 @@ label{
 
   .inventory-search-button{
     width:100%;
+  }
+
+  .staff-hero-stat.featured{
+    grid-column:span 1;
   }
 }
 

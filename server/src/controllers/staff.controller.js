@@ -39,7 +39,10 @@ const {
 const {
   createAppointmentCancelledNotification,
   createLabResultReadyNotification,
+  createPaymentCollectedNotification,
+  createPrescriptionNotPurchasedNotification,
   createPrescriptionReadyNotification,
+  createPrescriptionVoidedNotification,
 } = require("../services/notification.service");
 const { createMedicalRecordAuditLog } = require("../services/audit.service");
 const { generateMedicalRecordCode } = require("../utils/medicalRecordCode");
@@ -708,6 +711,31 @@ function syncLegacyPrescriptionFields(item) {
   return item;
 }
 
+async function getPrescriptionAppointmentContext(tenantId, prescription) {
+  if (!prescription?.encounterId) {
+    return { encounter: null, appointment: null };
+  }
+
+  const encounter = await Encounter.findOne({
+    _id: prescription.encounterId,
+    tenantId,
+  }).lean();
+
+  if (!encounter?.appointmentId) {
+    return { encounter, appointment: null };
+  }
+
+  const appointment = await Appointment.findOne({
+    _id: encounter.appointmentId,
+    tenantId,
+  })
+    .populate("patientId", PATIENT_SUMMARY_POPULATE)
+    .populate("scheduleId", "date status")
+    .lean();
+
+  return { encounter, appointment };
+}
+
 async function savePrescriptionAndRespond(req, res, item, statusCode = 200, billingContext = null, afterSave = null) {
   syncLegacyPrescriptionFields(item);
   await item.save();
@@ -1362,19 +1390,37 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
       const appointmentId = String(item.appointmentId?._id || item.appointmentId || "");
       const encounter = paymentContext.encounterByAppointment.get(appointmentId) || null;
       const encounterKey = String(encounter?._id || "");
+      const prescriptions = paymentContext.prescriptionsByEncounter.get(encounterKey) || [];
       const appointmentStatus = String(item.appointmentId?.status || "").toUpperCase();
+      const hasOpenPharmacyPrescription = prescriptions.some((prescription) => {
+        const clinicalStatus = getClinicalPrescriptionStatus(prescription);
+        const pharmacyStatus = getPharmacyFulfillmentStatus(prescription);
+        if (clinicalStatus !== CLINICAL_PRESCRIPTION_STATUS.SENT_TO_PHARMACY) {
+          return false;
+        }
+
+        return ![
+          PHARMACY_FULFILLMENT_STATUS.PARTIALLY_DISPENSED,
+          PHARMACY_FULFILLMENT_STATUS.DISPENSED,
+          PHARMACY_FULFILLMENT_STATUS.NOT_PURCHASED,
+          PHARMACY_FULFILLMENT_STATUS.VOIDED_BY_PHARMACY,
+        ].includes(pharmacyStatus);
+      });
       const readyForCashier =
         appointmentStatus === "DONE" &&
         Number(invoice.balanceDue || 0) > 0 &&
-        Number(invoice.depositDue || 0) === 0;
+        Number(invoice.depositDue || 0) === 0 &&
+        !hasOpenPharmacyPrescription;
       const cashierBlockedReason =
         appointmentStatus !== "DONE"
           ? "Ca khám chưa hoàn tất, thu ngân chưa thể thu tiền."
-          : Number(invoice.depositDue || 0) > 0
-            ? "Khoan dat coc chua duoc thanh toan."
-            : Number(invoice.balanceDue || 0) <= 0
-              ? "Khong con khoan can thu."
-              : "";
+          : hasOpenPharmacyPrescription
+            ? "Don thuoc dang cho nha thuoc xu ly, chua the chot hoa don cuoi."
+            : Number(invoice.depositDue || 0) > 0
+              ? "Khoan dat coc chua duoc thanh toan."
+              : Number(invoice.balanceDue || 0) <= 0
+                ? "Khong con khoan can thu."
+                : "";
 
       return {
         ...invoice,
@@ -1383,7 +1429,7 @@ const getPaymentWorklist = asyncHandler(async (req, res) => {
         encounter,
         medicalRecord: paymentContext.medicalRecordByEncounter.get(encounterKey) || null,
         labs: paymentContext.labsByEncounter.get(encounterKey) || [],
-        prescriptions: paymentContext.prescriptionsByEncounter.get(encounterKey) || [],
+        prescriptions,
         readyForCashier,
         cashierBlockedReason,
       };
@@ -1977,7 +2023,11 @@ const approvePrescription = asyncHandler(async (req, res) => {
   item.pricingQuotedAt = now;
   item.pricingQuotedByStaffId = ctx.staffProfile._id;
 
-  await savePrescriptionAndRespond(req, res, item, 200, null);
+  const { encounter } = await getPrescriptionAppointmentContext(req.user.tenantId, item);
+
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId || null,
+  });
 });
 
 const dispensePrescription = asyncHandler(async (req, res) => {
@@ -2124,15 +2174,7 @@ const dispensePrescription = asyncHandler(async (req, res) => {
     item.dispenseEvents.push(dispenseEvent);
   }
 
-  const encounter = item.encounterId
-    ? await Encounter.findOne({ _id: item.encounterId, tenantId: req.user.tenantId }).lean()
-    : null;
-  const appointment = encounter?.appointmentId
-    ? await Appointment.findOne({ _id: encounter.appointmentId, tenantId: req.user.tenantId })
-        .populate("patientId", PATIENT_SUMMARY_POPULATE)
-        .populate("scheduleId", "date status")
-        .lean()
-    : null;
+  const { encounter, appointment } = await getPrescriptionAppointmentContext(req.user.tenantId, item);
 
   await savePrescriptionAndRespond(req, res, item, 200, {
     appointmentId: encounter?.appointmentId,
@@ -2170,13 +2212,28 @@ const markPrescriptionNotPurchased = asyncHandler(async (req, res) => {
   if (getPharmacyFulfillmentStatus(item) === PHARMACY_FULFILLMENT_STATUS.DISPENSED) {
     throw new HttpError(409, "Dispensed prescriptions cannot be marked as not purchased.");
   }
+  if ((item.medications || []).some((medication) => Number(medication.dispensedQty || 0) > 0)) {
+    throw new HttpError(409, "Prescriptions that already dispensed medication cannot be marked as not purchased.");
+  }
 
   item.pharmacyFulfillmentStatus = PHARMACY_FULFILLMENT_STATUS.NOT_PURCHASED;
   item.notPurchasedAt = new Date();
   item.notPurchasedByStaffId = ctx.staffProfile._id;
   item.notPurchasedReason = payload.reason;
+  const { encounter, appointment } = await getPrescriptionAppointmentContext(req.user.tenantId, item);
 
-  await savePrescriptionAndRespond(req, res, item, 200, null);
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId || null,
+  }, async (savedItem) => {
+    await createPrescriptionNotPurchasedNotification({
+      tenantId: req.user.tenantId,
+      patient: appointment?.patientId || { _id: savedItem.patientId },
+      prescription: savedItem,
+      appointment,
+      schedule: appointment?.scheduleId || null,
+      reason: payload.reason,
+    });
+  });
 });
 
 const voidPrescriptionByPharmacy = asyncHandler(async (req, res) => {
@@ -2200,8 +2257,20 @@ const voidPrescriptionByPharmacy = asyncHandler(async (req, res) => {
   item.voidedByPharmacyAt = new Date();
   item.voidedByPharmacyStaffId = ctx.staffProfile._id;
   item.voidedByPharmacyReason = payload.reason;
+  const { encounter, appointment } = await getPrescriptionAppointmentContext(req.user.tenantId, item);
 
-  await savePrescriptionAndRespond(req, res, item, 200, null);
+  await savePrescriptionAndRespond(req, res, item, 200, {
+    appointmentId: encounter?.appointmentId || null,
+  }, async (savedItem) => {
+    await createPrescriptionVoidedNotification({
+      tenantId: req.user.tenantId,
+      patient: appointment?.patientId || { _id: savedItem.patientId },
+      prescription: savedItem,
+      appointment,
+      schedule: appointment?.scheduleId || null,
+      reason: payload.reason,
+    });
+  });
 });
 
 const collectPayment = asyncHandler(async (req, res) => {
@@ -2272,8 +2341,7 @@ const collectPayment = asyncHandler(async (req, res) => {
     throw new HttpError(409, "Invoice has no outstanding amount");
   }
 
-  const requestedAmount = Number(req.body?.amount || 0);
-  const amount = requestedAmount > 0 ? Math.min(requestedAmount, dueAmount) : dueAmount;
+  const amount = dueAmount;
   const method = String(req.body?.method || "CASH").trim().toUpperCase();
 
   await recordPayment(refreshedPayment, {
@@ -2283,16 +2351,35 @@ const collectPayment = asyncHandler(async (req, res) => {
     note: String(req.body?.note || `Collected by ${ctx.staffProfile.fullName || "cashier"}`),
   });
 
+  const appointmentDetails = refreshedPayment.appointmentId
+    ? await Appointment.findOne({
+        _id: refreshedPayment.appointmentId,
+        tenantId: req.user.tenantId,
+      })
+        .populate("patientId", PATIENT_SUMMARY_POPULATE)
+        .populate("scheduleId", "date status")
+        .lean()
+    : null;
+  const invoiceAfterPayment = serializeInvoice(refreshedPayment);
+
+  await createPaymentCollectedNotification({
+    tenantId: req.user.tenantId,
+    patient: appointmentDetails?.patientId || { _id: refreshedPayment.patientId },
+    invoice: invoiceAfterPayment,
+    appointment: appointmentDetails,
+    schedule: appointmentDetails?.scheduleId || null,
+  });
+
   res.json({
-    item: serializeInvoice(refreshedPayment),
+    item: invoiceAfterPayment,
   });
 });
 
 const listDrugInventory = asyncHandler(async (req, res) => {
   const currentCtx = await getCurrentStaffContext(req);
-  const ctx = assertCapability(
+  assertCapability(
     currentCtx,
-    currentCtx.canManageDrugInventory,
+    currentCtx.canManageDrugInventory || currentCtx.canAccessPrescriptions,
     "Tai khoan hien tai khong co quyen xem kho thuoc."
   );
 
@@ -2300,6 +2387,10 @@ const listDrugInventory = asyncHandler(async (req, res) => {
     tenantId: req.user.tenantId,
     deletedAt: null,
   };
+
+  if (!currentCtx.canManageDrugInventory) {
+    query.isActive = true;
+  }
 
   if (req.query?.activeOnly === "1") {
     query.isActive = true;

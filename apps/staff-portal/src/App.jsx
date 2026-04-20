@@ -387,8 +387,9 @@ export default function App() {
   }
 
   async function handleCollectPayment(payload) {
-    await staffApi.collectPayment(payload.id, payload);
+    const result = await staffApi.collectPayment(payload.id, payload);
     await refreshPaymentWorklist();
+    return result.item;
   }
 
   async function handleChangePassword(payload) {
