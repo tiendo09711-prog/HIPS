@@ -9,8 +9,10 @@ export default function CollapsibleRecord({
   children,
   defaultOpen = false,
   onOpen,
+  hideSubtitleWhenOpen = false,
 }) {
   const [openedOnce, setOpenedOnce] = useState(defaultOpen);
+  const className = `record-box collapsible-record${hideSubtitleWhenOpen ? " collapsible-record-hide-subtitle-when-open" : ""}`;
 
   function handleToggle(event) {
     if (!event.currentTarget.open || openedOnce) return;
@@ -19,7 +21,7 @@ export default function CollapsibleRecord({
   }
 
   return (
-    <details className="record-box collapsible-record" defaultOpen={defaultOpen} onToggle={handleToggle}>
+    <details className={className} defaultOpen={defaultOpen} onToggle={handleToggle}>
       <summary className="collapsible-record-summary">
         <div className="collapsible-record-main">
           <div className="collapsible-record-title">{title}</div>
