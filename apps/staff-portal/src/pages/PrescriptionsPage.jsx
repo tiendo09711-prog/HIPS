@@ -520,6 +520,7 @@ export default function PrescriptionsPage({
 
           <Reveal delay={120}>
             <Card
+              className="prescription-doctor-card"
               title={form.id ? "Cap nhat don thuoc" : "Tao don thuoc"}
               subtitle={
                 isDoctorFormEditable

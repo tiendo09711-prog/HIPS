@@ -1757,6 +1757,17 @@ label{
   gap:18px;
 }
 
+.prescription-doctor-card,
+.prescription-doctor-card .card-body,
+.prescription-doctor-card .rx-medication-card{
+  overflow:visible;
+}
+
+.prescription-doctor-card .rx-medication-card{
+  position:relative;
+  z-index:1;
+}
+
 .rx-medication-head{
   display:flex;
   justify-content:space-between;

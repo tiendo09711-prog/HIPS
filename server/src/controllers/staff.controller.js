@@ -2388,10 +2388,6 @@ const listDrugInventory = asyncHandler(async (req, res) => {
     deletedAt: null,
   };
 
-  if (!currentCtx.canManageDrugInventory) {
-    query.isActive = true;
-  }
-
   if (req.query?.activeOnly === "1") {
     query.isActive = true;
   }
