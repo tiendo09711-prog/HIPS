@@ -5,10 +5,20 @@ import StatusBadge from "../components/StatusBadge.jsx";
 
 function fulfillmentLabel(value) {
   switch (String(value || "").toUpperCase()) {
-    case "DISPENSED":
-      return "Đã lĩnh";
+    case "PENDING_PHARMACY":
+      return "Đang chờ nhà thuốc";
+    case "PHARMACY_REVIEWING":
+      return "Nhà thuốc đang rà soát";
+    case "READY_TO_DISPENSE":
+      return "Đã báo giá, chờ cấp phát";
     case "PARTIALLY_DISPENSED":
-      return "Lĩnh một phần";
+      return "Đã nhận một phần";
+    case "DISPENSED":
+      return "Đã nhận thuốc";
+    case "NOT_PURCHASED":
+      return "Không nhận thuốc";
+    case "VOIDED_BY_PHARMACY":
+      return "Nhà thuốc vô hiệu đơn";
     case "NOT_DISPENSED":
       return "Chưa lĩnh";
     default:
@@ -16,12 +26,17 @@ function fulfillmentLabel(value) {
   }
 }
 
+function currency(value, code = "VND") {
+  try {
+    return new Intl.NumberFormat("vi-VN", { style: "currency", currency: code }).format(value || 0);
+  } catch {
+    return `${value || 0} ${code}`;
+  }
+}
+
 export default function PrescriptionsPage({ items }) {
   return (
-    <Card
-      title="Đơn thuốc"
-      
-    >
+    <Card title="Đơn thuốc">
       {!items?.length ? (
         <div className="muted">Chưa có đơn thuốc.</div>
       ) : (
@@ -41,13 +56,13 @@ export default function PrescriptionsPage({ items }) {
               badges={
                 <>
                   <StatusBadge value={prescription.status} />
-                  <StatusBadge value={prescription.dispensingStatus} />
+                  <StatusBadge value={prescription.pharmacyFulfillmentStatus || prescription.dispensingStatus} />
                 </>
               }
             >
               <div className="grid two-grid">
                 <div>
-                  <strong>Tình trạng lĩnh:</strong> {fulfillmentLabel(prescription.dispensingStatus)}
+                  <strong>Tình trạng nhà thuốc:</strong> {fulfillmentLabel(prescription.pharmacyFulfillmentStatus || prescription.dispensingStatus)}
                 </div>
                 <div>
                   <strong>Duyệt đơn:</strong> {prescription.reviewedAtText || "Chưa duyệt"}
@@ -60,6 +75,18 @@ export default function PrescriptionsPage({ items }) {
                 </div>
               </div>
 
+              {prescription.notPurchasedReason ? (
+                <div className="warning-box top-gap">
+                  <strong>Lý do không mua:</strong> {prescription.notPurchasedReason}
+                </div>
+              ) : null}
+
+              {prescription.voidedByPharmacyReason ? (
+                <div className="error-box top-gap">
+                  <strong>Lý do vô hiệu:</strong> {prescription.voidedByPharmacyReason}
+                </div>
+              ) : null}
+
               <div className="table-wrap top-gap">
                 <table className="table">
                   <thead>
@@ -69,7 +96,8 @@ export default function PrescriptionsPage({ items }) {
                       <th>Tần suất</th>
                       <th>Số ngày</th>
                       <th>SL kê</th>
-                      <th>SL đã lĩnh</th>
+                      <th>SL đã nhận</th>
+                      <th>Giá cấp</th>
                       <th>Ghi chú</th>
                     </tr>
                   </thead>
@@ -84,6 +112,7 @@ export default function PrescriptionsPage({ items }) {
                         <td>{item.days ?? "-"}</td>
                         <td>{item.quantity ?? "-"}</td>
                         <td>{item.dispensedQty ?? 0}</td>
+                        <td>{item.dispensedUnitPriceSnapshot != null ? currency(item.dispensedUnitPriceSnapshot) : "-"}</td>
                         <td>{item.note || item.dispenseNote || "-"}</td>
                       </tr>
                     ))}

@@ -13,10 +13,32 @@ const NOTIFICATION_TYPE = {
   APPOINTMENT_CHANGED: "APPOINTMENT_CHANGED",
   LAB_RESULT_READY: "LAB_RESULT_READY",
   PRESCRIPTION_READY: "PRESCRIPTION_READY",
+  PRESCRIPTION_NOT_PURCHASED: "PRESCRIPTION_NOT_PURCHASED",
+  PRESCRIPTION_VOIDED: "PRESCRIPTION_VOIDED",
+  PAYMENT_COLLECTED: "PAYMENT_COLLECTED",
 };
 
 function trimText(value) {
   return String(value || "").trim();
+}
+
+function formatMoney(value, currency = "VND") {
+  try {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(Number(value || 0));
+  } catch {
+    return `${Number(value || 0)} ${currency}`;
+  }
+}
+
+function summarizeBillingItems(items = [], currency = "VND") {
+  return (items || [])
+    .filter((item) => String(item?.status || "").toUpperCase() !== "VOID")
+    .map((item) => `${trimText(item.title) || "Chi phí"}: ${formatMoney(item.amount, currency)}`)
+    .join(" | ");
 }
 
 function normalizePatientContact(patient = {}) {
@@ -467,6 +489,115 @@ async function createPrescriptionReadyNotification({
   });
 }
 
+async function createPrescriptionNotPurchasedNotification({
+  tenantId,
+  patient,
+  prescription,
+  appointment = null,
+  schedule = null,
+  reason = "",
+}) {
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment?._id || null,
+    prescriptionId: prescription?._id || null,
+    type: NOTIFICATION_TYPE.PRESCRIPTION_NOT_PURCHASED,
+    title: "Đơn thuốc chưa được nhận",
+    message: [
+      "Nhà thuốc đã ghi nhận bạn chưa đến nhận thuốc theo đơn đã kê.",
+      formatAppointmentWindow(schedule, appointment || {}) ? `Lịch liên quan: ${formatAppointmentWindow(schedule, appointment || {})}.` : "",
+      reason ? `Lý do: ${reason}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `prescription-not-purchased:${prescription?._id}:${trimText(reason)}`,
+    metadata: {
+      appointmentId: appointment?._id || null,
+      reason: trimText(reason),
+      dispensingStatus: prescription?.pharmacyFulfillmentStatus || prescription?.dispensingStatus || "",
+    },
+  });
+}
+
+async function createPrescriptionVoidedNotification({
+  tenantId,
+  patient,
+  prescription,
+  appointment = null,
+  schedule = null,
+  reason = "",
+}) {
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment?._id || null,
+    prescriptionId: prescription?._id || null,
+    type: NOTIFICATION_TYPE.PRESCRIPTION_VOIDED,
+    title: "Đơn thuốc bị vô hiệu",
+    message: [
+      "Nhà thuốc chưa thể xử lý đơn thuốc của bạn và đã chuyển sang trạng thái vô hiệu.",
+      formatAppointmentWindow(schedule, appointment || {}) ? `Lịch liên quan: ${formatAppointmentWindow(schedule, appointment || {})}.` : "",
+      reason ? `Lý do: ${reason}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `prescription-voided:${prescription?._id}:${trimText(reason)}`,
+    metadata: {
+      appointmentId: appointment?._id || null,
+      reason: trimText(reason),
+      dispensingStatus: prescription?.pharmacyFulfillmentStatus || prescription?.dispensingStatus || "",
+    },
+  });
+}
+
+async function createPaymentCollectedNotification({
+  tenantId,
+  patient,
+  invoice,
+  appointment = null,
+  schedule = null,
+}) {
+  const paymentSummary = invoice?.paymentSummary || {};
+  const chargeSummary = invoice?.chargeSummary || {};
+  const currency = invoice?.currency || "VND";
+  const breakdown = summarizeBillingItems(invoice?.billingItems || [], currency);
+
+  return createNotificationOnce({
+    tenantId,
+    patient,
+    appointmentId: appointment?._id || invoice?.appointmentId || null,
+    type: NOTIFICATION_TYPE.PAYMENT_COLLECTED,
+    title: "Thanh toán hóa đơn thành công",
+    message: [
+      invoice?.invoiceNumber ? `Hóa đơn ${invoice.invoiceNumber} đã được thanh toán.` : "Hóa đơn của bạn đã được thanh toán thành công.",
+      `Tổng chi phí: ${formatMoney(chargeSummary.totalAmount, currency)}.`,
+      `Đặt cọc: ${formatMoney(paymentSummary.depositPaid, currency)}.`,
+      `Tiền khám: ${formatMoney(chargeSummary.examAmount, currency)}.`,
+      `Tiền thuốc: ${formatMoney(chargeSummary.medicationAmount, currency)}.`,
+      chargeSummary.labAmount ? `Xét nghiệm: ${formatMoney(chargeSummary.labAmount, currency)}.` : "",
+      chargeSummary.otherAmount ? `Khoản khác: ${formatMoney(chargeSummary.otherAmount, currency)}.` : "",
+      `Thu ngân đã thu: ${formatMoney(paymentSummary.finalPaid, currency)}.`,
+      breakdown ? `Chi tiết: ${breakdown}.` : "",
+      formatAppointmentWindow(schedule, appointment || {}) ? `Lịch liên quan: ${formatAppointmentWindow(schedule, appointment || {})}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    eventKey: `payment-collected:${invoice?._id}:${invoice?.lastPaymentAt || invoice?.updatedAt || ""}`,
+    metadata: {
+      invoiceId: invoice?._id || null,
+      invoiceNumber: invoice?.invoiceNumber || "",
+      totalAmount: Number(chargeSummary.totalAmount || 0),
+      depositPaid: Number(paymentSummary.depositPaid || 0),
+      finalPaid: Number(paymentSummary.finalPaid || 0),
+      medicationAmount: Number(chargeSummary.medicationAmount || 0),
+      labAmount: Number(chargeSummary.labAmount || 0),
+      otherAmount: Number(chargeSummary.otherAmount || 0),
+      outstanding: Number(paymentSummary.amountOutstanding || 0),
+    },
+  });
+}
+
 async function processDueNotifications({ tenantId, patientId = null, limit = 100 } = {}) {
   if (!tenantId) return [];
 
@@ -503,7 +634,10 @@ module.exports = {
   createAppointmentCancelledNotification,
   createAppointmentScheduleChangedNotifications,
   createLabResultReadyNotification,
+  createPaymentCollectedNotification,
+  createPrescriptionNotPurchasedNotification,
   createPrescriptionReadyNotification,
+  createPrescriptionVoidedNotification,
   formatAppointmentWindow,
   processDueNotifications,
   recalculateNotificationStatus,

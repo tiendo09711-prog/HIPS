@@ -94,7 +94,7 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
     const normalizedQuery = String(query || "").trim().toLowerCase();
 
     return sortInventoryItems(items || []).filter((item) => {
-      if (activeCategory !== "ALL" && String(item.category || "") !== activeCategory) return false;
+      if (activeCategory !== "ALL" && String(item.category || "").trim() !== activeCategory) return false;
       if (!normalizedQuery) return true;
 
       const haystack = [

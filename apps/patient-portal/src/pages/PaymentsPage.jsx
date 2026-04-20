@@ -14,16 +14,14 @@ function currency(value, code = "VND") {
 function stageLabel(stage) {
   const normalized = String(stage || "").toUpperCase();
   if (normalized === "DEPOSIT") return "Đặt cọc";
-  if (normalized === "FINAL") return "Thu ngân thu";
+  if (normalized === "FINAL") return "Thu ngân";
   if (normalized === "REFUND") return "Hoàn tiền";
   return stage || "-";
 }
 
 export default function PaymentsPage({ items }) {
   return (
-    <Card
-      title="Hóa đơn và lịch sử thanh toán"
-    >
+    <Card title="Hóa đơn và lịch sử thanh toán">
       {!items?.length ? (
         <div className="muted">Chưa có dữ liệu thanh toán.</div>
       ) : (
@@ -33,11 +31,7 @@ export default function PaymentsPage({ items }) {
               key={item._id}
               title={item.invoiceNumber || item._id}
               subtitle={`Cập nhật: ${item.updatedAtText || item.lastPaymentAtText || item.createdAtText || "-"}`}
-              meta={
-                <span className="muted">
-                  Còn lại: {currency(item.paymentSummary?.amountOutstanding, item.currency || "VND")}
-                </span>
-              }
+              meta={<span className="muted">Còn lại: {currency(item.paymentSummary?.amountOutstanding, item.currency || "VND")}</span>}
               badges={
                 <>
                   <StatusBadge value={item.status} />
@@ -61,6 +55,25 @@ export default function PaymentsPage({ items }) {
                 <div className="stat-box">
                   <div className="stat-label">Còn lại</div>
                   <div className="stat-value">{currency(item.paymentSummary?.amountOutstanding, item.currency || "VND")}</div>
+                </div>
+              </div>
+
+              <div className="invoice-summary-grid top-gap">
+                <div className="stat-box">
+                  <div className="stat-label">Tiền khám</div>
+                  <div className="stat-value">{currency(item.chargeSummary?.examAmount, item.currency || "VND")}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Tiền thuốc</div>
+                  <div className="stat-value">{currency(item.chargeSummary?.medicationAmount, item.currency || "VND")}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Tiền xét nghiệm</div>
+                  <div className="stat-value">{currency(item.chargeSummary?.labAmount, item.currency || "VND")}</div>
+                </div>
+                <div className="stat-box">
+                  <div className="stat-label">Khoản khác</div>
+                  <div className="stat-value">{currency(item.chargeSummary?.otherAmount, item.currency || "VND")}</div>
                 </div>
               </div>
 
@@ -108,7 +121,7 @@ export default function PaymentsPage({ items }) {
               </div>
 
               <div className="muted top-gap">
-                Nếu còn khoản cần thanh toán sau khi kết thúc khám, bệnh viện sẽ cập nhật thêm vào lịch sử thanh toán của bạn.
+                Hóa đơn hiển thị đúng các khoản đã phát sinh thực tế. Tiền thuốc chỉ được cộng khi nhà thuốc đã cấp phát.
               </div>
             </CollapsibleRecord>
           ))}
