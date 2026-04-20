@@ -216,7 +216,7 @@ export default function PrescriptionsPage({
 
         return {
           inventoryDrugId: matchedInventory?._id || item.inventoryDrugId || "",
-          selectedCategory: matchedInventory?.category || item.category || "",
+            selectedCategory: String(matchedInventory?.category || item.category || "").trim(),
           searchTerm: matchedInventory?.drugName || item.drugName || "",
           drugCode: matchedInventory?.drugCode || item.drugCode || "",
           drugName: matchedInventory?.drugName || item.drugName || "",
@@ -272,7 +272,7 @@ export default function PrescriptionsPage({
           return {
             ...item,
             inventoryDrugId: selectedInventory._id,
-            selectedCategory: selectedInventory.category || item.selectedCategory,
+              selectedCategory: String(selectedInventory.category || item.selectedCategory || "").trim(),
             searchTerm: selectedInventory.drugName || "",
             drugCode: selectedInventory.drugCode || "",
             drugName: selectedInventory.drugName || "",
@@ -541,7 +541,7 @@ export default function PrescriptionsPage({
                       const availableOptions = (inventoryItems || [])
                         .filter((inventoryItem) => {
                           if (!inventoryItem?.isActive && inventoryItem?.isActive !== undefined) return false;
-                          if (item.selectedCategory && inventoryItem.category !== item.selectedCategory) return false;
+                          if (item.selectedCategory && String(inventoryItem.category || "").trim() !== item.selectedCategory) return false;
                           if (!searchValue) return true;
 
                           const haystack = [
@@ -556,8 +556,7 @@ export default function PrescriptionsPage({
                             .toLowerCase();
 
                           return haystack.includes(searchValue);
-                        })
-                        .slice(0, 60);
+                        });
 
                       return (
                         <div className="record-box rx-medication-card" key={`doctor-med-${index}`}>
