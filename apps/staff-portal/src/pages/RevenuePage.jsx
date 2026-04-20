@@ -182,8 +182,7 @@ export default function RevenuePage({ profile, onLoad }) {
         title="Doanh thu nha thuoc"
         description="Tach rieng khoi module kho thuoc de theo doi doanh so, don ban gan day, san pham ban chay va ton kho hien tai."
         stats={[
-          { label: "Tong gia nhap", value: formatMoney(data.overview.totalPurchaseValue), note: "Gia tri nhap cua toan bo san pham trong kho" },
-          { label: "Tong gia ban", value: formatMoney(data.overview.totalSalesValue), note: "Doanh so ban thuoc" },
+          { label: "Tong gia ban", value: formatMoney(data.overview.totalSalesValue), note: "Doanh so ban thuoc", featured: true },
           { label: "San pham", value: data.overview.soldProductKinds || 0, note: `${data.overview.soldUnits || 0} don vi da ban` },
           { label: "Don ban", value: data.overview.orderCount || 0, note: "Benh nhan da mua thuoc" },
         ]}

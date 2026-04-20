@@ -393,14 +393,11 @@ function makeMedicationSourceKey(prescriptionId, index) {
 }
 
 function getMedicationCharge(medication = {}) {
-  const quantity = Math.max(
-    Number(medication.dispensedQty || medication.quotedQty || medication.quantity || 1),
-    1
-  );
+  const quantity = Math.max(Number(medication.dispensedQty || 0), 0);
   const unitPrice = Number(
     medication.dispensedUnitPriceSnapshot ??
     medication.quotedUnitPrice ??
-    BILLING_DEFAULTS.medicationUnit
+    0
   );
   return {
     quantity,
@@ -414,17 +411,14 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
 
   const invoice = await ensureInvoiceForAppointment({ tenantId, patientId, appointmentId, encounterId });
   const medications = Array.isArray(prescription.medications) ? prescription.medications : [];
-  const normalizedStatus = String(prescription.status || "").toUpperCase();
   const normalizedDispensingStatus = String(
     prescription.pharmacyFulfillmentStatus || prescription.dispensingStatus || ""
   ).toUpperCase();
-  const allowedStatuses = ["APPROVED", "DISPENSED", "PARTIALLY_DISPENSED", "NOT_DISPENSED", "ISSUED", "DRAFT"];
-  const canBill =
-    allowedStatuses.includes(normalizedStatus) &&
-    !["NOT_PURCHASED", "VOIDED_BY_PHARMACY", "CANCELLED"].includes(normalizedDispensingStatus);
+  const canBillDispensedMedication = ["PARTIALLY_DISPENSED", "DISPENSED"].includes(normalizedDispensingStatus);
 
   medications.forEach((medication, index) => {
     const pricing = getMedicationCharge(medication);
+    const shouldBillLine = canBillDispensedMedication && pricing.quantity > 0;
     upsertBillingItem(invoice, {
       itemType: "MEDICATION",
       title: medication.drugName || medication.drugCode || `Thuốc ${index + 1}`,
@@ -433,7 +427,7 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
       unitPrice: pricing.unitPrice,
       amount: pricing.amount,
       settlementStage: "FINAL",
-      status: canBill ? "BILLED" : "VOID",
+      status: shouldBillLine ? "BILLED" : "VOID",
       sourceModel: "Prescription",
       sourceId: String(prescription._id),
       sourceKey: makeMedicationSourceKey(prescription._id, index),
@@ -442,6 +436,7 @@ async function syncPrescriptionBilling({ tenantId, patientId, appointmentId, enc
         quantityQuoted: medication.quotedQty ?? null,
         dispensedQty: medication.dispensedQty ?? 0,
         dispensingStatus: prescription.pharmacyFulfillmentStatus || prescription.dispensingStatus || "",
+        billedQty: shouldBillLine ? pricing.quantity : 0,
       },
     });
   });

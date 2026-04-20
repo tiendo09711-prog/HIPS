@@ -24,17 +24,20 @@ function summarizeChannels(deliveries = []) {
 function summarizeMessage(message) {
   const text = String(message || "").trim();
   if (!text) return "-";
-  return text.length > 110 ? `${text.slice(0, 107)}...` : text;
+  return text.length > 120 ? `${text.slice(0, 117)}...` : text;
 }
 
 function getNotificationTypeLabel(value) {
   const labels = {
-    PRESCRIPTION_READY: "Đơn thuốc",
+    PRESCRIPTION_READY: "Đơn thuốc đã cấp",
+    PRESCRIPTION_NOT_PURCHASED: "Không nhận thuốc",
+    PRESCRIPTION_VOIDED: "Đơn thuốc vô hiệu",
     LAB_RESULT_READY: "Kết quả xét nghiệm",
     APPOINTMENT_REMINDER: "Nhắc lịch khám",
     APPOINTMENT_BOOKED: "Đặt lịch thành công",
-    APPOINTMENT_RESCHEDULED: "Đổi lịch khám",
+    APPOINTMENT_CHANGED: "Đổi lịch khám",
     APPOINTMENT_CANCELLED: "Hủy lịch khám",
+    PAYMENT_COLLECTED: "Thanh toán thành công",
   };
   return labels[String(value || "").toUpperCase()] || value || "Thông báo";
 }
@@ -74,7 +77,7 @@ export default function NotificationsPage({ items, onMarkRead, onMarkAllRead }) 
 
   return (
     <Card
-      title="Thông Báo"
+      title="Thông báo"
       actions={
         items?.length ? (
           <button className="btn" type="button" disabled={markingAll || unreadCount === 0} onClick={handleMarkAll}>

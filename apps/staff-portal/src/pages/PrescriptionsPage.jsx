@@ -216,7 +216,7 @@ export default function PrescriptionsPage({
 
         return {
           inventoryDrugId: matchedInventory?._id || item.inventoryDrugId || "",
-          selectedCategory: matchedInventory?.category || item.category || "",
+            selectedCategory: String(matchedInventory?.category || item.category || "").trim(),
           searchTerm: matchedInventory?.drugName || item.drugName || "",
           drugCode: matchedInventory?.drugCode || item.drugCode || "",
           drugName: matchedInventory?.drugName || item.drugName || "",
@@ -272,7 +272,7 @@ export default function PrescriptionsPage({
           return {
             ...item,
             inventoryDrugId: selectedInventory._id,
-            selectedCategory: selectedInventory.category || item.selectedCategory,
+              selectedCategory: String(selectedInventory.category || item.selectedCategory || "").trim(),
             searchTerm: selectedInventory.drugName || "",
             drugCode: selectedInventory.drugCode || "",
             drugName: selectedInventory.drugName || "",
@@ -520,10 +520,11 @@ export default function PrescriptionsPage({
 
           <Reveal delay={120}>
             <Card
+              className="prescription-doctor-card"
               title={form.id ? "Cap nhat don thuoc" : "Tao don thuoc"}
               subtitle={
                 isDoctorFormEditable
-                  ? "Chon thuoc theo thu tu: danh muc, tim kiem, chon thuoc, roi moi nhap chi tiet ke don."
+                  ? "Bac sy duoc tim trong toan bo kho thuoc. Danh muc chi la bo loc tuy chon truoc khi nhap chi tiet ke don."
                   : "Don da duoc gui hoac khoa nghiep vu, bac sy chi con quyen xem read only."
               }
             >
@@ -540,7 +541,7 @@ export default function PrescriptionsPage({
                       const availableOptions = (inventoryItems || [])
                         .filter((inventoryItem) => {
                           if (!inventoryItem?.isActive && inventoryItem?.isActive !== undefined) return false;
-                          if (item.selectedCategory && inventoryItem.category !== item.selectedCategory) return false;
+                          if (item.selectedCategory && String(inventoryItem.category || "").trim() !== item.selectedCategory) return false;
                           if (!searchValue) return true;
 
                           const haystack = [
@@ -548,14 +549,14 @@ export default function PrescriptionsPage({
                             inventoryItem.drugName,
                             inventoryItem.ingredient,
                             inventoryItem.manufacturer,
+                            inventoryItem.category,
                           ]
                             .filter(Boolean)
                             .join(" ")
                             .toLowerCase();
 
                           return haystack.includes(searchValue);
-                        })
-                        .slice(0, 60);
+                        });
 
                       return (
                         <div className="record-box rx-medication-card" key={`doctor-med-${index}`}>
@@ -589,7 +590,7 @@ export default function PrescriptionsPage({
                                 disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "selectedCategory", e.target.value)}
                               >
-                                <option value="">Chon danh muc</option>
+                                <option value="">Tat ca danh muc</option>
                                 {categories.map((category) => (
                                   <option key={category} value={category}>
                                     {category}
@@ -599,11 +600,11 @@ export default function PrescriptionsPage({
                             </div>
 
                             <div>
-                              <label>Tim ten thuoc</label>
+                              <label>Tim ten thuoc / loai thuoc</label>
                               <input
-                                placeholder="Nhap ten, ma hoac hoat chat"
+                                placeholder="Nhap ten, ma thuoc, hoat chat, nhom..."
                                 value={item.searchTerm}
-                                disabled={!isDoctorFormEditable || !item.selectedCategory}
+                                disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "searchTerm", e.target.value)}
                               />
                             </div>
@@ -612,11 +613,11 @@ export default function PrescriptionsPage({
                               <label>Chon thuoc trong kho</label>
                               <select
                                 value={item.inventoryDrugId}
-                                disabled={!isDoctorFormEditable || !item.selectedCategory}
+                                disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "inventoryDrugId", e.target.value)}
                               >
                                 <option value="">
-                                  {item.selectedCategory ? "Chon thuoc dung trong kho" : "Chon danh muc truoc"}
+                                  {item.selectedCategory ? "Chon thuoc trong danh muc da loc" : "Chon thuoc trong toan kho"}
                                 </option>
                                 {availableOptions.map((inventoryItem) => (
                                   <option key={inventoryItem._id} value={inventoryItem._id}>
@@ -629,7 +630,9 @@ export default function PrescriptionsPage({
                               <div className="muted">
                                 {selectedInventory
                                   ? `Da chon ${selectedInventory.drugName || selectedInventory.drugCode}`
-                                  : `${availableOptions.length} ket qua trong kho`}
+                                  : item.selectedCategory
+                                    ? `${availableOptions.length} ket qua trong danh muc ${item.selectedCategory}`
+                                    : `${availableOptions.length} ket qua trong toan kho`}
                               </div>
                             </div>
                           </div>
