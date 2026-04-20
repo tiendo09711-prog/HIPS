@@ -745,6 +745,10 @@ button,input,select,textarea{font:inherit}
   gap:14px;
 }
 
+.collapsible-record-hide-subtitle-when-open[open] .collapsible-record-subtitle{
+  display:none;
+}
+
 .stat-box{
   text-align:center;
   padding:20px 16px;
@@ -1225,6 +1229,21 @@ label{
 }
 
 .list-rows{display:grid;gap:10px}
+.notification-detail-lines{display:grid;gap:10px}
+.notification-detail-section{
+  font-weight:800;
+  color:var(--brand-ink);
+}
+.notification-detail-line{
+  padding:10px 14px;
+  border-radius:16px;
+  border:1px solid rgba(16,35,61,.08);
+  background:rgba(255,255,255,.78);
+  line-height:1.65;
+}
+.notification-detail-line.is-item{
+  margin-left:18px;
+}
 .booking-summary-grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .invoice-summary-grid{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
 .invoice-item-list{display:grid;gap:10px;margin-top:10px}
@@ -1782,6 +1801,225 @@ label{
   border:2px solid rgba(13,145,81,.72);
 }
 
+.dify-assistant-hero{
+  display:grid;
+  gap:18px;
+  background:
+    radial-gradient(circle at top right, rgba(13,145,81,.1), transparent 28%),
+    linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(247,252,249,.94) 100%);
+}
+
+.dify-assistant-kicker{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  padding:8px 14px;
+  border-radius:999px;
+  background:#eef9f2;
+  color:var(--brand-green);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.dify-assistant-copy{
+  margin-top:10px;
+  max-width:780px;
+  line-height:1.8;
+}
+
+.dify-assistant-chip-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.dify-assistant-chip{
+  border:1px solid rgba(13,145,81,.18);
+  background:#fff;
+  color:#17324f;
+  border-radius:999px;
+  padding:10px 14px;
+  cursor:pointer;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.dify-assistant-chip:hover{
+  transform:translateY(-1px);
+  border-color:rgba(13,145,81,.32);
+  box-shadow:0 14px 28px rgba(16,35,61,.08);
+}
+
+.dify-assistant-copy-note{
+  color:#506379;
+  line-height:1.7;
+}
+
+.dify-assistant-setup{
+  display:grid;
+  gap:16px;
+}
+
+.dify-assistant-frame-card{
+  padding:20px;
+}
+
+.dify-assistant-frame-shell{
+  min-height:720px;
+  border-radius:24px;
+  overflow:hidden;
+  border:1px solid rgba(16,35,61,.08);
+  background:#fff;
+}
+
+.dify-assistant-frame{
+  display:block;
+  width:100%;
+  min-height:720px;
+  border:none;
+  background:#fff;
+}
+
+.dify-chat-widget{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:75;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:14px;
+}
+
+.dify-chat-fab{
+  min-width:124px;
+  height:56px;
+  padding:0 18px;
+  border:none;
+  border-radius:999px;
+  background:linear-gradient(135deg, var(--brand-green) 0%, var(--brand-green-dark) 100%);
+  color:#fff;
+  box-shadow:0 16px 32px rgba(13,145,81,.28);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  cursor:pointer;
+  font-weight:800;
+}
+
+.dify-chat-icon{
+  width:22px;
+  height:22px;
+}
+
+.dify-chat-panel{
+  width:min(430px, calc(100vw - 32px));
+  padding:18px;
+  border-radius:24px;
+  background:rgba(255,255,255,.98);
+  border:1px solid rgba(16,35,61,.08);
+  box-shadow:0 28px 56px rgba(16,35,61,.18);
+  display:grid;
+  gap:14px;
+}
+
+.dify-chat-panel-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.dify-chat-panel-header h2{
+  margin:6px 0 0;
+  font-size:24px;
+  color:var(--brand-ink);
+}
+
+.dify-chat-panel-header p{
+  margin:8px 0 0;
+  color:var(--brand-muted);
+  line-height:1.7;
+}
+
+.dify-chat-panel-kicker{
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--brand-green);
+}
+
+.dify-chat-close{
+  width:40px;
+  height:40px;
+  border:none;
+  border-radius:14px;
+  background:#f5f8fb;
+  color:var(--brand-ink);
+  cursor:pointer;
+  font-size:18px;
+}
+
+.dify-chat-suggestion-group{
+  display:grid;
+  gap:10px;
+}
+
+.dify-chat-suggestion-label{
+  font-size:13px;
+  font-weight:800;
+  color:var(--brand-green);
+}
+
+.dify-chat-suggestion-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.dify-chat-suggestion{
+  border:1px solid rgba(13,145,81,.16);
+  border-radius:999px;
+  background:#fff;
+  color:#17324f;
+  padding:8px 12px;
+  cursor:pointer;
+}
+
+.dify-chat-hint{
+  color:#61748a;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.dify-chat-embed-shell{
+  min-height:560px;
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid rgba(16,35,61,.08);
+  background:#fff;
+}
+
+.dify-chat-embed{
+  display:block;
+  width:100%;
+  min-height:560px;
+  border:none;
+}
+
+.dify-chat-panel-footer{
+  display:flex;
+  justify-content:flex-end;
+}
+
+.dify-chat-page-link{
+  font-weight:700;
+  color:var(--brand-green);
+}
+
 @keyframes floatHalo{
   0%,100%{transform:translate3d(0,0,0) scale(1);}
   50%{transform:translate3d(0,-14px,0) scale(1.04);}
@@ -1904,6 +2142,22 @@ label{
   .patient-page-title{
     font-size:50px;
   }
+  .dify-assistant-frame-shell,
+  .dify-assistant-frame{
+    min-height:640px;
+  }
+  .dify-chat-widget{
+    right:16px;
+    bottom:16px;
+  }
+  .dify-chat-panel{
+    width:min(100vw - 24px, 420px);
+    padding:16px;
+  }
+  .dify-chat-embed-shell,
+  .dify-chat-embed{
+    min-height:500px;
+  }
 }
 
 @media (max-width:600px){
@@ -1986,6 +2240,19 @@ label{
 
   .collapsible-record-actions{
     justify-content:flex-start;
+  }
+  .dify-assistant-frame-shell,
+  .dify-assistant-frame{
+    min-height:560px;
+  }
+  .dify-chat-fab{
+    min-width:110px;
+    height:52px;
+    padding:0 16px;
+  }
+  .dify-chat-embed-shell,
+  .dify-chat-embed{
+    min-height:420px;
   }
 }
 
