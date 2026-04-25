@@ -1,84 +1,55 @@
-# HIPS — Public Portal (Giai đoạn 2)
+# HIPS Public Portal
 
-Zip này gồm:
-- `client/`: React (Vite) Public Portal (list + detail + đặt lịch online)
-- `server-addon/`: các file backend (MVC + REST) để bạn copy vào `server/src/` hiện tại
+Public Portal là website dành cho người dân hoặc bệnh nhân chưa đăng nhập. Web này hiển thị thông tin bệnh viện, tin tức, khoa phòng, bác sĩ, lịch khám, đặt lịch và chatbot HIPS.
 
-## 1) Chạy Frontend (Public Portal)
+## Chạy Local
 
-```bash
-cd client
-npm i
-# tạo file .env (hoặc sửa trực tiếp)
-cp .env.example .env
-npm run dev
+```powershell
+cd C:\Users\tiend\Desktop\hips\hips\apps\public-portal\client
+npm install
+npm run dev -- --port 5173
 ```
 
-Mặc định FE gọi API: `VITE_API_BASE=http://localhost:4000/api`
+Mở `http://localhost:5173`.
 
-⚠️ Backend của bạn đang yêu cầu multi-tenant bằng query `tenantId`, nên FE sẽ tự đính kèm `tenantId` vào mọi request.
-Bạn cần set thêm trong `client/.env`:
+## Biến Môi Trường
+
+Tạo `client/.env` nếu cần:
 
 ```env
-VITE_TENANT_ID=<TENANT_OBJECT_ID>
+VITE_API_BASE=http://localhost:4000/api
+VITE_TENANT_ID=
+VITE_PATIENT_PORTAL_URL=http://localhost:5174
+VITE_SSO_PORTAL_URL=http://localhost:5178
+VITE_HOTLINE=0971 129 058
+VITE_CONTACT_EMAIL=example@gmail.com
 ```
 
-Lấy `<TENANT_OBJECT_ID>` bằng MongoDB Compass: collection `tenants` → tìm `code=BV001` (hoặc code bạn seed) → copy `_id`.
+## Luồng Hoạt Động
 
-## 2) Tích hợp Backend (server-addon)
+1. Trang chủ hiển thị giới thiệu bệnh viện.
+2. `/news` và `/news/:slug` hiển thị tin tức.
+3. `/departments` và `/departments/:id` hiển thị khoa phòng.
+4. `/doctors` và `/doctors/:id` hiển thị bác sĩ.
+5. `/schedule` tra cứu lịch khám.
+6. `/appointment` điều hướng sang Patient Portal khi cần đặt lịch.
+7. `/appointment/success/:bookingCode` hiển thị kết quả đặt lịch.
+8. `/results` tra cứu kết quả.
+9. Chatbot HIPS nổi ở góc phải, gọi `POST /api/chatbot/ask` qua backend.
 
-### 2.1. Copy file
-Copy toàn bộ thư mục `server-addon/src/` vào đúng `server/src/` repo của bạn (merge theo cây thư mục).
+## API Chính
 
-Ví dụ:
-- `server-addon/src/models/*`  -> `server/src/models/*`
-- `server-addon/src/controllers/*` -> `server/src/controllers/*`
-- `server-addon/src/routes/*` -> `server/src/routes/*`
-- `server-addon/src/middlewares/*` -> `server/src/middlewares/*`
-- `server-addon/src/seeds/seedPublicPortal.js` -> `server/src/seeds/seedPublicPortal.js`
+- `GET /api/public/settings`
+- `GET /api/public/news`
+- `GET /api/public/departments`
+- `GET /api/public/doctors`
+- `GET /api/public/schedules`
+- `POST /api/public/appointments`
+- `GET /api/public/appointments/:bookingCode`
+- `POST /api/chatbot/ask`
 
-### 2.2. Mount routes trong app.js
-Trong file `server/src/app.js` (hoặc nơi bạn mount routes), thêm:
+## Điểm Cần Nắm Khi Demo
 
-```js
-import publicPortalRoutes from "./routes/publicPortal.routes.js";
-import adminPortalRoutes from "./routes/adminPortal.routes.js";
-
-app.use("/api/public", publicPortalRoutes);
-app.use("/api/admin", adminPortalRoutes);
-```
-
-> Nếu bạn đã có middleware auth riêng, bạn có thể **thay** `server-addon/src/middlewares/*` bằng middleware của bạn.
-> Hiện tại middleware trong zip dùng JWT Bearer đơn giản để bảo vệ `/api/admin/*`.
-
-### 2.3. Seed dữ liệu mẫu cho Public Portal
-```bash
-cd server
-node src/seeds/seedPublicPortal.js
-```
-
-Seed sẽ tìm tenant code `HOSP1` (nếu không có sẽ tự tạo) và tạo:
-- departments, doctors (staffProfiles), newsPosts, schedules 3 ngày gần nhất.
-
-## 3) API có sẵn
-
-Public:
-- GET  `/api/public/news`
-- GET  `/api/public/news/:slug`
-- GET  `/api/public/departments`
-- GET  `/api/public/departments/:id`
-- GET  `/api/public/doctors`
-- GET  `/api/public/doctors/:id`
-- GET  `/api/public/schedules`
-- POST `/api/public/appointments`
-- GET  `/api/public/appointments/:bookingCode`
-
-Admin (CRUD đơn giản — cần token ADMIN):
-- /api/admin/news
-- /api/admin/departments
-- /api/admin/doctors
-- /api/admin/schedules
-
-## 4) Ghi chú
-- Collections/fields bám theo nguồn dự án: `newsPosts`, `departments`, `staffProfiles`, `schedules`, `appointments`, `patientProfiles`, `tenants`, `users`.
-- Port backend theo giai đoạn trước: 4000.
+- Đây là cổng công khai, không yêu cầu đăng nhập cho phần xem thông tin.
+- Public Portal hỗ trợ người dân tìm thông tin trước khi đặt lịch.
+- Chatbot không còn dùng Dify; giao diện chatbot là component React local và dữ liệu trả lời lấy từ RAG service.

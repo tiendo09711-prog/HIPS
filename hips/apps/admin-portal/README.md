@@ -1,16 +1,48 @@
-# React + Vite
+# HIPS Admin Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Admin Portal là website dành cho quản trị viên hệ thống bệnh viện. Admin quản lý tài khoản, khoa phòng, bác sĩ, lịch khám, tin tức, thuốc, doanh thu, audit và cấu hình tenant.
 
-Currently, two official plugins are available:
+## Chạy Local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```powershell
+cd C:\Users\tiend\Desktop\hips\hips\apps\admin-portal
+npm install
+npm run dev -- --port 5176
+```
 
-## React Compiler
+Mở `http://localhost:5176`.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Biến Môi Trường
 
-## Expanding the ESLint configuration
+```env
+VITE_API_BASE=http://localhost:4000/api
+VITE_TENANT_ID=
+VITE_PUBLIC_PORTAL_URL=http://localhost:5173
+VITE_PATIENT_PORTAL_URL=http://localhost:5174
+VITE_STAFF_PORTAL_URL=http://localhost:5175
+VITE_ADMIN_PORTAL_URL=http://localhost:5176
+VITE_SSO_PORTAL_URL=http://localhost:5178
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Luồng Hoạt Động
+
+1. Admin đăng nhập qua SSO.
+2. App kiểm tra token và role `ADMIN`.
+3. Dashboard `/` xem thống kê tổng quan.
+4. `/accounts/patients` quản lý tài khoản bệnh nhân.
+5. `/accounts/staff` quản lý tài khoản nhân viên.
+6. `/accounts/gov` quản lý tài khoản cơ quan quản lý.
+7. `/departments` quản lý khoa phòng.
+8. `/schedules` quản lý lịch khám.
+9. `/schedules/chart` xem lịch theo biểu đồ.
+10. `/inventory` quản lý tồn kho thuốc.
+11. `/revenue` xem doanh thu.
+12. `/news` quản lý tin tức public.
+13. `/audit` xem log thao tác.
+14. `/settings` cấu hình thông tin bệnh viện.
+
+## Điểm Cần Nắm Khi Demo
+
+- Admin Portal là trung tâm cấu hình và quản trị dữ liệu.
+- Admin có quyền cao nhất trong hệ thống.
+- Dữ liệu public như khoa phòng, bác sĩ, tin tức, lịch khám đều có thể được quản lý từ Admin Portal.

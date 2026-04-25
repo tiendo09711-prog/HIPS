@@ -1,16 +1,52 @@
-# React + Vite
+# HIPS Staff Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Staff Portal là website dành cho nhân viên bệnh viện. Tùy loại nhân viên, hệ thống hỗ trợ điều phối lịch hẹn, khám bệnh, xét nghiệm, kê đơn, phát thuốc, thanh toán và xem doanh thu.
 
-Currently, two official plugins are available:
+## Chạy Local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```powershell
+cd C:\Users\tiend\Desktop\hips\hips\apps\staff-portal
+npm install
+npm run dev -- --port 5175
+```
 
-## React Compiler
+Mở `http://localhost:5175`.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Biến Môi Trường
 
-## Expanding the ESLint configuration
+```env
+VITE_API_BASE=http://localhost:4000/api
+VITE_TENANT_ID=
+VITE_PUBLIC_PORTAL_URL=http://localhost:5173
+VITE_PATIENT_PORTAL_URL=http://localhost:5174
+VITE_STAFF_PORTAL_URL=http://localhost:5175
+VITE_SSO_PORTAL_URL=http://localhost:5178
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Luồng Hoạt Động
+
+1. Nhân viên đăng nhập qua SSO.
+2. App kiểm tra session và role `STAFF`.
+3. Dashboard `/` hiển thị dữ liệu công việc theo vai trò.
+4. `/profile` xem thông tin nhân viên.
+5. `/schedules` xem lịch làm việc và lịch khám.
+6. `/appointments` xử lý lịch hẹn.
+7. `/records` cập nhật hồ sơ khám.
+8. `/labs` xử lý chỉ định và kết quả xét nghiệm.
+9. `/prescriptions` kê đơn, duyệt đơn hoặc phát thuốc tùy loại nhân viên.
+10. `/inventory` xem tồn kho thuốc.
+11. `/payments` xử lý thanh toán.
+12. `/revenue` xem doanh thu.
+
+## Vai Trò Nhân Viên
+
+- Doctor: khám bệnh, hồ sơ, kê đơn.
+- Nurse: hỗ trợ quy trình khám và xét nghiệm.
+- Cashier: thanh toán.
+- Pharmacist: thuốc, tồn kho, phát thuốc.
+
+## Điểm Cần Nắm Khi Demo
+
+- Staff Portal mô phỏng luồng vận hành nội bộ của bệnh viện.
+- Dữ liệu lịch hẹn từ Public/Patient Portal sẽ được staff xử lý tiếp.
+- Hệ thống phân quyền theo role và loại nhân viên.

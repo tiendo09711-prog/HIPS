@@ -1,16 +1,63 @@
-# React + Vite
+# HIPS Patient Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Patient Portal là website dành cho bệnh nhân. Bệnh nhân đăng nhập để xem hồ sơ cá nhân, lịch hẹn, kết quả xét nghiệm, đơn thuốc, thanh toán, thông báo và dùng chatbot HIPS.
 
-Currently, two official plugins are available:
+## Chạy Local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```powershell
+cd C:\Users\tiend\Desktop\hips\hips\apps\patient-portal
+npm install
+npm run dev -- --port 5174
+```
 
-## React Compiler
+Mở `http://localhost:5174`.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Biến Môi Trường
 
-## Expanding the ESLint configuration
+```env
+VITE_API_BASE=http://localhost:4000/api
+VITE_TENANT_ID=
+VITE_PUBLIC_PORTAL_URL=http://localhost:5173
+VITE_PATIENT_PORTAL_URL=http://localhost:5174
+VITE_SSO_PORTAL_URL=http://localhost:5178
+VITE_HOTLINE=0971 129 058
+VITE_CONTACT_EMAIL=example@gmail.com
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Luồng Hoạt Động
+
+1. Người dùng chưa đăng nhập sẽ được đưa về `/auth/login`.
+2. Bệnh nhân có thể đăng nhập, đăng ký hoặc quên mật khẩu.
+3. Sau khi đăng nhập, app gọi `/api/auth/me` để kiểm tra token.
+4. Dashboard `/` tổng hợp thông tin hồ sơ bệnh nhân.
+5. `/profile` xem và cập nhật hồ sơ cá nhân.
+6. `/appointments` hiển thị lịch hẹn và trạng thái chờ.
+7. `/booking` tạo lịch khám mới.
+8. `/reschedule` đổi lịch khám.
+9. `/records` xem hồ sơ khám.
+10. `/labs` xem kết quả xét nghiệm.
+11. `/prescriptions` xem đơn thuốc.
+12. `/payments` xem và xử lý thanh toán.
+13. `/notifications` xem thông báo.
+14. Chatbot HIPS nổi ở góc phải, gọi `POST /api/chatbot/ask` qua backend.
+
+## API Chính
+
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
+- `GET /api/patient/profile`
+- `PUT /api/patient/profile`
+- `GET /api/patient/appointments`
+- `POST /api/patient/appointments`
+- `GET /api/patient/records`
+- `GET /api/patient/labs`
+- `GET /api/patient/prescriptions`
+- `GET /api/patient/payments`
+- `GET /api/patient/notifications`
+- `POST /api/chatbot/ask`
+
+## Điểm Cần Nắm Khi Demo
+
+- Patient Portal là nơi bệnh nhân theo dõi toàn bộ quá trình khám.
+- Token đăng nhập được lưu ở localStorage hoặc cookie.
+- Chatbot giúp bệnh nhân hỏi nhanh các câu như xem đơn thuốc, xem xét nghiệm, quên mật khẩu, quy trình khám.

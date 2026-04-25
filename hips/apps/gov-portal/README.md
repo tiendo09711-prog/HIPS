@@ -1,16 +1,50 @@
-# React + Vite
+# HIPS Gov Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Gov Portal là website dành cho cơ quan quản lý hoặc vai trò báo cáo. Web này dùng để xem dashboard, báo cáo, tín hiệu dịch tễ, xuất dữ liệu và audit.
 
-Currently, two official plugins are available:
+## Chạy Local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```powershell
+cd C:\Users\tiend\Desktop\hips\hips\apps\gov-portal
+npm install
+npm run dev -- --port 5177
+```
 
-## React Compiler
+Mở `http://localhost:5177`.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Biến Môi Trường
 
-## Expanding the ESLint configuration
+```env
+VITE_API_BASE=http://localhost:4000/api
+VITE_TENANT_ID=
+VITE_PUBLIC_PORTAL_URL=http://localhost:5173
+VITE_GOV_PORTAL_URL=http://localhost:5177
+VITE_SSO_PORTAL_URL=http://localhost:5178
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Luồng Hoạt Động
+
+1. Người dùng Gov đăng nhập qua SSO.
+2. App kiểm tra token và role `GOV` hoặc `ADMIN`.
+3. Dashboard `/` hiển thị tổng quan dữ liệu báo cáo.
+4. `/reports` xem và tạo snapshot báo cáo.
+5. `/epidemic` xem tín hiệu dịch tễ.
+6. `/exports` xuất hoặc gửi dataset.
+7. `/audit` xem log đồng bộ, retry khi cần.
+
+## API Chính
+
+- `GET /api/gov/dashboard`
+- `GET /api/gov/reports`
+- `POST /api/gov/reports/generate`
+- `GET /api/gov/epidemic-signals`
+- `GET /api/gov/export-summary`
+- `GET /api/gov/exports/:dataset`
+- `POST /api/gov/exports/:dataset/send`
+- `GET /api/gov/audit-logs`
+
+## Điểm Cần Nắm Khi Demo
+
+- Gov Portal dùng cho báo cáo và giám sát.
+- Dữ liệu được tổng hợp từ lịch hẹn, hồ sơ khám, xét nghiệm, thanh toán.
+- Có phân quyền `REPORT_VIEW` và `EPIDEMIC_REPORT_VIEW` ở backend.
