@@ -92,24 +92,22 @@ pip-build-*/
 
 
 # =========================
-# Local model / vector database / generated data
+# Local RAG model / vector database / generated data
+# IMPORTANT:
+# Do NOT ignore all "models/" folders globally,
+# because backend source code uses hips/server/src/models/.
 # =========================
-models/
-**/models/
+hips-rag-local/models/
+hips-rag-local/model_cache/
+hips-rag-local/vector_store/
+hips-rag-local/chroma/
+hips-rag-local/chroma_db/
+hips-rag-local/faiss_index/
 
-model_cache/
 **/model_cache/
-
-vector_store/
 **/vector_store/
-
-chroma/
 **/chroma/
-
-chroma_db/
 **/chroma_db/
-
-faiss_index/
 **/faiss_index/
 
 *.bin
