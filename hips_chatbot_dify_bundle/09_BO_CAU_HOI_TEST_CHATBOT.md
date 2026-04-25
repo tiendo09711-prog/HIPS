@@ -13,9 +13,9 @@
 11. Bệnh viện hiện có những khoa nào?
 12. Bác sĩ Nguyễn Văn An thuộc khoa nào?
 13. Tôi muốn xem lịch khám còn mở thì phải làm sao?
-14. BookingCode dùng để làm gì?
-15. Trạng thái PENDING nghĩa là gì?
-16. Trạng thái CHECKED_IN nghĩa là gì?
+14. Mã đặt lịch dùng để làm gì?
+15. Trạng thái đã đặt nghĩa là gì?
+16. Trạng thái đã check-in nghĩa là gì?
 17. Tôi đang chờ khám thì xem số người trước mình ở đâu?
 18. Bluecabose 50mg giá bao nhiêu?
 19. HIPS-0001 là thuốc gì?
@@ -24,8 +24,8 @@
 22. Cho tôi biết thành phần của Medskin Clovir 800.
 23. Thuốc Acido Tranexamico Bioindustria L.I.M có giá bán bao nhiêu?
 24. Tôi muốn tìm thuốc có danh mục Tim mạch - Huyết áp.
-25. Tôi có thể tra cứu thông báo trong patient portal không?
-26. Patient portal có những chức năng gì?
+25. Tôi có thể tra cứu thông báo trong Cổng bệnh nhân không?
+26. Cổng bệnh nhân có những chức năng gì?
 27. Đăng ký tài khoản bệnh nhân cần những thông tin nào?
 28. Tôi có cần OTP khi đăng ký không?
 29. Làm sao để xem hồ sơ khám cũ?

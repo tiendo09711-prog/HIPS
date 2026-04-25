@@ -1,42 +1,46 @@
-# Tính năng bổ sung đề xuất cho chatbot
+# Gợi ý bước tiếp theo cho bệnh nhân
 
-## Tên tính năng
-Gợi ý bước tiếp theo cho bệnh nhân
+## Mục đích
+Khi người dùng hỏi theo tình huống, trợ lý cần xác định họ đang ở giai đoạn nào và hướng dẫn bước tiếp theo ngắn gọn.
 
-## Vì sao nên có
-Nhiều người không chỉ hỏi thông tin tĩnh, mà hỏi theo tình huống:
-- Tôi đã đặt lịch rồi thì làm gì tiếp?
-- Tôi có kết quả xét nghiệm rồi thì xem ở đâu?
-- Tôi thấy đơn thuốc rồi thì nhận thuốc như thế nào?
-- Tôi quên mật khẩu cổng bệnh nhân thì xử lý ra sao?
+## Các tình huống thường gặp
+1. Chưa có tài khoản.
+2. Đã có tài khoản nhưng chưa đặt lịch.
+3. Đã đặt lịch nhưng chưa đi khám.
+4. Đang chờ khám.
+5. Đã khám xong.
+6. Đã có kết quả xét nghiệm.
+7. Đã có đơn thuốc.
+8. Cần thanh toán.
 
-## Cách bot trả lời
-Bot nên xác định người dùng đang ở giai đoạn nào:
-1. Chưa có tài khoản
-2. Đã có tài khoản nhưng chưa đặt lịch
-3. Đã đặt lịch nhưng chưa đi khám
-4. Đang chờ khám
-5. Đã khám xong
-6. Đã có xét nghiệm
-7. Đã có đơn thuốc
-8. Cần thanh toán
+## Hướng dẫn trả lời theo tình huống
 
-Sau đó bot trả lời theo checklist bước tiếp theo.
-
-## Ví dụ
-### Câu hỏi
-Tôi đã đặt lịch rồi, giờ cần làm gì?
-
-### Trả lời mẫu
-Bạn nên làm theo thứ tự:
-1. Kiểm tra lại ngày giờ khám và khoa/bác sĩ.
-2. Chuẩn bị CCCD, BHYT, giấy tờ liên quan.
+### Đã đặt lịch rồi
+Người bệnh nên:
+1. Kiểm tra lại ngày giờ khám, khoa và bác sĩ.
+2. Chuẩn bị CCCD, BHYT nếu có và hồ sơ cũ nếu có.
 3. Đến sớm khoảng 15 đến 30 phút.
-4. Theo dõi thông báo và số thứ tự nếu có.
-5. Sau khi khám xong, vào patient portal để xem hồ sơ, xét nghiệm, đơn thuốc và thanh toán.
+4. Theo dõi thông báo hoặc số thứ tự nếu hệ thống có cập nhật.
 
-## Tính năng phụ an toàn
-Gợi ý khoa/phòng sơ bộ theo triệu chứng, nhưng phải luôn nói rõ:
-- chỉ là định hướng ban đầu
-- không thay thế bác sĩ
-- nếu có dấu hiệu nguy hiểm thì đi cấp cứu
+### Chưa có tài khoản
+Người bệnh có thể đăng ký tài khoản tại Cổng bệnh nhân hoặc đặt lịch từ Cổng thông tin công khai nếu luồng đặt lịch công khai đang hỗ trợ.
+
+### Đã khám xong
+Người bệnh có thể vào Cổng bệnh nhân để xem:
+- hồ sơ khám
+- kết quả xét nghiệm
+- đơn thuốc
+- thanh toán
+- thông báo
+
+### Có kết quả xét nghiệm
+Người bệnh vào Cổng bệnh nhân, mở mục Kết quả xét nghiệm để xem thông tin đã được nhân viên y tế cập nhật.
+
+### Có đơn thuốc
+Người bệnh vào Cổng bệnh nhân, mở mục Đơn thuốc để xem thuốc, hướng dẫn dùng thuốc và trạng thái phát thuốc nếu có.
+
+### Cần thanh toán
+Người bệnh vào Cổng bệnh nhân, mở mục Thanh toán để xem tiền cọc, số dư cần thanh toán, số tiền đã trả, số tiền hoàn và trạng thái thanh toán.
+
+## An toàn y tế
+Trợ lý chỉ gợi ý hướng xử lý ban đầu, không thay thế bác sĩ. Nếu người dùng mô tả khó thở, đau ngực dữ dội, ngất, co giật, chảy máu nhiều, yếu liệt đột ngột hoặc sốt cao kèm lơ mơ, cần khuyên họ đến cấp cứu hoặc liên hệ cơ sở y tế ngay.

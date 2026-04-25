@@ -1,37 +1,38 @@
 # Hồ sơ cần mang theo khi đi khám
 
-## Trường hợp đi khám lần đầu
+## Đi khám lần đầu
 Nên mang:
-- CCCD hoặc giấy tờ tùy thân
-- Số điện thoại đang dùng
-- Thẻ bảo hiểm y tế nếu có
-- Giấy chuyển tuyến hoặc giấy giới thiệu nếu thuộc diện cần
-- Kết quả khám, xét nghiệm, đơn thuốc cũ nếu có
-- Thông tin dị ứng thuốc, bệnh nền, thuốc đang sử dụng
+- CCCD hoặc giấy tờ tùy thân hợp lệ
+- số điện thoại đang dùng
+- thẻ BHYT nếu có
+- giấy chuyển tuyến hoặc giấy giới thiệu nếu thuộc trường hợp cần
+- kết quả khám, xét nghiệm, chẩn đoán hình ảnh, đơn thuốc cũ nếu có
+- thông tin dị ứng thuốc, bệnh nền, thuốc đang sử dụng
 
-## Trường hợp đã có tài khoản bệnh nhân
+## Đã có tài khoản bệnh nhân
 Nên chuẩn bị:
-- Mã hồ sơ bệnh nhân hoặc thông tin đăng nhập
-- Mã lịch hẹn hoặc bookingCode nếu đã đặt lịch
+- mã hồ sơ bệnh nhân hoặc thông tin đăng nhập
+- mã lịch hẹn hoặc mã đặt lịch nếu đã đặt lịch
 - CCCD để đối chiếu khi cần
-- Thẻ BHYT nếu sử dụng bảo hiểm
+- thẻ BHYT nếu sử dụng bảo hiểm
 
-## Trường hợp tái khám
+## Tái khám
 Nên mang thêm:
-- Đơn thuốc cũ
-- Kết quả xét nghiệm, chẩn đoán hình ảnh cũ
-- Sổ khám hoặc mã hồ sơ nếu có
-- Giấy hẹn tái khám
+- đơn thuốc cũ
+- kết quả xét nghiệm hoặc chẩn đoán hình ảnh cũ
+- sổ khám hoặc mã hồ sơ nếu có
+- giấy hẹn tái khám
 
-## Trường hợp trẻ em hoặc người đi hộ
+## Trẻ em hoặc người đi hộ
 Nên có:
-- Giấy tờ của người bệnh
-- Giấy tờ của người giám hộ hoặc người đưa đi
-- Thông tin liên hệ của người nhà
+- giấy tờ của người bệnh
+- giấy tờ của người giám hộ hoặc người đưa đi
+- thông tin liên hệ của người nhà
 
-## Mẹo trả lời của bot
-Khi người dùng hỏi "Đi khám cần mang gì?" bot nên:
-1. hỏi thêm là khám lần đầu hay tái khám
-2. hỏi có BHYT hay không
-3. hỏi đã đặt lịch trước chưa
-4. sau đó đưa danh sách giấy tờ phù hợp
+## Cách trả lời khi người dùng hỏi cần mang gì
+Nếu người dùng hỏi chung chung, nên hỏi thêm:
+1. Bạn đi khám lần đầu hay tái khám?
+2. Bạn có dùng BHYT không?
+3. Bạn đã đặt lịch trước chưa?
+
+Nếu người dùng cần câu trả lời nhanh, hãy khuyên họ tối thiểu mang CCCD, số điện thoại, BHYT nếu có, mã lịch hẹn nếu đã đặt và hồ sơ khám cũ nếu có.

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -31,7 +31,7 @@ function groupItemsByCategory(items) {
   const grouped = new Map();
 
   (items || []).forEach((item) => {
-    const category = String(item.category || "Chua phan loai").trim() || "Chua phan loai";
+    const category = String(item.category || "Chưa phân loại").trim() || "Chưa phân loại";
     if (!grouped.has(category)) {
       grouped.set(category, []);
     }
@@ -137,8 +137,8 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
 
   if (!caps.canManageDrugInventory) {
     return (
-      <Card title="Kho thuoc">
-        <div className="error-box">Tai khoan hien tai khong co quyen quan ly kho thuoc.</div>
+      <Card title="Kho thuốc">
+        <div className="error-box">Tài khoản hiện tại không có quyền quản lý kho thuốc.</div>
       </Card>
     );
   }
@@ -222,19 +222,19 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
     try {
       if (editingId) {
         await onUpdate(editingId, payload);
-        setMessage("Da cap nhat mat hang trong kho.");
+        setMessage("Đã cập nhật mặt hàng trong kho.");
         scrollToListTop();
       } else {
         await onCreate(payload);
         setActiveCategory("ALL");
         setPage(1);
         setIsComposerOpen(false);
-        setMessage("Da them thuoc moi vao kho.");
+        setMessage("Đã thêm thuốc mới vào kho.");
         scrollToListTop();
       }
       resetForm();
     } catch (err) {
-      setError(err.message || "Khong luu duoc kho thuoc");
+      setError(err.message || "Không lưu được kho thuốc");
     } finally {
       setSaving(false);
     }
@@ -248,9 +248,9 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
       if (editingId === id) {
         closeComposer();
       }
-      setMessage("Da xoa thuoc khoi danh muc hoat dong.");
+      setMessage("Đã xóa thuốc khỏi danh mục hoạt động.");
     } catch (err) {
-      setError(err.message || "Khong xoa duoc thuoc");
+      setError(err.message || "Không xóa được thuốc");
     }
   }
 
@@ -260,22 +260,22 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
   return (
     <div className="stack-lg">
       <PageHero
-        title="Kho thuoc"
-        description="Duoc sy quan ly gia, ton kho va danh muc thuoc theo tung nhom trong mot workspace gon hon."
+        title="Kho thuốc"
+        description="Dược sĩ quản lý giá, tồn kho và danh mục thuốc theo từng nhóm trong một không gian gọn hơn."
         stats={[
-          { label: "Mat hang", value: summary.totalItems, note: "Tong so thuoc dang quan ly" },
-          { label: "Ton kho", value: summary.totalQuantity, note: "Tong so luong con lai" },
-          { label: "Danh muc", value: categories.length, note: "So nhom thuoc dang co" },
-          { label: "Sap het", value: summary.lowStock, note: "So thuoc ton <= 10" },
+          { label: "Mặt hàng", value: summary.totalItems, note: "Tổng số thuốc đang quản lý" },
+          { label: "Tồn kho", value: summary.totalQuantity, note: "Tổng so luong con lai" },
+          { label: "Danh mục", value: categories.length, note: "Số nhóm thuốc đang có" },
+          { label: "Sắp hết", value: summary.lowStock, note: "Số thuốc tồn <= 10" },
         ]}
         aside={
           <div className="inventory-hero-panel">
             <div className="inventory-hero-fields">
               <form className="inventory-toolbar-search" onSubmit={handleSearchSubmit}>
-                <label>Tim thuoc</label>
+                <label>Tìm thuốc</label>
                 <div className="inventory-search-bar">
                   <input
-                    placeholder="Nhap ma thuoc, ten thuoc, hoat chat..."
+                    placeholder="Nhập mã thuốc, tên thuốc, hoạt chất..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                   />
@@ -285,16 +285,16 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
                 </div>
                 {query ? (
                   <div className="inventory-search-meta">
-                    <span>Dang loc theo: "{query}"</span>
+                    <span>Đang lọc theo: "{query}"</span>
                     <button type="button" className="btn" onClick={handleClearSearch}>
-                      Xoa loc
+                      Xóa lọc
                     </button>
                   </div>
                 ) : null}
               </form>
 
               <div className="inventory-hero-select">
-                <label>Danh muc</label>
+                <label>Danh mục</label>
                 <select value={activeCategory} onChange={(e) => setActiveCategory(e.target.value)}>
                   <option value="ALL">Tat ca danh muc</option>
                   {categories.map((category) => (
@@ -308,18 +308,18 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
 
             <div className="inventory-toolbar-summary">
               <div className="inventory-inline-stat">
-                <span>Dang hien thi</span>
-                <strong>{filteredItems.length} thuoc</strong>
+                <span>Đang hiển thị</span>
+                <strong>{filteredItems.length} thuốc</strong>
               </div>
               <div className="inventory-inline-stat">
-                <span>Danh muc loc duoc</span>
+                <span>Danh mục lọc được</span>
                 <strong>{new Set(filteredItems.map((item) => item.category).filter(Boolean)).size}</strong>
               </div>
             </div>
 
             {lowStockItems.length ? (
               <div className="inventory-alert-strip compact">
-                <strong>Sap het:</strong>
+                <strong>Sắp hết:</strong>
                 {lowStockItems.slice(0, 3).map((item) => (
                   <span key={item._id}>
                     {item.drugName || item.drugCode} ({item.quantity ?? 0})
@@ -337,20 +337,20 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
       <Reveal delay={120}>
         <Card
           className="inventory-list-card"
-          title="Bang thuoc theo danh muc"
-          subtitle="Mac dinh hien 20 thuoc moi trang, duoc nhom theo danh muc de de theo doi"
+          title="Bang thuốc theo danh muc"
+          subtitle="Mặc định hiện 20 thuốc mỗi trang, được nhóm theo danh mục để dễ theo dõi"
           actions={
             <button type="button" className="btn primary" onClick={openComposer}>
-              Them thuoc moi
+              Thêm thuốc mới
             </button>
           }
         >
           <div ref={listTopRef} />
 
           {!items?.length ? (
-            <div className="staff-empty-state">Chua co thuoc trong kho.</div>
+            <div className="staff-empty-state">Chưa có thuốc trong kho.</div>
           ) : !groupedItems.length ? (
-            <div className="staff-empty-state">Khong tim thay thuoc phu hop voi bo loc hien tai.</div>
+            <div className="staff-empty-state">Không tìm thấy thuốc phù hợp với bộ lọc hiện tại.</div>
           ) : (
             <div className="inventory-group-stack">
               {groupedItems.map(([category, categoryItems]) => (
@@ -377,12 +377,12 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
                     <table className="table">
                       <thead>
                         <tr>
-                          <th>Thuoc</th>
+                          <th>Thuốc</th>
                           <th>Gia nhap</th>
                           <th>Gia ban</th>
                           <th>Ton</th>
-                          <th>Trang thai</th>
-                          <th>Cap nhat</th>
+                          <th>Trạng thái</th>
+                          <th>Cập nhật</th>
                           <th></th>
                         </tr>
                       </thead>
@@ -404,17 +404,17 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
                                   Number(item.quantity || 0) <= 10 ? " low" : item.isActive === false ? " inactive" : ""
                                 }`}
                               >
-                                {item.isActive === false ? "Ngung kinh doanh" : Number(item.quantity || 0) <= 10 ? "Sap het" : "On dinh"}
+                                {item.isActive === false ? "Ngung kinh doanh" : Number(item.quantity || 0) <= 10 ? "Sắp hết" : "On dinh"}
                               </span>
                             </td>
                             <td>{item.updatedAtText || "-"}</td>
                             <td>
                               <div className="section-actions">
                                 <button type="button" className="btn" onClick={() => startEdit(item)}>
-                                  Sua
+                                  Sửa
                                 </button>
                                 <button type="button" className="btn" onClick={() => handleDelete(item._id)}>
-                                  Xoa
+                                  Xóa
                                 </button>
                               </div>
                             </td>
@@ -431,7 +431,7 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
           {filteredItems.length ? (
             <div className="inventory-pagination">
               <div className="muted">
-                Hien thi {pageStart}-{pageEnd} / {filteredItems.length} thuoc
+                Hiển thị {pageStart}-{pageEnd} / {filteredItems.length} thuốc
               </div>
               <div className="section-actions">
                 <button
@@ -468,11 +468,11 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
       {isComposerOpen ? (
         <Reveal delay={160}>
           <Card
-            title={editingId ? "Cap nhat mat hang" : "Them thuoc moi"}
-            subtitle="Khung thao tac se mo khi can tao moi hoac sua mat hang"
+            title={editingId ? "Cập nhật mat hang" : "Thêm thuốc mới"}
+            subtitle="Khung thao tác sẽ mở khi cần tạo mới hoặc sửa mặt hàng"
             actions={
               <button type="button" className="btn" onClick={closeComposer}>
-                Dong khung
+                Đóng khung
               </button>
             }
           >
@@ -481,15 +481,15 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
             <form className="form" onSubmit={handleSubmit}>
               <div className="grid two-grid">
                 <div>
-                  <label>Ma thuoc</label>
+                  <label>Ma thuốc</label>
                   <input value={form.drugCode} onChange={(e) => setForm((prev) => ({ ...prev, drugCode: e.target.value }))} />
                 </div>
                 <div>
-                  <label>Ten thuoc</label>
+                  <label>Ten thuốc</label>
                   <input value={form.drugName} onChange={(e) => setForm((prev) => ({ ...prev, drugName: e.target.value }))} />
                 </div>
                 <div>
-                  <label>Nhom thuoc</label>
+                  <label>Nhom thuốc</label>
                   <input
                     list="inventory-category-options"
                     value={form.category}
@@ -544,7 +544,7 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
                   />
                 </div>
                 <div>
-                  <label>Ngay san xuat</label>
+                  <label>Ngày sản xuất</label>
                   <input
                     type="date"
                     value={form.manufactureDate}
@@ -568,15 +568,15 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
                   checked={form.isActive}
                   onChange={(e) => setForm((prev) => ({ ...prev, isActive: e.target.checked }))}
                 />
-                Dang hoat dong
+                Đang hoạt động
               </label>
 
               <div className="section-actions">
                 <button className="btn primary" disabled={saving}>
-                  {saving ? "Dang luu..." : editingId ? "Cap nhat thuoc" : "Them thuoc"}
+                  {saving ? "Đang lưu..." : editingId ? "Cập nhật thuốc" : "Thêm thuốc"}
                 </button>
                 <button type="button" className="btn" onClick={closeComposer}>
-                  {editingId ? "Dung sua" : "Huy tao moi"}
+                  {editingId ? "Dừng sửa" : "Hủy tạo mới"}
                 </button>
               </div>
             </form>
@@ -586,3 +586,6 @@ export default function InventoryPage({ items, profile, onCreate, onUpdate, onDe
     </div>
   );
 }
+
+
+

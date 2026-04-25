@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+﻿import React, { useMemo, useRef, useState } from "react";
 import Card from "../../components/Card.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import Reveal from "../../components/Reveal.jsx";
@@ -82,15 +82,15 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
       if (editingId) {
         const result = await onUpdate(editingId, payload);
         const resolvedCode = result?.item?.staffCode || payload.staffCode;
-        setMessage(`Da cap nhat ho so ${resolvedCode || getStaffTypeLabel(payload.staffType)}.`);
+        setMessage(`Đã cập nhật hồ sơ ${resolvedCode || getStaffTypeLabel(payload.staffType)}.`);
       } else {
         const result = await onCreate(payload);
         const account = result?.account;
         const createdCode = result?.item?.staffCode || payload.staffCode;
         setMessage(
           account
-            ? `Da tao ${createdCode} voi tai khoan ${account.username} / ${account.password}.`
-            : "Tao nhan su thanh cong."
+            ? `Đã tạo ${createdCode} với tài khoản ${account.username} / ${account.password}.`
+            : "Tạo nhân sự thành công."
         );
       }
 
@@ -98,7 +98,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
       setForm(createEmptyForm(resolveCreatableStaffType(selectedType)));
       setFormOpen(false);
     } catch (err) {
-      setError(err.message || "Luu nhan su that bai");
+      setError(err.message || "Lưu nhân sự thất bại");
     }
   }
 
@@ -171,18 +171,18 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
     if (!deleteTarget?._id) return;
 
     if (!adminPassword) {
-      setError("Vui long nhap mat khau admin de xac nhan xoa.");
+      setError("Vui lòng nhập mật khẩu admin để xác nhận xóa.");
       return;
     }
 
     try {
       setIsDeleting(true);
       await onDelete(deleteTarget._id, adminPassword);
-      const deletedLabel = deleteTarget.fullName || deleteTarget.staffCode || "nhan su";
+      const deletedLabel = deleteTarget.fullName || deleteTarget.staffCode || "nhân sự";
       closeDelete();
-      setMessage(`Da xoa vinh vien ho so va tai khoan lien ket cua ${deletedLabel}.`);
+      setMessage(`Đã xóa vĩnh viễn hồ sơ và tài khoản liên kết của ${deletedLabel}.`);
     } catch (err) {
-      setError(err.message || "Xoa nhan su that bai");
+      setError(err.message || "Xóa nhân sự thất bại");
     } finally {
       setIsDeleting(false);
     }
@@ -192,12 +192,12 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
     <div className="stack-lg">
       <PageHero
         
-        title="Tai khoan nhan su"
+        title="Tài khoản nhân sự"
         compact
         className="staff-accounts-hero"
         actions={[
           <label key="filter" className="account-inline-field">
-            <span>Nhom nhan su hien thi</span>
+            <span>Nhóm nhân sự hiển thị</span>
             <select
               value={selectedType}
               onChange={(event) => {
@@ -216,7 +216,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
             </select>
           </label>,
           <button key="new" className="btn primary" type="button" onClick={() => (formOpen ? resetComposer() : openCreateForm())}>
-            {formOpen ? "Thu gon bieu mau" : "Tao tai khoan"}
+            {formOpen ? "Thu gọn biểu mẫu" : "Tạo tài khoản"}
           </button>,
         ]}
         stats={STAFF_TYPE_OPTIONS.map((item) => ({
@@ -226,7 +226,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
         asidePanel={false}
         aside={
           <div className="staff-hero-stat staff-hero-stat-featured">
-            <div className="staff-hero-stat-label">Dang hien thi</div>
+            <div className="staff-hero-stat-label">Đang hiển thị</div>
             <div className="staff-hero-stat-value">{countsByType[selectedType] || 0}</div>
             <div className="staff-hero-stat-note">
               {getStaffTypeLabel(selectedType)} - {previewStaffCode}
@@ -239,18 +239,18 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
         <Reveal delay={80}>
           <div ref={composerRef}>
             <Card
-              title="Bieu mau nhan su"
-              subtitle={editingId ? "Dang chinh sua ho so nhan su" : undefined}
+              title="Biểu mẫu nhân sự"
+              subtitle={editingId ? "Đang chỉnh sửa hồ sơ nhân sự" : undefined}
               actions={<span className="admin-summary-tag">{getStaffTypeLabel(form.staffType)}</span>}
             >
               <form className="form" onSubmit={handleSubmit}>
                 <div className="grid two-grid">
                   <div>
-                    <label>Ma nhan su</label>
+                    <label>Mã nhân sự</label>
                     <input value={previewStaffCode} readOnly />
                   </div>
                   <div>
-                    <label>Loai nhan su</label>
+                    <label>Loại nhân sự</label>
                     <select
                       value={form.staffType}
                       onChange={(event) => {
@@ -267,9 +267,9 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                     </select>
                   </div>
                   <div>
-                    <label>Khoa/phong</label>
+                    <label>Khoa/phòng</label>
                     <select value={form.departmentId} onChange={(event) => setForm((prev) => ({ ...prev, departmentId: event.target.value }))}>
-                      <option value="">Chon khoa/phong</option>
+                      <option value="">Chọn khoa/phòng</option>
                       {departments.map((department) => (
                         <option key={department._id} value={department._id}>
                           {department.departmentCode ? `${department.departmentCode} - ${department.name}` : department.name}
@@ -278,7 +278,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                     </select>
                   </div>
                   <div>
-                    <label>Ho ten</label>
+                    <label>Họ tên</label>
                     <input value={form.fullName} onChange={(event) => setForm((prev) => ({ ...prev, fullName: event.target.value }))} />
                   </div>
                   <div>
@@ -299,14 +299,14 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                   <div>
                     <label>Gioi tinh</label>
                     <select value={form.gender} onChange={(event) => setForm((prev) => ({ ...prev, gender: event.target.value }))}>
-                      <option value="">Chon gioi tinh</option>
+                      <option value="">Chọn giới tính</option>
                       <option value="MALE">Nam</option>
                       <option value="FEMALE">Nu</option>
                       <option value="OTHER">Khac</option>
                     </select>
                   </div>
                   <div>
-                    <label>Ngay sinh</label>
+                    <label>Ngày sinh</label>
                     <input type="date" value={form.dobInput} onChange={(event) => setForm((prev) => ({ ...prev, dobInput: event.target.value }))} />
                   </div>
                 </div>
@@ -317,12 +317,12 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                     checked={form.isActive}
                     onChange={(event) => setForm((prev) => ({ ...prev, isActive: event.target.checked }))}
                   />
-                  Kich hoat
+                  Kích hoạt
                 </label>
 
                 <div className="admin-form-hint">
-                  Ma nhan su duoc tao tu dong theo loai nhan su. Tai khoan mac dinh van theo dang{" "}
-                  <strong>{getStaffTypeAccountHint(form.staffType)}</strong> va mat khau trung username.
+                  Mã nhân sự được tạo tự động theo loại nhân sự. Tài khoản mặc định vẫn theo dạng{" "}
+                  <strong>{getStaffTypeAccountHint(form.staffType)}</strong> và mật khẩu trùng username.
                 </div>
 
                 {message ? <div className="success-box">{message}</div> : null}
@@ -330,7 +330,7 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
 
                 <div className="section-actions">
                   <button className="btn primary" type="submit">
-                    {editingId ? "Cap nhat" : "Tao moi"}
+                    {editingId ? "Cập nhật" : "Tạo mới"}
                   </button>
                   {editingId || formOpen ? (
                     <button type="button" className="btn" onClick={resetComposer}>
@@ -348,13 +348,13 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
         <Reveal delay={105}>
           <div ref={deleteCardRef}>
             <AccountDeletionCard
-              title="Xoa tai khoan nhan su"
+              title="Xóa tài khoản nhân sự"
               subtitle={`${deleteTarget.staffCode || getStaffTypeLabel(deleteTarget.staffType)} - ${deleteTarget.fullName || "-"}`}
-              warning="He thong se xoa cung ho so nhan su, tai khoan lien ket va cac du lieu workflow lien quan den nhan su nay trong database."
+              warning="Hệ thống sẽ xóa cùng hồ sơ nhân sự, tài khoản liên kết và các dữ liệu workflow liên quan đến nhân sự này trong database."
               adminPassword={adminPassword}
               error={error}
               submitting={isDeleting}
-              confirmLabel="Xoa vinh vien"
+              confirmLabel="Xóa vĩnh viễn"
               onPasswordChange={setAdminPassword}
               onCancel={closeDelete}
               onSubmit={handleDeleteSubmit}
@@ -364,11 +364,11 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
       ) : null}
 
       <Reveal delay={140}>
-        <Card title={`Danh sach ${getStaffTypeLabel(selectedType)}`}>
+        <Card title={`Danh sách ${getStaffTypeLabel(selectedType)}`}>
           {message && !deleteTarget ? <div className="success-box">{message}</div> : null}
           {error && !deleteTarget ? <div className="error-box">{error}</div> : null}
           {!filteredItems.length ? (
-            <div className="admin-empty-state">Chua co nhan su thuoc nhom {getStaffTypeLabel(selectedType).toLowerCase()}.</div>
+            <div className="admin-empty-state">Chưa có nhân sự thuộc nhóm {getStaffTypeLabel(selectedType).toLowerCase()}.</div>
           ) : (
             <div>
               {filteredItems.map((item) => (
@@ -378,9 +378,9 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                       <div className="admin-collapsible-eyebrow">{item.staffCode || getStaffTypeLabel(item.staffType)}</div>
                       <div className="admin-collapsible-title">{item.fullName || "-"}</div>
                       <div className="admin-collapsible-meta">
-                        <span>{item.departmentId?.name || "Chua co khoa/phong"}</span>
-                        <span>{item.userId?.username || "Chua co tai khoan"}</span>
-                        <span>{item.phone || "Chua co so dien thoai"}</span>
+                        <span>{item.departmentId?.name || "Chưa có khoa/phòng"}</span>
+                        <span>{item.userId?.username || "Chưa có tài khoản"}</span>
+                        <span>{item.phone || "Chưa có số điện thoại"}</span>
                       </div>
                     </div>
                     <div className="admin-collapsible-side">
@@ -391,19 +391,19 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
                   <div className="admin-collapsible-content">
                     <div className="admin-detail-grid">
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Ma nhan su</div>
+                        <div className="admin-detail-label">Mã nhân sự</div>
                         <div className="admin-detail-value">{item.staffCode || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Loai nhan su</div>
+                        <div className="admin-detail-label">Loại nhân sự</div>
                         <div className="admin-detail-value">{getStaffTypeLabel(item.staffType)}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Tai khoan</div>
+                        <div className="admin-detail-label">Tài khoản</div>
                         <div className="admin-detail-value">{item.userId?.username || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
-                        <div className="admin-detail-label">Khoa/phong</div>
+                        <div className="admin-detail-label">Khoa/phòng</div>
                         <div className="admin-detail-value">{item.departmentId?.name || "-"}</div>
                       </div>
                       <div className="admin-detail-block">
@@ -422,10 +422,10 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
 
                     <div className="section-actions">
                       <button className="btn" type="button" onClick={() => startEdit(item)}>
-                        Sua
+                        Sửa
                       </button>
                       <button className="btn" type="button" onClick={() => startDelete(item)}>
-                        Xoa tai khoan
+                        Xóa tài khoản
                       </button>
                     </div>
                   </div>
@@ -438,3 +438,6 @@ export default function StaffAccountsPage({ items, departments, onCreate, onUpda
     </div>
   );
 }
+
+
+

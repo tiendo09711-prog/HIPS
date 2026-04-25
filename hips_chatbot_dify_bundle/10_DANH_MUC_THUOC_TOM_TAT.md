@@ -1,6 +1,14 @@
-# Danh mục thuốc - bản mô tả mẫu
+# Danh mục thuốc - thông tin tra cứu nhanh
 
-Tệp CSV đi kèm chứa 100 thuốc để Dify tra cứu. Bên dưới là một số ví dụ tiêu biểu.
+Tệp CSV đi kèm chứa danh mục thuốc để trợ lý HIPS tra cứu theo tên thuốc hoặc mã thuốc. Khi trả lời về thuốc, trợ lý chỉ dùng thông tin có trong tài liệu, không tự suy diễn chỉ định điều trị.
+
+## Nguyên tắc trả lời về thuốc
+- Có thể trả lời tên thuốc, mã thuốc, thành phần, giá bán, giá nhập, số lượng tồn, xuất xứ, hãng sản xuất, danh mục và hướng dẫn sử dụng nếu dữ liệu có.
+- Không tự chẩn đoán bệnh từ tên thuốc.
+- Không khuyên người dùng tự mua hoặc tự dùng thuốc nếu chưa có chỉ định của bác sĩ.
+- Nếu là thuốc tiêm, thuốc cấp cứu hoặc thuốc cần nhân viên y tế sử dụng, cần nhắc người dùng chỉ dùng tại cơ sở y tế hoặc theo chỉ định chuyên môn.
+
+## Một số thuốc tiêu biểu
 
 ### Bluecabose 50mg
 - Mã thuốc: HIPS-0001
@@ -9,7 +17,7 @@ Tệp CSV đi kèm chứa 100 thuốc để Dify tra cứu. Bên dưới là m�
 - Giá bán: 55.000 VNĐ
 - Số lượng tồn: 120
 - Xuất xứ: Bồ Đào Nha
-- Hãng sản xuất: Bluepharma- Indústria Farmacêutica, S.A
+- Hãng sản xuất: Bluepharma - Indústria Farmacêutica, S.A
 - Danh mục: Nội khoa tổng quát
 - Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.
 
@@ -20,7 +28,7 @@ Tệp CSV đi kèm chứa 100 thuốc để Dify tra cứu. Bên dưới là m�
 - Giá bán: 402.600 VNĐ
 - Số lượng tồn: 240
 - Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty Cổ Phần Dược Phẩm Đạt Vi Phú
+- Hãng sản xuất: Công ty Cổ phần Dược phẩm Đạt Vi Phú
 - Danh mục: Nội khoa tổng quát
 - Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.
 
@@ -75,17 +83,17 @@ Tệp CSV đi kèm chứa 100 thuốc để Dify tra cứu. Bên dưới là m�
 - Giá bán: 4.400 VNĐ
 - Số lượng tồn: 8
 - Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty Cổ Phần Dược Phẩm Otsuka Việt Nam
+- Hãng sản xuất: Công ty Cổ phần Dược phẩm Otsuka Việt Nam
 - Danh mục: Nội khoa tổng quát
 - Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
 
 ### Aminosteril N-Hepa 8%
 - Mã thuốc: HIPS-0008
-- Thành phần: Acid amin*
+- Thành phần: Acid amin
 - Giá nhập: 255 VNĐ
 - Giá bán: 330 VNĐ
 - Số lượng tồn: 300
-- Xuất xứ: áo
+- Xuất xứ: Áo
 - Hãng sản xuất: Fresenius Kabi Austria GmbH
 - Danh mục: Nội khoa tổng quát
 - Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
@@ -108,7 +116,7 @@ Tệp CSV đi kèm chứa 100 thuốc để Dify tra cứu. Bên dưới là m�
 - Giá bán: 55.330 VNĐ
 - Số lượng tồn: 40
 - Xuất xứ: Italy
-- Hãng sản xuất: Bioindustria L.I.M (Laboratorio Italiano Medicinali) S.p.A
+- Hãng sản xuất: Bioindustria L.I.M S.p.A
 - Danh mục: Cầm máu
 - Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
 

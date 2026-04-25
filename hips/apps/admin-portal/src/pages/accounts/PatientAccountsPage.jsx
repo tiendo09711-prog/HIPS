@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+﻿import React, { useRef, useState } from "react";
 import Card from "../../components/Card.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import Reveal from "../../components/Reveal.jsx";
@@ -60,21 +60,21 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
     if (!selectedAccount?._id) return;
 
     if (!passwordForm.password) {
-      setError("Vui long nhap mat khau moi.");
+      setError("Vui lòng nhập mật khẩu mới.");
       return;
     }
 
     if (passwordForm.password !== passwordForm.confirmPassword) {
-      setError("Mat khau xac nhan chua khop.");
+      setError("Mật khẩu xác nhận chưa khớp.");
       return;
     }
 
     try {
       await onUpdate(selectedAccount._id, { password: passwordForm.password });
-      setMessage(`Da cap nhat mat khau cho ${selectedAccount.username || "tai khoan benh nhan"}.`);
+      setMessage(`Đã cập nhật mật khẩu cho ${selectedAccount.username || "tài khoản bệnh nhân"}.`);
       setPasswordForm(emptyPasswordForm);
     } catch (err) {
-      setError(err.message || "Doi mat khau that bai");
+      setError(err.message || "Đổi mật khẩu thất bại");
     }
   }
 
@@ -86,18 +86,18 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
     if (!deleteTarget?._id) return;
 
     if (!adminPassword) {
-      setError("Vui long nhap mat khau admin de xac nhan xoa.");
+      setError("Vui lòng nhập mật khẩu admin để xác nhận xóa.");
       return;
     }
 
     try {
       setIsDeleting(true);
       await onDelete(deleteTarget._id, adminPassword);
-      const deletedUsername = deleteTarget.username || "benh nhan";
+      const deletedUsername = deleteTarget.username || "bệnh nhân";
       closeDelete();
-      setMessage(`Da xoa vinh vien tai khoan ${deletedUsername}.`);
+      setMessage(`Đã xóa vĩnh viễn tài khoản ${deletedUsername}.`);
     } catch (err) {
-      setError(err.message || "Xoa tai khoan that bai");
+      setError(err.message || "Xóa tài khoản thất bại");
     } finally {
       setIsDeleting(false);
     }
@@ -107,14 +107,14 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
     <div className="stack-lg">
       <PageHero
         
-        title="Tai khoan benh nhan"
+        title="Tài khoản bệnh nhân"
         compact
         asidePanel={false}
         aside={
           <div className="staff-hero-stat">
-            <div className="staff-hero-stat-label">Tong so benh nhan</div>
+            <div className="staff-hero-stat-label">Tổng số bệnh nhân</div>
             <div className="staff-hero-stat-value">{items.length}</div>
-            <div className="staff-hero-stat-note">Dang co trong he thong</div>
+            <div className="staff-hero-stat-note">Đang có trong hệ thống</div>
           </div>
         }
       />
@@ -122,13 +122,13 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
       {selectedAccount ? (
         <Reveal delay={80}>
           <Card
-            title="Doi mat khau benh nhan"
-            subtitle={`Dang ho tro tai khoan ${selectedAccount.username || "-"}${selectedAccount.email ? ` - ${selectedAccount.email}` : ""}`}
+            title="Đổi mật khẩu bệnh nhân"
+            subtitle={`Đang hỗ trợ tài khoản ${selectedAccount.username || "-"}${selectedAccount.email ? ` - ${selectedAccount.email}` : ""}`}
           >
             <form className="form" onSubmit={handlePasswordSubmit}>
               <div className="grid two-grid">
                 <div>
-                  <label>Mat khau moi</label>
+                  <label>Mật khẩu mới</label>
                   <input
                     type="password"
                     value={passwordForm.password}
@@ -136,7 +136,7 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
                   />
                 </div>
                 <div>
-                  <label>Xac nhan mat khau moi</label>
+                  <label>Xác nhận mật khẩu mới</label>
                   <input
                     type="password"
                     value={passwordForm.confirmPassword}
@@ -155,10 +155,10 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
 
               <div className="section-actions">
                 <button className="btn primary" type="submit">
-                  Luu mat khau moi
+                  Lưu mật khẩu mới
                 </button>
                 <button className="btn" type="button" onClick={closePasswordReset}>
-                  Dong
+                  Đóng
                 </button>
               </div>
             </form>
@@ -170,13 +170,13 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
         <Reveal delay={100}>
           <div ref={deleteCardRef}>
             <AccountDeletionCard
-              title="Xoa tai khoan benh nhan"
-              subtitle={`Tai khoan ${deleteTarget.username || "-"}${deleteTarget.email ? ` - ${deleteTarget.email}` : ""}`}
-              warning="Hanh dong nay se xoa cung toan bo du lieu lien quan den tai khoan benh nhan nay trong database va khong the khoi phuc."
+              title="Xóa tài khoản bệnh nhân"
+              subtitle={`Tài khoản ${deleteTarget.username || "-"}${deleteTarget.email ? ` - ${deleteTarget.email}` : ""}`}
+              warning="Hành động này sẽ xóa cùng toàn bộ dữ liệu liên quan đến tài khoản bệnh nhân này trong database và không thể khôi phục."
               adminPassword={adminPassword}
               error={error}
               submitting={isDeleting}
-              confirmLabel="Xoa vinh vien"
+              confirmLabel="Xóa vĩnh viễn"
               onPasswordChange={setAdminPassword}
               onCancel={closeDelete}
               onSubmit={handleDeleteSubmit}
@@ -186,11 +186,11 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
       ) : null}
 
       <Reveal delay={140}>
-        <Card title="Danh sach tai khoan benh nhan">
+        <Card title="Danh sách tài khoản bệnh nhân">
           {message && !selectedAccount && !deleteTarget ? <div className="success-box">{message}</div> : null}
           {error && !selectedAccount && !deleteTarget ? <div className="error-box">{error}</div> : null}
           {!items.length ? (
-            <div className="admin-empty-state">Chua co tai khoan benh nhan nao.</div>
+            <div className="admin-empty-state">Chưa có tài khoản bệnh nhân nào.</div>
           ) : (
             <div>
               {items.map((item) => (
@@ -201,7 +201,7 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
                       <div className="admin-collapsible-title">{item.username || "-"}</div>
                       <div className="admin-collapsible-meta">
                         <span>{item.email || "-"}</span>
-                        <span>Dang nhap cuoi: {item.lastLoginAtText || "-"}</span>
+                        <span>Đăng nhập cuối: {item.lastLoginAtText || "-"}</span>
                       </div>
                     </div>
                     <div className="admin-collapsible-side">
@@ -241,10 +241,10 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
 
                     <div className="section-actions">
                       <button className="btn" type="button" onClick={() => startPasswordReset(item)}>
-                        Doi mat khau
+                        Đổi mật khẩu
                       </button>
                       <button className="btn" type="button" onClick={() => startDelete(item)}>
-                        Xoa tai khoan
+                        Xóa tài khoản
                       </button>
                     </div>
                   </div>
@@ -257,3 +257,6 @@ export default function PatientAccountsPage({ items, onUpdate, onDelete }) {
     </div>
   );
 }
+
+
+

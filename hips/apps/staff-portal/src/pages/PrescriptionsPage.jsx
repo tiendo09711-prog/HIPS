@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
@@ -58,7 +58,7 @@ function getClinicalLabel(value) {
     case "DRAFT":
       return "Ban nhap";
     case "SENT_TO_PHARMACY":
-      return "Da gui nha thuoc";
+      return "Đã gửi nhà thuốc";
     case "CANCELLED_BY_DOCTOR":
       return "Bac sy da huy";
     default:
@@ -69,9 +69,9 @@ function getClinicalLabel(value) {
 function getPharmacyLabel(value) {
   switch (String(value || "").toUpperCase()) {
     case "PENDING_PHARMACY":
-      return "Cho duoc sy";
+      return "Chờ dược sĩ";
     case "PHARMACY_REVIEWING":
-      return "Dang ra soat";
+      return "Đang rà soát";
     case "READY_TO_DISPENSE":
       return "San sang cap phat";
     case "PARTIALLY_DISPENSED":
@@ -79,9 +79,9 @@ function getPharmacyLabel(value) {
     case "DISPENSED":
       return "Da cap phat";
     case "NOT_PURCHASED":
-      return "Khong mua";
+      return "Không mua";
     case "VOIDED_BY_PHARMACY":
-      return "Vo hieu boi nha thuoc";
+      return "Vô hiệu bởi nhà thuốc";
     default:
       return value || "-";
   }
@@ -195,7 +195,7 @@ export default function PrescriptionsPage({
     if (!caps.canPrescribe || !appointmentId || contexts[appointmentId]) return;
     setLoading(true);
     onOpenContext(appointmentId)
-      .catch((err) => setError(err.message || "Khong tai duoc du lieu don thuoc"))
+      .catch((err) => setError(err.message || "Không tải được dữ liệu đơn thuốc"))
       .finally(() => setLoading(false));
   }, [appointmentId, caps.canPrescribe, contexts, onOpenContext]);
 
@@ -297,12 +297,12 @@ export default function PrescriptionsPage({
 
     const touchedRows = form.medications.filter(isMedicationTouched);
     if (!touchedRows.length) {
-      setError("Can them it nhat mot thuoc tu kho truoc khi luu don.");
+      setError("Cần thêm ít nhất một thuốc từ kho trước khi lưu đơn.");
       return;
     }
 
     if (touchedRows.some((item) => !item.inventoryDrugId)) {
-      setError("Moi dong thuoc phai duoc chon tu kho thuoc, khong duoc ke thuoc ngoai danh muc.");
+      setError("Mỗi dòng thuốc phải được chọn từ kho thuốc, không được kê thuốc ngoài danh mục.");
       return;
     }
 
@@ -327,10 +327,10 @@ export default function PrescriptionsPage({
           note: item.note || "",
         })),
       });
-      setMessage(form.id ? "Da cap nhat ban nhap don thuoc." : "Da tao ban nhap don thuoc.");
+      setMessage(form.id ? "Đã cập nhật bản nháp đơn thuốc." : "Đã tạo bản nháp đơn thuốc.");
       if (!form.id) setForm(emptyForm());
     } catch (err) {
-      setError(err.message || "Khong luu duoc don thuoc");
+      setError(err.message || "Không lưu được đơn thuốc");
     } finally {
       setSaving(false);
     }
@@ -342,9 +342,9 @@ export default function PrescriptionsPage({
     setError("");
     try {
       await onSendToPharmacy({ id: item._id, appointmentId });
-      setMessage("Da gui don sang nha thuoc.");
+      setMessage("Đã gửi đơn sang nhà thuốc.");
     } catch (err) {
-      setError(err.message || "Khong gui duoc don thuoc");
+      setError(err.message || "Không gửi được đơn thuốc");
     } finally {
       setWorkingId("");
     }
@@ -356,9 +356,9 @@ export default function PrescriptionsPage({
     setError("");
     try {
       await onCancelPrescription({ id: item._id, appointmentId });
-      setMessage("Da huy don thuoc.");
+      setMessage("Đã hủy đơn thuốc.");
     } catch (err) {
-      setError(err.message || "Khong huy duoc don thuoc");
+      setError(err.message || "Không hủy được đơn thuốc");
     } finally {
       setWorkingId("");
     }
@@ -376,9 +376,9 @@ export default function PrescriptionsPage({
       });
       setReviewTargetId("");
       setReviewForm(createReviewForm());
-      setMessage("Da ra soat va chot bao gia don thuoc.");
+      setMessage("Đã rà soát và chốt báo giá đơn thuốc.");
     } catch (err) {
-      setError(err.message || "Khong ra soat duoc don thuoc");
+      setError(err.message || "Không rà soát được đơn thuốc");
     } finally {
       setWorkingId("");
     }
@@ -404,9 +404,9 @@ export default function PrescriptionsPage({
       });
       setDispenseTargetId("");
       setDispenseForm(createDispenseForm());
-      setMessage("Da cap phat don thuoc.");
+      setMessage("Đã cấp phát đơn thuốc.");
     } catch (err) {
-      setError(err.message || "Khong cap phat duoc don thuoc");
+      setError(err.message || "Không cấp phát được đơn thuốc");
     } finally {
       setWorkingId("");
     }
@@ -420,15 +420,15 @@ export default function PrescriptionsPage({
     try {
       if (pharmacyReasonTarget.mode === "NOT_PURCHASED") {
         await onMarkNotPurchased({ id: pharmacyReasonTarget.id, reason: pharmacyReason });
-        setMessage("Da danh dau benh nhan khong mua thuoc.");
+        setMessage("Đã đánh dấu bệnh nhân không mua thuốc.");
       } else {
         await onVoidPrescription({ id: pharmacyReasonTarget.id, reason: pharmacyReason });
-        setMessage("Da vo hieu hoa don thuoc tai nha thuoc.");
+        setMessage("Đã vô hiệu hóa đơn thuốc tại nhà thuốc.");
       }
       setPharmacyReasonTarget({ id: "", mode: "" });
       setPharmacyReason("");
     } catch (err) {
-      setError(err.message || "Khong cap nhat duoc trang thai nha thuoc");
+      setError(err.message || "Không cập nhật được trạng thái nhà thuốc");
     } finally {
       setWorkingId("");
     }
@@ -436,8 +436,8 @@ export default function PrescriptionsPage({
 
   if (!caps.canAccessPrescriptions) {
     return (
-      <Card title="Don thuoc">
-        <div className="error-box">Tai khoan hien tai khong co quyen xu ly don thuoc.</div>
+      <Card title="Đơn thuốc">
+        <div className="error-box">Tài khoản hiện tại không có quyền xử lý đơn thuốc.</div>
       </Card>
     );
   }
@@ -445,23 +445,23 @@ export default function PrescriptionsPage({
   return (
     <div className="stack-lg">
       <PageHero
-        title="Don thuoc"
+        title="Đơn thuốc"
         description={
           caps.canPrescribe
-            ? "Bac sy chi ke don tu danh muc thuoc co san trong kho va gui sang nha thuoc khi san sang."
-            : "Duoc sy tiep nhan don, ap gia theo kho, cap phat va ghi nhan tu van su dung thuoc."
+            ? "Bác sĩ chỉ kê đơn từ danh mục thuốc có sẵn trong kho và gửi sang nhà thuốc khi sẵn sàng."
+            : "Dược sĩ tiếp nhận đơn, áp giá theo kho, cấp phát và ghi nhận tư vấn sử dụng thuốc."
         }
         stats={[
           {
-            label: "Tong don",
+            label: "Tổng don",
             value: prescriptions.length,
-            note: caps.canPrescribe ? "Don thuoc theo lich hen" : "Don thuoc cho nha thuoc",
+            note: caps.canPrescribe ? "Đơn thuốc theo lịch hẹn" : "Đơn thuốc cho nhà thuốc",
           },
           {
             label: "Clinical",
             value: prescriptions.filter((item) => String(item.clinicalStatus || "").toUpperCase() === "SENT_TO_PHARMACY")
               .length,
-            note: "Don da gui nha thuoc",
+            note: "Đơn đã gửi nhà thuốc",
           },
           {
             label: "Ready",
@@ -472,22 +472,22 @@ export default function PrescriptionsPage({
           {
             label: "Vai tro",
             value: caps.label,
-            note: caps.isDoctor ? "Ke don va gui nha thuoc" : "Ra soat va cap phat",
+            note: caps.isDoctor ? "Kê đơn và gửi nhà thuốc" : "Rà soát và cấp phát",
           },
         ]}
       />
 
-      {loading ? <div className="loading-box">Dang tai du lieu don thuoc...</div> : null}
+      {loading ? <div className="loading-box">Đang tải dữ liệu đơn thuốc...</div> : null}
       {message ? <div className="success-box">{message}</div> : null}
       {error ? <div className="error-box">{error}</div> : null}
 
       {caps.canPrescribe ? (
         <>
           <Reveal delay={80}>
-            <Card title="Workspace bac sy" subtitle="Chon lich hen va ban nhap truoc khi ke don tu kho thuoc">
+            <Card title="Không gian bác sĩ" subtitle="Chọn lịch hẹn và bản nháp trước khi kê đơn từ kho thuốc">
               <div className="grid two-grid">
                 <div>
-                  <label>Lich hen</label>
+                  <label>Lịch hẹn</label>
                   <select
                     value={appointmentId}
                     onChange={(e) => {
@@ -495,7 +495,7 @@ export default function PrescriptionsPage({
                       setSelectedId("");
                     }}
                   >
-                    <option value="">Chon lich hen</option>
+                    <option value="">Chọn lịch hẹn</option>
                     {(appointments || []).map((item) => (
                       <option key={item._id} value={item._id}>
                         {(item.patient?.fullName || "-") + " - " + (item.dateText || "-")}
@@ -521,16 +521,16 @@ export default function PrescriptionsPage({
           <Reveal delay={120}>
             <Card
               className="prescription-doctor-card"
-              title={form.id ? "Cap nhat don thuoc" : "Tao don thuoc"}
+              title={form.id ? "Cập nhật đơn thuốc" : "Tạo đơn thuốc"}
               subtitle={
                 isDoctorFormEditable
-                  ? "Bac sy duoc tim trong toan bo kho thuoc. Danh muc chi la bo loc tuy chon truoc khi nhap chi tiet ke don."
-                  : "Don da duoc gui hoac khoa nghiep vu, bac sy chi con quyen xem read only."
+                  ? "Bác sĩ được tìm trong toàn bộ kho thuốc. Danh mục chỉ là bộ lọc tùy chọn trước khi nhập chi tiết kê đơn."
+                  : "Đơn đã được gửi hoặc khóa nghiệp vụ, bác sĩ chỉ còn quyền xem."
               }
             >
               {!inventoryItems?.length ? (
                 <div className="error-box">
-                  Chua tai duoc kho thuoc. Vui long kiem tra du lieu inventory truoc khi ke don.
+                  Chưa tải được kho thuốc. Vui lòng kiểm tra dữ liệu kho trước khi kê đơn.
                 </div>
               ) : (
                 <form className="form" onSubmit={handleSaveDraft}>
@@ -562,8 +562,8 @@ export default function PrescriptionsPage({
                         <div className="record-box rx-medication-card" key={`doctor-med-${index}`}>
                           <div className="rx-medication-head">
                             <div>
-                              <strong>Thuoc #{index + 1}</strong>
-                              <div className="muted">Bat buoc chon tu kho thuoc benh vien</div>
+                              <strong>Thuốc #{index + 1}</strong>
+                              <div className="muted">Bắt buộc chọn từ kho thuốc bệnh viện</div>
                             </div>
                             {form.medications.length > 1 ? (
                               <button
@@ -577,14 +577,14 @@ export default function PrescriptionsPage({
                                   }))
                                 }
                               >
-                                Xoa dong
+                                Xóa dòng
                               </button>
                             ) : null}
                           </div>
 
                           <div className="rx-selector-grid">
                             <div>
-                              <label>Danh muc</label>
+                              <label>Danh mục</label>
                               <select
                                 value={item.selectedCategory}
                                 disabled={!isDoctorFormEditable}
@@ -600,9 +600,9 @@ export default function PrescriptionsPage({
                             </div>
 
                             <div>
-                              <label>Tim ten thuoc / loai thuoc</label>
+                              <label>Tìm tên thuốc / loại thuốc</label>
                               <input
-                                placeholder="Nhap ten, ma thuoc, hoat chat, nhom..."
+                                placeholder="Nhập tên, mã thuốc, hoạt chất, nhóm..."
                                 value={item.searchTerm}
                                 disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "searchTerm", e.target.value)}
@@ -610,14 +610,14 @@ export default function PrescriptionsPage({
                             </div>
 
                             <div>
-                              <label>Chon thuoc trong kho</label>
+                              <label>Chọn thuốc trong kho</label>
                               <select
                                 value={item.inventoryDrugId}
                                 disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "inventoryDrugId", e.target.value)}
                               >
                                 <option value="">
-                                  {item.selectedCategory ? "Chon thuoc trong danh muc da loc" : "Chon thuoc trong toan kho"}
+                                  {item.selectedCategory ? "Chọn thuốc trong danh mục đã lọc" : "Chọn thuốc trong toàn kho"}
                                 </option>
                                 {availableOptions.map((inventoryItem) => (
                                   <option key={inventoryItem._id} value={inventoryItem._id}>
@@ -629,10 +629,10 @@ export default function PrescriptionsPage({
                               </select>
                               <div className="muted">
                                 {selectedInventory
-                                  ? `Da chon ${selectedInventory.drugName || selectedInventory.drugCode}`
+                                  ? `Đã chọn ${selectedInventory.drugName || selectedInventory.drugCode}`
                                   : item.selectedCategory
-                                    ? `${availableOptions.length} ket qua trong danh muc ${item.selectedCategory}`
-                                    : `${availableOptions.length} ket qua trong toan kho`}
+                                    ? `${availableOptions.length} kết quả trong danh mục ${item.selectedCategory}`
+                                    : `${availableOptions.length} kết quả trong toàn kho`}
                               </div>
                             </div>
                           </div>
@@ -644,7 +644,7 @@ export default function PrescriptionsPage({
                               </div>
                               <div className="rx-selected-drug-meta">
                                 <span>Nhom: {selectedInventory.category || "-"}</span>
-                                <span>Ton kho: {selectedInventory.quantity ?? 0}</span>
+                                <span>Tồn kho: {selectedInventory.quantity ?? 0}</span>
                                 <span>Gia hien hanh: {formatMoney(selectedInventory.sellingPrice)}</span>
                               </div>
                             </div>
@@ -665,23 +665,23 @@ export default function PrescriptionsPage({
                             <div>
                               <label>Don vi</label>
                               <input
-                                placeholder="Vien, goi, chai..."
+                                placeholder="Viên, gói, chai..."
                                 value={item.unit}
                                 disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "unit", e.target.value)}
                               />
                             </div>
                             <div>
-                              <label>Tan suat</label>
+                              <label>Tần suất</label>
                               <input
-                                placeholder="2 lan/ngay"
+                                placeholder="2 lần/ngày"
                                 value={item.frequency}
                                 disabled={!isDoctorFormEditable}
                                 onChange={(e) => updateMedication(index, "frequency", e.target.value)}
                               />
                             </div>
                             <div>
-                              <label>So ngay</label>
+                              <label>Số ngày</label>
                               <input
                                 type="number"
                                 min="0"
@@ -708,7 +708,7 @@ export default function PrescriptionsPage({
                             <label>Ghi chu bac sy</label>
                             <textarea
                               rows="2"
-                              placeholder="Chi dan bo sung cho duoc sy va benh nhan"
+                              placeholder="Chỉ dẫn bổ sung cho dược sĩ và bệnh nhân"
                               value={item.note}
                               disabled={!isDoctorFormEditable}
                               onChange={(e) => updateMedication(index, "note", e.target.value)}
@@ -726,10 +726,10 @@ export default function PrescriptionsPage({
                       disabled={!isDoctorFormEditable}
                       onClick={() => setForm((prev) => ({ ...prev, medications: [...prev.medications, blankMedication()] }))}
                     >
-                      Them dong thuoc
+                      Thêm dòng thuốc
                     </button>
                     <button className="btn primary" disabled={saving || !appointmentId || !isDoctorFormEditable}>
-                      {saving ? "Dang luu..." : "Luu ban nhap"}
+                      {saving ? "Đang lưu..." : "Lưu bản nháp"}
                     </button>
                   </div>
                 </form>
@@ -740,9 +740,9 @@ export default function PrescriptionsPage({
       ) : null}
 
       <Reveal delay={160}>
-        <Card title={caps.isDoctor ? "Danh sach don theo ca kham" : "Hang cho nha thuoc"}>
+        <Card title={caps.isDoctor ? "Danh sách đơn theo ca khám" : "Hàng chờ nhà thuốc"}>
           {!prescriptions.length ? (
-            <div className="staff-empty-state">Chua co don thuoc.</div>
+            <div className="staff-empty-state">Chưa có đơn thuốc.</div>
           ) : (
             <div className="staff-list-grid">
               {prescriptions.map((item) => {
@@ -761,7 +761,7 @@ export default function PrescriptionsPage({
                 return (
                   <CollapsibleRecord
                     key={item._id}
-                    title={item.patientId?.fullName || item.appointment?.patientId?.fullName || "Don thuoc"}
+                    title={item.patientId?.fullName || item.appointment?.patientId?.fullName || "Đơn thuốc"}
                     subtitle={item.createdAtText || "-"}
                     meta={`${getClinicalLabel(item.clinicalStatus)} - ${getPharmacyLabel(item.pharmacyFulfillmentStatus)}`}
                     badges={
@@ -775,7 +775,7 @@ export default function PrescriptionsPage({
                       <table className="table">
                         <thead>
                           <tr>
-                            <th>Thuoc</th>
+                            <th>Thuốc</th>
                             <th>SL ke</th>
                             <th>Gia quote</th>
                             <th>SL cap</th>
@@ -814,7 +814,7 @@ export default function PrescriptionsPage({
                             disabled={workingId === item._id}
                             onClick={() => handleSend(item)}
                           >
-                            {workingId === item._id ? "Dang gui..." : "Gui nha thuoc"}
+                            {workingId === item._id ? "Đang gửi..." : "Gửi nhà thuốc"}
                           </button>
                           <button
                             type="button"
@@ -866,7 +866,7 @@ export default function PrescriptionsPage({
                               setPharmacyReason("");
                             }}
                           >
-                            Khong mua
+                            Không mua
                           </button>
                           <button
                             type="button"
@@ -907,7 +907,7 @@ export default function PrescriptionsPage({
                             disabled={workingId === item._id}
                             onClick={() => handleReviewSubmit(item._id)}
                           >
-                            {workingId === item._id ? "Dang xu ly..." : "Chot bao gia"}
+                            {workingId === item._id ? "Đang xử lý..." : "Chốt báo giá"}
                           </button>
                         </div>
                       </div>
@@ -919,7 +919,7 @@ export default function PrescriptionsPage({
                           <table className="table">
                             <thead>
                               <tr>
-                                <th>Thuoc</th>
+                                <th>Thuốc</th>
                                 <th>Ton</th>
                                 <th>SL cap</th>
                                 <th>Gia cap</th>
@@ -961,7 +961,7 @@ export default function PrescriptionsPage({
                           </table>
                         </div>
                         <div>
-                          <label>Huong dan dung thuoc</label>
+                          <label>Hướng dẫn dùng thuốc</label>
                           <textarea
                             rows="3"
                             value={dispenseForm.instructionNote}
@@ -984,7 +984,7 @@ export default function PrescriptionsPage({
                               setDispenseForm((prev) => ({ ...prev, instructionConfirmed: e.target.checked }))
                             }
                           />
-                          Da huong dan su dung thuoc
+                          Đã hướng dẫn sử dụng thuốc
                         </label>
                         <div className="section-actions">
                           <button
@@ -993,7 +993,7 @@ export default function PrescriptionsPage({
                             disabled={workingId === item._id}
                             onClick={() => handleDispenseSubmit(item._id)}
                           >
-                            {workingId === item._id ? "Dang cap phat..." : "Luu cap phat"}
+                            {workingId === item._id ? "Đang cấp phát..." : "Lưu cấp phát"}
                           </button>
                         </div>
                       </div>
@@ -1013,9 +1013,9 @@ export default function PrescriptionsPage({
                             onClick={handlePharmacyReasonSubmit}
                           >
                             {workingId === item._id
-                              ? "Dang cap nhat..."
+                              ? "Đang cập nhật..."
                               : pharmacyReasonTarget.mode === "NOT_PURCHASED"
-                                ? "Xac nhan khong mua"
+                                ? "Xác nhận không mua"
                                 : "Xac nhan vo hieu"}
                           </button>
                         </div>
@@ -1031,3 +1031,5 @@ export default function PrescriptionsPage({
     </div>
   );
 }
+
+

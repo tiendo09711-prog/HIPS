@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Tong quan" },
-  { to: "/booking", label: "Dat lich" },
-  { to: "/reschedule", label: "Doi lich" },
-  { to: "/appointments", label: "Lich su kham" },
-  { to: "/records", label: "Benh an" },
-  { to: "/labs", label: "Xet nghiem" },
-  { to: "/prescriptions", label: "Don thuoc" },
+  { to: "/", label: "Tá»•ng quan" },
+  { to: "/booking", label: "Äáº·t lá»‹ch" },
+  { to: "/reschedule", label: "Đổi lịch" },
+  { to: "/appointments", label: "Lá»‹ch sá»­ khÃ¡m" },
+  { to: "/records", label: "Bá»‡nh Ã¡n" },
+  { to: "/labs", label: "Xét nghiệm" },
+  { to: "/prescriptions", label: "ÄÆ¡n thuá»‘c" },
   { to: "/payments", label: "Hoa don" },
 ];
 
@@ -45,7 +45,7 @@ function MenuIcon() {
 }
 
 export default function Header({ user, profile, tenant, onLogout, unreadNotifications = 0 }) {
-  const patientName = profile?.fullName || user?.username || "Benh nhan";
+  const patientName = profile?.fullName || user?.username || "Bá»‡nh nhÃ¢n";
   const hospitalName = tenant?.name || "HIPS Hospital";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -78,20 +78,20 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
       <div className="patient-header-topbar">
         <div className="container patient-topbar-inner">
           <div className="patient-topbar-copy">
-            <h2>He thong cham soc benh nhan {hospitalName}</h2>
+            <h2>Hệ thống chăm sóc bệnh nhân {hospitalName}</h2>
           </div>
 
           <div className="patient-topbar-actions">
             <NavLink className="patient-account-pill patient-account-link" to="/profile">
               <span className="patient-account-label">{patientName}</span>
             </NavLink>
-            <NavLink className="patient-bell-btn" to="/notifications" aria-label="Thong bao">
+            <NavLink className="patient-bell-btn" to="/notifications" aria-label="Thông báo">
               <BellIcon />
               {unreadNotifications > 0 ? <span className="patient-bell-badge">{unreadNotifications}</span> : null}
             </NavLink>
             {user ? (
               <button className="btn patient-ghost-btn" onClick={onLogout}>
-                Dang xuat
+                ÄÄƒng xuáº¥t
               </button>
             ) : null}
           </div>
@@ -107,7 +107,7 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-controls="patient-drawer-nav"
-              aria-label={isMenuOpen ? "Dong menu dieu huong" : "Mo menu dieu huong"}
+              aria-label={isMenuOpen ? "ÄÃ³ng menu Ä‘iá»u hÆ°á»›ng" : "Má»Ÿ menu Ä‘iá»u hÆ°á»›ng"}
             >
               <MenuIcon />
             </button>
@@ -115,14 +115,14 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
             <Link className="patient-brand-block" to="/" onClick={() => setIsMenuOpen(false)}>
               <BrandMark />
               <div>
-                <div className="patient-brand-kicker">Khu vuc benh nhan</div>
+                <div className="patient-brand-kicker">Khu vực bệnh nhân</div>
                 <div className="patient-brand-title">{hospitalName}</div>
               </div>
             </Link>
           </div>
 
           <div className="patient-brand-message">
-            <div className="patient-brand-slogan">An tam theo doi suc khoe, nhe nhang cham toi tung lich hen.</div>
+            <div className="patient-brand-slogan">An tâm theo dõi sức khỏe, nhẹ nhàng chạm tới từng lịch hẹn.</div>
           </div>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
             type="button"
             className="patient-drawer-close"
             onClick={() => setIsMenuOpen(false)}
-            aria-label="Dong menu dieu huong"
+            aria-label="ÄÃ³ng menu Ä‘iá»u hÆ°á»›ng"
           >
             x
           </button>
@@ -154,10 +154,10 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
 
         <div className="patient-drawer-meta">
           <NavLink className="patient-drawer-chip" to="/profile" onClick={() => setIsMenuOpen(false)}>
-            Ho so benh nhan
+            Há»“ sÆ¡ bá»‡nh nhÃ¢n
           </NavLink>
           <NavLink className="patient-drawer-chip is-secondary" to="/notifications" onClick={() => setIsMenuOpen(false)}>
-            Thong bao{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
+            Thông báo{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}
           </NavLink>
         </div>
 
@@ -178,3 +178,5 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
     </header>
   );
 }
+
+

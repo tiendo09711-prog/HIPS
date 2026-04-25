@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -13,7 +13,7 @@ function groupItemsByCategory(items) {
   const grouped = new Map();
 
   (items || []).forEach((item) => {
-    const category = String(item.category || "Chua phan loai").trim() || "Chua phan loai";
+    const category = String(item.category || "Chưa phân loại").trim() || "Chưa phân loại";
     if (!grouped.has(category)) {
       grouped.set(category, []);
     }
@@ -139,22 +139,22 @@ export default function InventoryPage({ items }) {
   return (
     <div className="stack-lg">
       <PageHero
-        title="Kho thuoc"
-        description="Admin theo doi kho thuoc toan benh vien o che do read only trong mot bo cuc gon va de quet thong tin hon."
+        title="Kho thuốc"
+        description="Admin theo dõi kho thuốc toàn bệnh viện ở chế độ chỉ đọc trong một bố cục gọn và dễ quét thông tin hơn."
         stats={[
-          { label: "Mat hang", value: summary.totalItems, note: "So thuoc trong danh muc" },
-          { label: "Ton kho", value: summary.totalQuantity, note: "Tong so luong dang co" },
-          { label: "Danh muc", value: categories.length, note: "So nhom thuoc dang co" },
-          { label: "Sap het", value: summary.lowStock, note: "Mat hang ton <= 10" },
+          { label: "Mặt hàng", value: summary.totalItems, note: "Số thuốc trong danh mục" },
+          { label: "Tồn kho", value: summary.totalQuantity, note: "Tổng số lượng đang có" },
+          { label: "Danh mục", value: categories.length, note: "Số nhóm thuốc đang có" },
+          { label: "Sắp hết", value: summary.lowStock, note: "Mặt hàng ton <= 10" },
         ]}
         aside={
           <div className="inventory-hero-panel">
             <div className="inventory-hero-fields">
               <form className="inventory-toolbar-search" onSubmit={handleSearchSubmit}>
-                <label>Tim thuoc</label>
+                <label>Tìm thuốc</label>
                 <div className="inventory-search-bar">
                   <input
-                    placeholder="Nhap ma thuoc, ten thuoc, hoat chat..."
+                    placeholder="Nhập mã thuốc, tên thuốc, hoạt chất..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                   />
@@ -164,16 +164,16 @@ export default function InventoryPage({ items }) {
                 </div>
                 {query ? (
                   <div className="inventory-search-meta">
-                    <span>Dang loc theo: "{query}"</span>
+                    <span>Đang lọc theo: "{query}"</span>
                     <button type="button" className="btn" onClick={handleClearSearch}>
-                      Xoa loc
+                      Xóa lọc
                     </button>
                   </div>
                 ) : null}
               </form>
 
               <div className="inventory-hero-select">
-                <label>Danh muc</label>
+                <label>Danh mục</label>
                 <select value={activeCategory} onChange={(e) => setActiveCategory(e.target.value)}>
                   <option value="ALL">Tat ca danh muc</option>
                   {categories.map((category) => (
@@ -187,11 +187,11 @@ export default function InventoryPage({ items }) {
 
             <div className="inventory-toolbar-summary">
               <div className="inventory-inline-stat">
-                <span>Dang hien thi</span>
-                <strong>{filteredItems.length} thuoc</strong>
+                <span>Đang hiển thị</span>
+                <strong>{filteredItems.length} thuốc</strong>
               </div>
               <div className="inventory-inline-stat">
-                <span>Danh muc loc duoc</span>
+                <span>Danh mục lọc được</span>
                 <strong>{new Set(filteredItems.map((item) => item.category).filter(Boolean)).size}</strong>
               </div>
             </div>
@@ -211,13 +211,13 @@ export default function InventoryPage({ items }) {
       />
 
       <Reveal delay={120}>
-        <Card title="Theo doi kho thuoc theo danh muc" subtitle="Mac dinh hien 20 thuoc moi trang, admin chi doc">
+        <Card title="Theo doi kho thuốc theo danh muc" subtitle="Mac dinh hien 20 thuốc moi trang, admin chi doc">
           <div ref={listTopRef} />
 
           {!items?.length ? (
-            <div className="admin-empty-state">Chua co du lieu kho thuoc.</div>
+            <div className="admin-empty-state">Chưa có dữ liệu kho thuốc.</div>
           ) : !groupedItems.length ? (
-            <div className="admin-empty-state">Khong tim thay thuoc phu hop voi bo loc hien tai.</div>
+            <div className="admin-empty-state">Không tìm thấy thuốc phù hợp với bộ lọc hiện tại.</div>
           ) : (
             <div className="inventory-group-stack">
               {groupedItems.map(([category, categoryItems]) => (
@@ -244,12 +244,12 @@ export default function InventoryPage({ items }) {
                     <table className="table">
                       <thead>
                         <tr>
-                          <th>Thuoc</th>
+                          <th>Thuốc</th>
                           <th>Gia nhap</th>
                           <th>Gia ban</th>
                           <th>Ton</th>
-                          <th>Trang thai</th>
-                          <th>Cap nhat</th>
+                          <th>Trạng thái</th>
+                          <th>Cập nhật</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -270,7 +270,7 @@ export default function InventoryPage({ items }) {
                                   Number(item.quantity || 0) <= 10 ? " low" : item.isActive === false ? " inactive" : ""
                                 }`}
                               >
-                                {item.isActive === false ? "Ngung kinh doanh" : Number(item.quantity || 0) <= 10 ? "Sap het" : "On dinh"}
+                                {item.isActive === false ? "Ngung kinh doanh" : Number(item.quantity || 0) <= 10 ? "Sắp hết" : "On dinh"}
                               </span>
                             </td>
                             <td>{item.updatedAtText || "-"}</td>
@@ -287,7 +287,7 @@ export default function InventoryPage({ items }) {
           {filteredItems.length ? (
             <div className="inventory-pagination">
               <div className="muted">
-                Hien thi {pageStart}-{pageEnd} / {filteredItems.length} thuoc
+                Hiển thị {pageStart}-{pageEnd} / {filteredItems.length} thuốc
               </div>
               <div className="section-actions">
                 <button
@@ -323,3 +323,6 @@ export default function InventoryPage({ items }) {
     </div>
   );
 }
+
+
+

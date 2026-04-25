@@ -16,8 +16,8 @@ function SearchableSelect({
   onChange,
   placeholder,
   disabled = false,
-  searchPlaceholder = "Tim kiem...",
-  emptyMessage = "Khong tim thay du lieu phu hop.",
+  searchPlaceholder = "Tìm kiếm...",
+  emptyMessage = "Không tìm thấy dữ liệu phù hợp.",
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -117,14 +117,14 @@ export default function VietnamAdministrativeFieldset({
   searchable = false,
   provinceLabel = "Tinh / thanh pho hien tai",
   wardLabel = "Xa / phuong hien tai",
-  provincePlaceholder = "Chon tinh / thanh pho",
-  wardPlaceholder = "Chon xa / phuong",
-  provinceSearchPlaceholder = "Tim nhanh tinh / thanh pho...",
-  wardSearchPlaceholder = "Tim nhanh xa / phuong...",
+  provincePlaceholder = "Chọn tỉnh / thành phố",
+  wardPlaceholder = "Chọn xã / phường",
+  provinceSearchPlaceholder = "Tìm nhanh tỉnh / thành phố...",
+  wardSearchPlaceholder = "Tìm nhanh xã / phường...",
 }) {
   const provinces = useMemo(() => getProvinceOptions(), []);
   const wards = useMemo(() => getWardOptions(provinceCode), [provinceCode]);
-  const wardEmptyPlaceholder = provinceCode ? wardPlaceholder : "Chon tinh / thanh pho truoc";
+  const wardEmptyPlaceholder = provinceCode ? wardPlaceholder : "Chọn tỉnh / thành phố trước";
 
   return (
     <div className="grid two-grid">
@@ -138,7 +138,7 @@ export default function VietnamAdministrativeFieldset({
             disabled={disabled}
             placeholder={provincePlaceholder}
             searchPlaceholder={provinceSearchPlaceholder}
-            emptyMessage="Khong tim thay tinh / thanh pho phu hop."
+            emptyMessage="Không tìm thấy tỉnh / thành phố phù hợp."
           />
         ) : (
           <select
@@ -166,7 +166,7 @@ export default function VietnamAdministrativeFieldset({
             disabled={disabled || !provinceCode}
             placeholder={wardEmptyPlaceholder}
             searchPlaceholder={wardSearchPlaceholder}
-            emptyMessage="Khong tim thay xa / phuong phu hop."
+            emptyMessage="Không tìm thấy xã / phường phù hợp."
           />
         ) : (
           <select

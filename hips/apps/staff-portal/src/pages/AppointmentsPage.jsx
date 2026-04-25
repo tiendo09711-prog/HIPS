@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Card from "../components/Card.jsx";
 import CollapsibleRecord from "../components/CollapsibleRecord.jsx";
@@ -23,10 +23,10 @@ function getMissingDiagnosisFields(record) {
   const missing = [];
 
   if (!String(record?.diagnosis?.code || "").trim()) {
-    missing.push("Mã ICD");
+    missing.push("MÃ£ ICD");
   }
   if (!String(record?.diagnosis?.name || "").trim()) {
-    missing.push("Tên chẩn đoán");
+    missing.push("TÃªn cháº©n Ä‘oÃ¡n");
   }
 
   return missing;
@@ -35,7 +35,7 @@ function getMissingDiagnosisFields(record) {
 function formatMissingDiagnosisFields(fields = []) {
   if (!fields.length) return "";
   if (fields.length === 1) return fields[0];
-  return `${fields.slice(0, -1).join(", ")} và ${fields[fields.length - 1]}`;
+  return `${fields.slice(0, -1).join(", ")} vÃ  ${fields[fields.length - 1]}`;
 }
 
 function getIncompleteLabs(labs = []) {
@@ -45,8 +45,8 @@ function getIncompleteLabs(labs = []) {
 function formatIncompleteLabMessage(count) {
   if (!count) return "";
   return count === 1
-    ? "Con 1 phieu xet nghiem chua hoan tat."
-    : `Con ${count} phieu xet nghiem chua hoan tat.`;
+    ? "Còn 1 phiếu xét nghiệm chưa hoàn tất."
+    : `Còn ${count} phiếu xét nghiệm chưa hoàn tất.`;
 }
 
 export default function AppointmentsPage({ items, profile, contexts, onOpenContext, onUpdateStatus }) {
@@ -93,7 +93,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
     try {
       await onUpdateStatus(id, status);
     } catch (err) {
-      setError(err.message || "Cập nhật trạng thái thất bại");
+      setError(err.message || "Cáº­p nháº­t tráº¡ng thÃ¡i tháº¥t báº¡i");
     } finally {
       setLoadingKey("");
     }
@@ -144,23 +144,23 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
   return (
     <div className="stack-lg">
       <PageHero
-        kicker={caps.isNurse ? "Tiếp đón" : "Khám bệnh"}
-        title={caps.isNurse ? "Tiếp đón và theo dõi bệnh nhân" : "Khám và theo dõi bệnh nhân"}
+        kicker={caps.isNurse ? "Tiáº¿p Ä‘Ã³n" : "KhÃ¡m bá»‡nh"}
+        title={caps.isNurse ? "Tiáº¿p Ä‘Ã³n vÃ  theo dÃµi bá»‡nh nhÃ¢n" : "KhÃ¡m vÃ  theo dÃµi bá»‡nh nhÃ¢n"}
         stats={[
-          { label: "Tổng lịch hẹn", value: stats.total, note: "Tất cả lịch đã đồng bộ" },
-          { label: "Chờ xử lý", value: stats.pending, note: "Lịch đang chờ xác nhận hoặc tiếp nhận" },
-          { label: "Đang khám", value: stats.checkedIn, note: "Hồ sơ đã check-in và đang theo dõi" },
-          { label: "Hoàn tất", value: stats.done, note: "Các lượt khám đã kết thúc quy trình" },
+          { label: "Tá»•ng lá»‹ch háº¹n", value: stats.total, note: "Táº¥t cáº£ lá»‹ch Ä‘Ã£ Ä‘á»“ng bá»™" },
+          { label: "Chá» xá»­ lÃ½", value: stats.pending, note: "Lá»‹ch Ä‘ang chá» xÃ¡c nháº­n hoáº·c tiáº¿p nháº­n" },
+          { label: "Äang khÃ¡m", value: stats.checkedIn, note: "Há»“ sÆ¡ Ä‘Ã£ check-in vÃ  Ä‘ang theo dÃµi" },
+          { label: "HoÃ n táº¥t", value: stats.done, note: "CÃ¡c lÆ°á»£t khÃ¡m Ä‘Ã£ káº¿t thÃºc quy trÃ¬nh" },
         ]}
         aside={
           filteredItems[0] ? (
             <div className="staff-highlight-card">
-              <div className="staff-kicker-badge">Lịch ưu tiên</div>
+              <div className="staff-kicker-badge">Lá»‹ch Æ°u tiÃªn</div>
               <h2 className="staff-highlight-title">{filteredItems[0].patient?.fullName || "-"}</h2>
               <div className="staff-highlight-copy">
                 {filteredItems[0].dateText} | {filteredItems[0].slot?.startTime || "-"} - {filteredItems[0].slot?.endTime || "-"}
               </div>
-              <div className="staff-highlight-copy">{filteredItems[0].reason || "Chưa có lý do khám"}</div>
+              <div className="staff-highlight-copy">{filteredItems[0].reason || "ChÆ°a cÃ³ lÃ½ do khÃ¡m"}</div>
               <StatusBadge value={filteredItems[0].status} />
             </div>
           ) : null
@@ -168,30 +168,30 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       />
 
       <Reveal delay={80}>
-        <Card title="Bộ lọc lịch hẹn" >
+        <Card title="Bá»™ lá»c lá»‹ch háº¹n" >
           {error ? <div className="error-box">{error}</div> : null}
           {!items?.length ? (
-            <div className="staff-empty-state">Chưa có lịch hẹn.</div>
+            <div className="staff-empty-state">ChÆ°a cÃ³ lá»‹ch háº¹n.</div>
           ) : (
             <div className="grid two-grid">
               <div>
-                <label>Tìm nhanh</label>
+                <label>TÃ¬m nhanh</label>
                 <input
-                  placeholder="Tên bệnh nhân, SĐT, khoa..."
+                  placeholder="TÃªn bá»‡nh nhÃ¢n, SÄT, khoa..."
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                 />
               </div>
               <div>
-                <label>Trạng thái</label>
+                <label>Tráº¡ng thÃ¡i</label>
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                  <option value="ALL">Tất cả</option>
-                  <option value="PENDING">Chờ xử lý</option>
-                  <option value="CONFIRMED">Đã xác nhận</option>
-                  <option value="CHECKED_IN">Đã check-in</option>
-                  <option value="DONE">Đã hoàn tất</option>
-                  <option value="CANCELLED">Đã hủy</option>
-                  <option value="NO_SHOW">Vắng mặt</option>
+                  <option value="ALL">Táº¥t cáº£</option>
+                  <option value="PENDING">Chá» xá»­ lÃ½</option>
+                  <option value="CONFIRMED">ÄÃ£ xÃ¡c nháº­n</option>
+                  <option value="CHECKED_IN">ÄÃ£ check-in</option>
+                  <option value="DONE">ÄÃ£ hoÃ n táº¥t</option>
+                  <option value="CANCELLED">ÄÃ£ há»§y</option>
+                  <option value="NO_SHOW">Váº¯ng máº·t</option>
                 </select>
               </div>
             </div>
@@ -200,11 +200,11 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
       </Reveal>
 
       <Reveal delay={120}>
-        <Card title="Danh sách lịch hẹn" >
+        <Card title="Danh sÃ¡ch lá»‹ch háº¹n" >
           {!items?.length ? (
-            <div className="staff-empty-state">Chưa có lịch hẹn.</div>
+            <div className="staff-empty-state">ChÆ°a cÃ³ lá»‹ch háº¹n.</div>
           ) : !filteredItems.length ? (
-            <div className="staff-empty-state">Không có lịch hẹn phù hợp.</div>
+            <div className="staff-empty-state">KhÃ´ng cÃ³ lá»‹ch háº¹n phÃ¹ há»£p.</div>
           ) : (
             <div className="staff-list-grid">
               {filteredItems.map((item) => {
@@ -227,25 +227,25 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                   <CollapsibleRecord
                     key={item._id}
                     title={item.patient?.fullName || "-"}
-                    subtitle={`${item.dateText || "-"} • ${item.slot?.startTime || "-"} - ${item.slot?.endTime || "-"} • ${item.department?.name || "-"}`}
-                    meta={`${item.patient?.phone || "-"}${item.reason ? ` • ${item.reason}` : ""}`}
+                    subtitle={`${item.dateText || "-"} â€¢ ${item.slot?.startTime || "-"} - ${item.slot?.endTime || "-"} â€¢ ${item.department?.name || "-"}`}
+                    meta={`${item.patient?.phone || "-"}${item.reason ? ` â€¢ ${item.reason}` : ""}`}
                     badges={
                       <>
                         <StatusBadge value={item.status} />
-                        {isBlockedByLabs ? <span className="badge badge-warn">Chua xong xet nghiem</span> : null}
-                        {isBlockedByDiagnosis ? <span className="badge badge-warn">Thiếu chẩn đoán</span> : null}
+                        {isBlockedByLabs ? <span className="badge badge-warn">Chưa xong xét nghiệm</span> : null}
+                        {isBlockedByDiagnosis ? <span className="badge badge-warn">Thiáº¿u cháº©n Ä‘oÃ¡n</span> : null}
                       </>
                     }
                   >
                     <div className="staff-record-grid">
                       <div className="staff-detail-panel">
-                        <h4 className="staff-detail-title">Thông tin bệnh nhân</h4>
+                        <h4 className="staff-detail-title">ThÃ´ng tin bá»‡nh nhÃ¢n</h4>
                         <div className="staff-inline-meta">
                           <span>
-                            <strong>Họ tên:</strong> {item.patient?.fullName || "-"}
+                            <strong>Há» tÃªn:</strong> {item.patient?.fullName || "-"}
                           </span>
                           <span>
-                            <strong>Điện thoại:</strong> {item.patient?.phone || "-"}
+                            <strong>Äiá»‡n thoáº¡i:</strong> {item.patient?.phone || "-"}
                           </span>
                           <span>
                             <strong>Email:</strong> {item.patient?.email || "-"}
@@ -254,19 +254,19 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                       </div>
 
                       <div className="staff-detail-panel">
-                        <h4 className="staff-detail-title">Chi tiết lịch hẹn</h4>
+                        <h4 className="staff-detail-title">Chi tiáº¿t lá»‹ch háº¹n</h4>
                         <div className="staff-inline-meta">
                           <span>
-                            <strong>Ngày khám:</strong> {item.dateText || "-"}
+                            <strong>NgÃ y khÃ¡m:</strong> {item.dateText || "-"}
                           </span>
                           <span>
-                            <strong>Khung giờ:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}
+                            <strong>Khung giá»:</strong> {item.slot?.startTime || "-"} - {item.slot?.endTime || "-"}
                           </span>
                           <span>
                             <strong>Khoa:</strong> {item.department?.name || "-"}
                           </span>
                           <span>
-                            <strong>Lý do khám:</strong> {item.reason || "-"}
+                            <strong>LÃ½ do khÃ¡m:</strong> {item.reason || "-"}
                           </span>
                         </div>
                       </div>
@@ -274,16 +274,16 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
 
                     {rowContext?.medicalRecord ? (
                       <div className="staff-detail-panel">
-                        <h4 className="staff-detail-title">Thông tin bệnh án hiện có</h4>
+                        <h4 className="staff-detail-title">ThÃ´ng tin bá»‡nh Ã¡n hiá»‡n cÃ³</h4>
                         <div className="staff-inline-meta">
                           <span>
-                            <strong>Mã ICD:</strong> {rowContext.medicalRecord.diagnosis?.code || "-"}
+                            <strong>MÃ£ ICD:</strong> {rowContext.medicalRecord.diagnosis?.code || "-"}
                           </span>
                           <span>
-                            <strong>Chẩn đoán:</strong> {rowContext.medicalRecord.diagnosis?.name || "-"}
+                            <strong>Cháº©n Ä‘oÃ¡n:</strong> {rowContext.medicalRecord.diagnosis?.name || "-"}
                           </span>
                           <span>
-                            <strong>Cập nhật:</strong> {rowContext.medicalRecord.updatedAtText || "-"}
+                            <strong>Cáº­p nháº­t:</strong> {rowContext.medicalRecord.updatedAtText || "-"}
                           </span>
                         </div>
                       </div>
@@ -296,7 +296,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                           disabled={!canConfirm(item.status) || loadingKey === `${item._id}:CONFIRMED`}
                           onClick={() => changeStatus(item._id, "CONFIRMED")}
                         >
-                          Xác nhận
+                          XÃ¡c nháº­n
                         </button>
                       ) : null}
                       {caps.isNurse ? (
@@ -314,7 +314,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                           disabled={!canCancel(item.status) || loadingKey === `${item._id}:CANCELLED`}
                           onClick={() => changeStatus(item._id, "CANCELLED")}
                         >
-                          Hủy lịch
+                          Há»§y lá»‹ch
                         </button>
                       ) : null}
                       {caps.isNurse ? (
@@ -323,7 +323,7 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                           disabled={!canNoShow(item) || loadingKey === `${item._id}:NO_SHOW`}
                           onClick={() => changeStatus(item._id, "NO_SHOW")}
                         >
-                          Vắng mặt
+                          Váº¯ng máº·t
                         </button>
                       ) : null}
                       {caps.isDoctor ? (
@@ -338,35 +338,35 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
                           }
                           onClick={() => changeStatus(item._id, "DONE")}
                         >
-                          Hoàn tất khám
+                          HoÃ n táº¥t khÃ¡m
                         </button>
                       ) : null}
                       <Link className="btn" to={`/records?appointmentId=${item._id}`}>
-                        {caps.isNurse ? "Tiền khám" : "Bệnh án"}
+                        {caps.isNurse ? "Tiá»n khÃ¡m" : "Bá»‡nh Ã¡n"}
                       </Link>
                       {caps.canManageLabs ? (
                         <Link className="btn" to={`/labs?appointmentId=${item._id}`}>
-                          Xét nghiệm
+                          XÃ©t nghiá»‡m
                         </Link>
                       ) : null}
                       {caps.canAccessPrescriptions ? (
                         <Link className="btn" to={`/prescriptions?appointmentId=${item._id}`}>
-                          Đơn thuốc
+                          ÄÆ¡n thuá»‘c
                         </Link>
                       ) : null}
                     </div>
 
                     {isCheckingRecord ? (
-                      <div className="table-inline-note">Đang kiểm tra bệnh án trước khi hoàn tất khám.</div>
+                      <div className="table-inline-note">Äang kiá»ƒm tra bá»‡nh Ã¡n trÆ°á»›c khi hoÃ n táº¥t khÃ¡m.</div>
                     ) : null}
                     {isBlockedByDiagnosis ? (
                       <div className="table-inline-warning">
-                        Thiếu {formatMissingDiagnosisFields(missingDiagnosisFields)} trong bệnh án.
+                        Thiáº¿u {formatMissingDiagnosisFields(missingDiagnosisFields)} trong bá»‡nh Ã¡n.
                       </div>
                     ) : null}
                     {isBlockedByLabs ? (
                       <div className="table-inline-warning">
-                        {formatIncompleteLabMessage(incompleteLabs.length)} Hoan tat hoac huy cac phieu xet nghiem nay truoc khi bam Hoan tat kham.
+                        {formatIncompleteLabMessage(incompleteLabs.length)} Hoàn tất hoặc hủy các phiếu xét nghiệm này trước khi bấm Hoàn tất khám.
                       </div>
                     ) : null}
                   </CollapsibleRecord>
@@ -379,3 +379,4 @@ export default function AppointmentsPage({ items, profile, contexts, onOpenConte
     </div>
   );
 }
+

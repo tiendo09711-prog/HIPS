@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import Card from "../../components/Card.jsx";
 
 export default function AccountDeletionCard({
@@ -11,7 +11,7 @@ export default function AccountDeletionCard({
   onPasswordChange,
   onCancel,
   onSubmit,
-  confirmLabel = "Xoa tai khoan",
+  confirmLabel = "Xóa tài khoản",
 }) {
   return (
     <Card title={title} subtitle={subtitle}>
@@ -21,7 +21,7 @@ export default function AccountDeletionCard({
         </div>
 
         <div>
-          <label>Mat khau tai khoan admin</label>
+          <label>Mật khẩu tài khoản admin</label>
           <input
             type="password"
             value={adminPassword}
@@ -34,13 +34,15 @@ export default function AccountDeletionCard({
 
         <div className="section-actions">
           <button className="btn" type="submit" disabled={submitting}>
-            {submitting ? "Dang xoa..." : confirmLabel}
+            {submitting ? "Đang xóa..." : confirmLabel}
           </button>
           <button className="btn" type="button" onClick={onCancel} disabled={submitting}>
-            Dong
+            Đóng
           </button>
         </div>
       </form>
     </Card>
   );
 }
+
+

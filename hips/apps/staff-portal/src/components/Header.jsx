@@ -3,11 +3,11 @@ import { Link, NavLink } from "react-router-dom";
 import { getVisibleNavItems } from "../utils/staffAccess.js";
 import BrandMark from "./BrandMark.jsx";
 
-const STAFF_WORKSPACE_LABEL = import.meta.env.VITE_STAFF_WORKSPACE_LABEL || "Khong gian lam viec cua nhan vien";
+const STAFF_WORKSPACE_LABEL = import.meta.env.VITE_STAFF_WORKSPACE_LABEL || "Không gian làm việc của nhân viên";
 const STAFF_PORTAL_LABEL = import.meta.env.VITE_STAFF_PORTAL_LABEL || "Staff Portal";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
 const STAFF_BRAND_MOTTO =
-  import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
+  import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 
 function MenuIcon() {
   return (
@@ -23,20 +23,20 @@ function MenuIcon() {
 export default function Header({ user, profile, tenant, onLogout }) {
   const navItems = getVisibleNavItems(profile);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const displayName = profile?.fullName || user?.username || "Nhan su";
+  const displayName = profile?.fullName || user?.username || "Nhân sự";
   const resolvedRoleLabel =
     profile?.staffType === "DOCTOR"
-      ? "Bac sy"
+      ? "Bác sĩ"
       : profile?.staffType === "PHARMACIST"
-        ? "Duoc sy"
+        ? "Dược sĩ"
         : profile?.staffType === "NURSE"
-          ? "Dieu duong tiep don"
+          ? "Điều dưỡng tiếp đón"
           : profile?.staffType === "CASHIER"
-            ? "Thu ngan"
-            : profile?.staffLabel || "Nhan su y te";
-  const departmentName = profile?.department?.name || "Dieu phoi lien khoa";
+            ? "Thu ngân"
+            : profile?.staffLabel || "Nhân sự y tế";
+  const departmentName = profile?.department?.name || "Điều phối liên khoa";
   const hospitalName = tenant?.name || HOSPITAL_NAME;
-  const staffWorkspaceLabel = tenant?.name ? `Khong gian lam viec cua ${tenant.name}` : STAFF_WORKSPACE_LABEL;
+  const staffWorkspaceLabel = tenant?.name ? `Không gian làm việc của ${tenant.name}` : STAFF_WORKSPACE_LABEL;
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -74,12 +74,12 @@ export default function Header({ user, profile, tenant, onLogout }) {
                 <span className="staff-account-label">{displayName}</span>
               </NavLink>
             ) : (
-              <div className="staff-header-chip">Chua dang nhap</div>
+              <div className="staff-header-chip">Chưa đăng nhập</div>
             )}
 
             {user ? (
               <button className="btn staff-ghost-btn" type="button" onClick={onLogout}>
-                Dang xuat
+                Đăng xuất
               </button>
             ) : null}
           </div>
@@ -95,7 +95,7 @@ export default function Header({ user, profile, tenant, onLogout }) {
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-controls="staff-drawer-nav"
-              aria-label={isMenuOpen ? "Dong menu dieu huong" : "Mo menu dieu huong"}
+              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
             >
               <MenuIcon />
             </button>
@@ -139,7 +139,7 @@ export default function Header({ user, profile, tenant, onLogout }) {
             type="button"
             className="staff-drawer-close"
             onClick={() => setIsMenuOpen(false)}
-            aria-label="Dong menu dieu huong"
+            aria-label="Đóng menu điều hướng"
           >
             x
           </button>

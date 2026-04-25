@@ -1,20 +1,20 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import BrandMark from "./BrandMark.jsx";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Tong quan" },
-  { to: "/accounts/patients", label: "Tai khoan" },
-  { to: "/departments", label: "Khoa phong" },
-  { to: "/inventory", label: "Kho thuoc" },
+  { to: "/", label: "Tổng quan" },
+  { to: "/accounts/patients", label: "Tài khoản" },
+  { to: "/departments", label: "Khoa phòng" },
+  { to: "/inventory", label: "Kho thuốc" },
   { to: "/revenue", label: "Doanh thu" },
-  { to: "/schedules", label: "Lich kham" },
+  { to: "/schedules", label: "Lịch khám" },
   { to: "/news", label: "CMS" },
   { to: "/audit", label: "Audit" },
   { to: "/settings", label: "Cau hinh" },
 ];
 
-const ADMIN_WORKSPACE_LABEL = import.meta.env.VITE_ADMIN_WORKSPACE_LABEL || "Khong gian lam viec cua quan tri vien";
+const ADMIN_WORKSPACE_LABEL = import.meta.env.VITE_ADMIN_WORKSPACE_LABEL || "Không gian làm việc của quản trị viên";
 const ADMIN_PORTAL_LABEL = import.meta.env.VITE_ADMIN_PORTAL_LABEL || "Admin Portal";
 const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
 const ADMIN_BRAND_MOTTO =
@@ -33,8 +33,8 @@ function MenuIcon() {
 
 export default function Header({ user, onLogout }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const displayName = user?.username || "Quan tri vien";
-  const roleLabel = "Quan tri he thong";
+  const displayName = user?.username || "Quản trị viên";
+  const roleLabel = "Quản trị hệ thống";
   const domainLabel = "Van hanh trung tam";
 
   useEffect(() => {
@@ -73,12 +73,12 @@ export default function Header({ user, onLogout }) {
                 <span className="staff-account-label">{displayName}</span>
               </NavLink>
             ) : (
-              <div className="staff-header-chip">Chua dang nhap</div>
+              <div className="staff-header-chip">Chưa đăng nhập</div>
             )}
 
             {user ? (
               <button className="btn staff-ghost-btn" type="button" onClick={onLogout}>
-                Dang xuat
+                Đăng xuất
               </button>
             ) : null}
           </div>
@@ -94,7 +94,7 @@ export default function Header({ user, onLogout }) {
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-controls="admin-drawer-nav"
-              aria-label={isMenuOpen ? "Dong menu dieu huong" : "Mo menu dieu huong"}
+              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
             >
               <MenuIcon />
             </button>
@@ -138,7 +138,7 @@ export default function Header({ user, onLogout }) {
             type="button"
             className="staff-drawer-close"
             onClick={() => setIsMenuOpen(false)}
-            aria-label="Dong menu dieu huong"
+            aria-label="Đóng menu điều hướng"
           >
             x
           </button>
@@ -166,3 +166,6 @@ export default function Header({ user, onLogout }) {
     </header>
   );
 }
+
+
+

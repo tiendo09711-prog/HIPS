@@ -1,6 +1,4 @@
-# Giờ làm việc - bản chatbot khởi tạo
-
-Lưu ý: Đây là bản khởi tạo để chatbot trả lời FAQ. Cần được cơ sở y tế xác nhận lại trước khi dùng như thông tin chính thức.
+# Giờ làm việc
 
 ## Giờ làm việc chung
 - Thứ 2 đến Thứ 6:
@@ -9,8 +7,8 @@ Lưu ý: Đây là bản khởi tạo để chatbot trả lời FAQ. Cần đư�
 - Thứ 7:
   - Buổi sáng: 07:00 - 11:30
 - Chủ nhật và ngày lễ:
-  - Khám thường: có thể nghỉ hoặc hạn chế tùy từng thời điểm
-  - Cấp cứu: tiếp nhận 24/7 nếu bệnh viện có tổ chức khu cấp cứu
+  - Khám thường có thể nghỉ hoặc hoạt động hạn chế tùy từng thời điểm.
+  - Trường hợp khẩn cấp nên đến khu cấp cứu hoặc liên hệ số điện thoại chung của bệnh viện.
 
 ## Câu hỏi thường gặp
 
@@ -34,8 +32,5 @@ Tùy loại dịch vụ và từng thời điểm vận hành. Nếu là trườ
 Trả lời:
 Bạn nên đến sớm khoảng 15 đến 30 phút để làm thủ tục tiếp nhận, đối chiếu giấy tờ và theo dõi số thứ tự.
 
-## Lưu ý cho chatbot
-Khi người dùng hỏi giờ làm việc:
-1. Trả lời ngắn gọn theo khung giờ chung.
-2. Nhắc rằng lịch cụ thể có thể thay đổi theo khoa, bác sĩ hoặc ngày lễ.
-3. Nếu người dùng hỏi ca cấp cứu hoặc ngoài giờ, ưu tiên hướng về khu cấp cứu hoặc quầy hỗ trợ.
+## Lưu ý
+Lịch cụ thể có thể thay đổi theo khoa, bác sĩ, ngày lễ hoặc tình hình vận hành. Nếu cần chắc chắn, người bệnh nên kiểm tra lịch trên hệ thống hoặc liên hệ bệnh viện trước khi đi.

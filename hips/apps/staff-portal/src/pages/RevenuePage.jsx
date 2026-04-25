@@ -1,12 +1,12 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import Card from "../components/Card.jsx";
 import PageHero from "../components/PageHero.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { getStaffCapabilities } from "../utils/staffAccess.js";
 
 const RANGE_OPTIONS = [
-  { value: 1, label: "1 ngay" },
-  { value: 7, label: "7 ngay" },
+  { value: 1, label: "1 ngày" },
+  { value: 7, label: "7 ngày" },
   { value: 30, label: "1 thang" },
   { value: 90, label: "3 thang" },
   { value: 180, label: "6 thang" },
@@ -147,7 +147,7 @@ export default function RevenuePage({ profile, onLoad }) {
         setPayload(result);
       } catch (err) {
         if (!active) return;
-        setError(err.message || "Khong tai duoc doanh thu nha thuoc");
+        setError(err.message || "Không tải được doanh thu nhà thuốc");
       } finally {
         if (active) setLoading(false);
       }
@@ -161,8 +161,8 @@ export default function RevenuePage({ profile, onLoad }) {
 
   if (!caps.canManageDrugInventory) {
     return (
-      <Card title="Doanh thu nha thuoc">
-        <div className="error-box">Tai khoan hien tai khong co quyen xem doanh thu nha thuoc.</div>
+      <Card title="Doanh thu nhà thuốc">
+        <div className="error-box">Tài khoản hiện tại không có quyền xem doanh thu nhà thuốc.</div>
       </Card>
     );
   }
@@ -179,18 +179,18 @@ export default function RevenuePage({ profile, onLoad }) {
   return (
     <div className="stack-lg">
       <PageHero
-        title="Doanh thu nha thuoc"
-        description="Tach rieng khoi module kho thuoc de theo doi doanh so, don ban gan day, san pham ban chay va ton kho hien tai."
+        title="Doanh thu nhà thuốc"
+        description="Tách riêng khỏi module kho thuốc để theo dõi doanh số, đơn bán gần đây, sản phẩm bán chạy và tồn kho hiện tại."
         stats={[
-          { label: "Tong gia ban", value: formatMoney(data.overview.totalSalesValue), note: "Doanh so ban thuoc", featured: true },
+          { label: "Tổng giá bán", value: formatMoney(data.overview.totalSalesValue), note: "Doanh số bán thuốc", featured: true },
           { label: "San pham", value: data.overview.soldProductKinds || 0, note: `${data.overview.soldUnits || 0} don vi da ban` },
-          { label: "Don ban", value: data.overview.orderCount || 0, note: "Benh nhan da mua thuoc" },
+          { label: "Đơn bán", value: data.overview.orderCount || 0, note: "Bệnh nhân đã mua thuốc" },
         ]}
         aside={
           <div className="revenue-filter-panel">
             <div className="revenue-filter-grid">
               <div>
-                <label>Danh muc</label>
+                <label>Danh mục</label>
                 <select
                   value={filters.category}
                   onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value, ordersPage: 1 }))}
@@ -204,7 +204,7 @@ export default function RevenuePage({ profile, onLoad }) {
                 </select>
               </div>
               <div>
-                <label>So ngay ban thuoc</label>
+                <label>Số ngày bán thuốc</label>
                 <select
                   value={filters.overviewRangeDays}
                   onChange={(e) =>
@@ -222,7 +222,7 @@ export default function RevenuePage({ profile, onLoad }) {
 
             <div className="revenue-filter-summary">
               <div className="revenue-inline-stat">
-                <span>Danh muc dang xem</span>
+                <span>Danh mục đang xem</span>
                 <strong>{data.overview.categoryLabel || "Tat ca danh muc"}</strong>
               </div>
               <div className="revenue-inline-stat">
@@ -236,7 +236,7 @@ export default function RevenuePage({ profile, onLoad }) {
         }
       />
 
-      {loading ? <div className="loading-box">Dang tai doanh thu nha thuoc...</div> : null}
+      {loading ? <div className="loading-box">Đang tải doanh thu nhà thuốc...</div> : null}
       {!loading && error ? <div className="error-box">{error}</div> : null}
 
       {!loading && !error ? (
@@ -265,8 +265,8 @@ export default function RevenuePage({ profile, onLoad }) {
 
           <Reveal delay={120}>
             <Card
-              title="Don hang ban duoc"
-              subtitle="Hien 10 don gan nhat ma benh nhan da mua thuoc"
+              title="Đơn hàng bán được"
+              subtitle="Hiện 10 đơn gần nhất mà bệnh nhân đã mua thuốc"
               actions={
                 <select
                   value={filters.ordersRangeDays}
@@ -287,16 +287,16 @@ export default function RevenuePage({ profile, onLoad }) {
               }
             >
               {!data.orders?.items?.length ? (
-                <div className="staff-empty-state">Chua co don hang ban thuoc trong khoang thoi gian nay.</div>
+                <div className="staff-empty-state">Chưa có đơn hàng bán thuốc trong khoảng thời gian này.</div>
               ) : (
                 <div className="table-wrap">
                   <table className="table">
                     <thead>
                       <tr>
                         <th>Ma don</th>
-                        <th>Benh nhan</th>
+                        <th>Bệnh nhân</th>
                         <th>Thoi diem mua</th>
-                        <th>Danh muc</th>
+                        <th>Danh mục</th>
                         <th>SL ban</th>
                         <th>Gia nhap</th>
                         <th>Gia ban</th>
@@ -327,7 +327,7 @@ export default function RevenuePage({ profile, onLoad }) {
 
               <div className="inventory-pagination">
                 <div className="muted">
-                  Tong {data.orders?.pagination?.totalItems || 0} don da mua thuoc
+                  Tổng {data.orders?.pagination?.totalItems || 0} đơn đã mua thuốc
                 </div>
                 <div className="section-actions">
                   <button
@@ -398,7 +398,7 @@ export default function RevenuePage({ profile, onLoad }) {
               }
             >
               {!data.topProducts?.items?.length ? (
-                <div className="staff-empty-state">Chua co san pham ban chay trong khoang thoi gian nay.</div>
+                <div className="staff-empty-state">Chưa có sản phẩm bán chạy trong khoảng thời gian này.</div>
               ) : (
                 <div className="table-wrap">
                   <table className="table">
@@ -406,7 +406,7 @@ export default function RevenuePage({ profile, onLoad }) {
                       <tr>
                         <th>#</th>
                         <th>San pham</th>
-                        <th>Danh muc</th>
+                        <th>Danh mục</th>
                         <th>SL ban</th>
                         <th>Ton hien tai</th>
                         <th>Doanh thu</th>
@@ -434,12 +434,12 @@ export default function RevenuePage({ profile, onLoad }) {
           </Reveal>
 
           <Reveal delay={200}>
-            <Card title="Ton kho">
+            <Card title="Tồn kho">
               <div className="revenue-stock-grid">
                 <div className="revenue-stock-card">
-                  <span>San pham dang quan ly</span>
+                  <span>Sản phẩm đang quản lý</span>
                   <strong>{data.stock?.filteredProductKinds || 0}</strong>
-                  <small>{data.stock?.activeProductKinds || 0} san pham dang hoat dong</small>
+                  <small>{data.stock?.activeProductKinds || 0} sản phẩm đang hoạt động</small>
                 </div>
                 <div className="revenue-stock-card">
                   <span>So luong ton</span>
@@ -447,9 +447,9 @@ export default function RevenuePage({ profile, onLoad }) {
                   <small>{data.stock?.totalUnitsInStock || 0} don vi trong toan kho</small>
                 </div>
                 <div className="revenue-stock-card">
-                  <span>Sap het</span>
+                  <span>Sắp hết</span>
                   <strong>{data.stock?.lowStockCount || 0}</strong>
-                  <small>{"Mat hang ton <= 10"}</small>
+                  <small>{"Mặt hàng ton <= 10"}</small>
                 </div>
               </div>
             </Card>
@@ -459,3 +459,5 @@ export default function RevenuePage({ profile, onLoad }) {
     </div>
   );
 }
+
+

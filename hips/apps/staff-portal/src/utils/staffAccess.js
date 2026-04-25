@@ -3,10 +3,10 @@ export function normalizeStaffType(value) {
 }
 
 const LABEL_BY_TYPE = {
-  DOCTOR: "Bac sy",
-  NURSE: "Dieu duong tiep don",
-  CASHIER: "Thu ngan",
-  PHARMACIST: "Duoc sy",
+  DOCTOR: "Bác sĩ",
+  NURSE: "Điều dưỡng tiếp đón",
+  CASHIER: "Thu ngân",
+  PHARMACIST: "Dược sĩ",
 };
 
 export function getStaffCapabilities(profile) {
@@ -42,32 +42,32 @@ export function getStaffCapabilities(profile) {
 
 export function getVisibleNavItems(profile) {
   const caps = getStaffCapabilities(profile);
-  const items = [{ to: "/", label: "Tong quan" }];
+  const items = [{ to: "/", label: "Tổng quan" }];
 
   if (caps.canViewAssignedAppointments) {
-    items.push({ to: "/schedules", label: "Lich lam viec" });
-    items.push({ to: "/appointments", label: caps.isNurse ? "Tiep don" : "Kham benh" });
+    items.push({ to: "/schedules", label: "Lịch làm việc" });
+    items.push({ to: "/appointments", label: caps.isNurse ? "Tiếp đón" : "Khám bệnh" });
   }
 
   if (caps.canTakeIntake || caps.canEditDiagnosis) {
-    items.push({ to: "/records", label: caps.isNurse ? "Tien kham" : "Benh an" });
+    items.push({ to: "/records", label: caps.isNurse ? "Tiền khám" : "Bệnh án" });
   }
 
   if (caps.canManageLabs) {
-    items.push({ to: "/labs", label: "Xet nghiem" });
+    items.push({ to: "/labs", label: "Xét nghiệm" });
   }
 
   if (caps.canAccessPrescriptions) {
-    items.push({ to: "/prescriptions", label: "Don thuoc" });
+    items.push({ to: "/prescriptions", label: "Đơn thuốc" });
   }
 
   if (caps.canManageDrugInventory) {
-    items.push({ to: "/inventory", label: "Kho thuoc" });
+    items.push({ to: "/inventory", label: "Kho thuốc" });
     items.push({ to: "/revenue", label: "Doanh thu" });
   }
 
   if (caps.canManagePayments) {
-    items.push({ to: "/payments", label: "Thu ngan" });
+    items.push({ to: "/payments", label: "Thu ngân" });
   }
 
   return items;
