@@ -1,0 +1,157 @@
+[{
+  "_id": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cd487e9ec7520c9a2aebb9"
+  },
+  "patientCode": "PT01042026002",
+  "fullName": "Đỗ Tiến",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2005-01-29T00:00:00.000Z"
+  },
+  "phone": "0971129099",
+  "email": "tiendo097@gmail.com",
+  "address": "35 Lê Văn Thiêm, Thanh Xuân Hà Nội",
+  "identityNo": "038207007224",
+  "identityDocument": "CCCD",
+  "healthInsurance": {
+    "insuranceObject": "Sinh Viên",
+    "cardNumber": "1234567890",
+    "initialRegistrationPlace": "Thanh Hóa",
+    "benefitLevel": "5 năm",
+    "referralPaper": "Không có"
+  },
+  "emergencyContact": {
+    "name": "Lê Thị My",
+    "phone": "0314235118",
+    "relation": "Chị Em"
+  },
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-01T16:31:59.059Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T16:03:48.469Z"
+  },
+  "__v": 0,
+  "currentResidence": {
+    "provinceCode": "",
+    "provinceName": "",
+    "wardCode": "",
+    "wardName": "",
+    "houseNumber": "",
+    "fullText": ""
+  }
+},
+{
+  "_id": {
+    "$oid": "69da411674964d18f367294e"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69da411674964d18f367294c"
+  },
+  "patientCode": "PT11042026001",
+  "fullName": "Đỗ Tiến",
+  "gender": "",
+  "dob": null,
+  "phone": "0971129088",
+  "email": "tiendo09711111@gmail.com",
+  "address": "35 Lê Văn Thiêm, Thanh Xuân, Hà Nội",
+  "identityNo": "032000000",
+  "identityDocument": "Căn cước công dân",
+  "healthInsurance": {
+    "insuranceObject": "",
+    "cardNumber": "656565666",
+    "initialRegistrationPlace": "Phường Thanh Xuân, Thành phố Hà Nội",
+    "benefitLevel": "",
+    "referralPaper": ""
+  },
+  "emergencyContact": {
+    "name": "",
+    "phone": "",
+    "relation": ""
+  },
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-11T12:39:50.093Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-11T12:39:50.093Z"
+  },
+  "__v": 0,
+  "currentResidence": {
+    "provinceCode": "",
+    "provinceName": "",
+    "wardCode": "",
+    "wardName": "",
+    "houseNumber": "",
+    "fullText": ""
+  }
+},
+{
+  "_id": {
+    "$oid": "69e2413bb1c3bfbb16c6a07b"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69e2413bb1c3bfbb16c6a079"
+  },
+  "patientCode": "PT17042026001",
+  "fullName": "đinh công vinh",
+  "gender": "NAM",
+  "dob": {
+    "$date": "2005-02-23T00:00:00.000Z"
+  },
+  "phone": "0364517929",
+  "email": "adsfa@gmail.com",
+  "address": "ads",
+  "currentResidence": {
+    "provinceCode": "01",
+    "provinceName": "Thành phố Hà Nội",
+    "wardCode": "09556",
+    "wardName": "Phường Hà Đông",
+    "houseNumber": "adsafsdf",
+    "fullText": "adsafsdf, Phường Hà Đông, Thành phố Hà Nội"
+  },
+  "identityNo": "037205002200",
+  "identityDocument": "Căn cước công dân",
+  "healthInsurance": {
+    "insuranceObject": "",
+    "cardNumber": "01023498",
+    "initialRegistrationPlace": "",
+    "benefitLevel": "",
+    "referralPaper": ""
+  },
+  "emergencyContact": {
+    "name": "",
+    "phone": "",
+    "relation": ""
+  },
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-17T14:18:35.924Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T14:18:35.924Z"
+  },
+  "__v": 0
+}]

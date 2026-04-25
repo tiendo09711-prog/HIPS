@@ -1,0 +1,36 @@
+[{
+  "_id": {
+    "$oid": "69cdf9f287b271e4478d48c3"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "BK25555",
+  "drugName": "2567",
+  "unit": "okeeek",
+  "quantityOnHand": -7,
+  "updatedByStaffId": null,
+  "updatedAt": {
+    "$date": "2026-04-02T05:09:06.741Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e49679bc491e5099f91b14"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "BK009",
+  "drugName": "Tiffi",
+  "unit": "11",
+  "quantityOnHand": -11,
+  "updatedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T08:46:49.377Z"
+  },
+  "__v": 0
+}]

@@ -1,0 +1,501 @@
+[{
+  "_id": {
+    "$oid": "69ccb9e8df6abcca09167816"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129058",
+  "purpose": "PUBLIC_BOOKING",
+  "code": "497180",
+  "status": "VERIFIED",
+  "expiresAt": {
+    "$date": "2026-04-01T06:28:36.192Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-01T06:23:55.391Z"
+  },
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-01T06:23:36.207Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cd48449ec7520c9a2aebb1"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129099",
+  "purpose": "PUBLIC_BOOKING",
+  "code": "421498",
+  "status": "CONSUMED",
+  "expiresAt": {
+    "$date": "2026-04-01T16:36:00.414Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-01T16:31:06.466Z"
+  },
+  "consumedAt": {
+    "$date": "2026-04-01T16:32:06.529Z"
+  },
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-01T16:31:00.417Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dba6f2dac6a3283ff3b232"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0976594856",
+  "purpose": "PUBLIC_BOOKING",
+  "code": "423971",
+  "status": "VERIFIED",
+  "expiresAt": {
+    "$date": "2026-04-12T14:11:42.956Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-12T14:06:56.485Z"
+  },
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-12T14:06:42.957Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc8fcba0b21cd9f08c1f17"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "1234567890",
+  "purpose": "PATIENT_REGISTER",
+  "code": "490747",
+  "status": "VERIFIED",
+  "expiresAt": {
+    "$date": "2026-04-13T06:45:11.364Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-13T06:40:26.493Z"
+  },
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T06:40:11.374Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc91f943b6cfb1ba0bd7df"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "980714",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T06:54:29.845Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T06:49:29.861Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc9434acd26a008c655c5e"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "877087",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:04:00.066Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 1,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T06:59:00.087Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc9443acd26a008c655c67"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "234656",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:04:15.555Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 1,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T06:59:15.559Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98beacd26a008c655c72"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "740822",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:22.236Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:22.245Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c1acd26a008c655c79"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "985498",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:25.062Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:25.066Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c2acd26a008c655c80"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "382987",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:26.845Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:26.845Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c3acd26a008c655c87"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "999545",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:27.612Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:27.613Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c4acd26a008c655c90"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "936047",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:28.033Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:28.034Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c4acd26a008c655c97"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "762036",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:28.254Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:28.254Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c4acd26a008c655c9d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "884205",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:28.591Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:28.592Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c4acd26a008c655ca3"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "787974",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:28.791Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:28.791Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c6acd26a008c655caa"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "552722",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:30.004Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:30.004Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98c7acd26a008c655cb1"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "444145",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:31.159Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:31.160Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98ccacd26a008c655cb8"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "781811",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:36.790Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:36.791Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc98cdacd26a008c655cbf"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "179128",
+  "status": "EXPIRED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:23:37.384Z"
+  },
+  "verifiedAt": null,
+  "consumedAt": null,
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:18:37.384Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc9989acd26a008c655cc6"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0971129000",
+  "purpose": "PATIENT_REGISTER",
+  "code": "127223",
+  "status": "CONSUMED",
+  "expiresAt": {
+    "$date": "2026-04-13T07:26:45.920Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-13T07:22:08.358Z"
+  },
+  "consumedAt": {
+    "$date": "2026-04-13T07:22:08.716Z"
+  },
+  "attempts": 2,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-13T07:21:45.924Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e2412db1c3bfbb16c6a06f"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "phone": "0364517929",
+  "purpose": "PATIENT_REGISTER",
+  "code": "648033",
+  "status": "CONSUMED",
+  "expiresAt": {
+    "$date": "2026-04-17T14:23:21.283Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-17T14:18:35.245Z"
+  },
+  "consumedAt": {
+    "$date": "2026-04-17T14:18:35.616Z"
+  },
+  "attempts": 0,
+  "meta": null,
+  "requestedAt": {
+    "$date": "2026-04-17T14:18:21.288Z"
+  },
+  "__v": 0
+}]

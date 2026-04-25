@@ -1,7 +1,127 @@
-node_modules
+# =========================
+# Node / Frontend
+# =========================
+node_modules/
+**/node_modules/
+
+dist/
+**/dist/
+
+build/
+**/build/
+
+.vite/
+**/.vite/
+
+.next/
+**/.next/
+
+.cache/
+**/.cache/
+
+coverage/
+**/coverage/
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# =========================
+# Environment files
+# =========================
 .env
-dist
-build
-coverage
-.vscode
+.env.*
+!.env.example
+!.env.*.example
+
+
+# =========================
+# Python / RAG local
+# =========================
+.venv/
+**/.venv/
+
+venv/
+**/venv/
+
+env/
+**/env/
+
+__pycache__/
+**/__pycache__/
+
+*.pyc
+*.pyo
+*.pyd
+
+.pytest_cache/
+**/.pytest_cache/
+
+.mypy_cache/
+**/.mypy_cache/
+
+.ruff_cache/
+**/.ruff_cache/
+
+
+# =========================
+# Temp / cache / download files
+# =========================
+.tmp/
+**/.tmp/
+
+tmp/
+**/tmp/
+
+temp/
+**/temp/
+
+pip-wheel-metadata/
+**/pip-wheel-metadata/
+
+pip-unpack-*/
+**/pip-unpack-*/
+
+pip-build-*/
+**/pip-build-*/
+
+*.whl
+
+
+# =========================
+# Local model / vector database / generated data
+# =========================
+models/
+**/models/
+
+model_cache/
+**/model_cache/
+
+vector_store/
+**/vector_store/
+
+chroma/
+**/chroma/
+
+chroma_db/
+**/chroma_db/
+
+faiss_index/
+**/faiss_index/
+
+*.bin
+*.onnx
+*.safetensors
+*.pt
+*.pth
+
+
+# =========================
+# OS files
+# =========================
 .DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,2185 @@
+[{
+  "_id": {
+    "$oid": "69cccc31df6abcca09167bbd"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cca7a2604572a3478d9c7b"
+  },
+  "appointmentId": {
+    "$oid": "69cccc31df6abcca09167bb6"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xac nhan dat lich",
+  "message": "Lich hen da duoc tiep nhan cho 2026-04-01 17:00-18:00. ma BKMNFQM3ALU8T4S",
+  "eventKey": "appointment-booked:69cccc31df6abcca09167bb6",
+  "scheduledFor": {
+    "$date": "2026-04-01T07:41:37.910Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:41:37.964Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:41:37.964Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129058",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:41:37.964Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:41:37.964Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo09711@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:41:37.964Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:41:37.964Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNFQM3ALU8T4S",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-01T07:41:37.964Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:41:37.964Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:41:37.964Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cccc32df6abcca09167bc0"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cca7a2604572a3478d9c7b"
+  },
+  "appointmentId": {
+    "$oid": "69cccc31df6abcca09167bb6"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-01 17:00-18:00. ma BKMNFQM3ALU8T4S",
+  "eventKey": "appointment-reminder:69cccc31df6abcca09167bb6:2026-04-01:17:00:18:00",
+  "scheduledFor": {
+    "$date": "2026-03-31T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:41:38.078Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:41:38.078Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129058",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:41:38.078Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:41:38.078Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo09711@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:41:38.078Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:41:38.078Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNFQM3ALU8T4S",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-01T07:41:38.078Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:41:38.078Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:41:38.078Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cccd36df6abcca09167c06"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cccd35df6abcca09167bfa"
+  },
+  "appointmentId": {
+    "$oid": "69cccd36df6abcca09167bff"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xac nhan dat lich",
+  "message": "Lich hen da duoc tiep nhan cho 2026-04-01 17:00-18:00. ma BKMNFQROJ8SFH7H",
+  "eventKey": "appointment-booked:69cccd36df6abcca09167bff",
+  "scheduledFor": {
+    "$date": "2026-04-01T07:45:58.271Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:45:58.324Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:45:58.324Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "09711290958",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:45:58.324Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:45:58.324Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo09711@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:45:58.324Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:45:58.324Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNFQROJ8SFH7H",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-01T07:45:58.324Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:45:58.324Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:45:58.324Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cccd36df6abcca09167c09"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cccd35df6abcca09167bfa"
+  },
+  "appointmentId": {
+    "$oid": "69cccd36df6abcca09167bff"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-01 17:00-18:00. ma BKMNFQROJ8SFH7H",
+  "eventKey": "appointment-reminder:69cccd36df6abcca09167bff:2026-04-01:17:00:18:00",
+  "scheduledFor": {
+    "$date": "2026-03-31T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:45:58.432Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:45:58.432Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "09711290958",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:45:58.432Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:45:58.432Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo09711@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:45:58.432Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:45:58.432Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNFQROJ8SFH7H",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-01T07:45:58.432Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:45:58.432Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:45:58.432Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ccd028df6abcca09167d17"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cca7a2604572a3478d9c7b"
+  },
+  "appointmentId": {
+    "$oid": "69ccd027df6abcca09167d10"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xac nhan dat lich",
+  "message": "Lich hen da duoc tiep nhan cho 2026-04-01 17:00-18:00. ma BKMNFR7TROOD4UL",
+  "eventKey": "appointment-booked:69ccd027df6abcca09167d10",
+  "scheduledFor": {
+    "$date": "2026-04-01T07:58:32.006Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:58:32.064Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:58:32.064Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129058",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:58:32.064Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:58:32.064Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo09711@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:58:32.064Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:58:32.064Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNFR7TROOD4UL",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-01T07:58:32.064Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:58:32.064Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:58:32.064Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ccd028df6abcca09167d1a"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cca7a2604572a3478d9c7b"
+  },
+  "appointmentId": {
+    "$oid": "69ccd027df6abcca09167d10"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-01 17:00-18:00. ma BKMNFR7TROOD4UL",
+  "eventKey": "appointment-reminder:69ccd027df6abcca09167d10:2026-04-01:17:00:18:00",
+  "scheduledFor": {
+    "$date": "2026-03-31T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:58:32.193Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:58:32.193Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129058",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:58:32.193Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:58:32.193Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo09711@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T07:58:32.193Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T07:58:32.193Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNFR7TROOD4UL",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-01T07:58:32.193Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:58:32.192Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:58:32.193Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cd48879ec7520c9a2aebcb"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cd48869ec7520c9a2aebc4"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xac nhan dat lich",
+  "message": "Lich hen da duoc tiep nhan cho 2026-04-01 17:00-18:00. ma BKMNG9KB3ISQLLN",
+  "eventKey": "appointment-booked:69cd48869ec7520c9a2aebc4",
+  "scheduledFor": {
+    "$date": "2026-04-01T16:32:07.023Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T16:32:07.076Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T16:32:07.076Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T16:32:07.076Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T16:32:07.076Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T16:32:07.076Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T16:32:07.076Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNG9KB3ISQLLN",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-01T16:34:18.290Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-01T16:32:07.076Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T16:32:07.076Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T16:34:18.290Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cd48879ec7520c9a2aebce"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cd48869ec7520c9a2aebc4"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-01 17:00-18:00. ma BKMNG9KB3ISQLLN",
+  "eventKey": "appointment-reminder:69cd48869ec7520c9a2aebc4:2026-04-01:17:00:18:00",
+  "scheduledFor": {
+    "$date": "2026-03-31T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T16:32:07.209Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T16:32:07.209Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T16:32:07.209Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T16:32:07.209Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T16:32:07.209Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T16:32:07.209Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNG9KB3ISQLLN",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-01T16:34:15.625Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-01T16:32:07.209Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T16:32:07.209Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T16:34:15.626Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cd50d39f38a9d30246c3d7"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cd48869ec7520c9a2aebc4"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_CANCELLED",
+  "title": "Lich hen da bi huy",
+  "message": "Lich hen ma BKMNG9KB3ISQLLN da bi huy. Nguoi thuc hien: Benh nhan. Khung hen: 2026-04-01 17:00-18:00. ma BKMNG9KB3ISQLLN",
+  "eventKey": "appointment-cancelled:69cd48869ec7520c9a2aebc4",
+  "scheduledFor": {
+    "$date": "2026-04-01T17:07:31.272Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T17:07:31.336Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T17:07:31.336Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T17:07:31.336Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T17:07:31.336Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-01T17:07:31.336Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-01T17:07:31.336Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNG9KB3ISQLLN",
+    "scheduleDate": "2026-04-01",
+    "slot": {
+      "startTime": "17:00",
+      "endTime": "18:00"
+    },
+    "actorLabel": "Benh nhan"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-01T17:07:50.170Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-01T17:07:31.336Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T17:07:31.336Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T17:07:50.170Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb9a72c05ecad542a40ee"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb7c02c05ecad542a409a"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_CANCELLED",
+  "title": "Lich hen da bi huy",
+  "message": "Lich hen ma BKMNGQILSRAVJLC da bi huy. Nguoi thuc hien: Benh nhan. Khung hen: 2026-04-02 08:00-09:00. ma BKMNGQILSRAVJLC",
+  "eventKey": "appointment-cancelled:69cdb7c02c05ecad542a409a",
+  "scheduledFor": {
+    "$date": "2026-04-02T00:34:46.956Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:34:47.011Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:34:47.011Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:34:47.011Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:34:47.011Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:34:47.011Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:34:47.011Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNGQILSRAVJLC",
+    "scheduleDate": "2026-04-02",
+    "slot": {
+      "startTime": "08:00",
+      "endTime": "09:00"
+    },
+    "actorLabel": "Benh nhan"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-02T00:35:58.257Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T00:34:47.011Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T00:34:47.010Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T00:35:58.257Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb9c22c05ecad542a4150"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xac nhan dat lich",
+  "message": "Lich hen da duoc tiep nhan cho 2026-04-02 08:00-09:00. ma BKMNGQTLPAMBPZF",
+  "eventKey": "appointment-booked:69cdb9c12c05ecad542a4149",
+  "scheduledFor": {
+    "$date": "2026-04-02T00:35:14.120Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:35:14.179Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:35:14.179Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:35:14.179Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:35:14.179Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:35:14.179Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:35:14.179Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNGQTLPAMBPZF",
+    "scheduleDate": "2026-04-02",
+    "slot": {
+      "startTime": "08:00",
+      "endTime": "09:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T00:35:14.179Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T00:35:14.179Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb9c22c05ecad542a4153"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-02 08:00-09:00. ma BKMNGQTLPAMBPZF",
+  "eventKey": "appointment-reminder:69cdb9c12c05ecad542a4149:2026-04-02:08:00:09:00",
+  "scheduledFor": {
+    "$date": "2026-04-01T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:35:14.298Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:35:14.298Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:35:14.298Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:35:14.298Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T00:35:14.298Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T00:35:14.298Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNGQTLPAMBPZF",
+    "scheduleDate": "2026-04-02",
+    "slot": {
+      "startTime": "08:00",
+      "endTime": "09:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T00:35:14.298Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T00:35:14.298Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdcd2a8f4a8002603891fb"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_CHANGED",
+  "title": "Lich hen da thay doi",
+  "message": "Lich cu: 2026-04-02 09:00-10:00. Lich moi: 2026-04-02 09:00-10:00. Ma dat lich: BKMNGQTLPAMBPZF.",
+  "eventKey": "appointment-changed:69cdb9c12c05ecad542a4149:2026-04-02:09:00:10:00",
+  "scheduledFor": {
+    "$date": "2026-04-02T01:58:01.938Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T01:58:02.026Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T01:58:02.026Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T01:58:02.026Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T01:58:02.026Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T01:58:02.026Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T01:58:02.026Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNGQTLPAMBPZF",
+    "previousDate": "2026-04-02",
+    "nextDate": "2026-04-02",
+    "slot": {
+      "startTime": "09:00",
+      "endTime": "10:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T01:58:02.026Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T01:58:02.026Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdcd2a8f4a8002603891fe"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-02 09:00-10:00. Test | BS Đỗ Tiến | ma BKMNGQTLPAMBPZF",
+  "eventKey": "appointment-reminder:69cdb9c12c05ecad542a4149:2026-04-02:09:00:10:00",
+  "scheduledFor": {
+    "$date": "2026-04-01T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T01:58:02.182Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T01:58:02.182Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T01:58:02.182Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T01:58:02.182Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T01:58:02.182Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T01:58:02.182Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BKMNGQTLPAMBPZF",
+    "scheduleDate": "2026-04-02",
+    "slot": {
+      "startTime": "09:00",
+      "endTime": "10:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-02T01:59:19.072Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T01:58:02.182Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T01:58:02.182Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T01:59:19.072Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdf68f851f9987d6b4fdfb"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "labResultId": {
+    "$oid": "69cde100e44513cda54d7bb5"
+  },
+  "prescriptionId": null,
+  "type": "LAB_RESULT_READY",
+  "title": "Ket qua xet nghiem da san sang",
+  "message": "Phieu xet nghiem: BK001. Lich lien quan: 2026-04-02 09:00-10:00.",
+  "eventKey": "lab-ready:69cde100e44513cda54d7bb5",
+  "scheduledFor": {
+    "$date": "2026-04-02T04:54:39.292Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T04:54:39.344Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T04:54:39.344Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T04:54:39.344Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T04:54:39.344Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T04:54:39.344Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T04:54:39.344Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "appointmentId": {
+      "$oid": "69cdb9c12c05ecad542a4149"
+    },
+    "resultAt": {
+      "$date": "2026-04-02T04:54:39.036Z"
+    },
+    "status": "FINAL"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T04:54:39.344Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T04:54:39.344Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-05T09:53:01.209Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdf9f387b271e4478d48cc"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "labResultId": null,
+  "prescriptionId": {
+    "$oid": "69cdf711851f9987d6b4fea9"
+  },
+  "type": "PRESCRIPTION_READY",
+  "title": "Don thuoc da san sang",
+  "message": "Don thuoc da duoc cap phat cho benh nhan Tiến đẹp trai. Lich lien quan: 2026-04-02 09:00-10:00. Huong dan: Ngày uống 2 lần, sử dụng đều đặn.",
+  "eventKey": "prescription-ready:69cdf711851f9987d6b4fea9",
+  "scheduledFor": {
+    "$date": "2026-04-02T05:09:07.146Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T05:09:07.202Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T05:09:07.202Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T05:09:07.202Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T05:09:07.202Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-02T05:09:07.202Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-02T05:09:07.202Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "appointmentId": {
+      "$oid": "69cdb9c12c05ecad542a4149"
+    },
+    "dispensedAt": {
+      "$date": "2026-04-02T05:09:06.741Z"
+    },
+    "dispensingStatus": "DISPENSED"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-05T09:52:39.214Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-02T05:09:07.202Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T05:09:07.202Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-05T09:52:39.214Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69d70dbdb0839eef769cf219"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69d70dbcb0839eef769cf212"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xac nhan dat lich",
+  "message": "Lich hen da duoc tiep nhan cho 2026-04-09 10:00-12:30. ma BK090420260001",
+  "eventKey": "appointment-booked:69d70dbcb0839eef769cf212",
+  "scheduledFor": {
+    "$date": "2026-04-09T02:23:57.243Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-09T02:23:57.304Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-09T02:23:57.304Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-09T02:23:57.304Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-09T02:23:57.304Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-09T02:23:57.304Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-09T02:23:57.304Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK090420260001",
+    "scheduleDate": "2026-04-09",
+    "slot": {
+      "startTime": "10:00",
+      "endTime": "12:30"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-09T02:23:57.304Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-09T02:23:57.303Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69d70dbdb0839eef769cf21c"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69d70dbcb0839eef769cf212"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhac lich kham",
+  "message": "Ban co lich hen vao 2026-04-09 10:00-12:30. ma BK090420260001",
+  "eventKey": "appointment-reminder:69d70dbcb0839eef769cf212:2026-04-09:10:00:12:30",
+  "scheduledFor": {
+    "$date": "2026-04-08T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-09T02:23:57.459Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-09T02:23:57.459Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-09T02:23:57.459Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-09T02:23:57.459Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-09T02:23:57.459Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-09T02:23:57.459Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK090420260001",
+    "scheduleDate": "2026-04-09",
+    "slot": {
+      "startTime": "10:00",
+      "endTime": "12:30"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-09T02:23:57.459Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-09T02:23:57.459Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e331634952391aecb480c0"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e331624952391aecb480b9"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xác nhận đặt lịch",
+  "message": "Lịch hẹn đã được tiếp nhận cho 2026-04-18 14:30-15:30. mã BK180420260001",
+  "eventKey": "appointment-booked:69e331624952391aecb480b9",
+  "scheduledFor": {
+    "$date": "2026-04-18T07:23:15.058Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-18T07:23:15.125Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-18T07:23:15.125Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-18T07:23:15.125Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-18T07:23:15.125Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-18T07:23:15.125Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-18T07:23:15.125Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK180420260001",
+    "scheduleDate": "2026-04-18",
+    "slot": {
+      "startTime": "14:30",
+      "endTime": "15:30"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-18T07:23:15.125Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-18T07:23:15.124Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e331634952391aecb480c3"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e331624952391aecb480b9"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhắc lịch khám",
+  "message": "Bạn có lịch hẹn vào 2026-04-18 14:30-15:30. mã BK180420260001",
+  "eventKey": "appointment-reminder:69e331624952391aecb480b9:2026-04-18:14:30:15:30",
+  "scheduledFor": {
+    "$date": "2026-04-17T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-18T07:23:15.262Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-18T07:23:15.262Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-18T07:23:15.262Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-18T07:23:15.262Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-18T07:23:15.262Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-18T07:23:15.262Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK180420260001",
+    "scheduleDate": "2026-04-18",
+    "slot": {
+      "startTime": "14:30",
+      "endTime": "15:30"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-18T07:23:15.262Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-18T07:23:15.262Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:55.784Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e43a32857172df4f18df25"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69d70dbcb0839eef769cf212"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_CANCELLED",
+  "title": "Lịch hẹn đã bị hủy",
+  "message": "Lịch hẹn mã BK090420260001 đã bị hủy. Người thực hiện: Lý Thị Quân. Khung hẹn: 2026-04-09 10:00-12:30. Test | BS Lý Thị Quân | mã BK090420260001",
+  "eventKey": "appointment-cancelled:69d70dbcb0839eef769cf212",
+  "scheduledFor": {
+    "$date": "2026-04-19T02:13:06.400Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T02:13:06.457Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T02:13:06.457Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T02:13:06.457Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T02:13:06.457Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T02:13:06.457Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T02:13:06.457Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK090420260001",
+    "scheduleDate": "2026-04-09",
+    "slot": {
+      "startTime": "10:00",
+      "endTime": "12:30"
+    },
+    "actorLabel": "Lý Thị Quân"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T02:13:43.199Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-19T02:13:06.457Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T02:13:06.457Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:43.199Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e44bc21994304340ea356d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xác nhận đặt lịch",
+  "message": "Lịch hẹn đã được tiếp nhận cho 2026-04-19 12:00-13:00. mã BK190420260001",
+  "eventKey": "appointment-booked:69e44bc11994304340ea3566",
+  "scheduledFor": {
+    "$date": "2026-04-19T03:28:01.999Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:28:02.051Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:28:02.051Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:28:02.051Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:28:02.051Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:28:02.051Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:28:02.051Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK190420260001",
+    "scheduleDate": "2026-04-19",
+    "slot": {
+      "startTime": "12:00",
+      "endTime": "13:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-19T03:28:02.051Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T03:28:02.051Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T03:28:02.051Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e44bc21994304340ea3570"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhắc lịch khám",
+  "message": "Bạn có lịch hẹn vào 2026-04-19 12:00-13:00. mã BK190420260001",
+  "eventKey": "appointment-reminder:69e44bc11994304340ea3566:2026-04-19:12:00:13:00",
+  "scheduledFor": {
+    "$date": "2026-04-18T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:28:02.180Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:28:02.180Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:28:02.180Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:28:02.180Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:28:02.180Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:28:02.180Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK190420260001",
+    "scheduleDate": "2026-04-19",
+    "slot": {
+      "startTime": "12:00",
+      "endTime": "13:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T03:28:33.666Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-19T03:28:02.180Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T03:28:02.180Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T03:28:33.666Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e44e0c1994304340ea35fd"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e331624952391aecb480b9"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_CANCELLED",
+  "title": "Lịch hẹn đã bị hủy",
+  "message": "Lịch hẹn mã BK180420260001 đã bị hủy. Người thực hiện: Tiến Test. Khung hẹn: 2026-04-18 14:30-15:30. Khoa Nội tổng quát | BS Tiến Test | mã BK180420260001",
+  "eventKey": "appointment-cancelled:69e331624952391aecb480b9",
+  "scheduledFor": {
+    "$date": "2026-04-19T03:37:48.571Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:37:48.627Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:37:48.627Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:37:48.627Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:37:48.627Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T03:37:48.627Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T03:37:48.627Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK180420260001",
+    "scheduleDate": "2026-04-18",
+    "slot": {
+      "startTime": "14:30",
+      "endTime": "15:30"
+    },
+    "actorLabel": "Tiến Test"
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-19T03:37:48.627Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T03:37:48.627Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T03:37:48.627Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e4967abc491e5099f91b1d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "labResultId": null,
+  "prescriptionId": {
+    "$oid": "69e453341994304340ea3876"
+  },
+  "type": "PRESCRIPTION_READY",
+  "title": "Đơn thuốc đã sẵn sàng",
+  "message": "Đơn thuốc đã được cấp phát cho bệnh nhân Đỗ Tiến. Lịch liên quan: 2026-04-19 12:00-13:00. Hướng dẫn: Ngày 3 lần.",
+  "eventKey": "prescription-ready:69e453341994304340ea3876",
+  "scheduledFor": {
+    "$date": "2026-04-19T08:46:50.240Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T08:46:50.298Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T08:46:50.298Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T08:46:50.298Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T08:46:50.298Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T08:46:50.298Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T08:46:50.298Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "appointmentId": {
+      "$oid": "69e44bc11994304340ea3566"
+    },
+    "dispensedAt": {
+      "$date": "2026-04-19T08:46:49.377Z"
+    },
+    "dispensingStatus": "DISPENSED"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T09:00:30.522Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-19T08:46:50.298Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T08:46:50.298Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T09:00:30.522Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e496afbc491e5099f91b5d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "labResultId": {
+    "$oid": "69e4529d1994304340ea3762"
+  },
+  "prescriptionId": null,
+  "type": "LAB_RESULT_READY",
+  "title": "Kết quả xét nghiệm đã sẵn sàng",
+  "message": "Phiếu xét nghiệm: BK009. Lịch liên quan: 2026-04-19 12:00-13:00.",
+  "eventKey": "lab-ready:69e4529d1994304340ea3762",
+  "scheduledFor": {
+    "$date": "2026-04-19T08:47:43.773Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T08:47:43.829Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T08:47:43.829Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T08:47:43.829Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T08:47:43.829Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-19T08:47:43.829Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-19T08:47:43.829Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "appointmentId": {
+      "$oid": "69e44bc11994304340ea3566"
+    },
+    "resultAt": {
+      "$date": "2026-04-19T08:47:43.449Z"
+    },
+    "status": "FINAL"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-19T09:00:19.562Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-19T08:47:43.829Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T08:47:43.829Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T09:00:19.563Z"
+  },
+  "__v": 0
+}]
