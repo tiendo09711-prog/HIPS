@@ -1,0 +1,80 @@
+[{
+  "_id": {
+    "$oid": "69cde0c7dcce6c472b9323c2"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69cdddef4b9ee58285785c06"
+  },
+  "__v": 0,
+  "attachments": [],
+  "chiefComplaint": "Đau đầu quá nửa",
+  "clinicalNotes": "Bệnh nhân đau đầu cần khám bệnh thêm",
+  "createdBy": {
+    "$oid": "65f000000000000000000102"
+  },
+  "diagnosis": {
+    "code": "",
+    "name": "Đau đầu"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "revision": 1,
+  "updatedAt": {
+    "$date": "2026-04-02T03:21:43.333Z"
+  },
+  "updatedBy": {
+    "$oid": "65f000000000000000000102"
+  },
+  "vitalSigns": {
+    "bp": "70",
+    "pulse": 70,
+    "temp": 70,
+    "spo2": 70,
+    "weight": 70
+  },
+  "medicalRecordCode": "MR01042026002001"
+},
+{
+  "_id": {
+    "$oid": "69e4526bb9139638c92bbd1c"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69e44e3f1994304340ea3662"
+  },
+  "__v": 0,
+  "attachments": [],
+  "chiefComplaint": "Bệnh nhân bị đau bụng",
+  "clinicalNotes": "Bệnh nhân đau bụng cần khám thêm",
+  "createdBy": {
+    "$oid": "65f000000000000000000102"
+  },
+  "diagnosis": {
+    "code": "123456",
+    "name": "BK009"
+  },
+  "medicalRecordCode": "MR01042026002002",
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "revision": 1,
+  "updatedAt": {
+    "$date": "2026-04-19T03:56:26.199Z"
+  },
+  "updatedBy": {
+    "$oid": "65f000000000000000000102"
+  },
+  "vitalSigns": {
+    "bp": "70",
+    "pulse": 50,
+    "temp": 37,
+    "spo2": 111,
+    "weight": 60
+  }
+}]

@@ -1,0 +1,64 @@
+[{
+  "_id": {
+    "$oid": "69cdddef4b9ee58285785c06"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "staffId": {
+    "$oid": "69cddd4b4b9ee58285785b21"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "encounterAt": {
+    "$date": "2026-04-02T03:09:35.741Z"
+  },
+  "status": "FINISHED",
+  "notes": "",
+  "createdAt": {
+    "$date": "2026-04-02T03:09:35.743Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T05:26:49.196Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e44e3f1994304340ea3662"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "staffId": {
+    "$oid": "69cddd4b4b9ee58285785b21"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "encounterAt": {
+    "$date": "2026-04-19T03:38:39.352Z"
+  },
+  "status": "FINISHED",
+  "notes": "",
+  "createdAt": {
+    "$date": "2026-04-19T03:38:39.354Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T08:58:10.893Z"
+  },
+  "__v": 0
+}]

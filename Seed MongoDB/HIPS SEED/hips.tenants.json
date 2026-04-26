@@ -1,0 +1,13 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000001"
+  },
+  "code": "BV001",
+  "name": "Bệnh viện Đa khoa PTIT",
+  "address": "123 Nguyễn Trãi, Quận 1, TP.HCM",
+  "phone": "0971129058",
+  "isActive": true,
+  "createdAt": {
+    "$date": "2026-02-15T03:00:00.000Z"
+  }
+}]

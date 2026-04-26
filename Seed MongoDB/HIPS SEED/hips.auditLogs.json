@@ -1,0 +1,307 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000001102"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "actorUserId": {
+    "$oid": "65f000000000000000000102"
+  },
+  "action": "UPDATE_MEDICAL_RECORD",
+  "entity": "MEDICAL_RECORD",
+  "entityId": {
+    "$oid": "65f000000000000000000801"
+  },
+  "ip": "127.0.0.1",
+  "userAgent": "Compass Seed",
+  "createdAt": {
+    "$date": "2026-03-03T02:40:05.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "69cde0c7e44513cda54d7b9a"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "actorUserId": null,
+  "action": "MEDICAL_RECORD_CREATED",
+  "entity": "MEDICAL_RECORD",
+  "entityId": {
+    "$oid": "69cde0c7dcce6c472b9323c2"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "encounterId": {
+    "$oid": "69cdddef4b9ee58285785c06"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "ip": "::1",
+  "userAgent": "",
+  "actor": {
+    "userId": {
+      "$oid": "65f000000000000000000102"
+    },
+    "staffProfileId": {
+      "$oid": "65f000000000000000000301"
+    },
+    "fullName": "BS. Nguyễn Văn An",
+    "staffType": "DOCTOR",
+    "role": "STAFF",
+    "username": "doctor01",
+    "email": "doctor@hips.local"
+  },
+  "summary": "Khoi tao benh an lan 1 voi 9 truong du lieu.",
+  "revision": 1,
+  "changedFields": [
+    "chiefComplaint",
+    "diagnosis.code",
+    "diagnosis.name",
+    "clinicalNotes",
+    "vitalSigns.bp",
+    "vitalSigns.pulse",
+    "vitalSigns.temp",
+    "vitalSigns.spo2",
+    "vitalSigns.weight"
+  ],
+  "changes": [
+    {
+      "field": "chiefComplaint",
+      "label": "Ly do kham",
+      "before": "",
+      "after": "Đau đầu quá nửa"
+    },
+    {
+      "field": "diagnosis.code",
+      "label": "Ma chan doan",
+      "before": "",
+      "after": "BK001"
+    },
+    {
+      "field": "diagnosis.name",
+      "label": "Ten chan doan",
+      "before": "",
+      "after": "Đau đầu"
+    },
+    {
+      "field": "clinicalNotes",
+      "label": "Ghi chu lam sang",
+      "before": "",
+      "after": "Bệnh nhân đau đầu cần khám bệnh thêm"
+    },
+    {
+      "field": "vitalSigns.bp",
+      "label": "Huyet ap",
+      "before": "",
+      "after": "70"
+    },
+    {
+      "field": "vitalSigns.pulse",
+      "label": "Mach",
+      "before": null,
+      "after": 70
+    },
+    {
+      "field": "vitalSigns.temp",
+      "label": "Nhiet do",
+      "before": null,
+      "after": 70
+    },
+    {
+      "field": "vitalSigns.spo2",
+      "label": "SpO2",
+      "before": null,
+      "after": 70
+    },
+    {
+      "field": "vitalSigns.weight",
+      "label": "Can nang",
+      "before": null,
+      "after": 70
+    }
+  ],
+  "before": {
+    "chiefComplaint": "",
+    "diagnosis": {
+      "code": "",
+      "name": ""
+    },
+    "clinicalNotes": "",
+    "vitalSigns": {
+      "bp": "",
+      "pulse": null,
+      "temp": null,
+      "spo2": null,
+      "weight": null
+    },
+    "attachments": []
+  },
+  "after": {
+    "chiefComplaint": "Đau đầu quá nửa",
+    "diagnosis": {
+      "code": "BK001",
+      "name": "Đau đầu"
+    },
+    "clinicalNotes": "Bệnh nhân đau đầu cần khám bệnh thêm",
+    "vitalSigns": {
+      "bp": "70",
+      "pulse": 70,
+      "temp": 70,
+      "spo2": 70,
+      "weight": 70
+    },
+    "attachments": []
+  },
+  "createdAt": {
+    "$date": "2026-04-02T03:21:43.422Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e4526a1994304340ea3747"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "actorUserId": null,
+  "action": "MEDICAL_RECORD_CREATED",
+  "entity": "MEDICAL_RECORD",
+  "entityId": {
+    "$oid": "69e4526bb9139638c92bbd1c"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "encounterId": {
+    "$oid": "69e44e3f1994304340ea3662"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "ip": "::1",
+  "userAgent": "",
+  "actor": {
+    "userId": {
+      "$oid": "65f000000000000000000102"
+    },
+    "staffProfileId": {
+      "$oid": "65f000000000000000000301"
+    },
+    "fullName": "BS. Nguyễn Văn An",
+    "staffType": "DOCTOR",
+    "role": "STAFF",
+    "username": "doctor01",
+    "email": "doctor@hips.local"
+  },
+  "summary": "Khởi tạo bệnh án lần 1 với 9 trường dữ liệu.",
+  "revision": 1,
+  "changedFields": [
+    "chiefComplaint",
+    "diagnosis.code",
+    "diagnosis.name",
+    "clinicalNotes",
+    "vitalSigns.bp",
+    "vitalSigns.pulse",
+    "vitalSigns.temp",
+    "vitalSigns.spo2",
+    "vitalSigns.weight"
+  ],
+  "changes": [
+    {
+      "field": "chiefComplaint",
+      "label": "Lý do khám",
+      "before": "",
+      "after": "Bệnh nhân bị đau bụng"
+    },
+    {
+      "field": "diagnosis.code",
+      "label": "Mã chẩn đoán",
+      "before": "",
+      "after": "123456"
+    },
+    {
+      "field": "diagnosis.name",
+      "label": "Tên chẩn đoán",
+      "before": "",
+      "after": "BK009"
+    },
+    {
+      "field": "clinicalNotes",
+      "label": "Ghi chú lâm sàng",
+      "before": "",
+      "after": "Bệnh nhân đau bụng cần khám thêm"
+    },
+    {
+      "field": "vitalSigns.bp",
+      "label": "Huyết áp",
+      "before": "",
+      "after": "70"
+    },
+    {
+      "field": "vitalSigns.pulse",
+      "label": "Mạch",
+      "before": null,
+      "after": 50
+    },
+    {
+      "field": "vitalSigns.temp",
+      "label": "Nhiệt độ",
+      "before": null,
+      "after": 37
+    },
+    {
+      "field": "vitalSigns.spo2",
+      "label": "SpO2",
+      "before": null,
+      "after": 111
+    },
+    {
+      "field": "vitalSigns.weight",
+      "label": "Cân nặng",
+      "before": null,
+      "after": 60
+    }
+  ],
+  "before": {
+    "chiefComplaint": "",
+    "diagnosis": {
+      "code": "",
+      "name": ""
+    },
+    "clinicalNotes": "",
+    "vitalSigns": {
+      "bp": "",
+      "pulse": null,
+      "temp": null,
+      "spo2": null,
+      "weight": null
+    },
+    "attachments": []
+  },
+  "after": {
+    "chiefComplaint": "Bệnh nhân bị đau bụng",
+    "diagnosis": {
+      "code": "123456",
+      "name": "BK009"
+    },
+    "clinicalNotes": "Bệnh nhân đau bụng cần khám thêm",
+    "vitalSigns": {
+      "bp": "70",
+      "pulse": 50,
+      "temp": 37,
+      "spo2": 111,
+      "weight": 60
+    },
+    "attachments": []
+  },
+  "createdAt": {
+    "$date": "2026-04-19T03:56:26.363Z"
+  },
+  "__v": 0
+}]

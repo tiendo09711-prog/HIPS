@@ -1,0 +1,305 @@
+[{
+  "_id": {
+    "$oid": "69cde100e44513cda54d7bb5"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69cdddef4b9ee58285785c06"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "orderedByStaffId": null,
+  "collectedByStaffId": null,
+  "processingByStaffId": null,
+  "resultEnteredByStaffId": null,
+  "finalizedByStaffId": null,
+  "verifiedByStaffId": null,
+  "orderedAt": {
+    "$date": "2026-04-02T03:22:40.318Z"
+  },
+  "collectedAt": {
+    "$date": "2026-04-02T03:40:21.482Z"
+  },
+  "processingAt": {
+    "$date": "2026-04-02T03:40:49.523Z"
+  },
+  "resultEnteredAt": {
+    "$date": "2026-04-02T04:54:15.129Z"
+  },
+  "finalizedAt": {
+    "$date": "2026-04-02T04:54:39.036Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-02T04:54:52.065Z"
+  },
+  "status": "VERIFIED",
+  "testCatalog": null,
+  "testGroup": "BK001-A",
+  "orderName": "BK001",
+  "indication": "Nên tịnh dưỡng",
+  "clinicalNote": "Nên tịnh dưỡng",
+  "items": [
+    {
+      "testCode": "BK001",
+      "testName": "BK001",
+      "value": "29",
+      "unit": "29",
+      "refRange": "30",
+      "flag": "80"
+    }
+  ],
+  "note": "",
+  "summary": "",
+  "isAbnormal": true,
+  "resultAt": {
+    "$date": "2026-04-02T04:54:39.036Z"
+  },
+  "statusHistory": [
+    {
+      "fromStatus": null,
+      "toStatus": "ORDERED",
+      "action": "order",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-02T03:22:40.318Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "ORDERED",
+      "toStatus": "COLLECTED",
+      "action": "collect",
+      "actorStaffId": null,
+      "at": {
+        "$date": "2026-04-02T03:40:21.482Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "COLLECTED",
+      "toStatus": "PROCESSING",
+      "action": "start-processing",
+      "actorStaffId": null,
+      "at": {
+        "$date": "2026-04-02T03:40:49.523Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "PROCESSING",
+      "toStatus": "RESULT_ENTERED",
+      "action": "enter-results",
+      "actorStaffId": null,
+      "at": {
+        "$date": "2026-04-02T04:54:15.129Z"
+      },
+      "note": "Bệnh nhân thiếu máu đau đầu"
+    },
+    {
+      "fromStatus": "RESULT_ENTERED",
+      "toStatus": "FINAL",
+      "action": "finalize",
+      "actorStaffId": null,
+      "at": {
+        "$date": "2026-04-02T04:54:39.036Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "FINAL",
+      "toStatus": "VERIFIED",
+      "action": "verify",
+      "actorStaffId": null,
+      "at": {
+        "$date": "2026-04-02T04:54:52.065Z"
+      },
+      "note": ""
+    }
+  ],
+  "createdAt": {
+    "$date": "2026-04-02T03:22:40.324Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T14:08:54.647Z"
+  },
+  "__v": 5
+},
+{
+  "_id": {
+    "$oid": "69e4529d1994304340ea3762"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69e44e3f1994304340ea3662"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "orderedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "collectedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "processingByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "resultEnteredByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "finalizedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "verifiedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "orderedAt": {
+    "$date": "2026-04-19T03:57:17.183Z"
+  },
+  "collectedAt": {
+    "$date": "2026-04-19T03:57:29.259Z"
+  },
+  "processingAt": {
+    "$date": "2026-04-19T03:57:33.637Z"
+  },
+  "resultEnteredAt": {
+    "$date": "2026-04-19T03:58:50.450Z"
+  },
+  "finalizedAt": {
+    "$date": "2026-04-19T08:47:43.449Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-19T08:47:47.891Z"
+  },
+  "status": "VERIFIED",
+  "testCatalog": null,
+  "testGroup": "001",
+  "orderName": "BK009",
+  "indication": "Nên tịnh dưỡng dài ngày",
+  "clinicalNote": "OK",
+  "items": [
+    {
+      "testCode": "Bk001",
+      "testName": "001",
+      "value": "123",
+      "unit": "12",
+      "refRange": "67",
+      "flag": "90"
+    }
+  ],
+  "note": "",
+  "summary": "",
+  "isAbnormal": true,
+  "resultAt": {
+    "$date": "2026-04-19T08:47:43.449Z"
+  },
+  "statusHistory": [
+    {
+      "fromStatus": null,
+      "toStatus": "ORDERED",
+      "action": "order",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T03:57:17.183Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "ORDERED",
+      "toStatus": "COLLECTED",
+      "action": "collect",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T03:57:29.259Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "COLLECTED",
+      "toStatus": "PROCESSING",
+      "action": "start-processing",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T03:57:33.637Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "PROCESSING",
+      "toStatus": "RESULT_ENTERED",
+      "action": "enter-results",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T03:58:37.549Z"
+      },
+      "note": "Bệnh nhân bị đau bụng do ăn linh tinh"
+    },
+    {
+      "fromStatus": "RESULT_ENTERED",
+      "toStatus": "RESULT_ENTERED",
+      "action": "enter-results",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T03:58:50.450Z"
+      },
+      "note": "Bệnh nhân bị đau bụng do ăn linh tinh"
+    },
+    {
+      "fromStatus": "RESULT_ENTERED",
+      "toStatus": "FINAL",
+      "action": "finalize",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T08:47:43.449Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "FINAL",
+      "toStatus": "VERIFIED",
+      "action": "verify",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-19T08:47:47.891Z"
+      },
+      "note": ""
+    }
+  ],
+  "createdAt": {
+    "$date": "2026-04-19T03:57:17.188Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T08:47:47.893Z"
+  },
+  "__v": 6
+}]

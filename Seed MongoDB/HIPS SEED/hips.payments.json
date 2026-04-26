@@ -1,0 +1,963 @@
+[{
+  "_id": {
+    "$oid": "69cccc31df6abcca09167bba"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cca7a2604572a3478d9c7b"
+  },
+  "appointmentId": {
+    "$oid": "69cccc31df6abcca09167bb6"
+  },
+  "encounterId": null,
+  "invoiceNumber": "INV-20260401-YD5OCJ",
+  "currency": "VND",
+  "status": "UNPAID",
+  "settlementStatus": "DEPOSIT_DUE",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Dat coc giu cho",
+      "description": "Dat coc lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cccc31df6abcca09167bb6",
+      "sourceKey": "appointment:69cccc31df6abcca09167bb6:deposit",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tien kham du kien",
+      "description": "Tien kham cho lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cccc31df6abcca09167bb6",
+      "sourceKey": "appointment:69cccc31df6abcca09167bb6:consultation",
+      "note": "",
+      "metadata": null
+    }
+  ],
+  "transactions": [],
+  "totalAmount": 250000,
+  "depositAmount": 50000,
+  "finalAmount": 200000,
+  "amountPaid": 0,
+  "amountRefunded": 0,
+  "amountOutstanding": 250000,
+  "depositPaid": 0,
+  "depositDue": 50000,
+  "balanceDue": 250000,
+  "lastPaymentAt": null,
+  "refundedAt": null,
+  "cancelledAt": null,
+  "note": "",
+  "amount": 250000,
+  "method": "MOCK",
+  "paidAt": null,
+  "providerRef": "",
+  "createdAt": {
+    "$date": "2026-04-01T07:41:37.442Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:41:37.442Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cccd36df6abcca09167c03"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cccd35df6abcca09167bfa"
+  },
+  "appointmentId": {
+    "$oid": "69cccd36df6abcca09167bff"
+  },
+  "encounterId": null,
+  "invoiceNumber": "INV-20260401-N11JQE",
+  "currency": "VND",
+  "status": "UNPAID",
+  "settlementStatus": "DEPOSIT_DUE",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Dat coc giu cho",
+      "description": "Dat coc lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cccd36df6abcca09167bff",
+      "sourceKey": "appointment:69cccd36df6abcca09167bff:deposit",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tien kham du kien",
+      "description": "Tien kham cho lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cccd36df6abcca09167bff",
+      "sourceKey": "appointment:69cccd36df6abcca09167bff:consultation",
+      "note": "",
+      "metadata": null
+    }
+  ],
+  "transactions": [],
+  "totalAmount": 250000,
+  "depositAmount": 50000,
+  "finalAmount": 200000,
+  "amountPaid": 0,
+  "amountRefunded": 0,
+  "amountOutstanding": 250000,
+  "depositPaid": 0,
+  "depositDue": 50000,
+  "balanceDue": 250000,
+  "lastPaymentAt": null,
+  "refundedAt": null,
+  "cancelledAt": null,
+  "note": "",
+  "amount": 250000,
+  "method": "MOCK",
+  "paidAt": null,
+  "providerRef": "",
+  "createdAt": {
+    "$date": "2026-04-01T07:45:58.217Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:45:58.217Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ccd027df6abcca09167d14"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cca7a2604572a3478d9c7b"
+  },
+  "appointmentId": {
+    "$oid": "69ccd027df6abcca09167d10"
+  },
+  "encounterId": null,
+  "invoiceNumber": "INV-20260401-V6QB5G",
+  "currency": "VND",
+  "status": "UNPAID",
+  "settlementStatus": "DEPOSIT_DUE",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Dat coc giu cho",
+      "description": "Dat coc lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69ccd027df6abcca09167d10",
+      "sourceKey": "appointment:69ccd027df6abcca09167d10:deposit",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tien kham du kien",
+      "description": "Tien kham cho lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69ccd027df6abcca09167d10",
+      "sourceKey": "appointment:69ccd027df6abcca09167d10:consultation",
+      "note": "",
+      "metadata": null
+    }
+  ],
+  "transactions": [],
+  "totalAmount": 250000,
+  "depositAmount": 50000,
+  "finalAmount": 200000,
+  "amountPaid": 0,
+  "amountRefunded": 0,
+  "amountOutstanding": 250000,
+  "depositPaid": 0,
+  "depositDue": 50000,
+  "balanceDue": 250000,
+  "lastPaymentAt": null,
+  "refundedAt": null,
+  "cancelledAt": null,
+  "note": "",
+  "amount": 250000,
+  "method": "MOCK",
+  "paidAt": null,
+  "providerRef": "",
+  "createdAt": {
+    "$date": "2026-04-01T07:58:31.537Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:58:31.537Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cd48869ec7520c9a2aebc8"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cd48869ec7520c9a2aebc4"
+  },
+  "encounterId": null,
+  "invoiceNumber": "INV-20260401-BZ8SPO",
+  "currency": "VND",
+  "status": "REFUNDED",
+  "settlementStatus": "REFUNDED",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Dat coc giu cho",
+      "description": "Dat coc lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "VOID",
+      "sourceModel": "Appointment",
+      "sourceId": "69cd48869ec7520c9a2aebc4",
+      "sourceKey": "appointment:69cd48869ec7520c9a2aebc4:deposit",
+      "note": "Patient cancelled appointment",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tien kham du kien",
+      "description": "Tien kham cho lich hen 2026-04-01 17:00-18:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "VOID",
+      "sourceModel": "Appointment",
+      "sourceId": "69cd48869ec7520c9a2aebc4",
+      "sourceKey": "appointment:69cd48869ec7520c9a2aebc4:consultation",
+      "note": "Patient cancelled appointment",
+      "metadata": null
+    }
+  ],
+  "transactions": [
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-7GEHGS25",
+      "note": "Public portal mock payment",
+      "createdAt": {
+        "$date": "2026-04-01T16:32:07.266Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-01T16:32:07.266Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "REFUND",
+      "stage": "REFUND",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_REFUND",
+      "status": "COMPLETED",
+      "providerRef": "RFD-0V2L4EOW",
+      "note": "Patient cancelled appointment",
+      "createdAt": {
+        "$date": "2026-04-01T17:07:31.130Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-01T17:07:31.130Z"
+      },
+      "metadata": null
+    }
+  ],
+  "totalAmount": 0,
+  "depositAmount": 0,
+  "finalAmount": 0,
+  "amountPaid": 50000,
+  "amountRefunded": 50000,
+  "amountOutstanding": 0,
+  "depositPaid": 50000,
+  "depositDue": 0,
+  "balanceDue": 0,
+  "lastPaymentAt": {
+    "$date": "2026-04-01T16:32:07.266Z"
+  },
+  "refundedAt": {
+    "$date": "2026-04-01T17:07:31.130Z"
+  },
+  "cancelledAt": {
+    "$date": "2026-04-01T17:07:30.427Z"
+  },
+  "note": "",
+  "amount": 0,
+  "method": "MOCK_QR",
+  "paidAt": {
+    "$date": "2026-04-01T16:32:07.266Z"
+  },
+  "providerRef": "PAY-7GEHGS25",
+  "createdAt": {
+    "$date": "2026-04-01T16:32:06.932Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T17:07:31.137Z"
+  },
+  "__v": 3
+},
+{
+  "_id": {
+    "$oid": "69cdb9c22c05ecad542a414d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "encounterId": {
+    "$oid": "69cdddef4b9ee58285785c06"
+  },
+  "invoiceNumber": "INV-20260402-3Y2I53",
+  "currency": "VND",
+  "status": "PAID",
+  "settlementStatus": "SETTLED",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Dat coc giu cho",
+      "description": "Dat coc lich hen 2026-04-02 09:00-10:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cdb9c12c05ecad542a4149",
+      "sourceKey": "appointment:69cdb9c12c05ecad542a4149:deposit",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tien kham du kien",
+      "description": "Tien kham cho lich hen 2026-04-02 09:00-10:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cdb9c12c05ecad542a4149",
+      "sourceKey": "appointment:69cdb9c12c05ecad542a4149:consultation",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "DEPOSIT",
+      "title": "Phi doi lich lan 1",
+      "description": "Phi doi lich cho 2026-04-02 09:00-10:00",
+      "quantity": 1,
+      "unitPrice": 25000,
+      "amount": 25000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cdb9c12c05ecad542a4149",
+      "sourceKey": "appointment:69cdb9c12c05ecad542a4149:reschedule-fee:1",
+      "note": "",
+      "metadata": {
+        "feeType": "RESCHEDULE",
+        "occurrence": 1
+      }
+    },
+    {
+      "itemType": "DEPOSIT",
+      "title": "Phi doi lich lan 2",
+      "description": "Phi doi lich cho 2026-04-02 09:00-10:00",
+      "quantity": 1,
+      "unitPrice": 25000,
+      "amount": 25000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69cdb9c12c05ecad542a4149",
+      "sourceKey": "appointment:69cdb9c12c05ecad542a4149:reschedule-fee:2",
+      "note": "",
+      "metadata": {
+        "feeType": "RESCHEDULE",
+        "occurrence": 2
+      }
+    },
+    {
+      "itemType": "LAB",
+      "title": "BK001",
+      "description": "Nên tịnh dưỡng",
+      "quantity": 1,
+      "unitPrice": 120000,
+      "amount": 120000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "LabResult",
+      "sourceId": "69cde100e44513cda54d7bb5",
+      "sourceKey": "lab:69cde100e44513cda54d7bb5",
+      "note": "",
+      "metadata": {
+        "status": "VERIFIED",
+        "testGroup": "BK001-A"
+      }
+    },
+    {
+      "itemType": "MEDICATION",
+      "title": "2567",
+      "description": "balbal - 8",
+      "quantity": 7,
+      "unitPrice": 15000,
+      "amount": 105000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Prescription",
+      "sourceId": "69cdf711851f9987d6b4fea9",
+      "sourceKey": "prescription:69cdf711851f9987d6b4fea9:med:0",
+      "note": "",
+      "metadata": {
+        "quantityPrescribed": 7,
+        "dispensedQty": 7,
+        "dispensingStatus": "DISPENSED"
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-U4485GFK",
+      "note": "Patient portal mock payment",
+      "createdAt": {
+        "$date": "2026-04-02T00:35:14.358Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-02T00:35:14.358Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 25000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-9DHDPQXZ",
+      "note": "Patient portal reschedule payment",
+      "createdAt": {
+        "$date": "2026-04-02T01:58:01.777Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-02T01:58:01.777Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 25000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-4JTJOQ5L",
+      "note": "Patient portal reschedule payment",
+      "createdAt": {
+        "$date": "2026-04-02T02:47:15.283Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-02T02:47:15.283Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "PAYMENT",
+      "stage": "FINAL",
+      "amount": 425000,
+      "currency": "VND",
+      "method": "CASH",
+      "status": "COMPLETED",
+      "providerRef": "PAY-0J07FXUH",
+      "note": "Collected by Lương Thu Quỳnh",
+      "createdAt": {
+        "$date": "2026-04-02T05:27:50.489Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-02T05:27:50.489Z"
+      },
+      "metadata": null
+    }
+  ],
+  "totalAmount": 525000,
+  "depositAmount": 100000,
+  "finalAmount": 425000,
+  "amountPaid": 525000,
+  "amountRefunded": 0,
+  "amountOutstanding": 0,
+  "depositPaid": 100000,
+  "depositDue": 0,
+  "balanceDue": 0,
+  "lastPaymentAt": {
+    "$date": "2026-04-02T05:27:50.489Z"
+  },
+  "refundedAt": null,
+  "cancelledAt": null,
+  "note": "",
+  "amount": 525000,
+  "method": "CASH",
+  "paidAt": {
+    "$date": "2026-04-02T05:27:50.489Z"
+  },
+  "providerRef": "PAY-0J07FXUH",
+  "createdAt": {
+    "$date": "2026-04-02T00:35:14.044Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T05:27:50.498Z"
+  },
+  "__v": 18
+},
+{
+  "_id": {
+    "$oid": "69d70dbdb0839eef769cf216"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69d70dbcb0839eef769cf212"
+  },
+  "encounterId": null,
+  "invoiceNumber": "INV-20260409-S7HMWQ",
+  "currency": "VND",
+  "status": "REFUNDED",
+  "settlementStatus": "REFUNDED",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Dat coc giu cho",
+      "description": "Dat coc lich hen 2026-04-09 10:00-12:30",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "VOID",
+      "sourceModel": "Appointment",
+      "sourceId": "69d70dbcb0839eef769cf212",
+      "sourceKey": "appointment:69d70dbcb0839eef769cf212:deposit",
+      "note": "Staff cancelled appointment",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tien kham du kien",
+      "description": "Tien kham cho lich hen 2026-04-09 10:00-12:30",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "VOID",
+      "sourceModel": "Appointment",
+      "sourceId": "69d70dbcb0839eef769cf212",
+      "sourceKey": "appointment:69d70dbcb0839eef769cf212:consultation",
+      "note": "Staff cancelled appointment",
+      "metadata": null
+    }
+  ],
+  "transactions": [
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-QNXKXZ90",
+      "note": "Patient portal mock payment",
+      "createdAt": {
+        "$date": "2026-04-09T02:23:57.532Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-09T02:23:57.532Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "REFUND",
+      "stage": "REFUND",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_REFUND",
+      "status": "COMPLETED",
+      "providerRef": "RFD-S44GOUQH",
+      "note": "Staff cancelled appointment",
+      "createdAt": {
+        "$date": "2026-04-19T02:13:06.254Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-19T02:13:06.254Z"
+      },
+      "metadata": null
+    }
+  ],
+  "totalAmount": 0,
+  "depositAmount": 0,
+  "finalAmount": 0,
+  "amountPaid": 50000,
+  "amountRefunded": 50000,
+  "amountOutstanding": 0,
+  "depositPaid": 50000,
+  "depositDue": 0,
+  "balanceDue": 0,
+  "lastPaymentAt": {
+    "$date": "2026-04-09T02:23:57.532Z"
+  },
+  "refundedAt": {
+    "$date": "2026-04-19T02:13:06.254Z"
+  },
+  "cancelledAt": {
+    "$date": "2026-04-19T02:13:06.161Z"
+  },
+  "note": "",
+  "amount": 0,
+  "method": "MOCK_QR",
+  "paidAt": {
+    "$date": "2026-04-09T02:23:57.532Z"
+  },
+  "providerRef": "PAY-QNXKXZ90",
+  "createdAt": {
+    "$date": "2026-04-09T02:23:57.128Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:06.259Z"
+  },
+  "__v": 3
+},
+{
+  "_id": {
+    "$oid": "69e331624952391aecb480bd"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e331624952391aecb480b9"
+  },
+  "encounterId": null,
+  "invoiceNumber": "INV-20260418-2TJOT8",
+  "currency": "VND",
+  "status": "REFUNDED",
+  "settlementStatus": "REFUNDED",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Đặt cọc giữ chỗ",
+      "description": "Đặt cọc lịch hẹn 2026-04-18 14:30-15:30",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "VOID",
+      "sourceModel": "Appointment",
+      "sourceId": "69e331624952391aecb480b9",
+      "sourceKey": "appointment:69e331624952391aecb480b9:deposit",
+      "note": "Staff cancelled appointment",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tiền khám dự kiến",
+      "description": "Tiền khám cho lịch hẹn 2026-04-18 14:30-15:30",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "VOID",
+      "sourceModel": "Appointment",
+      "sourceId": "69e331624952391aecb480b9",
+      "sourceKey": "appointment:69e331624952391aecb480b9:consultation",
+      "note": "Staff cancelled appointment",
+      "metadata": null
+    }
+  ],
+  "transactions": [
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-77RZU7R7",
+      "note": "Patient portal mock payment",
+      "createdAt": {
+        "$date": "2026-04-18T07:23:15.338Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-18T07:23:15.338Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "REFUND",
+      "stage": "REFUND",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_REFUND",
+      "status": "COMPLETED",
+      "providerRef": "RFD-DYL2ECQ0",
+      "note": "Staff cancelled appointment",
+      "createdAt": {
+        "$date": "2026-04-19T03:37:48.451Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-19T03:37:48.451Z"
+      },
+      "metadata": null
+    }
+  ],
+  "totalAmount": 0,
+  "depositAmount": 0,
+  "finalAmount": 0,
+  "amountPaid": 50000,
+  "amountRefunded": 50000,
+  "amountOutstanding": 0,
+  "depositPaid": 50000,
+  "depositDue": 0,
+  "balanceDue": 0,
+  "lastPaymentAt": {
+    "$date": "2026-04-18T07:23:15.338Z"
+  },
+  "refundedAt": {
+    "$date": "2026-04-19T03:37:48.451Z"
+  },
+  "cancelledAt": {
+    "$date": "2026-04-19T03:37:48.373Z"
+  },
+  "note": "",
+  "amount": 0,
+  "method": "MOCK_QR",
+  "paidAt": {
+    "$date": "2026-04-18T07:23:15.338Z"
+  },
+  "providerRef": "PAY-77RZU7R7",
+  "createdAt": {
+    "$date": "2026-04-18T07:23:14.987Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T03:37:48.458Z"
+  },
+  "__v": 3
+},
+{
+  "_id": {
+    "$oid": "69e44bc11994304340ea356a"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "encounterId": {
+    "$oid": "69e44e3f1994304340ea3662"
+  },
+  "invoiceNumber": "INV-20260419-WURTRH",
+  "currency": "VND",
+  "status": "PAID",
+  "settlementStatus": "SETTLED",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Đặt cọc giữ chỗ",
+      "description": "Đặt cọc lịch hẹn 2026-04-19 12:00-13:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69e44bc11994304340ea3566",
+      "sourceKey": "appointment:69e44bc11994304340ea3566:deposit",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tiền khám dự kiến",
+      "description": "Tiền khám cho lịch hẹn 2026-04-19 12:00-13:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69e44bc11994304340ea3566",
+      "sourceKey": "appointment:69e44bc11994304340ea3566:consultation",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "LAB",
+      "title": "BK009",
+      "description": "Nên tịnh dưỡng dài ngày",
+      "quantity": 1,
+      "unitPrice": 120000,
+      "amount": 120000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "LabResult",
+      "sourceId": "69e4529d1994304340ea3762",
+      "sourceKey": "lab:69e4529d1994304340ea3762",
+      "note": "",
+      "metadata": {
+        "status": "VERIFIED",
+        "testGroup": "001"
+      }
+    },
+    {
+      "itemType": "MEDICATION",
+      "title": "Tiffi",
+      "description": "11 - Nên uống",
+      "quantity": 11,
+      "unitPrice": 15000,
+      "amount": 165000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Prescription",
+      "sourceId": "69e453341994304340ea3876",
+      "sourceKey": "prescription:69e453341994304340ea3876:med:0",
+      "note": "",
+      "metadata": {
+        "quantityPrescribed": 11,
+        "dispensedQty": 11,
+        "dispensingStatus": "DISPENSED"
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-AX3U9Y46",
+      "note": "Patient portal mock payment",
+      "createdAt": {
+        "$date": "2026-04-19T03:28:02.239Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-19T03:28:02.239Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "PAYMENT",
+      "stage": "FINAL",
+      "amount": 485000,
+      "currency": "VND",
+      "method": "CASH",
+      "status": "COMPLETED",
+      "providerRef": "PAY-AXICNDFF",
+      "note": "Collected by Lương Thu Quỳnh",
+      "createdAt": {
+        "$date": "2026-04-19T08:59:21.504Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-19T08:59:21.504Z"
+      },
+      "metadata": null
+    }
+  ],
+  "totalAmount": 535000,
+  "depositAmount": 50000,
+  "finalAmount": 485000,
+  "amountPaid": 535000,
+  "amountRefunded": 0,
+  "amountOutstanding": 0,
+  "depositPaid": 50000,
+  "depositDue": 0,
+  "balanceDue": 0,
+  "lastPaymentAt": {
+    "$date": "2026-04-19T08:59:21.504Z"
+  },
+  "refundedAt": null,
+  "cancelledAt": null,
+  "note": "",
+  "amount": 535000,
+  "method": "CASH",
+  "paidAt": {
+    "$date": "2026-04-19T08:59:21.504Z"
+  },
+  "providerRef": "PAY-AXICNDFF",
+  "createdAt": {
+    "$date": "2026-04-19T03:28:01.913Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T08:59:21.517Z"
+  },
+  "__v": 17
+}]

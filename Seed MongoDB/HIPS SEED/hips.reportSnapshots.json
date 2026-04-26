@@ -1,0 +1,42 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000d01"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "reportType": "DAILY_OPD",
+  "period": {
+    "from": "2026-03-01",
+    "to": "2026-03-01"
+  },
+  "metrics": {
+    "appointmentsCreated": 12,
+    "appointmentsConfirmed": 10,
+    "encountersFinished": 8,
+    "paymentsPaid": 6,
+    "topDepartments": [
+      {
+        "departmentId": {
+          "$oid": "65f000000000000000000201"
+        },
+        "count": 4
+      },
+      {
+        "departmentId": {
+          "$oid": "65f000000000000000000202"
+        },
+        "count": 3
+      }
+    ]
+  },
+  "generatedAt": {
+    "$date": "2026-03-02T00:30:00.000Z"
+  },
+  "generatedBy": {
+    "$oid": "65f000000000000000000101"
+  },
+  "status": "FINAL",
+  "notes": "",
+  "periodType": "DAILY"
+}]

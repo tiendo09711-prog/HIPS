@@ -1,0 +1,40 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000c01"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "title": "Thông báo lịch khám tuần 03/2026",
+  "slug": "thong-bao-lich-kham-03-2026",
+  "contentHtml": "<p>Bệnh viện cập nhật lịch khám tuần 03/2026. Vui lòng tra cứu và đặt lịch online.</p>",
+  "tags": [
+    "thông báo",
+    "lịch khám"
+  ],
+  "coverImageUrl": "https://example.com/images/news1.jpg",
+  "status": "PUBLISHED",
+  "publishedAt": {
+    "$date": "2026-03-01T01:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000c02"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "title": "Khuyến cáo phòng chống cúm mùa",
+  "slug": "khuyen-cao-phong-chong-cum-mua",
+  "contentHtml": "<p>Đeo khẩu trang nơi đông người, rửa tay thường xuyên và tiêm vắc-xin đầy đủ.</p>",
+  "tags": [
+    "y tế",
+    "dịch tễ"
+  ],
+  "coverImageUrl": "https://example.com/images/news2.jpg",
+  "status": "PUBLISHED",
+  "publishedAt": {
+    "$date": "2026-02-25T01:00:00.000Z"
+  }
+}]

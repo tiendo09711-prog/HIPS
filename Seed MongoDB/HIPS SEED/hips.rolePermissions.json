@@ -1,0 +1,99 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000003002"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "DEPARTMENT_MANAGE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003003"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "USER_MANAGE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003009"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000011"
+  },
+  "permissionCode": "MEDICAL_RECORD_WRITE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003010"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000013"
+  },
+  "permissionCode": "REPORT_VIEW"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003001"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "NEWS_MANAGE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003004"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "APPOINTMENT_MANAGE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003006"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "REPORT_VIEW"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003008"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000011"
+  },
+  "permissionCode": "APPOINTMENT_MANAGE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003011"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000013"
+  },
+  "permissionCode": "EPIDEMIC_REPORT_VIEW"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003005"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "MEDICAL_RECORD_WRITE"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000003007"
+  },
+  "roleId": {
+    "$oid": "65f000000000000000000012"
+  },
+  "permissionCode": "EPIDEMIC_REPORT_VIEW"
+}]

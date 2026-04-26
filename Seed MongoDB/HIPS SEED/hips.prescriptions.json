@@ -1,0 +1,118 @@
+[{
+  "_id": {
+    "$oid": "69cdf711851f9987d6b4fea9"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69cdddef4b9ee58285785c06"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "prescribedByStaffId": null,
+  "medications": [
+    {
+      "drugCode": "BK25555",
+      "drugName": "2567",
+      "dose": 7888,
+      "unit": "okeeek",
+      "frequency": "balbal",
+      "days": 7,
+      "quantity": 7,
+      "note": "8",
+      "dispensedQty": 7,
+      "stockDeductedQty": 7,
+      "stockAfterDispense": -7,
+      "dispenseNote": "Tôi cấp ngay",
+      "_id": {
+        "$oid": "69cdf711851f9987d6b4feaa"
+      }
+    }
+  ],
+  "status": "APPROVED",
+  "dispensingStatus": "DISPENSED",
+  "reviewedByStaffId": null,
+  "reviewedAt": {
+    "$date": "2026-04-02T05:07:52.914Z"
+  },
+  "reviewNote": "",
+  "dispensedByStaffId": null,
+  "dispensedAt": {
+    "$date": "2026-04-02T05:09:06.741Z"
+  },
+  "instructionNote": "Ngày uống 2 lần, sử dụng đều đặn",
+  "instructionConfirmed": true,
+  "instructionConfirmedAt": {
+    "$date": "2026-04-02T05:09:06.741Z"
+  },
+  "instructionConfirmedByStaffId": null,
+  "createdAt": {
+    "$date": "2026-04-02T04:56:49.565Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e453341994304340ea3876"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69e44e3f1994304340ea3662"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "prescribedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "medications": [
+    {
+      "drugCode": "BK009",
+      "drugName": "Tiffi",
+      "dose": 111,
+      "unit": "11",
+      "frequency": "11",
+      "days": 11,
+      "quantity": 11,
+      "note": "Nên uống",
+      "dispensedQty": 11,
+      "stockDeductedQty": 11,
+      "stockAfterDispense": -11,
+      "dispenseNote": "Đã cấp",
+      "_id": {
+        "$oid": "69e4959fbc491e5099f91ab2"
+      }
+    }
+  ],
+  "status": "APPROVED",
+  "dispensingStatus": "DISPENSED",
+  "reviewedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "reviewedAt": {
+    "$date": "2026-04-19T08:43:17.259Z"
+  },
+  "reviewNote": "",
+  "dispensedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "dispensedAt": {
+    "$date": "2026-04-19T08:46:49.377Z"
+  },
+  "instructionNote": "Ngày 3 lần",
+  "instructionConfirmed": true,
+  "instructionConfirmedAt": {
+    "$date": "2026-04-19T08:46:49.377Z"
+  },
+  "instructionConfirmedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T03:59:48.740Z"
+  },
+  "__v": 2
+}]

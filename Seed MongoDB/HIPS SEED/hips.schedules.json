@@ -1,0 +1,292 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000501"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "date": "2026-03-03",
+  "slots": [
+    {
+      "startTime": "09:00",
+      "endTime": "09:30",
+      "capacity": 5,
+      "bookedCount": 0
+    },
+    {
+      "startTime": "09:30",
+      "endTime": "10:00",
+      "capacity": 5,
+      "bookedCount": 0
+    },
+    {
+      "startTime": "10:00",
+      "endTime": "10:30",
+      "capacity": 5,
+      "bookedCount": 0
+    }
+  ],
+  "status": "CLOSED",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "updatedAt": {
+    "$date": "2026-04-07T10:14:31.893Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "69ccc9e5df6abcca09167ada"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "date": "2026-04-01",
+  "slots": [
+    {
+      "startTime": "17:00",
+      "endTime": "18:00",
+      "capacity": 10,
+      "bookedCount": 3
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-01T07:31:49.724Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T17:07:30.283Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb5892c05ecad542a3faf"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "date": "2026-04-02",
+  "slots": [
+    {
+      "startTime": "08:00",
+      "endTime": "09:00",
+      "capacity": 10,
+      "bookedCount": 0
+    },
+    {
+      "startTime": "09:00",
+      "endTime": "10:00",
+      "capacity": 10,
+      "bookedCount": 0
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T00:17:13.817Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T02:47:14.788Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdc8a5cf6df139fe3da8d5"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "date": "2026-04-02",
+  "slots": [
+    {
+      "startTime": "09:00",
+      "endTime": "10:00",
+      "capacity": 10,
+      "bookedCount": 1
+    },
+    {
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "capacity": 10,
+      "bookedCount": 0
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T01:38:45.244Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T02:47:14.867Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69d70d9ba70a5f79ff9925c5"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "date": "2026-04-09",
+  "slots": [
+    {
+      "startTime": "10:00",
+      "endTime": "12:30",
+      "capacity": 10,
+      "bookedCount": 0
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-09T02:23:23.813Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T02:13:05.974Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dba711dac6a3283ff3b23e"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "date": "2026-04-12",
+  "slots": [
+    {
+      "startTime": "21:00",
+      "endTime": "21:30",
+      "capacity": 5,
+      "bookedCount": 1
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-12T14:07:13.301Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-12T14:09:32.681Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e3313e4952391aecb48041"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "date": "2026-04-18",
+  "slots": [
+    {
+      "startTime": "14:30",
+      "endTime": "15:30",
+      "capacity": 10,
+      "bookedCount": 0
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-18T07:22:38.573Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T03:37:48.178Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e44a4e1994304340ea3489"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "date": "2026-04-19",
+  "slots": [
+    {
+      "startTime": "12:00",
+      "endTime": "13:00",
+      "capacity": 2,
+      "bookedCount": 1
+    }
+  ],
+  "status": "OPEN",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-19T03:21:51.006Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T03:28:01.779Z"
+  },
+  "__v": 0
+}]
