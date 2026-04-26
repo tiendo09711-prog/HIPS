@@ -1,0 +1,13 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000e01"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "date": "2026-03-01",
+  "syndromeCode": "ILI",
+  "count": 2,
+  "note": "2 ca có triệu chứng cúm (Influenza-like illness).",
+  "alertLevel": "LOW"
+}]

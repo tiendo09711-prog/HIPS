@@ -1,0 +1,75 @@
+const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
+const TENANT_ID = import.meta.env.VITE_TENANT_ID || "";
+
+async function request(path, options = {}) {
+  const url = new URL(`${API_BASE_URL}${path}`);
+  if (TENANT_ID && !url.searchParams.get("tenantId")) {
+    url.searchParams.set("tenantId", TENANT_ID);
+  }
+
+  const response = await fetch(url.toString(), {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Request failed");
+  }
+
+  return data;
+}
+
+export function login(identifier, password) {
+  return request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ identifier, password }),
+  });
+}
+
+export function register(payload) {
+  return request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestOtp(payload) {
+  return request("/auth/otp/request", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyOtp(payload) {
+  return request("/auth/otp/verify", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function checkUsernameAvailability(username) {
+  return request(`/auth/username-availability?username=${encodeURIComponent(username)}`);
+}
+
+export function resetPassword(payload) {
+  return request("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function me() {
+  return request("/auth/me");
+}
+
+export function logout() {
+  return request("/auth/logout", {
+    method: "POST",
+  });
+}

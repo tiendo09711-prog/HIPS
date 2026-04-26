@@ -1,0 +1,354 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000301"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "65f000000000000000000102"
+  },
+  "fullName": "BS. Nguyễn Văn An",
+  "gender": "MALE",
+  "dob": {
+    "$date": "1985-06-20T00:00:00.000Z"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "specialties": [
+    "Nội khoa",
+    "Tiêu hoá"
+  ],
+  "licenseNo": "VN-DOC-0001",
+  "phone": "0909111222",
+  "isActive": true,
+  "staffType": "DOCTOR",
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null
+},
+{
+  "_id": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69ccc9b0df6abcca09167ab4"
+  },
+  "fullName": "Đỗ Tiến",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2005-01-29T00:00:00.000Z"
+  },
+  "staffType": "DOCTOR",
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "specialties": [
+    "Test"
+  ],
+  "licenseNo": "Test",
+  "phone": "0971129058",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-01T07:30:56.940Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:30:56.940Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ccca4bdf6abcca09167b04"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69ccca4bdf6abcca09167b02"
+  },
+  "fullName": "DS. Đỗ Tiến",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2005-01-29T00:00:00.000Z"
+  },
+  "staffType": "PHARMACIST",
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "specialties": [
+    "Tester"
+  ],
+  "licenseNo": "Test",
+  "phone": "0971129058",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-01T07:33:31.211Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:33:31.211Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ccca81df6abcca09167b2b"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69ccca81df6abcca09167b29"
+  },
+  "fullName": "KTV. Tiến",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2005-01-29T00:00:00.000Z"
+  },
+  "staffType": "TECH",
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "specialties": [
+    "Test"
+  ],
+  "licenseNo": "Test",
+  "phone": "0971129058",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-01T07:34:25.507Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-01T07:34:25.507Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb5f12c05ecad542a3fd3"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cdb5f12c05ecad542a3fd1"
+  },
+  "fullName": "Lý Thị Quân",
+  "gender": "FEMALE",
+  "dob": {
+    "$date": "2000-02-09T00:00:00.000Z"
+  },
+  "staffType": "NURSE",
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "specialties": [
+    "Test"
+  ],
+  "licenseNo": "Test",
+  "phone": "0971129058",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T00:18:57.730Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T00:18:57.730Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cddd4b4b9ee58285785b21"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cddd4a4b9ee58285785b1f"
+  },
+  "fullName": "Tiến Test",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2000-02-09T00:00:00.000Z"
+  },
+  "staffType": "NURSE",
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "specialties": [
+    "Nội tổng quát"
+  ],
+  "licenseNo": "oke",
+  "phone": "0971129059",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T03:06:51.086Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T03:06:51.086Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cde43441bdc6e063811239"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cde43441bdc6e063811237"
+  },
+  "fullName": "Đinh Công Vinh",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2005-01-29T00:00:00.000Z"
+  },
+  "staffType": "TECH",
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "specialties": [
+    "Khoa nội toongr quát"
+  ],
+  "licenseNo": "ALL",
+  "phone": "09711290598",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T03:36:20.645Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T03:36:20.645Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdf7dc851f9987d6b4fefe"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cdf7dc851f9987d6b4fefc"
+  },
+  "fullName": "DS. Quỳnh",
+  "gender": "FEMALE",
+  "dob": {
+    "$date": "2000-01-29T00:00:00.000Z"
+  },
+  "staffType": "PHARMACIST",
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "specialties": [
+    "ALL in"
+  ],
+  "licenseNo": "BKAVL",
+  "phone": "09711290958",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T05:00:12.379Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T05:00:12.379Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdfb3c87b271e4478d4966"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cdfb3c87b271e4478d4964"
+  },
+  "fullName": "Lương Thu Quỳnh",
+  "gender": "FEMALE",
+  "dob": {
+    "$date": "2000-01-29T00:00:00.000Z"
+  },
+  "staffType": "CASHIER",
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "specialties": [
+    "Marketing"
+  ],
+  "licenseNo": "BKAV",
+  "phone": "0971129058",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T05:14:36.374Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T05:14:36.374Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdfb5c87b271e4478d498d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69cdfb5c87b271e4478d498b"
+  },
+  "fullName": "Test",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2000-01-29T00:00:00.000Z"
+  },
+  "staffType": "CASHIER",
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "specialties": [
+    "all"
+  ],
+  "licenseNo": "all",
+  "phone": "09711",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-02T05:15:08.665Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-02T05:15:08.665Z"
+  },
+  "__v": 0
+}]

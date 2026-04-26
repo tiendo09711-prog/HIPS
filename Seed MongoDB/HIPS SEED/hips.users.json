@@ -1,0 +1,217 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000102"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "doctor@hips.local",
+  "username": "doctor01",
+  "passwordHash": "123456",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-19T03:39:18.841Z"
+  },
+  "createdAt": {
+    "$date": "2026-02-16T03:10:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000105"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "gov@hips.local",
+  "username": "gov01",
+  "passwordHash": "123456",
+  "role": "GOV",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-17T16:34:41.984Z"
+  },
+  "createdAt": {
+    "$date": "2026-02-18T03:20:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000101"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "admin@hips.local",
+  "username": "admin",
+  "passwordHash": "123456",
+  "role": "ADMIN",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-19T02:14:10.572Z"
+  },
+  "createdAt": {
+    "$date": "2026-02-15T03:10:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "69ccc9b0df6abcca09167ab4"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "doctor02@staff.hips.local",
+  "username": "doctor02",
+  "passwordHash": "$2a$10$Qf6g0poGkkGjVbaV4rkweegawvvaxkjZAyOOAgWvLwW0XNIC/OYA.",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-13T06:42:52.076Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T07:30:56.855Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cd487e9ec7520c9a2aebb9"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "tiendo097@gmail.com",
+  "username": "0971129099",
+  "passwordHash": "$2a$10$d9HYHzLIIC1Eq58KSUtKi.ivHvt6fodP8bc2yLRyzGqE/PSBnkOn6",
+  "role": "PATIENT",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-18T07:10:34.060Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-01T16:31:58.958Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb5f12c05ecad542a3fd1"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "nurse01@staff.hips.local",
+  "username": "nurse01",
+  "passwordHash": "$2a$10$H9BEeyeMtpm8HOpeP577U.qyAtSUOGpA1kfLoahmAYNiOqmEh9TJi",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-19T03:30:30.792Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T00:18:57.676Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cddd4a4b9ee58285785b1f"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "nurse02@staff.hips.local",
+  "username": "nurse02",
+  "passwordHash": "$2a$10$w2epeEo61OfbiqYCOtS.KOA5DwUNcLSFTO4CaP3Z/mnX/YsiCXL/6",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-19T03:30:57.563Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T03:06:50.961Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdfb3c87b271e4478d4964"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "cashier01@staff.hips.local",
+  "username": "cashier01",
+  "passwordHash": "$2a$10$6M50tIvcoHx3EtvNK0KXguY8chhkjjZO0yxDQWW2ROoASYHvjrUry",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-19T08:58:54.181Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T05:14:36.269Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdfb5c87b271e4478d498b"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "cashier02@staff.hips.local",
+  "username": "cashier02",
+  "passwordHash": "$2a$10$XZQADqqJpgxGkGTt1vHFB.RWz3Nvo8I5WlivFBBeesjoD4dgiGoYC",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-12T14:20:50.579Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-02T05:15:08.608Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69da411674964d18f367294c"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "tiendo09711111@gmail.com",
+  "username": "0971129088",
+  "passwordHash": "$2a$10$v9xn5AUhiAt4UDZPWb4d9OSZwuPaVc61eqg.ZL4OB6qXX/CzxWmOa",
+  "role": "PATIENT",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-11T19:13:14.341Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-11T12:39:50.069Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e2413bb1c3bfbb16c6a079"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "adsfa@gmail.com",
+  "username": "congvinh2302",
+  "passwordHash": "$2a$10$KCg87cWIDKllBFWGXqzyF.LGWFHZq3TxwrVmvMyy4ZKlhXAdpyr8e",
+  "role": "PATIENT",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-17T14:18:43.371Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-17T14:18:35.804Z"
+  },
+  "__v": 0
+}]

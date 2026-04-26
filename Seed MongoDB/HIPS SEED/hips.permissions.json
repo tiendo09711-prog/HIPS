@@ -1,0 +1,49 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000002006"
+  },
+  "code": "REPORT_VIEW",
+  "name": "Xem báo cáo"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002004"
+  },
+  "code": "APPOINTMENT_MANAGE",
+  "name": "Tiếp nhận/duyệt lịch hẹn"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002002"
+  },
+  "code": "DEPARTMENT_MANAGE",
+  "name": "Quản lý khoa/phòng"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002005"
+  },
+  "code": "MEDICAL_RECORD_WRITE",
+  "name": "Ghi/cập nhật bệnh án"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002001"
+  },
+  "code": "NEWS_MANAGE",
+  "name": "Quản lý tin tức/CMS"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002003"
+  },
+  "code": "USER_MANAGE",
+  "name": "Quản lý người dùng"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002007"
+  },
+  "code": "EPIDEMIC_REPORT_VIEW",
+  "name": "Xem báo cáo dịch tễ"
+}]

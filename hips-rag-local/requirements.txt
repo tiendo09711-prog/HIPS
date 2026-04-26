@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+chromadb
+sentence-transformers
+rank-bm25
+numpy
+requests
+python-multipart
+

@@ -1,0 +1,232 @@
+[{
+  "_id": {
+    "$oid": "69cd48869ec7520c9a2aebc4"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "scheduleId": {
+    "$oid": "69ccc9e5df6abcca09167ada"
+  },
+  "slot": {
+    "startTime": "17:00",
+    "endTime": "18:00"
+  },
+  "reason": "Đau bụng",
+  "status": "CANCELLED",
+  "cancelReason": "",
+  "cancelledAt": null,
+  "cancelledByRole": "",
+  "rescheduledAt": null,
+  "rescheduleCount": 0,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK010420260001",
+  "createdAt": {
+    "$date": "2026-04-01T16:32:06.754Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb7c02c05ecad542a409a"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "scheduleId": {
+    "$oid": "69cdb5892c05ecad542a3faf"
+  },
+  "slot": {
+    "startTime": "08:00",
+    "endTime": "09:00"
+  },
+  "reason": "Test",
+  "status": "CANCELLED",
+  "cancelReason": "",
+  "cancelledAt": null,
+  "cancelledByRole": "",
+  "rescheduledAt": null,
+  "rescheduleCount": 0,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK020420260001",
+  "createdAt": {
+    "$date": "2026-04-02T00:26:40.829Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69cdb9c12c05ecad542a4149"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "scheduleId": {
+    "$oid": "69cdc8a5cf6df139fe3da8d5"
+  },
+  "slot": {
+    "startTime": "09:00",
+    "endTime": "10:00"
+  },
+  "reason": "",
+  "status": "DONE",
+  "cancelReason": "",
+  "cancelledAt": null,
+  "cancelledByRole": "",
+  "rescheduledAt": {
+    "$date": "2026-04-02T02:47:14.936Z"
+  },
+  "rescheduleCount": 2,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK020420260002",
+  "createdAt": {
+    "$date": "2026-04-02T00:35:13.876Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69d70dbcb0839eef769cf212"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "staffId": {
+    "$oid": "69ccc9b0df6abcca09167ab6"
+  },
+  "scheduleId": {
+    "$oid": "69d70d9ba70a5f79ff9925c5"
+  },
+  "slot": {
+    "startTime": "10:00",
+    "endTime": "12:30"
+  },
+  "reason": "",
+  "status": "CANCELLED",
+  "cancelReason": "",
+  "cancelledAt": null,
+  "cancelledByRole": "",
+  "rescheduledAt": null,
+  "rescheduleCount": 0,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK090420260001",
+  "createdAt": {
+    "$date": "2026-04-09T02:23:56.847Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e331624952391aecb480b9"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "scheduleId": {
+    "$oid": "69e3313e4952391aecb48041"
+  },
+  "slot": {
+    "startTime": "14:30",
+    "endTime": "15:30"
+  },
+  "reason": "",
+  "status": "CANCELLED",
+  "cancelReason": "",
+  "cancelledAt": {
+    "$date": "2026-04-19T03:37:48.053Z"
+  },
+  "cancelledByRole": "NURSE",
+  "rescheduledAt": null,
+  "rescheduleCount": 0,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK180420260001",
+  "createdAt": {
+    "$date": "2026-04-18T07:23:14.744Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e44bc11994304340ea3566"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "scheduleId": {
+    "$oid": "69e44a4e1994304340ea3489"
+  },
+  "slot": {
+    "startTime": "12:00",
+    "endTime": "13:00"
+  },
+  "reason": "Tôi bị đau bụng",
+  "status": "DONE",
+  "cancelReason": "",
+  "cancelledAt": null,
+  "cancelledByRole": "",
+  "rescheduledAt": null,
+  "rescheduleCount": 0,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK190420260001",
+  "createdAt": {
+    "$date": "2026-04-19T03:28:01.699Z"
+  },
+  "__v": 0
+}]

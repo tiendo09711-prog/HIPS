@@ -1,0 +1,28 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000010"
+  },
+  "name": "PATIENT",
+  "description": "Bệnh nhân - chỉ xem dữ liệu của mình (read-only)"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000011"
+  },
+  "name": "STAFF",
+  "description": "Nhân viên y tế - nhập/ cập nhật hồ sơ khám"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000012"
+  },
+  "name": "ADMIN",
+  "description": "Quản trị bệnh viện - quản lý user/phân quyền/CMS/báo cáo"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000013"
+  },
+  "name": "GOV",
+  "description": "Cơ quan quản lý (giả lập) - xem thống kê/báo cáo dịch tễ"
+}]

@@ -1,0 +1,43 @@
+[{
+  "_id": {
+    "$oid": "65f000000000000000000201"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "name": "Khoa Nội tổng quát",
+  "description": "Khám và điều trị các bệnh lý nội khoa.",
+  "location": "Tầng 2 - Khu A",
+  "phone": "028-2000-0001",
+  "isActive": true,
+  "departmentCode": "KNOI"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000000202"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "name": "Khoa Tim mạch",
+  "description": "Chẩn đoán và điều trị bệnh lý tim mạch.",
+  "location": "Tầng 3 - Khu B",
+  "phone": "028-2000-0002",
+  "isActive": true,
+  "departmentCode": "KTIM"
+},
+{
+  "_id": {
+    "$oid": "69ccc97cdf6abcca09167a90"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "name": "Test",
+  "description": "Test toàn bộ ",
+  "location": "Không Có",
+  "phone": "0971129058",
+  "isActive": true,
+  "__v": 0,
+  "departmentCode": "TEST"
+}]
