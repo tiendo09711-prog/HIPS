@@ -45,7 +45,7 @@ function LoginScreen() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [tenantName, setTenantName] = useState("HIPS Hospital");
+  const [tenantName, setTenantName] = useState("Bệnh viện Đa khoa PTIT");
 
   const returnTo = searchParams.get("returnTo") || "";
   const loggedOut = searchParams.get("loggedOut") === "1";

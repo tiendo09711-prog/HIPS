@@ -51,7 +51,7 @@ export default function BookingCheckoutPage({ tenant, onCreateAppointment, onRes
   const [reason, setReason] = useState("");
   const [loadingMode, setLoadingMode] = useState("");
   const [error, setError] = useState("");
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
 
   const booking = useMemo(
     () => ({

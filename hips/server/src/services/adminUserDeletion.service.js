@@ -574,7 +574,7 @@ async function purgeUserById({ tenantId, userId, session = null }) {
   }
 
   if (String(user.role || "").toUpperCase() === "ADMIN") {
-    throw new HttpError(400, "Khong the xoa tai khoan ADMIN tai man hinh nay");
+    throw new HttpError(400, "Không thể xóa tài khoản ADMIN tại màn hình này");
   }
 
   if (String(user.role || "").toUpperCase() === "PATIENT") {
@@ -647,7 +647,7 @@ async function purgeStaffByProfileId({ tenantId, staffProfileId, session = null 
     : null;
 
   if (user && String(user.role || "").toUpperCase() === "ADMIN") {
-    throw new HttpError(400, "Khong the xoa tai khoan ADMIN tai man hinh nay");
+    throw new HttpError(400, "Không thể xóa tài khoản ADMIN tại màn hình này");
   }
 
   return purgeStaffPayload({

@@ -51,7 +51,7 @@ export default function AppointmentSuccess() {
       title="Đăng ký tài khoản và đặt lịch thành công"
       subtitle={`Mã đặt lịch: ${item.bookingCode || item._id}`}
       actions={[
-        <a key="patient" className="btn primary" href={buildPatientPortalUrl("/")}>Vào Patient Portal</a>,
+        <a key="patient" className="btn primary" href={buildPatientPortalUrl("/")}>Vào cổng bệnh nhân</a>,
         <Link key="home" className="btn" to="/">Về trang chủ</Link>,
       ]}
     >

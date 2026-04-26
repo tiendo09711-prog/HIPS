@@ -79,7 +79,7 @@ function normalizeTenantSettings(item) {
   return {
     ...(item || {}),
     code: String(item?.code || "").trim(),
-    name: String(item?.name || "").trim() || "HIPS Hospital",
+    name: String(item?.name || "").trim() || "Bệnh viện Đa khoa PTIT",
     address: String(item?.address || "").trim(),
     phone: String(item?.phone || "").trim(),
     isActive: item?.isActive !== false,

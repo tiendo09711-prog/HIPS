@@ -1747,7 +1747,7 @@ label{
   cursor:not-allowed;
 }
 
-.otp-demo-banner{
+.otp-notice-banner{
   display:grid;
   gap:8px;
   padding:16px 18px;
@@ -1756,7 +1756,7 @@ label{
   border:1px solid rgba(31,132,255,.18);
 }
 
-.otp-demo-label{
+.otp-notice-label{
   font-size:13px;
   font-weight:800;
   color:#2370db;
@@ -1764,7 +1764,7 @@ label{
   letter-spacing:.06em;
 }
 
-.otp-demo-code{
+.otp-notice-code{
   color:var(--brand-green);
   font-weight:800;
 }

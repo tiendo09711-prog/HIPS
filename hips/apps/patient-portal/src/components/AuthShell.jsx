@@ -18,7 +18,7 @@ export default function AuthShell({
   footer = null,
   showBackHome = true,
 }) {
-  const [tenantName, setTenantName] = useState("HIPS Hospital");
+  const [tenantName, setTenantName] = useState("Bệnh viện Đa khoa PTIT");
 
   useEffect(() => {
     let active = true;

@@ -10,7 +10,7 @@ const NAV_ITEMS = [
 ];
 
 export default function Footer({ tenant }) {
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
   const tenantCode = tenant?.code || "-";
   const phone = tenant?.phone || "Chưa cấu hình";
   const address = tenant?.address || "Chưa có địa chỉ đơn vị";
@@ -20,7 +20,7 @@ export default function Footer({ tenant }) {
       <div className="container footer">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">{hospitalName} Gov Portal</div>
+            <div className="footer-brand">{hospitalName} - Cổng báo cáo</div>
             <div className="footer-copy">
               Nền tảng tổng hợp báo cáo định kỳ, theo dõi dịch tễ và xuất dữ liệu liên thông phục vụ quản lý nhà nước.
             </div>

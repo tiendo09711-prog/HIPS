@@ -5,7 +5,7 @@ const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971 129 058";
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "tiendo09711@gmail.com";
 
 export default function Footer({ tenant }) {
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
   const hotlineNumber = tenant?.phone || HOTLINE_NUMBER;
 
   return (

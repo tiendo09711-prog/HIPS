@@ -12,7 +12,7 @@ const NAV_ITEMS = [
 
 const GOV_WORKSPACE_LABEL =
   import.meta.env.VITE_GOV_WORKSPACE_LABEL || "Không gian báo cáo và liên thông dữ liệu y tế";
-const GOV_PORTAL_LABEL = import.meta.env.VITE_GOV_PORTAL_LABEL || "Gov Portal";
+const GOV_PORTAL_LABEL = import.meta.env.VITE_GOV_PORTAL_LABEL || "Cổng báo cáo";
 const GOV_BRAND_MOTTO =
   import.meta.env.VITE_GOV_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 
@@ -29,7 +29,7 @@ function MenuIcon() {
 
 export default function Header({ user, tenant, onLogout }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const hospitalName = tenant?.name || import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
+  const hospitalName = tenant?.name || import.meta.env.VITE_HOSPITAL_NAME || "Bệnh viện Đa khoa PTIT";
   const tenantCode = tenant?.code || "HIPS";
   const displayName = user?.username || user?.email || "Cơ quan quản lý";
   const roleLabel = "Khối quản lý nhà nước";

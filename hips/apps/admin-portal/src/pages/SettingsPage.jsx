@@ -41,7 +41,7 @@ export default function SettingsPage({ settings, stats, onSave }) {
         stats={[
           { label: "Mã đơn vị", value: settings?.code || "-" },
           { label: "Hoạt động", value: settings?.isActive ? "Có" : "Không" },
-          { label: "Cutoff hủy lịch", value: `${settings?.appointmentCancelCutoffHours ?? 24}h` },
+          { label: "Thời hạn hủy lịch", value: `${settings?.appointmentCancelCutoffHours ?? 24}h` },
           { label: "Tài khoản", value: stats?.totals?.users || 0 },
         ]}
         aside={
@@ -104,7 +104,7 @@ export default function SettingsPage({ settings, stats, onSave }) {
                   <input value={form.phone || ""} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} />
                 </div>
                 <div>
-                  <label>Cutoff hủy/đổi lịch (giờ)</label>
+                  <label>Thời hạn hủy/đổi lịch (giờ)</label>
                   <input
                     type="number"
                     min="0"

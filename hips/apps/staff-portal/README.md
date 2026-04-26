@@ -45,7 +45,7 @@ VITE_SSO_PORTAL_URL=http://localhost:5178
 - Cashier: thanh toán.
 - Pharmacist: thuốc, tồn kho, phát thuốc.
 
-## Điểm Cần Nắm Khi Demo
+## Điểm Cần Nắm Khi Trình Bày
 
 - Staff Portal mô phỏng luồng vận hành nội bộ của bệnh viện.
 - Dữ liệu lịch hẹn từ Public/Patient Portal sẽ được staff xử lý tiếp.

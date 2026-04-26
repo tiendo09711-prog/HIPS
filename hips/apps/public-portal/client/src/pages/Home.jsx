@@ -82,7 +82,7 @@ export default function Home({ tenant }) {
   const [departments, setDepartments] = useState([]);
   const [err, setErr] = useState("");
   const [activeTag, setActiveTag] = useState("all");
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
   const hotlineNumber = tenant?.phone || import.meta.env.VITE_HOTLINE || "1900 1234";
 
   useEffect(() => {
@@ -95,6 +95,7 @@ export default function Home({ tenant }) {
 
         setNews(newsResponse.items || []);
         setDepartments(departmentResponse.items || departmentResponse || []);
+        setErr("");
       } catch (error) {
         setErr(error.message || "Không thể tải dữ liệu trang chủ");
       }

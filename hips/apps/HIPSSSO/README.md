@@ -36,7 +36,7 @@ VITE_SSO_PORTAL_URL=http://localhost:5178
 8. Role `GOV` chuyển sang Gov Portal.
 9. Patient không đăng nhập ở SSO nội bộ; bệnh nhân dùng Patient Portal.
 
-## Điểm Cần Nắm Khi Demo
+## Điểm Cần Nắm Khi Trình Bày
 
 - SSO gom đăng nhập nội bộ vào một màn hình.
 - Điều hướng theo role giúp tách giao diện và quyền nghiệp vụ.

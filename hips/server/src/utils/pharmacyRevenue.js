@@ -219,7 +219,7 @@ function buildMedicationMeta(indexes, medications = []) {
       key,
       drugCode: medication.drugCode || inventoryItem?.drugCode || "",
       drugName: medication.drugName || inventoryItem?.drugName || "",
-      category: medication.category || inventoryItem?.category || "Chua phan loai",
+      category: medication.category || inventoryItem?.category || "Chưa phân loại",
       purchasePrice: Number(inventoryItem?.purchasePrice || 0),
       sellingPrice: Number(inventoryItem?.sellingPrice || 0),
       remainingStock: Number(inventoryItem?.quantity || 0),
@@ -289,12 +289,12 @@ function buildPrescriptionLines(prescription, medicationMetaMap) {
         return {
           prescriptionId: String(prescription._id),
           eventAt,
-          patientName: prescription.patientId?.fullName || "Benh nhan",
+          patientName: prescription.patientId?.fullName || "Bệnh nhân",
           patientCode: prescription.patientId?.patientCode || "",
           status: prescription.pharmacyFulfillmentStatus || "",
           drugCode: item.drugCode || meta?.drugCode || "",
           drugName: item.drugName || meta?.drugName || "",
-          category: meta?.category || "Chua phan loai",
+          category: meta?.category || "Chưa phân loại",
           quantity,
           salesUnitPrice,
           salesValue,
@@ -342,7 +342,7 @@ function aggregateOrders(lines = []) {
     item.totalPurchaseValue += Number(line.purchaseValue || 0);
     item.soldUnits += Number(line.quantity || 0);
     item.productKeys.add(line.drugCode || line.drugName);
-    item.categories.add(line.category || "Chua phan loai");
+    item.categories.add(line.category || "Chưa phân loại");
   });
 
   return [...orders.values()]
@@ -372,8 +372,8 @@ function aggregateTopProducts(lines = []) {
       products.set(key, {
         key,
         drugCode: line.drugCode || "",
-        drugName: line.drugName || line.drugCode || "Thuoc",
-        category: line.category || "Chua phan loai",
+        drugName: line.drugName || line.drugCode || "Thuốc",
+        category: line.category || "Chưa phân loại",
         soldUnits: 0,
         salesValue: 0,
         purchaseValue: 0,

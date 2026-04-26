@@ -3,7 +3,17 @@ const { createApp } = require("./app");
 const { connectDB } = require("./config/db");
 
 async function bootstrap() {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error("[HIPS] MongoDB connection failed:", err.message);
+
+    if (process.env.ALLOW_SERVER_WITHOUT_DB !== "true") {
+      throw err;
+    }
+
+    console.error("[HIPS] Starting server without MongoDB because ALLOW_SERVER_WITHOUT_DB=true.");
+  }
 
   const app = createApp();
   const port = process.env.PORT || 4000;

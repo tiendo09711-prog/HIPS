@@ -1,27 +1,54 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE || "http://localhost:4000/api";
 const TENANT_ID = import.meta.env.VITE_TENANT_ID || "";
+const RETRY_ATTEMPTS = Math.max(Number(import.meta.env.VITE_API_RETRY_ATTEMPTS || 4), 1);
+
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 async function request(path, options = {}) {
     const url = new URL(`${API_BASE_URL}${path}`);
+    const method = String(options.method || "GET").toUpperCase();
+    const canRetry = method === "GET";
 
     if (TENANT_ID && !url.searchParams.get("tenantId")) {
         url.searchParams.set("tenantId", TENANT_ID);
     }
 
-    const response = await fetch(url.toString(), {
-        headers: {
-            "Content-Type": "application/json",
-        },
-        ...options,
-    });
+    for (let attempt = 1; attempt <= RETRY_ATTEMPTS; attempt += 1) {
+        let response;
 
-    const data = await response.json().catch(() => ({}));
+        try {
+            response = await fetch(url.toString(), {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                ...options,
+            });
+        } catch (error) {
+            if (canRetry && attempt < RETRY_ATTEMPTS) {
+                await wait(600 * attempt);
+                continue;
+            }
 
-    if (!response.ok) {
-        throw new Error(data.message || "Request failed");
+            throw error;
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            if (canRetry && [500, 502, 503, 504].includes(response.status) && attempt < RETRY_ATTEMPTS) {
+                await wait(600 * attempt);
+                continue;
+            }
+
+            throw new Error(data.message || "Request failed");
+        }
+
+        return data;
     }
 
-    return data;
+    throw new Error("Request failed");
 }
 
 export function getNews(params = {}) {

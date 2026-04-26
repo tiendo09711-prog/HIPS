@@ -740,10 +740,10 @@ export default function RegisterPage() {
         <form className="auth-form" onSubmit={handleCompleteRegistration}>
           {otpState.requestId ? (
             <>
-              <div className="otp-demo-banner">
-                <div className="otp-demo-label">Demo OTP</div>
+              <div className="otp-notice-banner">
+                <div className="otp-notice-label">Xác thực OTP</div>
                 <div>Mã OTP 6 số đã được gửi về số: <strong>{maskPhone(form.phone)}</strong></div>
-                {otpState.mockOtp ? <div className="otp-demo-code">Mã demo: {otpState.mockOtp}</div> : null}
+                {otpState.mockOtp ? <div className="otp-notice-code">Mã xác thực: {otpState.mockOtp}</div> : null}
               </div>
 
               <div className="otp-status-block">

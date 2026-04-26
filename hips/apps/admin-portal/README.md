@@ -41,7 +41,7 @@ VITE_SSO_PORTAL_URL=http://localhost:5178
 13. `/audit` xem log thao tác.
 14. `/settings` cấu hình thông tin bệnh viện.
 
-## Điểm Cần Nắm Khi Demo
+## Điểm Cần Nắm Khi Trình Bày
 
 - Admin Portal là trung tâm cấu hình và quản trị dữ liệu.
 - Admin có quyền cao nhất trong hệ thống.

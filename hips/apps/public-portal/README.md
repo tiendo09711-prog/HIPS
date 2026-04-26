@@ -48,7 +48,7 @@ VITE_CONTACT_EMAIL=example@gmail.com
 - `GET /api/public/appointments/:bookingCode`
 - `POST /api/chatbot/ask`
 
-## Điểm Cần Nắm Khi Demo
+## Điểm Cần Nắm Khi Trình Bày
 
 - Đây là cổng công khai, không yêu cầu đăng nhập cho phần xem thông tin.
 - Public Portal hỗ trợ người dân tìm thông tin trước khi đặt lịch.

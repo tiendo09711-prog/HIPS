@@ -16,7 +16,7 @@ export default function Footer() {
       <div className="container footer">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">HIPS Admin Portal</div>
+            <div className="footer-brand">Cổng quản trị HIPS</div>
             <div className="footer-copy">
               Nền tảng hỗ trợ quản trị và vận hành tập trung cho toàn bộ dữ liệu, nhân sự và cấu hình trong hệ thống HIPS.
             </div>

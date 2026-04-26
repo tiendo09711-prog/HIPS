@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { getVisibleNavItems } from "../utils/staffAccess.js";
 
-const STAFF_FOOTER_BRAND = import.meta.env.VITE_STAFF_FOOTER_BRAND || "HIPS Staff Portal";
+const STAFF_FOOTER_BRAND = import.meta.env.VITE_STAFF_FOOTER_BRAND || "Cổng nhân viên HIPS";
 const STAFF_FOOTER_COPY =
   import.meta.env.VITE_STAFF_FOOTER_COPY || "Điều phối lịch hẹn, hồ sơ và thanh toán trên một giao diện thống nhất";
 const STAFF_FOOTER_BOTTOM = import.meta.env.VITE_STAFF_FOOTER_BOTTOM || "Báo Cáo Dự Án Nhóm 2 - HIPS STAFF PORTAL";

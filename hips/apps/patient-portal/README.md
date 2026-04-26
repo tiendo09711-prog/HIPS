@@ -56,7 +56,7 @@ VITE_CONTACT_EMAIL=example@gmail.com
 - `GET /api/patient/notifications`
 - `POST /api/chatbot/ask`
 
-## Điểm Cần Nắm Khi Demo
+## Điểm Cần Nắm Khi Trình Bày
 
 - Patient Portal là nơi bệnh nhân theo dõi toàn bộ quá trình khám.
 - Token đăng nhập được lưu ở localStorage hoặc cookie.

@@ -4,8 +4,8 @@ import { getVisibleNavItems } from "../utils/staffAccess.js";
 import BrandMark from "./BrandMark.jsx";
 
 const STAFF_WORKSPACE_LABEL = import.meta.env.VITE_STAFF_WORKSPACE_LABEL || "Không gian làm việc của nhân viên";
-const STAFF_PORTAL_LABEL = import.meta.env.VITE_STAFF_PORTAL_LABEL || "Staff Portal";
-const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
+const STAFF_PORTAL_LABEL = import.meta.env.VITE_STAFF_PORTAL_LABEL || "Cổng nhân viên";
+const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "Bệnh viện Đa khoa PTIT";
 const STAFF_BRAND_MOTTO =
   import.meta.env.VITE_STAFF_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 

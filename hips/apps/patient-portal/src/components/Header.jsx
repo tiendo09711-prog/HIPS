@@ -2,13 +2,13 @@
 import { Link, NavLink } from "react-router-dom";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Tá»•ng quan" },
-  { to: "/booking", label: "Äáº·t lá»‹ch" },
+  { to: "/", label: "Tổng quan" },
+  { to: "/booking", label: "Đặt lịch" },
   { to: "/reschedule", label: "Đổi lịch" },
-  { to: "/appointments", label: "Lá»‹ch sá»­ khÃ¡m" },
-  { to: "/records", label: "Bá»‡nh Ã¡n" },
+  { to: "/appointments", label: "Lịch sử khám" },
+  { to: "/records", label: "Bệnh án" },
   { to: "/labs", label: "Xét nghiệm" },
-  { to: "/prescriptions", label: "ÄÆ¡n thuá»‘c" },
+  { to: "/prescriptions", label: "Đơn thuốc" },
   { to: "/payments", label: "Hoa don" },
 ];
 
@@ -45,8 +45,8 @@ function MenuIcon() {
 }
 
 export default function Header({ user, profile, tenant, onLogout, unreadNotifications = 0 }) {
-  const patientName = profile?.fullName || user?.username || "Bá»‡nh nhÃ¢n";
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const patientName = profile?.fullName || user?.username || "Bệnh nhân";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
             </NavLink>
             {user ? (
               <button className="btn patient-ghost-btn" onClick={onLogout}>
-                ÄÄƒng xuáº¥t
+                Đăng xuất
               </button>
             ) : null}
           </div>
@@ -107,7 +107,7 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-expanded={isMenuOpen}
               aria-controls="patient-drawer-nav"
-              aria-label={isMenuOpen ? "ÄÃ³ng menu Ä‘iá»u hÆ°á»›ng" : "Má»Ÿ menu Ä‘iá»u hÆ°á»›ng"}
+              aria-label={isMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
             >
               <MenuIcon />
             </button>
@@ -146,7 +146,7 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
             type="button"
             className="patient-drawer-close"
             onClick={() => setIsMenuOpen(false)}
-            aria-label="ÄÃ³ng menu Ä‘iá»u hÆ°á»›ng"
+            aria-label="Đóng menu điều hướng"
           >
             x
           </button>
@@ -154,7 +154,7 @@ export default function Header({ user, profile, tenant, onLogout, unreadNotifica
 
         <div className="patient-drawer-meta">
           <NavLink className="patient-drawer-chip" to="/profile" onClick={() => setIsMenuOpen(false)}>
-            Há»“ sÆ¡ bá»‡nh nhÃ¢n
+            Hồ sơ bệnh nhân
           </NavLink>
           <NavLink className="patient-drawer-chip is-secondary" to="/notifications" onClick={() => setIsMenuOpen(false)}>
             Thông báo{unreadNotifications > 0 ? ` (${unreadNotifications})` : ""}

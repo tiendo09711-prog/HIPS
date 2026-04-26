@@ -172,8 +172,8 @@ async function assertDiagnosisReadyForCompletion(req, appointment) {
     throw new HttpError(
       409,
       incompleteLabs.length === 1
-        ? "Chua the hoan tat kham. Con 1 phieu xet nghiem chua hoan tat."
-        : `Chua the hoan tat kham. Con ${incompleteLabs.length} phieu xet nghiem chua hoan tat.`
+        ? "Chưa thể hoàn tất khám. Còn 1 phiếu xét nghiệm chưa hoàn tất."
+        : `Chưa thể hoàn tất khám. Còn ${incompleteLabs.length} phiếu xét nghiệm chưa hoàn tất.`
     );
   }
 
@@ -791,7 +791,7 @@ async function syncLegacyMedicationStockFromInventory(tenantId, inventoryItem, s
   if (!stock) {
     stock = new MedicationStock({
       ...filter,
-      drugName: inventoryItem.drugName || inventoryItem.drugCode || "Thuoc",
+      drugName: inventoryItem.drugName || inventoryItem.drugCode || "Thuốc",
       unit: "",
       quantityOnHand: 0,
     });

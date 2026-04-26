@@ -14,7 +14,7 @@ async function run() {
   });
 
   const tenantCode = process.env.SEED_TENANT_CODE || "BV001";
-  const tenantName = process.env.SEED_TENANT_NAME || "Benh vien Demo";
+  const tenantName = process.env.SEED_TENANT_NAME || "Bệnh viện Đa khoa PTIT";
 
   let tenant = await Tenant.findOne({ code: tenantCode });
   if (!tenant) {

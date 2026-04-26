@@ -2,7 +2,7 @@ import React from "react";
 import Card from "../components/Card.jsx";
 
 export default function About({ tenant }) {
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
   const hotlineNumber = tenant?.phone || "0971129058";
   const address = tenant?.address || "Đang cập nhật";
 

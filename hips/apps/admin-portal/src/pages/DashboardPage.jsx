@@ -13,7 +13,7 @@ export default function DashboardPage({ stats, settings }) {
     <div className="stack-lg">
       <PageHero
         
-        title={settings?.name || "HIPS Admin Portal"}
+        title={settings?.name || "Bệnh viện Đa khoa PTIT"}
         
         stats={[
           { label: "Tài khoản", value: totals.users || 0 },

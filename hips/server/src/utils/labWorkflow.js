@@ -31,18 +31,18 @@ const LAB_TRANSITIONS = Object.freeze({
 });
 
 const LAB_TIMELINE_STEPS = Object.freeze([
-  { key: "ordered", label: "Chi dinh xet nghiem", status: LAB_STATUS.ORDERED, atField: "orderedAt", actorField: "orderedByStaffId" },
-  { key: "collected", label: "Thu mau", status: LAB_STATUS.COLLECTED, atField: "collectedAt", actorField: "collectedByStaffId" },
-  { key: "processing", label: "Bat dau xu ly", status: LAB_STATUS.PROCESSING, atField: "processingAt", actorField: "processingByStaffId" },
+  { key: "ordered", label: "Chỉ định xét nghiệm", status: LAB_STATUS.ORDERED, atField: "orderedAt", actorField: "orderedByStaffId" },
+  { key: "collected", label: "Thu mẫu", status: LAB_STATUS.COLLECTED, atField: "collectedAt", actorField: "collectedByStaffId" },
+  { key: "processing", label: "Bắt đầu xử lý", status: LAB_STATUS.PROCESSING, atField: "processingAt", actorField: "processingByStaffId" },
   {
     key: "resultEntered",
-    label: "Nhap ket qua",
+    label: "Nhập kết quả",
     status: LAB_STATUS.RESULT_ENTERED,
     atField: "resultEnteredAt",
     actorField: "resultEnteredByStaffId",
   },
-  { key: "finalized", label: "Chot ket qua", status: LAB_STATUS.FINAL, atField: "finalizedAt", actorField: "finalizedByStaffId" },
-  { key: "verified", label: "Phat hanh ket qua", status: LAB_STATUS.VERIFIED, atField: "verifiedAt", actorField: "verifiedByStaffId" },
+  { key: "finalized", label: "Chốt kết quả", status: LAB_STATUS.FINAL, atField: "finalizedAt", actorField: "finalizedByStaffId" },
+  { key: "verified", label: "Phát hành kết quả", status: LAB_STATUS.VERIFIED, atField: "verifiedAt", actorField: "verifiedByStaffId" },
 ]);
 
 function normalizeString(value) {
@@ -282,7 +282,7 @@ function buildLabTimeline(lab = {}) {
       .find((entry) => normalizeLabStatus(entry?.toStatus) === LAB_STATUS.CANCELLED);
     timeline.push({
       key: "cancelled",
-      label: "Huy phieu",
+      label: "Hủy phiếu",
       status: LAB_STATUS.CANCELLED,
       done: true,
       at: cancelEntry?.at || null,

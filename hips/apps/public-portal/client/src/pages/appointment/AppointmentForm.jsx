@@ -63,7 +63,7 @@ function MockQrCode() {
 export default function AppointmentForm({ tenant }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const hospitalName = tenant?.name || "HIPS Hospital";
+  const hospitalName = tenant?.name || "Bệnh viện Đa khoa PTIT";
 
   const scheduleId = params.get("scheduleId") || "";
   const departmentId = params.get("departmentId") || "";
@@ -547,7 +547,7 @@ export default function AppointmentForm({ tenant }) {
             ) : null}
 
             {otp.expiresAt ? <div className="muted top-gap">Hiệu lực đến: {new Date(otp.expiresAt).toLocaleString("vi-VN")}</div> : null}
-            {otp.mockOtp ? <div className="badge top-gap">Demo OTP: {otp.mockOtp}</div> : null}
+            {otp.mockOtp ? <div className="badge top-gap">Mã xác thực: {otp.mockOtp}</div> : null}
             {otpMessage ? <div className="success-box top-gap">{otpMessage}</div> : null}
           </div>
 

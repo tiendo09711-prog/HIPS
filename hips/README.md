@@ -225,7 +225,7 @@ cd C:\Users\tiend\Desktop\hips\hips-rag-local
 .\.venv\Scripts\python.exe -m app.ingest
 ```
 
-Seed dữ liệu demo backend:
+Seed dữ liệu mẫu backend:
 
 ```powershell
 cd C:\Users\tiend\Desktop\hips\hips\server
@@ -270,7 +270,7 @@ Frontend Public/Patient
   -> trả answer về frontend
 ```
 
-## 6. Kiến Thức Cần Nắm Khi Demo
+## 6. Kiến Thức Cần Nắm Khi Trình Bày
 
 - Frontend: React + Vite, chia thành nhiều portal theo vai trò.
 - Backend: Node.js + Express, REST API.

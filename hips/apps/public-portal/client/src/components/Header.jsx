@@ -2,17 +2,17 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 const HOTLINE_NUMBER = import.meta.env.VITE_HOTLINE || "0971.129.58";
-const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
+const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "Bệnh viện Đa khoa PTIT";
 const HOSPITAL_SUBTITLE =
-  import.meta.env.VITE_HOSPITAL_SUBTITLE || "Bá»‡nh viá»‡n vÃ¬ sá»©c khá»e cá»™ng Ä‘á»“ng";
-const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
+  import.meta.env.VITE_HOSPITAL_SUBTITLE || "Bệnh viện vì sức khỏe cộng đồng";
+const HOSPITAL_MOTTO = import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 
 const navItems = [
-  { to: "/", label: "Trang chu" },
+  { to: "/", label: "Trang chủ" },
   { to: "/about", label: "Giới thiệu" },
   { to: "/departments", label: "Tra cứu khoa ngành" },
   { to: "/doctors", label: "Đội ngũ bác sĩ" },
-  { to: "/appointment", label: "Äáº·t lá»‹ch khÃ¡m" },
+  { to: "/appointment", label: "Đặt lịch khám" },
   { to: "/news", label: "Tin tức" },
   { to: "/schedule", label: "Tra cứu lịch khám" },
 ];
@@ -67,15 +67,15 @@ export default function Header({ tenant }) {
       <div className="public-topbar">
         <div className="container public-topbar-inner">
           <div className="public-topbar-text">
-            <h2>Cá»•ng thÃ´ng tin {hospitalName}</h2>
+            <h2>Cổng thông tin {hospitalName}</h2>
           </div>
 
           <div className="public-topbar-actions">
             <a className="public-pill-btn" href={`tel:${String(hotlineNumber).replace(/[^\d+]/g, "")}`}>
-              Goi tong dai {hotlineNumber}
+              Gọi tổng đài {hotlineNumber}
             </a>
             <Link className="public-pill-btn public-pill-btn-solid" to="/appointment">
-              Äáº·t lá»‹ch khÃ¡m
+              Đặt lịch khám
             </Link>
           </div>
         </div>
@@ -97,10 +97,10 @@ export default function Header({ tenant }) {
             <input
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Tu khoa tim kiem ban tin..."
-              aria-label="TÃ¬m kiáº¿m báº£n tin"
+              placeholder="Từ khóa tìm kiếm bản tin..."
+              aria-label="Tìm kiếm bản tin"
             />
-            <button type="submit" aria-label="TÃ¬m kiáº¿m báº£n tin">
+            <button type="submit" aria-label="Tìm kiếm bản tin">
               <SearchIcon />
             </button>
           </form>

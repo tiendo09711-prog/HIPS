@@ -1413,7 +1413,7 @@ label{font-size:14px; color:#41546d;}
   opacity:.6;
   cursor:not-allowed;
 }
-.otp-demo-banner{
+.otp-notice-banner{
   display:grid;
   gap:8px;
   padding:16px 18px;
@@ -1421,14 +1421,14 @@ label{font-size:14px; color:#41546d;}
   background:linear-gradient(135deg, rgba(31,132,255,.12) 0%, rgba(51,111,255,.04) 100%);
   border:1px solid rgba(31,132,255,.18);
 }
-.otp-demo-label{
+.otp-notice-label{
   font-size:13px;
   font-weight:800;
   color:#2370db;
   text-transform:uppercase;
   letter-spacing:.06em;
 }
-.otp-demo-code{
+.otp-notice-code{
   color:#0d9151;
   font-weight:800;
 }

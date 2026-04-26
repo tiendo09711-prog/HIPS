@@ -220,7 +220,7 @@ export default function Register() {
         phone: form.phone.trim(),
         purpose: "PATIENT_REGISTER",
         meta: {
-          channel: "ZALO_DEMO",
+          channel: "ZALO_OTP",
           username: form.username.trim(),
         },
       });
@@ -585,10 +585,10 @@ export default function Register() {
 
       {step === 3 ? (
         <form className="auth-form" onSubmit={handleCompleteRegistration}>
-          <div className="otp-demo-banner">
-            <div className="otp-demo-label">Demo Zalo OA</div>
+          <div className="otp-notice-banner">
+            <div className="otp-notice-label">Xác thực Zalo OA</div>
             <div>Mã OTP 6 số đã được gửi về số: <strong>{maskPhone(form.phone)}</strong></div>
-            {otpState.mockOtp ? <div className="otp-demo-code">Mã demo: {otpState.mockOtp}</div> : null}
+            {otpState.mockOtp ? <div className="otp-notice-code">Mã xác thực: {otpState.mockOtp}</div> : null}
           </div>
 
           <div className="otp-status-block">

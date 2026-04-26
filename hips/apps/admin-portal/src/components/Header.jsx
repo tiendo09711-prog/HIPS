@@ -11,14 +11,14 @@ const NAV_ITEMS = [
   { to: "/schedules", label: "Lịch khám" },
   { to: "/news", label: "CMS" },
   { to: "/audit", label: "Audit" },
-  { to: "/settings", label: "Cau hinh" },
+  { to: "/settings", label: "Cấu hình" },
 ];
 
 const ADMIN_WORKSPACE_LABEL = import.meta.env.VITE_ADMIN_WORKSPACE_LABEL || "Không gian làm việc của quản trị viên";
-const ADMIN_PORTAL_LABEL = import.meta.env.VITE_ADMIN_PORTAL_LABEL || "Admin Portal";
-const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "HIPS Hospital";
+const ADMIN_PORTAL_LABEL = import.meta.env.VITE_ADMIN_PORTAL_LABEL || "Cổng quản trị";
+const HOSPITAL_NAME = import.meta.env.VITE_HOSPITAL_NAME || "Bệnh viện Đa khoa PTIT";
 const ADMIN_BRAND_MOTTO =
-  import.meta.env.VITE_ADMIN_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vi suc khoe nhan dan";
+  import.meta.env.VITE_ADMIN_BRAND_MOTTO || import.meta.env.VITE_HOSPITAL_MOTTO || "Vì sức khỏe nhân dân";
 
 function MenuIcon() {
   return (
@@ -35,7 +35,7 @@ export default function Header({ user, onLogout }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const displayName = user?.username || "Quản trị viên";
   const roleLabel = "Quản trị hệ thống";
-  const domainLabel = "Van hanh trung tam";
+  const domainLabel = "Vận hành trung tâm";
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;

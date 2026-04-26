@@ -43,7 +43,7 @@ VITE_SSO_PORTAL_URL=http://localhost:5178
 - `POST /api/gov/exports/:dataset/send`
 - `GET /api/gov/audit-logs`
 
-## Điểm Cần Nắm Khi Demo
+## Điểm Cần Nắm Khi Trình Bày
 
 - Gov Portal dùng cho báo cáo và giám sát.
 - Dữ liệu được tổng hợp từ lịch hẹn, hồ sơ khám, xét nghiệm, thanh toán.

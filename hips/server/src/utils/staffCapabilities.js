@@ -61,7 +61,7 @@ const STAFF_CAPABILITY_MATRIX = Object.freeze({
     canVerifyLabResults: false,
   },
   [STAFF_TYPE.PHARMACIST]: {
-    label: "DÆ°á»£c SÄ©",
+    label: "Dược Sĩ",
     canViewAssignedAppointments: false,
     canTakeIntake: false,
     canEditDiagnosis: false,
