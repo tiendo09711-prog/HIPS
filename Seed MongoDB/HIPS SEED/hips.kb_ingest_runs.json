@@ -1,0 +1,165 @@
+[{
+  "_id": {
+    "$oid": "69e9949b2da349fb51bc6f1e"
+  },
+  "status": "running",
+  "kbDir": "C:\\Users\\tiend\\Desktop\\hips\\hips_chatbot_dify_bundle",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "files": [],
+  "chunkCount": 0,
+  "errorMessage": "",
+  "startedAt": {
+    "$date": "2026-04-23T03:40:11.887Z"
+  },
+  "finishedAt": null,
+  "createdAt": {
+    "$date": "2026-04-23T03:40:11.907Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T03:40:11.907Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e994e3017353c36cf039a7"
+  },
+  "status": "running",
+  "kbDir": "C:\\Users\\tiend\\Desktop\\hips\\hips_chatbot_dify_bundle",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "files": [],
+  "chunkCount": 0,
+  "errorMessage": "",
+  "startedAt": {
+    "$date": "2026-04-23T03:41:23.294Z"
+  },
+  "finishedAt": null,
+  "createdAt": {
+    "$date": "2026-04-23T03:41:23.319Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T03:41:23.319Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e996fa90df2ed3b8475c5d"
+  },
+  "status": "running",
+  "kbDir": "C:\\Users\\tiend\\Desktop\\hips\\hips_chatbot_dify_bundle",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "files": [],
+  "chunkCount": 0,
+  "errorMessage": "",
+  "startedAt": {
+    "$date": "2026-04-23T03:50:18.448Z"
+  },
+  "finishedAt": null,
+  "createdAt": {
+    "$date": "2026-04-23T03:50:18.473Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T03:50:18.473Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99aab70a26cebd5a7e317"
+  },
+  "status": "success",
+  "kbDir": "C:\\Users\\tiend\\Desktop\\hips\\hips_chatbot_dify_bundle",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "files": [
+    "01_TONG_QUAN_BOT_HIPS.md",
+    "02_FAQ_QUY_TRINH_KHAM.md",
+    "03_HUONG_DAN_CONG_BENH_NHAN.md",
+    "04_NOI_QUY_BENH_VIEN_KHOI_TAO.md",
+    "05_HO_SO_CAN_MANG_THEO.md",
+    "06_KHOA_PHONG_BAC_SI.md",
+    "07_TINH_NANG_BO_SUNG_GOI_Y_BUOC_TIEP_THEO.md",
+    "08_PROMPT_HE_THONG_DE_XUAT.md",
+    "10_DANH_MUC_THUOC_TOM_TAT.md",
+    "10_DANH_MUC_THUOC.csv",
+    "11_THOI_GIAN_MO_CUA.md",
+    "12_BHYT_VA_THANH_TOAN.md",
+    "13_HOTLINE_SO_DO.md",
+    "14_FAQ_GIA_KHAM_CO_BAN.md"
+  ],
+  "chunkCount": 188,
+  "errorMessage": "",
+  "startedAt": {
+    "$date": "2026-04-23T04:06:03.078Z"
+  },
+  "finishedAt": {
+    "$date": "2026-04-23T04:17:09.721Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-23T04:06:03.118Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:17:09.725Z"
+  },
+  "__v": 1
+},
+{
+  "_id": {
+    "$oid": "69e9a1787fb80d49e9eb0ccd"
+  },
+  "status": "running",
+  "kbDir": "C:\\Users\\tiend\\Desktop\\hips\\hips_chatbot_dify_bundle",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "files": [],
+  "chunkCount": 0,
+  "errorMessage": "",
+  "startedAt": {
+    "$date": "2026-04-23T04:35:04.011Z"
+  },
+  "finishedAt": null,
+  "createdAt": {
+    "$date": "2026-04-23T04:35:04.031Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:35:04.031Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ead6dd808aa480b86b24bf"
+  },
+  "status": "success",
+  "kbDir": "C:\\Users\\tiend\\Desktop\\hips\\hips_chatbot_dify_bundle",
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "files": [
+    "01_TONG_QUAN_BOT_HIPS.md",
+    "02_FAQ_QUY_TRINH_KHAM.md",
+    "03_HUONG_DAN_CONG_BENH_NHAN.md",
+    "04_NOI_QUY_BENH_VIEN_KHOI_TAO.md",
+    "05_HO_SO_CAN_MANG_THEO.md",
+    "06_KHOA_PHONG_BAC_SI.md",
+    "07_TINH_NANG_BO_SUNG_GOI_Y_BUOC_TIEP_THEO.md",
+    "10_DANH_MUC_THUOC_TOM_TAT.md",
+    "10_DANH_MUC_THUOC.csv",
+    "11_THOI_GIAN_MO_CUA.md",
+    "12_BHYT_VA_THANH_TOAN.md",
+    "13_HOTLINE_SO_DO.md",
+    "14_FAQ_GIA_KHAM_CO_BAN.md"
+  ],
+  "chunkCount": 185,
+  "errorMessage": "",
+  "startedAt": {
+    "$date": "2026-04-24T02:35:09.646Z"
+  },
+  "finishedAt": {
+    "$date": "2026-04-24T02:47:03.536Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-24T02:35:09.673Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-24T02:47:03.542Z"
+  },
+  "__v": 1
+}]

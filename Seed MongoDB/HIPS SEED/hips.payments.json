@@ -960,4 +960,160 @@
     "$date": "2026-04-19T08:59:21.517Z"
   },
   "__v": 17
+},
+{
+  "_id": {
+    "$oid": "69e5787092c420c17fbb5302"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "encounterId": {
+    "$oid": "69e578d692c420c17fbb53c2"
+  },
+  "invoiceNumber": "INV-20260420-JCM0AR",
+  "currency": "VND",
+  "status": "PAID",
+  "settlementStatus": "SETTLED",
+  "billingItems": [
+    {
+      "itemType": "DEPOSIT",
+      "title": "Đặt cọc giữ chỗ",
+      "description": "Đặt cọc lịch hẹn 2026-04-20 09:00-10:00",
+      "quantity": 1,
+      "unitPrice": 50000,
+      "amount": 50000,
+      "settlementStage": "DEPOSIT",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69e5787092c420c17fbb52fe",
+      "sourceKey": "appointment:69e5787092c420c17fbb52fe:deposit",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "EXAM",
+      "title": "Tiền khám dự kiến",
+      "description": "Tiền khám cho lịch hẹn 2026-04-20 09:00-10:00",
+      "quantity": 1,
+      "unitPrice": 200000,
+      "amount": 200000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Appointment",
+      "sourceId": "69e5787092c420c17fbb52fe",
+      "sourceKey": "appointment:69e5787092c420c17fbb52fe:consultation",
+      "note": "",
+      "metadata": null
+    },
+    {
+      "itemType": "LAB",
+      "title": "DT001",
+      "description": "Nên cần tịnh dưỡng",
+      "quantity": 1,
+      "unitPrice": 120000,
+      "amount": 120000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "LabResult",
+      "sourceId": "69e57b48294b19ef0e955a81",
+      "sourceKey": "lab:69e57b48294b19ef0e955a81",
+      "note": "",
+      "metadata": {
+        "status": "VERIFIED",
+        "testGroup": "BK002"
+      }
+    },
+    {
+      "itemType": "MEDICATION",
+      "title": "A.T Sucralfate",
+      "description": "2 - Nên uống đầy đủ",
+      "quantity": 2,
+      "unitPrice": 2500,
+      "amount": 5000,
+      "settlementStage": "FINAL",
+      "status": "BILLED",
+      "sourceModel": "Prescription",
+      "sourceId": "69e5aafeda82fb13097376b3",
+      "sourceKey": "prescription:69e5aafeda82fb13097376b3:med:0",
+      "note": "",
+      "metadata": {
+        "quantityPrescribed": 2,
+        "quantityQuoted": 2,
+        "dispensedQty": 2,
+        "dispensingStatus": "DISPENSED",
+        "billedQty": 2
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "kind": "PAYMENT",
+      "stage": "DEPOSIT",
+      "amount": 50000,
+      "currency": "VND",
+      "method": "MOCK_QR",
+      "status": "COMPLETED",
+      "providerRef": "PAY-WMD5RPZG",
+      "note": "Patient portal mock payment",
+      "createdAt": {
+        "$date": "2026-04-20T00:50:57.308Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-20T00:50:57.308Z"
+      },
+      "metadata": null
+    },
+    {
+      "kind": "PAYMENT",
+      "stage": "FINAL",
+      "amount": 325000,
+      "currency": "VND",
+      "method": "CASH",
+      "status": "COMPLETED",
+      "providerRef": "PAY-WUKGWST7",
+      "note": "Collected by Lương Thu Quỳnh",
+      "createdAt": {
+        "$date": "2026-04-20T04:29:26.816Z"
+      },
+      "paidAt": {
+        "$date": "2026-04-20T04:29:26.816Z"
+      },
+      "metadata": null
+    }
+  ],
+  "totalAmount": 375000,
+  "depositAmount": 50000,
+  "finalAmount": 325000,
+  "amountPaid": 375000,
+  "amountRefunded": 0,
+  "amountOutstanding": 0,
+  "depositPaid": 50000,
+  "depositDue": 0,
+  "balanceDue": 0,
+  "lastPaymentAt": {
+    "$date": "2026-04-20T04:29:26.816Z"
+  },
+  "refundedAt": null,
+  "cancelledAt": null,
+  "note": "",
+  "amount": 375000,
+  "method": "CASH",
+  "paidAt": {
+    "$date": "2026-04-20T04:29:26.816Z"
+  },
+  "providerRef": "PAY-WUKGWST7",
+  "createdAt": {
+    "$date": "2026-04-20T00:50:56.952Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T04:29:26.822Z"
+  },
+  "__v": 14
 }]

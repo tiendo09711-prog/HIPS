@@ -1829,8 +1829,10 @@
       "endTime": "13:00"
     }
   },
-  "isRead": false,
-  "readAt": null,
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-20T06:49:32.381Z"
+  },
   "deliveredAt": {
     "$date": "2026-04-19T03:28:02.051Z"
   },
@@ -1838,7 +1840,7 @@
     "$date": "2026-04-19T03:28:02.051Z"
   },
   "updatedAt": {
-    "$date": "2026-04-19T03:28:02.051Z"
+    "$date": "2026-04-20T06:49:32.381Z"
   },
   "__v": 0
 },
@@ -1996,8 +1998,10 @@
     },
     "actorLabel": "Tiến Test"
   },
-  "isRead": false,
-  "readAt": null,
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-20T07:06:29.569Z"
+  },
   "deliveredAt": {
     "$date": "2026-04-19T03:37:48.627Z"
   },
@@ -2005,7 +2009,7 @@
     "$date": "2026-04-19T03:37:48.627Z"
   },
   "updatedAt": {
-    "$date": "2026-04-19T03:37:48.627Z"
+    "$date": "2026-04-20T07:06:29.569Z"
   },
   "__v": 0
 },
@@ -2180,6 +2184,435 @@
   },
   "updatedAt": {
     "$date": "2026-04-19T09:00:19.563Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e5787192c420c17fbb5305"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_BOOKED",
+  "title": "Xác nhận đặt lịch",
+  "message": "Lịch hẹn đã được tiếp nhận cho 2026-04-20 09:00-10:00. mã BK200420260001",
+  "eventKey": "appointment-booked:69e5787092c420c17fbb52fe",
+  "scheduledFor": {
+    "$date": "2026-04-20T00:50:57.034Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T00:50:57.097Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T00:50:57.097Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T00:50:57.097Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T00:50:57.097Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T00:50:57.097Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T00:50:57.097Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK200420260001",
+    "scheduleDate": "2026-04-20",
+    "slot": {
+      "startTime": "09:00",
+      "endTime": "10:00"
+    }
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-20T06:58:43.197Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-20T00:50:57.097Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-20T00:50:57.097Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T06:58:43.197Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e5787192c420c17fbb5308"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "APPOINTMENT_REMINDER",
+  "title": "Nhắc lịch khám",
+  "message": "Bạn có lịch hẹn vào 2026-04-20 09:00-10:00. mã BK200420260001",
+  "eventKey": "appointment-reminder:69e5787092c420c17fbb52fe:2026-04-20:09:00:10:00",
+  "scheduledFor": {
+    "$date": "2026-04-19T01:00:00.000Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T00:50:57.240Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T00:50:57.240Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T00:50:57.240Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T00:50:57.240Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T00:50:57.240Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T00:50:57.240Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "bookingCode": "BK200420260001",
+    "scheduleDate": "2026-04-20",
+    "slot": {
+      "startTime": "09:00",
+      "endTime": "10:00"
+    }
+  },
+  "isRead": false,
+  "readAt": null,
+  "deliveredAt": {
+    "$date": "2026-04-20T00:50:57.240Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-20T00:50:57.240Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T00:50:57.240Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e57bb1294b19ef0e955b75"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "labResultId": {
+    "$oid": "69e57b48294b19ef0e955a81"
+  },
+  "prescriptionId": null,
+  "type": "LAB_RESULT_READY",
+  "title": "Kết quả xét nghiệm đã sẵn sàng",
+  "message": "Phiếu xét nghiệm: DT001. Lịch liên quan: 2026-04-20 09:00-10:00.",
+  "eventKey": "lab-ready:69e57b48294b19ef0e955a81",
+  "scheduledFor": {
+    "$date": "2026-04-20T01:04:49.634Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T01:04:49.691Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T01:04:49.691Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T01:04:49.691Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T01:04:49.691Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T01:04:49.691Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T01:04:49.691Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "appointmentId": {
+      "$oid": "69e5787092c420c17fbb52fe"
+    },
+    "resultAt": {
+      "$date": "2026-04-20T01:04:49.355Z"
+    },
+    "status": "FINAL"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-20T07:06:22.177Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-20T01:04:49.691Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-20T01:04:49.690Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T07:06:22.177Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e5ab77da82fb13097377ee"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "labResultId": null,
+  "prescriptionId": {
+    "$oid": "69e5aafeda82fb13097376b3"
+  },
+  "type": "PRESCRIPTION_READY",
+  "title": "Đơn thuốc đã sẵn sàng",
+  "message": "Đơn thuốc đã được cấp phát cho bệnh nhân Đỗ Tiến. Lịch liên quan: 2026-04-20 09:00-10:00. Hướng dẫn: Như trong đơn bác sỹ kê.",
+  "eventKey": "prescription-ready:69e5aafeda82fb13097376b3",
+  "scheduledFor": {
+    "$date": "2026-04-20T04:28:39.011Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T04:28:39.073Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T04:28:39.073Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T04:28:39.073Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T04:28:39.073Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T04:28:39.073Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T04:28:39.073Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "appointmentId": {
+      "$oid": "69e5787092c420c17fbb52fe"
+    },
+    "dispensedAt": {
+      "$date": "2026-04-20T04:28:38.403Z"
+    },
+    "dispensingStatus": "DISPENSED"
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-20T06:48:25.636Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-20T04:28:39.073Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-20T04:28:39.072Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T06:48:25.636Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e5aba7da82fb1309737852"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "labResultId": null,
+  "prescriptionId": null,
+  "type": "PAYMENT_COLLECTED",
+  "title": "Thanh toán hóa đơn thành công",
+  "message": "Hóa đơn INV-20260420-JCM0AR đã được thanh toán. Tổng chi phí: 375.000 ₫. Đặt cọc: 50.000 ₫. Tiền khám: 200.000 ₫. Tiền thuốc: 5.000 ₫. Xét nghiệm: 120.000 ₫. Thu ngân đã thu: 325.000 ₫. Chi tiết: Đặt cọc giữ chỗ: 50.000 ₫ | Tiền khám dự kiến: 200.000 ₫ | DT001: 120.000 ₫ | A.T Sucralfate: 5.000 ₫. Lịch liên quan: 2026-04-20 09:00-10:00.",
+  "eventKey": "payment-collected:69e5787092c420c17fbb5302:Mon Apr 20 2026 11:29:26 GMT+0700 (Giờ Đông Dương)",
+  "scheduledFor": {
+    "$date": "2026-04-20T04:29:27.245Z"
+  },
+  "status": "SENT",
+  "deliveries": [
+    {
+      "channel": "IN_APP",
+      "target": "patient-portal",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T04:29:27.296Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T04:29:27.296Z"
+      },
+      "note": "Visible in patient portal"
+    },
+    {
+      "channel": "SMS",
+      "target": "0971129099",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T04:29:27.296Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T04:29:27.296Z"
+      },
+      "note": "Mock delivery completed"
+    },
+    {
+      "channel": "EMAIL",
+      "target": "tiendo097@gmail.com",
+      "status": "SENT",
+      "attemptedAt": {
+        "$date": "2026-04-20T04:29:27.296Z"
+      },
+      "deliveredAt": {
+        "$date": "2026-04-20T04:29:27.296Z"
+      },
+      "note": "Mock delivery completed"
+    }
+  ],
+  "metadata": {
+    "invoiceId": {
+      "$oid": "69e5787092c420c17fbb5302"
+    },
+    "invoiceNumber": "INV-20260420-JCM0AR",
+    "totalAmount": 375000,
+    "depositPaid": 50000,
+    "finalPaid": 325000,
+    "medicationAmount": 5000,
+    "labAmount": 120000,
+    "otherAmount": 0,
+    "outstanding": 0
+  },
+  "isRead": true,
+  "readAt": {
+    "$date": "2026-04-20T06:48:16.994Z"
+  },
+  "deliveredAt": {
+    "$date": "2026-04-20T04:29:27.296Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-20T04:29:27.296Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T06:48:16.994Z"
   },
   "__v": 0
 }]

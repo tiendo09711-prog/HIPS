@@ -1,16 +1,9 @@
 [{
   "_id": {
-    "$oid": "65f000000000000000002006"
+    "$oid": "65f000000000000000002001"
   },
-  "code": "REPORT_VIEW",
-  "name": "Xem báo cáo"
-},
-{
-  "_id": {
-    "$oid": "65f000000000000000002004"
-  },
-  "code": "APPOINTMENT_MANAGE",
-  "name": "Tiếp nhận/duyệt lịch hẹn"
+  "code": "NEWS_MANAGE",
+  "name": "Quản lý tin tức/CMS"
 },
 {
   "_id": {
@@ -21,6 +14,20 @@
 },
 {
   "_id": {
+    "$oid": "65f000000000000000002003"
+  },
+  "code": "USER_MANAGE",
+  "name": "Quản lý người dùng"
+},
+{
+  "_id": {
+    "$oid": "65f000000000000000002004"
+  },
+  "code": "APPOINTMENT_MANAGE",
+  "name": "Tiếp nhận/duyệt lịch hẹn"
+},
+{
+  "_id": {
     "$oid": "65f000000000000000002005"
   },
   "code": "MEDICAL_RECORD_WRITE",
@@ -28,17 +35,10 @@
 },
 {
   "_id": {
-    "$oid": "65f000000000000000002001"
+    "$oid": "65f000000000000000002006"
   },
-  "code": "NEWS_MANAGE",
-  "name": "Quản lý tin tức/CMS"
-},
-{
-  "_id": {
-    "$oid": "65f000000000000000002003"
-  },
-  "code": "USER_MANAGE",
-  "name": "Quản lý người dùng"
+  "code": "REPORT_VIEW",
+  "name": "Xem báo cáo"
 },
 {
   "_id": {

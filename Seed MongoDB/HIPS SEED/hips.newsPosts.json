@@ -37,4 +37,44 @@
   "publishedAt": {
     "$date": "2026-02-25T01:00:00.000Z"
   }
+},
+{
+  "_id": {
+    "$oid": "69ed7f3d693d59ddfa7159d5"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "title": "Khai trương dự án thuốc mới HIPS",
+  "slug": "New HIPS",
+  "contentHtml": "Khai trương cửa hàng thuốc mới",
+  "tags": [
+    "Tin tức"
+  ],
+  "coverImageUrl": "https://chatgpt.com/backend-api/estuary/content?id=file_0000000027f47206bc72e34755a7bc26&ts=493658&p=fs&cid=1&sig=6bdaf8af7dcfae9ae84cd07d665fd6c6294572661e2358f47b4bfa223d264602&v=0",
+  "status": "PUBLISHED",
+  "publishedAt": {
+    "$date": "2026-04-26T00:00:00.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69eddd1f075e8bb507688ff9"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "title": "Dịch cúm ABC",
+  "slug": "ABC-123",
+  "contentHtml": "Dịch cúm ABC",
+  "tags": [
+    "Tin tức"
+  ],
+  "coverImageUrl": "https://vnvc.vn/wp-content/uploads/2022/11/bung-phat-dich-cum.jpg",
+  "status": "PUBLISHED",
+  "publishedAt": {
+    "$date": "2026-04-26T09:39:09.471Z"
+  },
+  "__v": 0
 }]

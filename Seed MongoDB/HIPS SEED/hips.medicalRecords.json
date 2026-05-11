@@ -77,4 +77,44 @@
     "spo2": 111,
     "weight": 60
   }
+},
+{
+  "_id": {
+    "$oid": "69e57b00b9139638c92bbf43"
+  },
+  "encounterId": {
+    "$oid": "69e578d692c420c17fbb53c2"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "__v": 0,
+  "attachments": [],
+  "chiefComplaint": "Đau bụng",
+  "clinicalNotes": "Bệnh nhân cần ăn uống đủ chất",
+  "createdBy": {
+    "$oid": "65f000000000000000000102"
+  },
+  "diagnosis": {
+    "code": "2004900",
+    "name": "Bệnh Đau Đầu"
+  },
+  "medicalRecordCode": "MR01042026002003",
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "revision": 1,
+  "updatedAt": {
+    "$date": "2026-04-20T01:01:50.679Z"
+  },
+  "updatedBy": {
+    "$oid": "65f000000000000000000102"
+  },
+  "vitalSigns": {
+    "bp": "100",
+    "pulse": 80,
+    "temp": 37,
+    "spo2": 1111,
+    "weight": 50
+  }
 }]

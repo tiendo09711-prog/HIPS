@@ -304,4 +304,147 @@
     "$date": "2026-04-19T03:56:26.363Z"
   },
   "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e57afe294b19ef0e955a66"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "actorUserId": null,
+  "action": "MEDICAL_RECORD_CREATED",
+  "entity": "MEDICAL_RECORD",
+  "entityId": {
+    "$oid": "69e57b00b9139638c92bbf43"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "encounterId": {
+    "$oid": "69e578d692c420c17fbb53c2"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "ip": "::1",
+  "userAgent": "",
+  "actor": {
+    "userId": {
+      "$oid": "65f000000000000000000102"
+    },
+    "staffProfileId": {
+      "$oid": "65f000000000000000000301"
+    },
+    "fullName": "BS. Nguyễn Văn An",
+    "staffType": "DOCTOR",
+    "role": "STAFF",
+    "username": "doctor01",
+    "email": "doctor@hips.local"
+  },
+  "summary": "Khởi tạo bệnh án lần 1 với 9 trường dữ liệu.",
+  "revision": 1,
+  "changedFields": [
+    "chiefComplaint",
+    "diagnosis.code",
+    "diagnosis.name",
+    "clinicalNotes",
+    "vitalSigns.bp",
+    "vitalSigns.pulse",
+    "vitalSigns.temp",
+    "vitalSigns.spo2",
+    "vitalSigns.weight"
+  ],
+  "changes": [
+    {
+      "field": "chiefComplaint",
+      "label": "Lý do khám",
+      "before": "",
+      "after": "Đau bụng"
+    },
+    {
+      "field": "diagnosis.code",
+      "label": "Mã chẩn đoán",
+      "before": "",
+      "after": "2004900"
+    },
+    {
+      "field": "diagnosis.name",
+      "label": "Tên chẩn đoán",
+      "before": "",
+      "after": "Bệnh Đau Đầu"
+    },
+    {
+      "field": "clinicalNotes",
+      "label": "Ghi chú lâm sàng",
+      "before": "",
+      "after": "Bệnh nhân cần ăn uống đủ chất"
+    },
+    {
+      "field": "vitalSigns.bp",
+      "label": "Huyết áp",
+      "before": "",
+      "after": "100"
+    },
+    {
+      "field": "vitalSigns.pulse",
+      "label": "Mạch",
+      "before": null,
+      "after": 80
+    },
+    {
+      "field": "vitalSigns.temp",
+      "label": "Nhiệt độ",
+      "before": null,
+      "after": 37
+    },
+    {
+      "field": "vitalSigns.spo2",
+      "label": "SpO2",
+      "before": null,
+      "after": 1111
+    },
+    {
+      "field": "vitalSigns.weight",
+      "label": "Cân nặng",
+      "before": null,
+      "after": 50
+    }
+  ],
+  "before": {
+    "chiefComplaint": "",
+    "diagnosis": {
+      "code": "",
+      "name": ""
+    },
+    "clinicalNotes": "",
+    "vitalSigns": {
+      "bp": "",
+      "pulse": null,
+      "temp": null,
+      "spo2": null,
+      "weight": null
+    },
+    "attachments": []
+  },
+  "after": {
+    "chiefComplaint": "Đau bụng",
+    "diagnosis": {
+      "code": "2004900",
+      "name": "Bệnh Đau Đầu"
+    },
+    "clinicalNotes": "Bệnh nhân cần ăn uống đủ chất",
+    "vitalSigns": {
+      "bp": "100",
+      "pulse": 80,
+      "temp": 37,
+      "spo2": 1111,
+      "weight": 50
+    },
+    "attachments": []
+  },
+  "createdAt": {
+    "$date": "2026-04-20T01:01:50.804Z"
+  },
+  "__v": 0
 }]

@@ -302,4 +302,163 @@
     "$date": "2026-04-19T08:47:47.893Z"
   },
   "__v": 6
+},
+{
+  "_id": {
+    "$oid": "69e57b48294b19ef0e955a81"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "encounterId": {
+    "$oid": "69e578d692c420c17fbb53c2"
+  },
+  "appointmentId": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "orderedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "collectedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "processingByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "resultEnteredByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "finalizedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "verifiedByStaffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "orderedAt": {
+    "$date": "2026-04-20T01:03:04.773Z"
+  },
+  "collectedAt": {
+    "$date": "2026-04-20T01:03:42.603Z"
+  },
+  "processingAt": {
+    "$date": "2026-04-20T01:03:46.017Z"
+  },
+  "resultEnteredAt": {
+    "$date": "2026-04-20T01:04:43.830Z"
+  },
+  "finalizedAt": {
+    "$date": "2026-04-20T01:04:49.355Z"
+  },
+  "verifiedAt": {
+    "$date": "2026-04-20T01:04:52.667Z"
+  },
+  "status": "VERIFIED",
+  "testCatalog": null,
+  "testGroup": "BK002",
+  "orderName": "DT001",
+  "indication": "Nên cần tịnh dưỡng",
+  "clinicalNote": "Nên cần tịnh dưỡng",
+  "items": [
+    {
+      "testCode": "Bk001",
+      "testName": "Bk001",
+      "value": "56",
+      "unit": "11",
+      "refRange": "11",
+      "flag": "11"
+    }
+  ],
+  "note": "",
+  "summary": "",
+  "isAbnormal": true,
+  "resultAt": {
+    "$date": "2026-04-20T01:04:49.355Z"
+  },
+  "statusHistory": [
+    {
+      "fromStatus": null,
+      "toStatus": "ORDERED",
+      "action": "order",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-20T01:03:04.773Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "ORDERED",
+      "toStatus": "COLLECTED",
+      "action": "collect",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-20T01:03:42.603Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "COLLECTED",
+      "toStatus": "PROCESSING",
+      "action": "start-processing",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-20T01:03:46.017Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "PROCESSING",
+      "toStatus": "RESULT_ENTERED",
+      "action": "enter-results",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-20T01:04:43.830Z"
+      },
+      "note": "Bệnh nhân ăn của lạ"
+    },
+    {
+      "fromStatus": "RESULT_ENTERED",
+      "toStatus": "FINAL",
+      "action": "finalize",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-20T01:04:49.355Z"
+      },
+      "note": ""
+    },
+    {
+      "fromStatus": "FINAL",
+      "toStatus": "VERIFIED",
+      "action": "verify",
+      "actorStaffId": {
+        "$oid": "65f000000000000000000301"
+      },
+      "at": {
+        "$date": "2026-04-20T01:04:52.667Z"
+      },
+      "note": ""
+    }
+  ],
+  "createdAt": {
+    "$date": "2026-04-20T01:03:04.785Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T01:04:52.678Z"
+  },
+  "__v": 5
 }]

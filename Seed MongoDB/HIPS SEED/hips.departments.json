@@ -25,19 +25,4 @@
   "phone": "028-2000-0002",
   "isActive": true,
   "departmentCode": "KTIM"
-},
-{
-  "_id": {
-    "$oid": "69ccc97cdf6abcca09167a90"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "name": "Test",
-  "description": "Test toàn bộ ",
-  "location": "Không Có",
-  "phone": "0971129058",
-  "isActive": true,
-  "__v": 0,
-  "departmentCode": "TEST"
 }]

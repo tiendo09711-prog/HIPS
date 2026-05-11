@@ -33,4 +33,42 @@
     "$date": "2026-04-19T08:46:49.377Z"
   },
   "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e507010fd0a0319147b4ce"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0019",
+  "drugName": "Allopurinol",
+  "unit": "",
+  "quantityOnHand": 100,
+  "updatedByStaffId": {
+    "$oid": "69e4b8c584b30b7d7cc8bd37"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T16:47:23.913Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e5ab76da82fb13097377e4"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0040",
+  "drugName": "A.T Sucralfate",
+  "unit": "",
+  "quantityOnHand": 318,
+  "updatedByStaffId": {
+    "$oid": "69e4b8c584b30b7d7cc8bd37"
+  },
+  "updatedAt": {
+    "$date": "2026-04-20T04:28:38.403Z"
+  },
+  "__v": 0
 }]

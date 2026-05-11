@@ -213,4 +213,41 @@
   },
   "__v": 0,
   "staffCode": "TN002"
+},
+{
+  "_id": {
+    "$oid": "69e4b8c584b30b7d7cc8bd37"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "userId": {
+    "$oid": "69e4b8c584b30b7d7cc8bd35"
+  },
+  "staffCode": "PH001",
+  "fullName": "Đỗ Tiến",
+  "gender": "MALE",
+  "dob": {
+    "$date": "2000-02-09T00:00:00.000Z"
+  },
+  "staffType": "PHARMACIST",
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "specialties": [
+    "Bốc thuốc"
+  ],
+  "licenseNo": "ATT200",
+  "phone": "0971129058",
+  "isActive": true,
+  "isDeleted": false,
+  "deletedAt": null,
+  "deletedBy": null,
+  "createdAt": {
+    "$date": "2026-04-19T11:13:09.769Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T11:13:09.769Z"
+  },
+  "__v": 0
 }]

@@ -229,4 +229,42 @@
     "$date": "2026-04-19T03:28:01.699Z"
   },
   "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e5787092c420c17fbb52fe"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "patientId": {
+    "$oid": "69cd487f9ec7520c9a2aebbb"
+  },
+  "departmentId": {
+    "$oid": "65f000000000000000000201"
+  },
+  "staffId": {
+    "$oid": "65f000000000000000000301"
+  },
+  "scheduleId": {
+    "$oid": "69e5785c92c420c17fbb5280"
+  },
+  "slot": {
+    "startTime": "09:00",
+    "endTime": "10:00"
+  },
+  "reason": "",
+  "status": "DONE",
+  "cancelReason": "",
+  "cancelledAt": null,
+  "cancelledByRole": "",
+  "rescheduledAt": null,
+  "rescheduleCount": 0,
+  "noShowReportedAt": null,
+  "noShowReportedByRole": "",
+  "bookingCode": "BK200420260001",
+  "createdAt": {
+    "$date": "2026-04-20T00:50:56.731Z"
+  },
+  "__v": 0
 }]

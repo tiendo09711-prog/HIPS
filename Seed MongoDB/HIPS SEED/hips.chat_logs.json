@@ -1,0 +1,282 @@
+[{
+  "_id": {
+    "$oid": "69e9967db8db93f0c49896c0"
+  },
+  "message": "Đi khám lần đầu cần mang gì?",
+  "answer": "Chatbot chưa có dữ liệu knowledge base đã ingest. Bạn cần chạy script ingest FAQ trước khi hỏi.",
+  "mode": "fallback",
+  "score": 0,
+  "topSources": [],
+  "matchedChunkIds": [],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "createdAt": {
+    "$date": "2026-04-23T03:48:13.372Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T03:48:13.372Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99738b8db93f0c49896c4"
+  },
+  "message": "Bệnh viện làm việc từ mấy giờ?",
+  "answer": "Chatbot chưa có dữ liệu knowledge base đã ingest. Bạn cần chạy script ingest FAQ trước khi hỏi.",
+  "mode": "fallback",
+  "score": 0,
+  "topSources": [],
+  "matchedChunkIds": [],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "createdAt": {
+    "$date": "2026-04-23T03:51:20.602Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T03:51:20.602Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99e2d8f817a169f1fc407"
+  },
+  "message": "Đi khám lần đầu cần mang gì?",
+  "answer": "Nên mang:\n- CCCD hoặc giấy tờ tùy thân\n- Số điện thoại đang dùng\n- Thẻ bảo hiểm y tế nếu có\n- Giấy chuyển tuyến hoặc giấy giới thiệu nếu thuộc diện cần\n- Kết quả khám, xét nghiệm, đơn thuốc cũ nếu có\n- Thông tin dị ứng thuốc, bệnh nền, thuốc đang sử dụng",
+  "mode": "direct",
+  "score": 0.79835210407427,
+  "topSources": [
+    "05_HO_SO_CAN_MANG_THEO.md",
+    "05_HO_SO_CAN_MANG_THEO.md",
+    "02_FAQ_QUY_TRINH_KHAM.md"
+  ],
+  "matchedChunkIds": [
+    "cd322361e2dec05b30cd57a626b84bdcbdc47e4c",
+    "0729530601f08dabc28089e2546698bbb3ad5af4",
+    "54f506f3a09ae50f4577f3c0ad6f7f2ccb586e5f"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.79835210407427,
+    "intent": ""
+  },
+  "createdAt": {
+    "$date": "2026-04-23T04:21:01.800Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:21:01.800Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99e3f8f817a169f1fc40b"
+  },
+  "message": "Tôi tên tiến",
+  "answer": "Hiện tôi chưa thấy thông tin đó trong dữ liệu chatbot đang được nạp. Bạn có thể cho tôi tên chính xác hơn hoặc liên hệ quầy hỗ trợ để xác nhận.",
+  "mode": "fallback",
+  "score": 0.4315357235261128,
+  "topSources": [
+    "08_PROMPT_HE_THONG_DE_XUAT.md",
+    "08_PROMPT_HE_THONG_DE_XUAT.md",
+    "08_PROMPT_HE_THONG_DE_XUAT.md"
+  ],
+  "matchedChunkIds": [
+    "bb250e915858a4f4bd2e3f77c6db167755c04d6d",
+    "85d7f64e2c83cfda42373eb5a1cb32b37196d8f8",
+    "76b20cf5118490b6ab4f68740b166768f8705d92"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.4315357235261128,
+    "intent": ""
+  },
+  "createdAt": {
+    "$date": "2026-04-23T04:21:19.197Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:21:19.197Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99e4c8f817a169f1fc40f"
+  },
+  "message": "Quy trình khám",
+  "answer": "- Giải đáp quy trình khám\n- Hướng dẫn dùng cổng bệnh nhân\n- Giải thích hồ sơ cần mang theo\n- Tra cứu khoa phòng, bác sĩ, lịch khám\n- Tra cứu thuốc, giá bán, giá nhập, thành phần, hướng dẫn sử dụng\n- Gợi ý bước tiếp theo theo tình trạng hiện tại của bệnh nhân",
+  "mode": "direct",
+  "score": 0.7035635782056546,
+  "topSources": [
+    "08_PROMPT_HE_THONG_DE_XUAT.md",
+    "02_FAQ_QUY_TRINH_KHAM.md",
+    "03_HUONG_DAN_CONG_BENH_NHAN.md"
+  ],
+  "matchedChunkIds": [
+    "76b20cf5118490b6ab4f68740b166768f8705d92",
+    "54f506f3a09ae50f4577f3c0ad6f7f2ccb586e5f",
+    "6ee51b33f25bae50669d1ec1ad61b115be1c1a1f"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.7035635782056546,
+    "intent": ""
+  },
+  "createdAt": {
+    "$date": "2026-04-23T04:21:32.146Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:21:32.146Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99e5e8f817a169f1fc413"
+  },
+  "message": "Giải đáp quy trình khám",
+  "answer": "Hiện tôi chưa thấy thông tin đó trong dữ liệu chatbot đang được nạp. Bạn có thể cho tôi tên chính xác hơn hoặc liên hệ quầy hỗ trợ để xác nhận.",
+  "mode": "fallback",
+  "score": 0.6709535390973228,
+  "topSources": [
+    "08_PROMPT_HE_THONG_DE_XUAT.md",
+    "02_FAQ_QUY_TRINH_KHAM.md",
+    "12_BHYT_VA_THANH_TOAN.md"
+  ],
+  "matchedChunkIds": [
+    "76b20cf5118490b6ab4f68740b166768f8705d92",
+    "54f506f3a09ae50f4577f3c0ad6f7f2ccb586e5f",
+    "0a5fb07b7d8306d2b409e3249b26a95bae2b9e58"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.6709535390973228,
+    "intent": ""
+  },
+  "createdAt": {
+    "$date": "2026-04-23T04:21:50.705Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:21:50.705Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e99e748f817a169f1fc417"
+  },
+  "message": "quy trình khám bệnh nhân đi",
+  "answer": "Hiện tôi chưa thấy thông tin đó trong dữ liệu chatbot đang được nạp. Bạn có thể cho tôi tên chính xác hơn hoặc liên hệ quầy hỗ trợ để xác nhận.",
+  "mode": "fallback",
+  "score": 0.6771631461583408,
+  "topSources": [
+    "02_FAQ_QUY_TRINH_KHAM.md",
+    "08_PROMPT_HE_THONG_DE_XUAT.md",
+    "12_BHYT_VA_THANH_TOAN.md"
+  ],
+  "matchedChunkIds": [
+    "54f506f3a09ae50f4577f3c0ad6f7f2ccb586e5f",
+    "76b20cf5118490b6ab4f68740b166768f8705d92",
+    "0a5fb07b7d8306d2b409e3249b26a95bae2b9e58"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.6771631461583408,
+    "intent": ""
+  },
+  "createdAt": {
+    "$date": "2026-04-23T04:22:12.194Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-23T04:22:12.194Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69ead634638ae17d958fde0a"
+  },
+  "message": "Bệnh viện làm việc từ mấy giờ?",
+  "answer": "Bệnh viện thường làm việc từ 07:00 đến 11:30 buổi sáng và từ 13:00 đến 17:00 buổi chiều, từ thứ 2 đến thứ 6. Thứ 7 thường làm buổi sáng.",
+  "mode": "direct",
+  "score": 1,
+  "topSources": [
+    "11_THOI_GIAN_MO_CUA.md",
+    "11_THOI_GIAN_MO_CUA.md",
+    "11_THOI_GIAN_MO_CUA.md"
+  ],
+  "matchedChunkIds": [
+    "b230d3a5f66a641e8f19451c28486eb547f17859",
+    "acd67eb3b7573173b8d9a56ff2f3cbd83c61e2b4",
+    "e4a58e26a34bfbae8d10644a0372c3ce521156c8"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.8396877930041944,
+    "intent": "time"
+  },
+  "createdAt": {
+    "$date": "2026-04-24T02:32:21.009Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-24T02:32:21.009Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69eadb71638ae17d958fde17"
+  },
+  "message": "Bệnh viện làm việc từ mấy giờ?",
+  "answer": "Bệnh viện thường làm việc từ 07:00 đến 11:30 buổi sáng và từ 13:00 đến 17:00 buổi chiều, từ thứ 2 đến thứ 6. Thứ 7 thường làm buổi sáng.",
+  "mode": "direct",
+  "score": 1,
+  "topSources": [
+    "11_THOI_GIAN_MO_CUA.md",
+    "11_THOI_GIAN_MO_CUA.md",
+    "11_THOI_GIAN_MO_CUA.md"
+  ],
+  "matchedChunkIds": [
+    "b230d3a5f66a641e8f19451c28486eb547f17859",
+    "acd67eb3b7573173b8d9a56ff2f3cbd83c61e2b4",
+    "e4a58e26a34bfbae8d10644a0372c3ce521156c8"
+  ],
+  "embeddingModel": "qwen3-embedding:0.6b",
+  "chatModel": "",
+  "userId": "hips_user_278ed2d2-8124-4f5b-92e9-6123f37ad123",
+  "tenantId": "65f000000000000000000001",
+  "metadata": {
+    "rawScore": 0.8396877930041944,
+    "intent": "time"
+  },
+  "createdAt": {
+    "$date": "2026-04-24T02:54:41.519Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-24T02:54:41.519Z"
+  },
+  "__v": 0
+}]

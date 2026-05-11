@@ -1,5 +1,24 @@
 [{
   "_id": {
+    "$oid": "65f000000000000000000101"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "admin@hips.local",
+  "username": "admin",
+  "passwordHash": "123456",
+  "role": "ADMIN",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-26T09:36:17.156Z"
+  },
+  "createdAt": {
+    "$date": "2026-02-15T03:10:00.000Z"
+  }
+},
+{
+  "_id": {
     "$oid": "65f000000000000000000102"
   },
   "tenantId": {
@@ -11,7 +30,7 @@
   "role": "STAFF",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-19T03:39:18.841Z"
+    "$date": "2026-04-20T02:26:31.844Z"
   },
   "createdAt": {
     "$date": "2026-02-16T03:10:00.000Z"
@@ -30,29 +49,10 @@
   "role": "GOV",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-17T16:34:41.984Z"
+    "$date": "2026-04-26T09:42:43.338Z"
   },
   "createdAt": {
     "$date": "2026-02-18T03:20:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "65f000000000000000000101"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "email": "admin@hips.local",
-  "username": "admin",
-  "passwordHash": "123456",
-  "role": "ADMIN",
-  "status": "ACTIVE",
-  "lastLoginAt": {
-    "$date": "2026-04-19T02:14:10.572Z"
-  },
-  "createdAt": {
-    "$date": "2026-02-15T03:10:00.000Z"
   }
 },
 {
@@ -68,7 +68,7 @@
   "role": "STAFF",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-13T06:42:52.076Z"
+    "$date": "2026-04-20T00:53:40.768Z"
   },
   "createdAt": {
     "$date": "2026-04-01T07:30:56.855Z"
@@ -88,7 +88,7 @@
   "role": "PATIENT",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-18T07:10:34.060Z"
+    "$date": "2026-04-26T13:53:20.934Z"
   },
   "createdAt": {
     "$date": "2026-04-01T16:31:58.958Z"
@@ -108,7 +108,7 @@
   "role": "STAFF",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-19T03:30:30.792Z"
+    "$date": "2026-04-20T00:51:23.841Z"
   },
   "createdAt": {
     "$date": "2026-04-02T00:18:57.676Z"
@@ -128,7 +128,7 @@
   "role": "STAFF",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-19T03:30:57.563Z"
+    "$date": "2026-04-20T00:51:36.417Z"
   },
   "createdAt": {
     "$date": "2026-04-02T03:06:50.961Z"
@@ -148,7 +148,7 @@
   "role": "STAFF",
   "status": "ACTIVE",
   "lastLoginAt": {
-    "$date": "2026-04-19T08:58:54.181Z"
+    "$date": "2026-04-20T04:29:05.873Z"
   },
   "createdAt": {
     "$date": "2026-04-02T05:14:36.269Z"
@@ -212,6 +212,26 @@
   },
   "createdAt": {
     "$date": "2026-04-17T14:18:35.804Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69e4b8c584b30b7d7cc8bd35"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "email": "pharmacist01@staff.hips.local",
+  "username": "pharmacist01",
+  "passwordHash": "$2a$10$d/V9FCDLDQXdAIfbsE2NsOHBVxGmFovLGL6bHjorj.2OhefIZgSo.",
+  "role": "STAFF",
+  "status": "ACTIVE",
+  "lastLoginAt": {
+    "$date": "2026-04-20T07:02:32.150Z"
+  },
+  "createdAt": {
+    "$date": "2026-04-19T11:13:09.702Z"
   },
   "__v": 0
 }]

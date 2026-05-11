@@ -1,5 +1,59 @@
 [{
   "_id": {
+    "$oid": "68d000000000000000000009"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0009",
+  "drugName": "Medsamic 250mg/5ml",
+  "purchasePrice": 8330,
+  "sellingPrice": 10780,
+  "quantity": 80,
+  "origin": "Cyprus",
+  "manufacturer": "Medochemie LTD - Ampoule Injectable Facility",
+  "ingredient": "Acid Tranexamic",
+  "manufactureDate": {
+    "$date": "2025-05-03T00:00:00.000Z"
+  },
+  "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
+  "category": "Cầm máu",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d000000000000000000017"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0017",
+  "drugName": "ALBENDAZOL 400",
+  "purchasePrice": 14846.1,
+  "sellingPrice": 19212.6,
+  "quantity": 25,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty Cổ phần Dược Vacopharm",
+  "ingredient": "Albendazol",
+  "manufactureDate": {
+    "$date": "2025-08-07T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
+  "category": "Nội khoa tổng quát",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
     "$oid": "68d000000000000000000001"
   },
   "tenantId": {
@@ -15,60 +69,6 @@
   "ingredient": "Acarbose",
   "manufactureDate": {
     "$date": "2025-01-27T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
-  "category": "Nội khoa tổng quát",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000002"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0002",
-  "drugName": "Gyoryg",
-  "purchasePrice": 311100,
-  "sellingPrice": 402600,
-  "quantity": 240,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty Cổ Phần Dược Phẩm Đạt Vi Phú",
-  "ingredient": "Acarbose",
-  "manufactureDate": {
-    "$date": "2025-02-08T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
-  "category": "Nội khoa tổng quát",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000003"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0003",
-  "drugName": "ARBOSNEW 50",
-  "purchasePrice": 563550,
-  "sellingPrice": 729300,
-  "quantity": 60,
-  "origin": "Việt Nam",
-  "manufacturer": "Agimexpharm",
-  "ingredient": "Acarbose",
-  "manufactureDate": {
-    "$date": "2025-02-20T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
   "category": "Nội khoa tổng quát",
@@ -189,75 +189,21 @@
 },
 {
   "_id": {
-    "$oid": "68d000000000000000000008"
+    "$oid": "68d000000000000000000012"
   },
   "tenantId": {
     "$oid": "65f000000000000000000001"
   },
-  "drugCode": "HIPS-0008",
-  "drugName": "Aminosteril N-Hepa 8%",
-  "purchasePrice": 255,
-  "sellingPrice": 330,
-  "quantity": 300,
-  "origin": "áo",
-  "manufacturer": "Fresenius Kabi Austria GmbH",
-  "ingredient": "Acid amin*",
-  "manufactureDate": {
-    "$date": "2025-04-21T00:00:00.000Z"
-  },
-  "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
-  "category": "Nội khoa tổng quát",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000009"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0009",
-  "drugName": "Medsamic 250mg/5ml",
-  "purchasePrice": 8330,
-  "sellingPrice": 10780,
-  "quantity": 80,
-  "origin": "Cyprus",
-  "manufacturer": "Medochemie LTD - Ampoule Injectable Facility",
+  "drugCode": "HIPS-0012",
+  "drugName": "Tranexamic Acid Injection",
+  "purchasePrice": 26316,
+  "sellingPrice": 34056,
+  "quantity": 240,
+  "origin": "Đài Loan",
+  "manufacturer": "Siu Guan Chem. Ind. Co., Ltd.",
   "ingredient": "Acid Tranexamic",
   "manufactureDate": {
-    "$date": "2025-05-03T00:00:00.000Z"
-  },
-  "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
-  "category": "Cầm máu",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000010"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0010",
-  "drugName": "Acido Tranexamico Bioindustria L.I.M",
-  "purchasePrice": 42755,
-  "sellingPrice": 55330,
-  "quantity": 40,
-  "origin": "Italy",
-  "manufacturer": "Bioindustria L.I.M (Laboratorio Italiano Medicinali) S.p.A",
-  "ingredient": "Acid Tranexamic",
-  "manufactureDate": {
-    "$date": "2025-05-15T00:00:00.000Z"
+    "$date": "2025-06-08T00:00:00.000Z"
   },
   "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
   "category": "Cầm máu",
@@ -285,33 +231,6 @@
   "ingredient": "Acid Tranexamic",
   "manufactureDate": {
     "$date": "2025-05-27T00:00:00.000Z"
-  },
-  "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
-  "category": "Cầm máu",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000012"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0012",
-  "drugName": "Tranexamic Acid Injection",
-  "purchasePrice": 26316,
-  "sellingPrice": 34056,
-  "quantity": 240,
-  "origin": "Đài Loan",
-  "manufacturer": "Siu Guan Chem. Ind. Co., Ltd.",
-  "ingredient": "Acid Tranexamic",
-  "manufactureDate": {
-    "$date": "2025-06-08T00:00:00.000Z"
   },
   "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
   "category": "Cầm máu",
@@ -378,6 +297,172 @@
 },
 {
   "_id": {
+    "$oid": "68d000000000000000000019"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0019",
+  "drugName": "Allopurinol",
+  "purchasePrice": 581485,
+  "sellingPrice": 752510,
+  "quantity": 100,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty cổ phần Dược phẩm Khánh Hòa",
+  "ingredient": "Allopurinol",
+  "manufactureDate": {
+    "$date": "2025-08-31T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
+  "category": "Nội khoa tổng quát",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T16:47:23.856Z"
+  },
+  "isActive": true,
+  "updatedByStaffId": {
+    "$oid": "69e4b8c584b30b7d7cc8bd37"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d000000000000000000020"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0020",
+  "drugName": "Spas- Agi",
+  "purchasePrice": 3923770,
+  "sellingPrice": 5077820,
+  "quantity": 40,
+  "origin": "Việt Nam",
+  "manufacturer": "Agimexpharm",
+  "ingredient": "Alverin",
+  "manufactureDate": {
+    "$date": "2025-09-12T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
+  "category": "Chống co thắt",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d000000000000000000002"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0002",
+  "drugName": "Gyoryg",
+  "purchasePrice": 311100,
+  "sellingPrice": 402600,
+  "quantity": 240,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty Cổ Phần Dược Phẩm Đạt Vi Phú",
+  "ingredient": "Acarbose",
+  "manufactureDate": {
+    "$date": "2025-02-08T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
+  "category": "Nội khoa tổng quát",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d000000000000000000003"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0003",
+  "drugName": "ARBOSNEW 50",
+  "purchasePrice": 563550,
+  "sellingPrice": 729300,
+  "quantity": 60,
+  "origin": "Việt Nam",
+  "manufacturer": "Agimexpharm",
+  "ingredient": "Acarbose",
+  "manufactureDate": {
+    "$date": "2025-02-20T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
+  "category": "Nội khoa tổng quát",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d000000000000000000008"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0008",
+  "drugName": "Aminosteril N-Hepa 8%",
+  "purchasePrice": 255,
+  "sellingPrice": 330,
+  "quantity": 300,
+  "origin": "áo",
+  "manufacturer": "Fresenius Kabi Austria GmbH",
+  "ingredient": "Acid amin*",
+  "manufactureDate": {
+    "$date": "2025-04-21T00:00:00.000Z"
+  },
+  "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
+  "category": "Nội khoa tổng quát",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d000000000000000000010"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0010",
+  "drugName": "Acido Tranexamico Bioindustria L.I.M",
+  "purchasePrice": 42755,
+  "sellingPrice": 55330,
+  "quantity": 40,
+  "origin": "Italy",
+  "manufacturer": "Bioindustria L.I.M (Laboratorio Italiano Medicinali) S.p.A",
+  "ingredient": "Acid Tranexamic",
+  "manufactureDate": {
+    "$date": "2025-05-15T00:00:00.000Z"
+  },
+  "usageInstructions": "Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.",
+  "category": "Cầm máu",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
     "$oid": "68d000000000000000000015"
   },
   "tenantId": {
@@ -432,33 +517,6 @@
 },
 {
   "_id": {
-    "$oid": "68d000000000000000000017"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0017",
-  "drugName": "ALBENDAZOL 400",
-  "purchasePrice": 14846.1,
-  "sellingPrice": 19212.6,
-  "quantity": 25,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty Cổ phần Dược Vacopharm",
-  "ingredient": "Albendazol",
-  "manufactureDate": {
-    "$date": "2025-08-07T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
-  "category": "Nội khoa tổng quát",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
     "$oid": "68d000000000000000000018"
   },
   "tenantId": {
@@ -477,60 +535,6 @@
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
   "category": "Nội khoa tổng quát",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000019"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0019",
-  "drugName": "Allopurinol",
-  "purchasePrice": 581485,
-  "sellingPrice": 752510,
-  "quantity": 0,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty cổ phần Dược phẩm Khánh Hòa",
-  "ingredient": "Allopurinol",
-  "manufactureDate": {
-    "$date": "2025-08-31T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
-  "category": "Nội khoa tổng quát",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d000000000000000000020"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0020",
-  "drugName": "Spas- Agi",
-  "purchasePrice": 3923770,
-  "sellingPrice": 5077820,
-  "quantity": 40,
-  "origin": "Việt Nam",
-  "manufacturer": "Agimexpharm",
-  "ingredient": "Alverin",
-  "manufactureDate": {
-    "$date": "2025-09-12T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.",
-  "category": "Chống co thắt",
   "createdAt": {
     "$date": "2026-04-19T10:00:00.000Z"
   },
@@ -594,33 +598,6 @@
 },
 {
   "_id": {
-    "$oid": "68d100000000000000000017"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0023",
-  "drugName": "Mypara 500",
-  "purchasePrice": 210,
-  "sellingPrice": 500,
-  "quantity": 320,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty cổ phần S.P.M",
-  "ingredient": "Paracetamol",
-  "manufactureDate": {
-    "$date": "2024-09-14T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Giảm đau - Hạ sốt",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
     "$oid": "68d100000000000000000018"
   },
   "tenantId": {
@@ -636,60 +613,6 @@
   "ingredient": "Ibuprofen",
   "manufactureDate": {
     "$date": "2024-09-25T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Giảm đau - Hạ sốt",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d100000000000000000019"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0025",
-  "drugName": "ASPIRIN 81",
-  "purchasePrice": 68,
-  "sellingPrice": 500,
-  "quantity": 320,
-  "origin": "Việt Nam",
-  "manufacturer": "CN Cty CPDP Agimexpharm - Nhà máy SX DP Agimexpharm",
-  "ingredient": "Acetylsalicylic acid (DL-lysin-acetylsalicylat)",
-  "manufactureDate": {
-    "$date": "2024-10-06T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Giảm đau - Hạ sốt",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d10000000000000000001a"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0026",
-  "drugName": "Propain",
-  "purchasePrice": 4560,
-  "sellingPrice": 6000,
-  "quantity": 292,
-  "origin": "Cyprus",
-  "manufacturer": "Remedica Ltd",
-  "ingredient": "Naproxen",
-  "manufactureDate": {
-    "$date": "2024-10-17T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
   "category": "Giảm đau - Hạ sốt",
@@ -756,21 +679,75 @@
 },
 {
   "_id": {
-    "$oid": "68d10000000000000000001d"
+    "$oid": "68d100000000000000000019"
   },
   "tenantId": {
     "$oid": "65f000000000000000000001"
   },
-  "drugCode": "HIPS-0029",
-  "drugName": "Fenagi 75",
-  "purchasePrice": 188,
+  "drugCode": "HIPS-0025",
+  "drugName": "ASPIRIN 81",
+  "purchasePrice": 68,
   "sellingPrice": 500,
   "quantity": 320,
   "origin": "Việt Nam",
-  "manufacturer": "Chi nhánh công ty cổ phần dược phẩm Agimexpharm- Nhà máy sản xuất dược phẩm Agimexpharm",
-  "ingredient": "Diclofenac natri",
+  "manufacturer": "CN Cty CPDP Agimexpharm - Nhà máy SX DP Agimexpharm",
+  "ingredient": "Acetylsalicylic acid (DL-lysin-acetylsalicylat)",
   "manufactureDate": {
-    "$date": "2024-11-19T00:00:00.000Z"
+    "$date": "2024-10-06T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
+  "category": "Giảm đau - Hạ sốt",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d100000000000000000017"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0023",
+  "drugName": "Mypara 500",
+  "purchasePrice": 210,
+  "sellingPrice": 500,
+  "quantity": 320,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty cổ phần S.P.M",
+  "ingredient": "Paracetamol",
+  "manufactureDate": {
+    "$date": "2024-09-14T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
+  "category": "Giảm đau - Hạ sốt",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d10000000000000000001a"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0026",
+  "drugName": "Propain",
+  "purchasePrice": 4560,
+  "sellingPrice": 6000,
+  "quantity": 292,
+  "origin": "Cyprus",
+  "manufacturer": "Remedica Ltd",
+  "ingredient": "Naproxen",
+  "manufactureDate": {
+    "$date": "2024-10-17T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
   "category": "Giảm đau - Hạ sốt",
@@ -801,6 +778,33 @@
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
   "category": "Cảm cúm - Ho - Hô hấp",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d10000000000000000001d"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0029",
+  "drugName": "Fenagi 75",
+  "purchasePrice": 188,
+  "sellingPrice": 500,
+  "quantity": 320,
+  "origin": "Việt Nam",
+  "manufacturer": "Chi nhánh công ty cổ phần dược phẩm Agimexpharm- Nhà máy sản xuất dược phẩm Agimexpharm",
+  "ingredient": "Diclofenac natri",
+  "manufactureDate": {
+    "$date": "2024-11-19T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
+  "category": "Giảm đau - Hạ sốt",
   "createdAt": {
     "$date": "2026-04-19T10:00:00.000Z"
   },
@@ -852,33 +856,6 @@
   "ingredient": "Bromhexin hydroclorid",
   "manufactureDate": {
     "$date": "2024-12-22T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Cảm cúm - Ho - Hô hấp",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
-    "$oid": "68d100000000000000000021"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0033",
-  "drugName": "Atisalbu",
-  "purchasePrice": 3990,
-  "sellingPrice": 5000,
-  "quantity": 292,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty Cổ phần Dược phẩm An Thiên",
-  "ingredient": "Salbutamol (dưới dạng Salbutamol sulfat)",
-  "manufactureDate": {
-    "$date": "2025-01-02T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
   "category": "Cảm cúm - Ho - Hô hấp",
@@ -945,24 +922,24 @@
 },
 {
   "_id": {
-    "$oid": "68d100000000000000000024"
+    "$oid": "68d100000000000000000026"
   },
   "tenantId": {
     "$oid": "65f000000000000000000001"
   },
-  "drugCode": "HIPS-0036",
-  "drugName": "Dextromethorphan",
-  "purchasePrice": 295,
-  "sellingPrice": 500,
-  "quantity": 269,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty cổ phần Dược phẩm Khánh Hòa",
-  "ingredient": "Dextromethorphan hydrobromid",
+  "drugCode": "HIPS-0038",
+  "drugName": "Pantoloc 40mg",
+  "purchasePrice": 18499,
+  "sellingPrice": 23000,
+  "quantity": 320,
+  "origin": "Đức",
+  "manufacturer": "Takeda GmbH",
+  "ingredient": "Pantoprazole (dưới dạng Pantoprazole sodium sesquihydrate)",
   "manufactureDate": {
-    "$date": "2025-02-04T00:00:00.000Z"
+    "$date": "2025-02-26T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Cảm cúm - Ho - Hô hấp",
+  "category": "Tiêu hóa - Dạ dày",
   "createdAt": {
     "$date": "2026-04-19T10:00:00.000Z"
   },
@@ -999,24 +976,51 @@
 },
 {
   "_id": {
-    "$oid": "68d100000000000000000026"
+    "$oid": "68d100000000000000000021"
   },
   "tenantId": {
     "$oid": "65f000000000000000000001"
   },
-  "drugCode": "HIPS-0038",
-  "drugName": "Pantoloc 40mg",
-  "purchasePrice": 18499,
-  "sellingPrice": 23000,
-  "quantity": 320,
-  "origin": "Đức",
-  "manufacturer": "Takeda GmbH",
-  "ingredient": "Pantoprazole (dưới dạng Pantoprazole sodium sesquihydrate)",
+  "drugCode": "HIPS-0033",
+  "drugName": "Atisalbu",
+  "purchasePrice": 3990,
+  "sellingPrice": 5000,
+  "quantity": 292,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty Cổ phần Dược phẩm An Thiên",
+  "ingredient": "Salbutamol (dưới dạng Salbutamol sulfat)",
   "manufactureDate": {
-    "$date": "2025-02-26T00:00:00.000Z"
+    "$date": "2025-01-02T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Tiêu hóa - Dạ dày",
+  "category": "Cảm cúm - Ho - Hô hấp",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d100000000000000000024"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0036",
+  "drugName": "Dextromethorphan",
+  "purchasePrice": 295,
+  "sellingPrice": 500,
+  "quantity": 269,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty cổ phần Dược phẩm Khánh Hòa",
+  "ingredient": "Dextromethorphan hydrobromid",
+  "manufactureDate": {
+    "$date": "2025-02-04T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
+  "category": "Cảm cúm - Ho - Hô hấp",
   "createdAt": {
     "$date": "2026-04-19T10:00:00.000Z"
   },
@@ -1062,7 +1066,7 @@
   "drugName": "A.T Sucralfate",
   "purchasePrice": 1785,
   "sellingPrice": 2500,
-  "quantity": 320,
+  "quantity": 318,
   "origin": "Việt Nam",
   "manufacturer": "Công ty Cổ phần Dược phẩm An Thiên",
   "ingredient": "Sucralfat",
@@ -1075,7 +1079,11 @@
     "$date": "2026-04-19T10:00:00.000Z"
   },
   "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
+    "$date": "2026-04-20T04:28:38.461Z"
+  },
+  "isActive": true,
+  "updatedByStaffId": {
+    "$oid": "69e4b8c584b30b7d7cc8bd37"
   }
 },
 {
@@ -1296,33 +1304,6 @@
 },
 {
   "_id": {
-    "$oid": "68d100000000000000000031"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0049",
-  "drugName": "Binozyt 200mg/5ml",
-  "purchasePrice": 900,
-  "sellingPrice": 1500,
-  "quantity": 284,
-  "origin": "Romania",
-  "manufacturer": "S.C. Sandoz S.R.L",
-  "ingredient": "Azithromycin",
-  "manufactureDate": {
-    "$date": "2025-06-27T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Kháng sinh",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
     "$oid": "68d100000000000000000032"
   },
   "tenantId": {
@@ -1338,6 +1319,33 @@
   "ingredient": "Ciprofloxacin",
   "manufactureDate": {
     "$date": "2025-07-08T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
+  "category": "Kháng sinh",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d100000000000000000031"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0049",
+  "drugName": "Binozyt 200mg/5ml",
+  "purchasePrice": 900,
+  "sellingPrice": 1500,
+  "quantity": 284,
+  "origin": "Romania",
+  "manufacturer": "S.C. Sandoz S.R.L",
+  "ingredient": "Azithromycin",
+  "manufactureDate": {
+    "$date": "2025-06-27T00:00:00.000Z"
   },
   "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
   "category": "Kháng sinh",
@@ -2322,33 +2330,6 @@
 },
 {
   "_id": {
-    "$oid": "68d100000000000000000057"
-  },
-  "tenantId": {
-    "$oid": "65f000000000000000000001"
-  },
-  "drugCode": "HIPS-0087",
-  "drugName": "Methylprednisolon 4",
-  "purchasePrice": 211,
-  "sellingPrice": 500,
-  "quantity": 320,
-  "origin": "Việt Nam",
-  "manufacturer": "Công ty cổ phần dược phẩm Khánh Hòa",
-  "ingredient": "Methylprednisolon",
-  "manufactureDate": {
-    "$date": "2024-12-07T00:00:00.000Z"
-  },
-  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
-  "category": "Nội tiết - Corticoid",
-  "createdAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  },
-  "updatedAt": {
-    "$date": "2026-04-19T10:00:00.000Z"
-  }
-},
-{
-  "_id": {
     "$oid": "68d100000000000000000058"
   },
   "tenantId": {
@@ -2366,6 +2347,33 @@
     "$date": "2024-12-18T00:00:00.000Z"
   },
   "usageInstructions": "Thuốc dùng theo chỉ định chuyên môn. Chỉ nhân viên y tế được phép pha và sử dụng.",
+  "category": "Nội tiết - Corticoid",
+  "createdAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-19T10:00:00.000Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "68d100000000000000000057"
+  },
+  "tenantId": {
+    "$oid": "65f000000000000000000001"
+  },
+  "drugCode": "HIPS-0087",
+  "drugName": "Methylprednisolon 4",
+  "purchasePrice": 211,
+  "sellingPrice": 500,
+  "quantity": 320,
+  "origin": "Việt Nam",
+  "manufacturer": "Công ty cổ phần dược phẩm Khánh Hòa",
+  "ingredient": "Methylprednisolon",
+  "manufactureDate": {
+    "$date": "2024-12-07T00:00:00.000Z"
+  },
+  "usageInstructions": "Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.",
   "category": "Nội tiết - Corticoid",
   "createdAt": {
     "$date": "2026-04-19T10:00:00.000Z"
