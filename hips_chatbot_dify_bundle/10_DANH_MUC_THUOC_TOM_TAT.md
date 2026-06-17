@@ -1,14 +1,27 @@
-# Danh mục thuốc - thông tin tra cứu nhanh
+# Danh mục thuốc - hướng dẫn tra cứu nhanh
 
-Tệp CSV đi kèm chứa danh mục thuốc để trợ lý HIPS tra cứu theo tên thuốc hoặc mã thuốc. Khi trả lời về thuốc, trợ lý chỉ dùng thông tin có trong tài liệu, không tự suy diễn chỉ định điều trị.
+Tệp `10_DANH_MUC_THUOC.csv` chứa dữ liệu thuốc để Trợ lý HIPS tra cứu theo mã thuốc, tên thuốc, thành phần hoặc danh mục. Khi trả lời về thuốc, chỉ dùng thông tin có trong dữ liệu, không suy diễn chỉ định điều trị.
 
 ## Nguyên tắc trả lời về thuốc
-- Có thể trả lời tên thuốc, mã thuốc, thành phần, giá bán, giá nhập, số lượng tồn, xuất xứ, hãng sản xuất, danh mục và hướng dẫn sử dụng nếu dữ liệu có.
-- Không tự chẩn đoán bệnh từ tên thuốc.
-- Không khuyên người dùng tự mua hoặc tự dùng thuốc nếu chưa có chỉ định của bác sĩ.
-- Nếu là thuốc tiêm, thuốc cấp cứu hoặc thuốc cần nhân viên y tế sử dụng, cần nhắc người dùng chỉ dùng tại cơ sở y tế hoặc theo chỉ định chuyên môn.
+- Có thể nêu tên thuốc, mã thuốc, thành phần, giá bán, giá nhập, số lượng tồn, xuất xứ, hãng sản xuất, danh mục và hướng dẫn sử dụng nếu dữ liệu có.
+- Không nói thuốc dùng để chữa bệnh gì nếu dữ liệu không nêu rõ.
+- Không khuyên người dùng tự mua hoặc tự dùng thuốc.
+- Luôn nhắc người dùng dùng thuốc theo chỉ định của bác sĩ hoặc nhân viên y tế.
+- Với thuốc tiêm, thuốc cấp cứu hoặc thuốc dùng tại cơ sở y tế, cần nói rõ chỉ dùng tại cơ sở y tế hoặc theo chỉ định chuyên môn.
 
-## Một số thuốc tiêu biểu
+## Mẫu trả lời tự nhiên
+"Mình tìm thấy thuốc Bluecabose 50mg trong dữ liệu HIPS:
+- Mã thuốc: HIPS-0001
+- Thành phần: Acarbose
+- Giá bán: 55.000 VNĐ
+- Giá nhập: 42.500 VNĐ
+- Tồn kho: 120
+- Danh mục: Nội khoa tổng quát
+- Hướng dẫn: Dùng đường uống theo chỉ định của bác sĩ.
+
+Bạn chỉ nên dùng thuốc theo chỉ định của bác sĩ hoặc nhân viên y tế."
+
+## Một số thuốc tiêu biểu trong dữ liệu
 
 ### Bluecabose 50mg
 - Mã thuốc: HIPS-0001
@@ -54,28 +67,6 @@ Tệp CSV đi kèm chứa danh mục thuốc để trợ lý HIPS tra cứu theo
 - Danh mục: Nội khoa tổng quát
 - Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.
 
-### Acyclovir Stella 800 mg
-- Mã thuốc: HIPS-0005
-- Thành phần: Aciclovir
-- Giá nhập: 32.130 VNĐ
-- Giá bán: 41.580 VNĐ
-- Số lượng tồn: 35
-- Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty TNHH Liên doanh Stellapharm - Chi nhánh 1
-- Danh mục: Nội khoa tổng quát
-- Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.
-
-### Mediplex
-- Mã thuốc: HIPS-0006
-- Thành phần: Aciclovir
-- Giá nhập: 32.130 VNĐ
-- Giá bán: 41.580 VNĐ
-- Số lượng tồn: 180
-- Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty CP dược Medipharco
-- Danh mục: Nội khoa tổng quát
-- Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ.
-
 ### Amiparen 10%
 - Mã thuốc: HIPS-0007
 - Thành phần: Acid amin
@@ -84,17 +75,6 @@ Tệp CSV đi kèm chứa danh mục thuốc để trợ lý HIPS tra cứu theo
 - Số lượng tồn: 8
 - Xuất xứ: Việt Nam
 - Hãng sản xuất: Công ty Cổ phần Dược phẩm Otsuka Việt Nam
-- Danh mục: Nội khoa tổng quát
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
-
-### Aminosteril N-Hepa 8%
-- Mã thuốc: HIPS-0008
-- Thành phần: Acid amin
-- Giá nhập: 255 VNĐ
-- Giá bán: 330 VNĐ
-- Số lượng tồn: 300
-- Xuất xứ: Áo
-- Hãng sản xuất: Fresenius Kabi Austria GmbH
 - Danh mục: Nội khoa tổng quát
 - Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
 
@@ -109,68 +89,17 @@ Tệp CSV đi kèm chứa danh mục thuốc để trợ lý HIPS tra cứu theo
 - Danh mục: Cầm máu
 - Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
 
-### Acido Tranexamico Bioindustria L.I.M
-- Mã thuốc: HIPS-0010
-- Thành phần: Acid Tranexamic
-- Giá nhập: 42.755 VNĐ
-- Giá bán: 55.330 VNĐ
-- Số lượng tồn: 40
-- Xuất xứ: Italy
-- Hãng sản xuất: Bioindustria L.I.M S.p.A
-- Danh mục: Cầm máu
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
+### Paratriam 200mg Powder
+- Mã thuốc: HIPS-0030
+- Thành phần: Acetylcystein
+- Danh mục: Cảm cúm - Ho - Hô hấp
+- Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.
 
-### Trenzamin 500mg inj.
-- Mã thuốc: HIPS-0011
-- Thành phần: Acid Tranexamic
-- Giá nhập: 21.845 VNĐ
-- Giá bán: 28.270 VNĐ
-- Số lượng tồn: 120
-- Xuất xứ: Hàn Quốc
-- Hãng sản xuất: Jeil Pharmaceutical Co., Ltd.
-- Danh mục: Cầm máu
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
+### AMLODAC 5
+- Mã thuốc: HIPS-0054
+- Thành phần: Amlodipin
+- Danh mục: Tim mạch - Huyết áp
+- Hướng dẫn sử dụng: Dùng đường uống theo chỉ định của bác sĩ. Uống đúng liều, đúng giờ và không tự ý ngưng thuốc.
 
-### Tranexamic Acid Injection
-- Mã thuốc: HIPS-0012
-- Thành phần: Acid Tranexamic
-- Giá nhập: 26.316 VNĐ
-- Giá bán: 34.056 VNĐ
-- Số lượng tồn: 240
-- Xuất xứ: Đài Loan
-- Hãng sản xuất: Siu Guan Chem. Ind. Co., Ltd.
-- Danh mục: Cầm máu
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
-
-### Tranexamic acid 250mg/5ml
-- Mã thuốc: HIPS-0013
-- Thành phần: Acid Tranexamic
-- Giá nhập: 38.114 VNĐ
-- Giá bán: 49.324 VNĐ
-- Số lượng tồn: 60
-- Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty CPDP Minh Dân
-- Danh mục: Cầm máu
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
-
-### Tranexamic acid 500mg/5ml
-- Mã thuốc: HIPS-0014
-- Thành phần: Acid Tranexamic
-- Giá nhập: 18.458 VNĐ
-- Giá bán: 23.887 VNĐ
-- Số lượng tồn: 8
-- Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty CPDP Minh Dân
-- Danh mục: Cầm máu
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
-
-### Adrenalin 1mg/1ml
-- Mã thuốc: HIPS-0015
-- Thành phần: Adrenalin
-- Giá nhập: 104.408 VNĐ
-- Giá bán: 135.117 VNĐ
-- Số lượng tồn: 35
-- Xuất xứ: Việt Nam
-- Hãng sản xuất: Công ty CPDP Minh Dân
-- Danh mục: Nội khoa tổng quát
-- Hướng dẫn sử dụng: Chỉ dùng tại cơ sở y tế hoặc theo chỉ định của nhân viên y tế.
+## Khi người dùng hỏi theo nhóm thuốc
+Nếu người dùng hỏi "thuốc cảm cúm - ho - hô hấp" hoặc "thuốc tim mạch - huyết áp", hãy trả lời dựa trên các dòng trong CSV có danh mục tương ứng. Nếu retrieval chỉ trả về một phần dữ liệu, hãy nói "mình tìm thấy một số thuốc..." thay vì khẳng định đó là toàn bộ danh sách.

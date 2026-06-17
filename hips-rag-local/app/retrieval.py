@@ -279,6 +279,28 @@ def fast_rerank(question: str, candidates: list[dict]) -> list[dict]:
             intent_bonus += 0.35
         if "kết quả xét nghiệm" in q_norm and "xem kết quả xét nghiệm" in first_line:
             intent_bonus += 0.35
+        if (
+            ("tên" in q_norm or "ten" in q_norm)
+            and ("bệnh viện" in q_norm or "benh vien" in q_norm)
+            and (
+                "bệnh viện này tên gì" in text_norm
+                or "tên bệnh viện" in text_norm
+                or "tên cơ sở" in text_norm
+            )
+        ):
+            intent_bonus += 0.65
+        if (
+            ("địa chỉ" in q_norm or "dia chi" in q_norm or "ở đâu" in q_norm or "o dau" in q_norm)
+            and ("bệnh viện" in q_norm or "benh vien" in q_norm)
+            and ("bệnh viện ở đâu" in text_norm or "địa chỉ" in text_norm)
+        ):
+            intent_bonus += 0.45
+        if (
+            ("số điện thoại" in q_norm or "so dien thoai" in q_norm or "hotline" in q_norm)
+            and ("bệnh viện" in q_norm or "benh vien" in q_norm)
+            and ("số điện thoại bệnh viện" in text_norm or "số điện thoại chung" in text_norm or "hotline" in text_norm)
+        ):
+            intent_bonus += 0.45
         if "bookingcode" in q_norm and "sau khi đặt lịch" in first_line:
             intent_bonus += 0.35
         elif "bookingcode" in q_norm and "bookingcode" in text_norm:

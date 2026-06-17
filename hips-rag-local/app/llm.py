@@ -123,6 +123,88 @@ def answer_from_context(question: str, contexts: list[dict]) -> str | None:
     return None
 
 
+def has_useful_context(question: str, contexts: list[dict]) -> bool:
+    if not contexts:
+        return False
+
+    q_norm = normalize_text(question)
+    q_no_accent = strip_accents(q_norm)
+    text_norm = normalize_text("\n".join(item.get("text", "") for item in contexts[:2]))
+    text_no_accent = strip_accents(text_norm)
+    medicine_codes = set(re.findall(r"\bhips-\d{4}\b", q_norm))
+
+    for item in contexts[:2]:
+        metadata = item.get("metadata", {})
+        medicine_name = normalize_text(metadata.get("medicine_name", ""))
+        medicine_code = normalize_text(metadata.get("medicine_code", ""))
+        if metadata.get("doc_type") == "medicine" and (
+            item.get("exact_match")
+            or (medicine_codes and medicine_code in medicine_codes)
+            or (medicine_name and len(medicine_name) >= 4 and medicine_name in q_norm)
+        ):
+            return True
+
+    intent_terms = [
+        "bệnh viện",
+        "benh vien",
+        "tên",
+        "ten",
+        "địa chỉ",
+        "dia chi",
+        "số điện thoại",
+        "so dien thoai",
+        "hotline",
+        "đặt lịch",
+        "dat lich",
+        "đổi lịch",
+        "doi lich",
+        "đơn thuốc",
+        "don thuoc",
+        "xét nghiệm",
+        "xet nghiem",
+        "thanh toán",
+        "thanh toan",
+        "bhyt",
+        "bảo hiểm",
+        "bao hiem",
+        "giấy tờ",
+        "giay to",
+        "giờ",
+        "gio",
+        "khoa",
+        "bác sĩ",
+        "bac si",
+        "quy trình",
+        "quy trinh",
+        "khám",
+        "kham",
+        "hồ sơ",
+        "ho so",
+        "bệnh án",
+        "benh an",
+        "thuốc",
+        "thuoc",
+        "giá",
+        "gia",
+        "phí",
+        "phi",
+        "tạm ứng",
+        "tam ung",
+    ]
+    question_terms = [term for term in intent_terms if term in q_norm or term in q_no_accent]
+    if not question_terms:
+        return False
+
+    return any(term in text_norm or term in text_no_accent for term in question_terms)
+
+
+def fallback_answer() -> str:
+    return (
+        "Mình chưa thấy thông tin đủ chắc trong dữ liệu HIPS đã nạp, nên chưa dám trả lời khẳng định. "
+        "Bạn có thể hỏi cụ thể hơn một chút, hoặc liên hệ quầy hỗ trợ để được xác nhận."
+    )
+
+
 def compact_answer(answer: str) -> str:
     answer = answer.strip()
     if not answer:
@@ -168,6 +250,9 @@ def format_medicine_answer(text: str) -> str:
 
 
 def ask_ollama(question: str, contexts: list[dict]) -> str:
+    if not has_useful_context(question, contexts):
+        return fallback_answer()
+
     direct_answer = answer_from_context(question, contexts)
     if direct_answer:
         return direct_answer
@@ -192,4 +277,4 @@ def ask_ollama(question: str, contexts: list[dict]) -> str:
     response.raise_for_status()
     data = response.json()
     answer = data.get("response", "").strip()
-    return answer or compact_answer(contexts[0]["text"])
+    return answer or fallback_answer()

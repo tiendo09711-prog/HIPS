@@ -20,13 +20,13 @@ Các file kiến thức chính:
 - `13_HOTLINE_SO_DO.md`
 - `14_FAQ_GIA_KHAM_CO_BAN.md`
 
-Các file không nên index vào knowledge base:
+Các file không nên đưa vào dữ liệu tra cứu:
 
-- `08_PROMPT_HE_THONG_DE_XUAT.md`: chỉ dùng để tham khảo prompt.
+- `08_PROMPT_HE_THONG_DE_XUAT.md`: chỉ dùng để tham khảo prompt hệ thống.
 - `09_BO_CAU_HOI_TEST_CHATBOT.md`: chỉ dùng để test.
 - `README_HUONG_DAN_TRIEN_KHAI.md`: chỉ dùng để hướng dẫn.
 
-Config trong `hips-rag-local/app/config.py` đã loại trừ các file hướng dẫn này để tránh chatbot trả lời nhầm nội dung triển khai.
+Cấu hình trong `hips-rag-local/app/config.py` đã loại trừ các file hướng dẫn này để tránh chatbot trả lời nhầm nội dung triển khai.
 
 ## Cách cập nhật dữ liệu
 
@@ -46,7 +46,7 @@ Sau đó khởi động lại RAG service:
 ## Nguyên tắc viết nội dung cho chatbot
 
 - Viết theo cách bệnh nhân dễ hiểu, tránh dùng tên kỹ thuật như `records`, `labs`, `prescriptions`, `payments`.
-- Ưu tiên dùng tên hiển thị: Hồ sơ khám, Kết quả xét nghiệm, Đơn thuốc, Thanh toán, Thông báo.
+- Ưu tiên dùng tên hiển thị: Lịch sử khám, Bệnh án điện tử, Kết quả xét nghiệm, Đơn thuốc, Hóa đơn và lịch sử thanh toán, Thông báo.
 - Không đưa hướng dẫn code, API, Dify, model hoặc prompt vào file kiến thức chính.
 - Không bịa giá khám, quyền lợi BHYT hoặc thông tin điều trị nếu tài liệu chưa có dữ liệu.
 - Với dấu hiệu nguy hiểm như khó thở, đau ngực dữ dội, ngất, co giật, chảy máu nhiều, yếu liệt đột ngột hoặc sốt cao kèm lơ mơ, hướng người dùng đến cấp cứu hoặc liên hệ cơ sở y tế ngay.
@@ -54,10 +54,10 @@ Sau đó khởi động lại RAG service:
 ## Luồng chatbot hiện tại
 
 ```text
-Frontend
-  -> Backend HIPS: POST /api/chatbot/ask
-  -> RAG service: POST http://localhost:8001/ask
-  -> Chroma retrieval + BM25 + rerank nhẹ
+Web public/patient
+  -> Máy chủ HIPS: POST /api/chatbot/ask
+  -> Dịch vụ RAG: POST http://localhost:8001/ask
+  -> Tra cứu Chroma + BM25 + sắp xếp lại kết quả
   -> Ollama local khi cần sinh câu trả lời
-  -> Trả answer về frontend
+  -> Trả câu trả lời về web
 ```

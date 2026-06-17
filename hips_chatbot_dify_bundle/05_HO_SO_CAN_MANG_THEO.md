@@ -1,38 +1,44 @@
 # Hồ sơ cần mang theo khi đi khám
 
+## Câu trả lời nhanh
+Nếu bạn đi khám, tối thiểu nên mang CCCD/giấy tờ tùy thân, số điện thoại đang dùng, thẻ BHYT nếu có, mã lịch hẹn nếu đã đặt và hồ sơ khám cũ nếu có.
+
 ## Đi khám lần đầu
-Nên mang:
+Bạn nên chuẩn bị:
 - CCCD hoặc giấy tờ tùy thân hợp lệ
 - số điện thoại đang dùng
 - thẻ BHYT nếu có
 - giấy chuyển tuyến hoặc giấy giới thiệu nếu thuộc trường hợp cần
-- kết quả khám, xét nghiệm, chẩn đoán hình ảnh, đơn thuốc cũ nếu có
-- thông tin dị ứng thuốc, bệnh nền, thuốc đang sử dụng
+- kết quả khám, xét nghiệm, chẩn đoán hình ảnh hoặc đơn thuốc cũ nếu có
+- thông tin bệnh nền, dị ứng thuốc và thuốc đang sử dụng
 
-## Đã có tài khoản bệnh nhân
-Nên chuẩn bị:
-- mã hồ sơ bệnh nhân hoặc thông tin đăng nhập
-- mã lịch hẹn hoặc mã đặt lịch nếu đã đặt lịch
-- CCCD để đối chiếu khi cần
+## Đã đặt lịch trước
+Bạn nên mang:
+- CCCD hoặc giấy tờ tùy thân để đối chiếu
+- mã lịch hẹn/mã đặt lịch nếu hệ thống có cấp
 - thẻ BHYT nếu sử dụng bảo hiểm
+- hồ sơ cũ nếu liên quan đến lý do khám
 
 ## Tái khám
-Nên mang thêm:
+Bạn nên mang thêm:
+- giấy hẹn tái khám nếu có
 - đơn thuốc cũ
 - kết quả xét nghiệm hoặc chẩn đoán hình ảnh cũ
-- sổ khám hoặc mã hồ sơ nếu có
-- giấy hẹn tái khám
+- sổ khám hoặc mã hồ sơ bệnh nhân nếu có
 
 ## Trẻ em hoặc người đi hộ
-Nên có:
+Bạn nên chuẩn bị:
 - giấy tờ của người bệnh
-- giấy tờ của người giám hộ hoặc người đưa đi
+- giấy tờ của người giám hộ/người đưa đi
 - thông tin liên hệ của người nhà
+- hồ sơ bệnh sử hoặc đơn thuốc cũ nếu có
 
-## Cách trả lời khi người dùng hỏi cần mang gì
-Nếu người dùng hỏi chung chung, nên hỏi thêm:
-1. Bạn đi khám lần đầu hay tái khám?
-2. Bạn có dùng BHYT không?
-3. Bạn đã đặt lịch trước chưa?
+## Có BHYT
+Nếu dùng BHYT, bạn nên mang:
+- CCCD hoặc giấy tờ tùy thân
+- thẻ BHYT hoặc thông tin BHYT còn hiệu lực
+- giấy chuyển tuyến nếu thuộc trường hợp cần
+- giấy hẹn tái khám nếu có
 
-Nếu người dùng cần câu trả lời nhanh, hãy khuyên họ tối thiểu mang CCCD, số điện thoại, BHYT nếu có, mã lịch hẹn nếu đã đặt và hồ sơ khám cũ nếu có.
+## Cách trả lời tự nhiên
+Nếu người dùng hỏi "đi khám cần mang gì", trả lời ngắn gọn trước. Sau đó có thể hỏi thêm một câu: "Bạn đi khám lần đầu, tái khám hay dùng BHYT để mình hướng dẫn sát hơn?"

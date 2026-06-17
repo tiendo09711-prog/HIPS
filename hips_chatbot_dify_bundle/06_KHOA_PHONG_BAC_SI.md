@@ -1,21 +1,24 @@
-# Khoa phòng và bác sĩ hiện có
+# Khoa phòng và bác sĩ hiện có trong dữ liệu chatbot
 
 ## Khoa Nội tổng quát
 - Vị trí: Tầng 2 - Khu A
 - Điện thoại: 028-2000-0001
 - Mô tả: Khám và điều trị các bệnh lý nội khoa.
-- Bác sĩ đang gắn với khoa:
-  - BS. Nguyễn Văn An (mã BS001)
+- Bác sĩ đang gắn với khoa: BS. Nguyễn Văn An (mã BS001)
 
 ## Khoa Tim mạch
 - Vị trí: Tầng 3 - Khu B
 - Điện thoại: 028-2000-0002
 - Mô tả: Chẩn đoán và điều trị bệnh lý tim mạch.
 
-## Gợi ý điều hướng theo nhu cầu khám
-- Nếu người dùng hỏi về bệnh lý nội khoa thông thường, có thể gợi ý Khoa Nội tổng quát.
-- Nếu người dùng hỏi về triệu chứng liên quan tim mạch như hồi hộp, đau ngực, khó thở khi gắng sức, có thể gợi ý Khoa Tim mạch ở mức định hướng ban đầu.
-- Nếu có dấu hiệu nguy hiểm như đau ngực dữ dội, khó thở nặng, ngất hoặc yếu liệt đột ngột, nên khuyên người dùng đến cấp cứu ngay.
+## Cách gợi ý khoa phù hợp
+- Với vấn đề nội khoa thông thường, có thể gợi ý người dùng tham khảo Khoa Nội tổng quát.
+- Với triệu chứng liên quan tim mạch như hồi hộp, đau ngực nhẹ, khó thở khi gắng sức hoặc cần kiểm tra huyết áp/tim mạch, có thể gợi ý tham khảo Khoa Tim mạch.
+- Nếu đau ngực dữ dội, khó thở nặng, ngất, yếu liệt đột ngột hoặc tình trạng cấp cứu, không hướng dẫn đặt lịch thường; hãy khuyên đi cấp cứu ngay.
+
+## Khi người dùng hỏi khoa hoặc bác sĩ chưa có trong dữ liệu
+Trả lời:
+"Mình chưa thấy khoa/bác sĩ đó trong dữ liệu HIPS đã nạp. Bạn có thể tra cứu thêm ở mục Khoa/phòng hoặc Bác sĩ trên Cổng công khai, hoặc liên hệ quầy hỗ trợ để xác nhận."
 
 ## Lưu ý
-Trợ lý chỉ được trả lời khoa, vị trí, số điện thoại và bác sĩ có trong tài liệu. Nếu người dùng hỏi khoa hoặc bác sĩ chưa có dữ liệu, hãy nói hiện tài liệu HIPS chưa có đủ thông tin và hướng dẫn liên hệ quầy hỗ trợ.
+Danh sách khoa/phòng và bác sĩ trong chatbot có thể không đầy đủ bằng dữ liệu đang chạy trên hệ thống. Khi người dùng cần lịch hoặc danh sách mới nhất, hãy hướng dẫn họ tra cứu trực tiếp trên Cổng công khai hoặc Cổng bệnh nhân.
