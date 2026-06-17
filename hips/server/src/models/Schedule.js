@@ -27,7 +27,7 @@ const ScheduleSchema = new mongoose.Schema(
   { timestamps: true, collection: "schedules" }
 );
 
-ScheduleSchema.index({ tenantId: 1, staffId: 1, date: 1 }, { unique: true });
+ScheduleSchema.index({ tenantId: 1, staffId: 1, date: 1 });
 
 const Schedule = mongoose.model("Schedule", ScheduleSchema);
 

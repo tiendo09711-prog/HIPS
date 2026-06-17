@@ -81,6 +81,112 @@ function formatSlotWindow(slot = {}, date = '') {
   return [String(date || '').trim(), timePart].filter(Boolean).join(' • ');
 }
 
+function timeToMinutes(value) {
+  const match = String(value || '').trim().match(/^(\d{2}):(\d{2})$/);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
+function normalizeScheduleSlots(slots = []) {
+  return Array.isArray(slots)
+    ? slots.map((slot) => ({
+        startTime: String(slot?.startTime || '').trim(),
+        endTime: String(slot?.endTime || '').trim(),
+        capacity: Number(slot?.capacity || 0),
+        bookedCount: Number(slot?.bookedCount || 0),
+      }))
+    : [];
+}
+
+function getSlotWindow(slot) {
+  const startMinutes = timeToMinutes(slot?.startTime);
+  const endMinutes = timeToMinutes(slot?.endTime);
+  if (startMinutes === null || endMinutes === null || startMinutes >= endMinutes) {
+    throw new HttpError(400, 'Khung gio lich kham khong hop le.');
+  }
+  if (Number(slot?.capacity || 0) < 1) {
+    throw new HttpError(400, 'Suc chua cua moi slot phai lon hon 0.');
+  }
+  if (Number(slot?.bookedCount || 0) > Number(slot?.capacity || 0)) {
+    throw new HttpError(400, 'So luong da dat khong duoc lon hon suc chua.');
+  }
+  return { startMinutes, endMinutes };
+}
+
+function slotsOverlap(left, right) {
+  return left.startMinutes < right.endMinutes && right.startMinutes < left.endMinutes;
+}
+
+function assertNoInternalSlotOverlap(slots = []) {
+  if (!slots.length) {
+    throw new HttpError(400, 'Can it nhat mot slot lich kham.');
+  }
+
+  const windows = slots.map((slot, index) => ({
+    ...getSlotWindow(slot),
+    slot,
+    index,
+  }));
+
+  for (let leftIndex = 0; leftIndex < windows.length; leftIndex += 1) {
+    for (let rightIndex = leftIndex + 1; rightIndex < windows.length; rightIndex += 1) {
+      if (slotsOverlap(windows[leftIndex], windows[rightIndex])) {
+        throw new HttpError(
+          409,
+          `Slot ${windows[leftIndex].index + 1} bi trung gio voi slot ${windows[rightIndex].index + 1} trong cung lich kham.`
+        );
+      }
+    }
+  }
+
+  return windows;
+}
+
+async function assertDoctorScheduleSlotsAvailable({ tenantId, staffId, date, slots = [], excludeScheduleId = null }) {
+  const normalizedDate = normalizeDateOnly(date);
+  if (!normalizedDate) {
+    throw new HttpError(400, 'date is required (YYYY-MM-DD)');
+  }
+
+  const nextWindows = assertNoInternalSlotOverlap(slots);
+  const filter = {
+    tenantId,
+    staffId,
+    date: normalizedDate,
+    isDeleted: { $ne: true },
+  };
+
+  if (excludeScheduleId) {
+    filter._id = { $ne: excludeScheduleId };
+  }
+
+  const existingSchedules = await Schedule.find(filter).select('_id slots').lean();
+
+  for (const existingSchedule of existingSchedules) {
+    const existingSlots = Array.isArray(existingSchedule?.slots) ? existingSchedule.slots : [];
+    const existingWindows = existingSlots.map((slot) => ({
+      ...getSlotWindow(slot),
+      slot,
+      scheduleId: existingSchedule._id,
+    }));
+
+    for (const nextWindow of nextWindows) {
+      const conflict = existingWindows.find((existingWindow) => slotsOverlap(nextWindow, existingWindow));
+      if (conflict) {
+        throw new HttpError(
+          409,
+          `Khung gio ${nextWindow.slot.startTime}-${nextWindow.slot.endTime} bi trung voi lich da co ${conflict.slot.startTime}-${conflict.slot.endTime}.`
+        );
+      }
+    }
+  }
+
+  return normalizedDate;
+}
+
 function buildMetaList(values = []) {
   return values
     .map((value) => String(value || '').trim())
@@ -562,16 +668,15 @@ const adminCreateSchedule = asyncHandler(async (req, res) => {
   if (!date) throw new HttpError(400, 'date is required (YYYY-MM-DD)');
   await assertDoctorDepartmentAssignment({ tenantId, staffId, departmentId });
 
-  const normalizedSlots = Array.isArray(slots)
-    ? slots.map((slot) => ({
-        startTime: slot.startTime || '',
-        endTime: slot.endTime || '',
-        capacity: Number(slot.capacity || 0),
-        bookedCount: Number(slot.bookedCount || 0),
-      }))
-    : [];
+  const normalizedSlots = normalizeScheduleSlots(slots);
+  const normalizedDate = await assertDoctorScheduleSlotsAvailable({
+    tenantId,
+    staffId,
+    date,
+    slots: normalizedSlots,
+  });
 
-  const item = await Schedule.create({ tenantId, staffId, departmentId, date: normalizeDateOnly(date), slots: normalizedSlots, status });
+  const item = await Schedule.create({ tenantId, staffId, departmentId, date: normalizedDate, slots: normalizedSlots, status });
   res.status(201).json({ item });
 });
 
@@ -583,19 +688,23 @@ const adminUpdateSchedule = asyncHandler(async (req, res) => {
   delete update.tenantId;
   if (update.date) update.date = normalizeDateOnly(update.date);
   if (Array.isArray(update.slots)) {
-    update.slots = update.slots.map((slot) => ({
-      startTime: slot.startTime || '',
-      endTime: slot.endTime || '',
-      capacity: Number(slot.capacity || 0),
-      bookedCount: Number(slot.bookedCount || 0),
-    }));
+    update.slots = normalizeScheduleSlots(update.slots);
   }
 
   const previous = await Schedule.findOne({ _id: id, tenantId }).lean();
   if (!previous) throw new HttpError(404, 'Schedule not found');
   const nextStaffId = update.staffId || previous.staffId;
   const nextDepartmentId = update.departmentId || previous.departmentId;
+  const nextDate = update.date || previous.date;
+  const nextSlots = Array.isArray(update.slots) ? update.slots : previous.slots;
   await assertDoctorDepartmentAssignment({ tenantId, staffId: nextStaffId, departmentId: nextDepartmentId });
+  await assertDoctorScheduleSlotsAvailable({
+    tenantId,
+    staffId: nextStaffId,
+    date: nextDate,
+    slots: nextSlots,
+    excludeScheduleId: id,
+  });
 
   const item = await Schedule.findOneAndUpdate({ _id: id, tenantId }, { $set: update }, { new: true }).lean();
   if (!item) throw new HttpError(404, 'Schedule not found');
